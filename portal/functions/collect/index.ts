@@ -7,6 +7,7 @@
 // Deploy with verify_jwt disabled: visitors are anonymous.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { leadRow } from "./lead.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -64,17 +65,12 @@ Deno.serve(async (req) => {
 
   // A lead carries the person's own details, so it is stored apart from the
   // anonymous event stream and is the only place personal data is kept.
+  // What a lead must carry and what is kept of it live in lead.ts, where they are tested
+  // (tools/test-collect.mjs): a name and a phone number are required (rule 4).
   if (kind === "lead") {
-    const name = clip(body.name, 120);
-    if (!name) return new Response("Missing name", { status: 400, headers: CORS });
-    const { error } = await db.from("mk_leads").insert({
-      site_id: siteId,
-      name,
-      contact: clip(body.contact, 160),
-      requested: clip(body.requested, 120),
-      preferred: clip(body.preferred, 120),
-      message: clip(body.message, 2000),
-    });
+    const lead = leadRow(body, siteId);
+    if ("error" in lead) return new Response(lead.error, { status: 400, headers: CORS });
+    const { error } = await db.from("mk_leads").insert(lead.row);
     if (error) return new Response("Could not save", { status: 500, headers: CORS });
     return new Response(null, { status: 204, headers: CORS });
   }

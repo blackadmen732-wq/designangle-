@@ -71,6 +71,10 @@ surfaces" in `app-style/desktop/README.md` (`.workspace`, `.panes`,
 `.pane`, `.tbtn`, `.asset`, `.monitor`, `.transport`, `.props`,
 `.timeline`, `.clip`, `.playhead`, `.listdetail`, `.settings`, `.srow`,
 `.switch`, `.proposal`, `.diff`, `.palette`, `.toast`, `.statusbar`). On
+the light plain look: `app-style/tool.css` (a frame, a sortable `.t-table`,
+`.t-stat` tiles, `.t-chart` with a tooltip and a table view, `.t-meter`,
+loading, empty and error `.t-state`s, `.t-ld` list and detail), shown in
+`app-style/examples/dashboard` and `app-style/examples/requests`. On
 another look, copy the structure and the numbers in the table above, not
 the CSS.
 

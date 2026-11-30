@@ -10,6 +10,10 @@
  * shelf. So the first screen is the kettle and the panel to choose it, and
  * the specification sits beside a drawing with the measurements.
  *
+ * The job: decide this is the kettle, in which finish, and that it fits.
+ * The one thing: the kettle, large, in the finish chosen.
+ * The one action: Ask for one from the first batch.
+ *
  * Pictures: original renders of the kettle, made for this page in Blender
  * (render/kettle.py; the drawing is render/drawing.js, from the same
  * numbers). No photograph of an invented product can exist. See

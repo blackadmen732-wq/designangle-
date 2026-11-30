@@ -10,6 +10,10 @@
  * who explains what is wrong with theirs. So the page is an essay, in
  * chapters, with the prices and the form at the end of it.
  *
+ * The job: a pianist decides whether to trust this workshop with their piano.
+ * The one thing: the explanation (what is wrong with a piano, and what fixes it).
+ * The one action: Book a visit, in the masthead and at the end.
+ *
  * Pictures: none. The one figure is a chart drawn for this page as SVG
  * (img/stretch.svg, an illustrative curve, labelled as one). See
  * img/CREDITS.json.

@@ -192,8 +192,15 @@ module.exports = { layout: 'still', /* ... */ };
 | `still` | meditation, therapy, anything calm | One centred column, one photograph, and none of the carousel furniture. Suits a business where nobody compares five options and picks the best value, and where the controls are noise. |
 | `atelier` | salons, studios, anywhere the work is what sells | One photograph at full bleed with the name over it, then an asymmetric gallery and a price ledger. Suits a business whose visitor is **not reading a feature list** — they are deciding whether the place looks like somewhere they want to spend an hour. |
 
+| `editorial` | a practice or workshop whose case is its knowledge | A masthead, a display headline and standfirst, numbered chapters with a contents column and margin notes, a price ledger, the form last. Example: `sites/wellmere`. |
+| `product` | one product | The product large with its views and a buy panel (finishes, price, one action) on the first screen, then details, the specification beside a dimension drawing, the enquiry form. Example: `sites/tilde`. |
+| `booking` | anyone people book: groomers, clinics, studios | The services with their lengths and prices in a four-step booking request on the first screen; it sends a request and never says a time is booked. Example: `sites/sudworth`. |
+
 The difference is structural. `studio` renders a carousel, thumbnails, a blob,
-an arch mask and a marquee; `still` and `atelier` render none of them.
+an arch mask and a marquee; `still` and `atelier` render none of them. The last
+three are drawn by `template/layouts/`, with their own sections, from the type
+roles and one brand colour (`sites/CLAUDE.md` lists what each needs); a
+misspelled `layout` stops the build.
 `<body>` carries `layout-<name>` so the stylesheet can vary spacing and type
 weight too.
 
@@ -204,7 +211,8 @@ that is a legibility requirement, not a style choice, and it stops at the fold.
 `tools/audit.js` grades it by reading the pixels actually painted behind the
 text, so the scrim has to earn its keep rather than merely look present.
 
-Adding a third is a block in `build.js` and a section in `template/site.css`.
+Adding another is a file in `template/layouts/` (its sections, checks and
+markup) with its stylesheet and script, registered in `template/layouts/index.js`.
 
 ## Sections
 

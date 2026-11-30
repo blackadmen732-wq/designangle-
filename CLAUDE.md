@@ -95,7 +95,7 @@ non-zero, so they can gate a build. Then open the screenshots. Then judge.
 
 ```bash
 node build.js                            # every site into dist/; node build.js hvac for one
-node tools/test-sections.js              # a wrong section list or kind cannot reach a built page
+node tools/test-sections.js              # a wrong section list, kind or layout cannot reach a built page
 node tools/tokens.js                     # one set of tokens; the type scale in order; the palette's contrast promise
 node tools/palette.js "#8a5a1c"          # a colour system from one brand colour, light and dark, with its contrast table
 node tools/check.js [page]               # 400x860 and 1280x900: contrast, tap size, sideways scroll; shots in .check/
@@ -135,10 +135,12 @@ DESIGN.md             the websites' locked values
 OFFER.md              packages, and the rules that protect the business
 tokens/               tokens.css: the shared scales, type roles and motion; roles.css: the type classes; index.html: specimen
 build.js              sites/<name>/content.js into static files in dist/
-template/             the websites' shared design, motion and tracking
+template/             the websites' shared design, motion and tracking; template/layouts/:
+                      the editorial, product and booking layouts (their own markup, CSS, JS)
 sites/                one folder per site (sites/CLAUDE.md)
 portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
-app-style/            the app style: parts, icons, styles/, recreations, examples
+app-style/            the app style: parts, icons, styles/, recreations, examples;
+                      tool.css: the plain tool parts for desktop and responsive screens
 tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check, regress
                       makers: palette, preview, shots, photos.py, reel, watch.py, compare, critique.py
                       what each needs: tools/README.md

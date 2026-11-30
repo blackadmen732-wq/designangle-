@@ -10,6 +10,10 @@
  * then a time; a photo gallery would be in the way. The flow sends a request,
  * and the groomer calls to confirm: the page never says a time is booked.
  *
+ * The job: ask for a time for a groom.
+ * The one thing: the services with their lengths and prices, as step one.
+ * The one action: Continue, then Send request (a request, not a booking).
+ *
  * Pictures: none. The page is the booking, the hours and the address.
  */
 module.exports = {

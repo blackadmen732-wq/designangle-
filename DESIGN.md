@@ -26,6 +26,26 @@ One signature moment per page (the pinned showcase, or the full-bleed
 photograph); everything around it stays calm. Sections and `kind` are in
 `sites/CLAUDE.md`.
 
+Three more layouts are different page structures, not recolours: none has
+the dot and wordmark, the pill nav, an eyebrow over every heading, the
+two-tone headline, the arch, the marquee or the sideways showcase. They are
+drawn by `template/layouts/` (their own markup, stylesheet and script; the
+default, atelier and still layouts never load them), take every size from
+the type roles in `tokens/tokens.css` and every colour from `theme.accent`
+through `tools/palette.js` at build time, and use no animation library.
+
+| `layout` | First screen | Then | Demo |
+|---|---|---|---|
+| `editorial` | a masthead, a display headline, a standfirst, the facts of the piece | numbered chapters with a contents column and margin notes, a price ledger, questions, the form | wellmere |
+| `product` | the product large with its views, and a buy panel: name, price, finishes, one action | details, the specification beside a dimension drawing, questions, the enquiry form | tilde |
+| `booking` | the services with their lengths and prices, in a four-step request (service, day and time, details, review) | how a visit goes, before you come, where and when, questions | sudworth |
+
+The booking layout sends a request, never a booking: the times offered are
+the opening hours less the service's length, the page says the business
+calls to confirm, and the build refuses form words that say a time is
+booked or confirmed. Its form, like every lead form, always asks for a
+name and a phone number; no `content.js` can turn that off.
+
 ## 2. Colour
 
 A site's colours are the `theme` in its `content.js`. For a new site,

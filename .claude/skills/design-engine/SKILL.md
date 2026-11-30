@@ -33,9 +33,10 @@ for the lines that were not needed, one line each, at the top of the file.
 
 | It is | Build with | Read |
 |---|---|---|
-| A website for a business, or a page selling one product | `sites/<name>/content.js` and `node build.js <name>` | `sites/CLAUDE.md` (the part on `kind`), `DESIGN.md` |
+| A website for a business, or a page selling one product | `sites/<name>/content.js` and `node build.js <name>`, with the `layout` whose structure fits the job: the showcase, `atelier`, `still`, `editorial` (a case made in words), `product` (one product) or `booking` (people come to book) | `sites/CLAUDE.md` (the parts on `kind` and `layout`), `DESIGN.md` |
 | A phone app screen | the type scale and a palette from the brand colour; or the soft-pill look (`app-style/app-style.css`) or the plain tool look (`styles/plain.css`) when the brief asks for one | `.claude/skills/app-style/SKILL.md` |
 | A desktop app: home, sign-in, a dashboard on one number, browsing | the type scale and a palette; dark glass (`app-style/desktop/`) only when the brief asks for dark, cinematic or glass | `app-style/desktop/README.md`, "Start here" |
+| A business tool: a dense dashboard, a table to sort and filter, a list with its detail, light | the type scale, a palette, and the plain tool parts in `app-style/tool.css` | `app-style/examples/dashboard` (desktop), `app-style/examples/requests` (1440 down to a phone) |
 | A work surface: an editor, a list to work through, settings, anything used for hours | the work-surface parts | `.claude/skills/work-surface/SKILL.md` |
 | A redesign of something that exists | its real data and its before | `.claude/skills/app-redesign/SKILL.md` |
 

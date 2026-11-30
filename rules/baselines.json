@@ -21,6 +21,36 @@
       "page": "app-style/examples/streaming-study",
       "desktop": true,
       "slop": 96
+    },
+    {
+      "page": "app-style/examples/dashboard",
+      "desktop": true,
+      "slop": 81,
+      "added": "2026-11-30, stage 2: breakage-checked and looked at by the model that built it, not yet blind-reviewed"
+    },
+    {
+      "page": "app-style/examples/requests",
+      "desktop": false,
+      "slop": 89,
+      "added": "2026-11-30, stage 2: breakage-checked and looked at by the model that built it, not yet blind-reviewed"
+    },
+    {
+      "page": "dist/wellmere",
+      "desktop": false,
+      "slop": 94,
+      "added": "2026-11-30, stage 2: breakage-checked and looked at by the model that built it, not yet blind-reviewed"
+    },
+    {
+      "page": "dist/tilde",
+      "desktop": false,
+      "slop": 92,
+      "added": "2026-11-30, stage 2: breakage-checked and looked at by the model that built it, not yet blind-reviewed"
+    },
+    {
+      "page": "dist/sudworth",
+      "desktop": false,
+      "slop": 92,
+      "added": "2026-11-30, stage 2: breakage-checked and looked at by the model that built it, not yet blind-reviewed"
     }
   ]
 }

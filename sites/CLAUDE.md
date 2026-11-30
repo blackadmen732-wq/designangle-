@@ -17,9 +17,26 @@ fix there improves every site; a client's own look is the `theme` in
   section with no block, or a business without its form stops the build and
   says what to change. `node tools/test-sections.js` proves each of those is
   caught.
-- `layout`: the default; `atelier`, one photo at full bleed, then the work,
-  then a price ledger (the salon, the barber); or `still` (the meditation
-  centre).
+- `layout`: the default (leave it out; `'showcase'` means the same);
+  `atelier`, one photo at full bleed, then the work, then a price ledger
+  (the salon, the barber); or `still` (the meditation centre). Or one of
+  three page structures of their own, drawn by `template/layouts/`, each
+  with its own sections (one from another layout stops the build, by name):
+
+  | `layout` | Its blocks | Its sections | A business must keep | Demo |
+  |---|---|---|---|---|
+  | `editorial` | `hero: { headline, standfirst, byline, updated, note }` | `chapters`, `ledger`, `faq`, `contact` | `contact` | `sites/wellmere` |
+  | `product` | `product: { name, price, finishes, views, facts, buy }` | `details`, `specs`, `faq`, `enquire` | `enquire` | `sites/tilde` |
+  | `booking` | `book: { title, services, hours, ... }` (the first screen and the form) | `how`, `policies`, `visit`, `faq` | the booking flow itself | `sites/sudworth` |
+
+  Their colours come from `theme.accent` alone (tools/palette.js makes the
+  rest when the site is built; the other theme keys are ignored, with a
+  note); `theme.display`, `theme.text`, `theme.ui` and `theme.fontsUrl` set
+  the faces. Each layout file's header (`template/layouts/<layout>.js`)
+  lists every key. A misspelled `layout`, hours not written `'09:00-17:30'`,
+  a service with no length or price, a picture with no `alt`, or booking
+  words that say a time is booked all stop the build;
+  `node tools/test-sections.js` proves each is caught.
 
 ## Never launch a client fact they did not give you
 

@@ -158,6 +158,10 @@ every principle above.
 | **showcase site** | a text-and-photo hero, a marquee belt, a pinned sideways showcase, tabbed prices | a local business comparing services | `template/`, `layout` unset; `DESIGN.md` |
 | **atelier site** | one photograph at full bleed, a staggered gallery, a price ledger | the picture sells better than the paragraph | `layout: 'atelier'` |
 | **still site** | centred, slow, few words | calm is the brief | `layout: 'still'` |
+| **editorial site** | a masthead, a display headline, numbered chapters with contents and margin notes, a price ledger, the form last | the business sells what it knows, and the case is made in words | `layout: 'editorial'`; `sites/wellmere` |
+| **product site** | the product large with its views, a buy panel (finishes, price, one action), specs beside a drawing | one product, chosen by looking and checking | `layout: 'product'`; `sites/tilde` |
+| **booking site** | the services with lengths and prices, a four-step booking request on the first screen | people come to book a service | `layout: 'booking'`; `sites/sudworth` |
+| **plain tool** (desktop, responsive) | the plain look's semibold one-tone headings and hairlines, on desktop parts: a frame, a sortable table, stat tiles, charts, states, a list with its detail | a business tool, a back office, an inbox, light | `app-style/tool.css`; `examples/dashboard`, `examples/requests` |
 
 Dark glass on briefs that did not ask for it scored about two points lower
 than no preset (`rules/BENCHMARKS.md`, round 1). That is what "optional"

@@ -1,0 +1,31 @@
+/*
+ * Design Angle type roles: the classes that spend the type scale in
+ * tokens/tokens.css. Opt-in: link it after the tokens on a new screen.
+ * The websites (template/site.css) and the app style (app-style.css) keep
+ * their own measured sizes; nothing existing loads this file.
+ *
+ *   <link rel="stylesheet" href="tokens/tokens.css">
+ *   <link rel="stylesheet" href="tokens/roles.css">
+ *
+ * A screen sets its two faces once and the roles follow:
+ *   :root { --font-display: "Fraunces", Georgia, serif; --font-text: "Instrument Sans", system-ui, sans-serif; }
+ *
+ * Seven roles. Hierarchy comes from the role, then weight, then --ink
+ * against --ink-quiet; not from a size made up for one element.
+ */
+.type-display, .type-title, .type-heading {
+  font-family: var(--font-display, var(--font-text, inherit));
+  font-weight: var(--weight-display, var(--weight-strong));
+  text-wrap: balance; margin: 0;
+}
+.type-display { font-size: var(--type-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+.type-title   { font-size: var(--type-title);   line-height: var(--leading-title);   letter-spacing: var(--tracking-title); }
+.type-heading { font-size: var(--type-heading); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); }
+.type-body, .type-small, .type-label { font-family: var(--font-text, inherit); font-weight: var(--weight-regular); }
+.type-body  { font-size: var(--type-body);  line-height: var(--leading-body); max-width: var(--measure); text-wrap: pretty; }
+.type-small { font-size: var(--type-small); line-height: var(--leading-small); }
+.type-label { font-size: var(--type-label); line-height: var(--leading-label); letter-spacing: var(--tracking-label); font-weight: var(--weight-strong); }
+.type-label.caps { text-transform: uppercase; letter-spacing: 0.1em; }
+.type-mono  { font-family: var(--font-mono); font-size: var(--type-mono); font-variant-numeric: var(--numeric-tabular); }
+.type-num   { font-variant-numeric: var(--numeric-tabular); }   /* any role, in a column of numbers */
+.type-quiet { color: var(--ink-quiet); }

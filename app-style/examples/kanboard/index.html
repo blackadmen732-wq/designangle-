@@ -71,7 +71,8 @@
   .kb-meta .ic { --ic: 15px; }
   .kb-meta .soon { color: var(--ink); font-weight: 600; }   /* close: in weight, not a second hue */
   .kb-meta .av { margin-left: auto; }
-  .kb-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); font-size: 13px; font-weight: 600; color: var(--ink); }
+  /* justify-content as well as place-items: ".kb-meta span" above makes this an inline-flex, where place-items does not centre, and the initial sat on the circle's left edge (tools/check.js: text crowds its container). */
+  .kb-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; justify-content: center; background: var(--fill); font-size: 13px; font-weight: 600; color: var(--ink); }
   .kb-card .meter { height: 4px; }
   .kb-card.done h3 { color: var(--ink-3); }
   /* Lifted: it follows the finger, a little bigger and higher. */

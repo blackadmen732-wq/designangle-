@@ -21,12 +21,22 @@
  *   - with scripts off, a heading or paragraph is invisible   DESIGN.md 5
  *   - a script error
  *   - a broken image, text running into other text, words too wide for their column
+ *   - text crowding its own box: words under 3px from the side, or 2px from
+ *     the top or bottom, of the bordered or filled box they sit in, or
+ *     spilled more than halfway into that box's own padding (a label that
+ *     wrapped to one line more than its tile was drawn for)
  *   - a control on the first screen under a floating action (not a dock):
  *     a tap meant for it would press the action
  * (and warns when more than 24 controls crowd the first screen)
  * Warns (reported, never fails):
  *   - text under 12px
- *   - more than two weights of one typeface              DESIGN.md 3
+ *   - more than two weights of one typeface (four on an app screen): each
+ *     is a font file to load; fine when chosen, worth knowing when not
+ *
+ * A page says what it is with <meta name="platform" content="desktop"> (an app
+ * window: checked at 1280 and 1440) or content="phone" (a phone screen with
+ * no desktop layout: checked at 400 only, never stretched across a desktop
+ * window). A website sets neither: it has to work at both.
  *
  * A link inside a sentence is exempt from the size rule, as in WCAG 2.5.8.
  * Text over a photo is skipped: its contrast cannot be read from the CSS.
@@ -408,7 +418,7 @@ function audit({ phone }) {
     if (list && el.closest('li, [role=listitem]')) { if (seenLists.has(list)) return false; seenLists.add(list); }
     return true;
   }).length;
-  if (crowd > 24) warns.push(`${crowd} controls on the first screen; the design skill says count the things and cut`);
+  if (crowd > 24) warns.push(`${crowd} controls on the first screen; check that one thing still leads`);
 
   // Words cut off: a line too long for its box spills out of it, and an
   // ancestor that hides overflow cuts the spill. The footer wordmark ran 41px
@@ -449,6 +459,76 @@ function audit({ phone }) {
   }
   for (const [k, v] of cut) fails.push(`words cut off by their container: ${v}  ${k}`);
 
+  // Text crowding its own box. A tile, a button, a card or a tag draws an
+  // edge (a border, or a fill that differs from what is behind it); words
+  // that sit against that edge, or that have spilled into the padding the
+  // box itself asks for, mean the box was drawn for less text than it holds.
+  // The Library tile on cinevora-home wrapped to three lines and its last
+  // line sat on the border; every other check passed it.
+  const crowd2 = new Map();
+  const edged = (el, cs) => {
+    if (cs.display === 'inline' || cs.display === 'contents') return null;
+    const sides = { top: parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && (rgb(cs.borderTopColor) || { a: 0 }).a > 0.08,
+      right: parseFloat(cs.borderRightWidth) > 0 && cs.borderRightStyle !== 'none' && (rgb(cs.borderRightColor) || { a: 0 }).a > 0.08,
+      bottom: parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== 'none' && (rgb(cs.borderBottomColor) || { a: 0 }).a > 0.08,
+      left: parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== 'none' && (rgb(cs.borderLeftColor) || { a: 0 }).a > 0.08 };
+    const bg = rgb(cs.backgroundColor);
+    const filled = (bg && bg.a > 0.04) || (cs.backgroundImage !== 'none' && cs.backgroundClip !== 'text' && cs.webkitBackgroundClip !== 'text');
+    if (filled) return { top: true, right: true, bottom: true, left: true };
+    return (sides.top || sides.right || sides.bottom || sides.left) ? sides : null;
+  };
+  let crowdSeen = 0;
+  for (const { el } of leaves) {
+    if (crowd2.size >= 8 || crowdSeen++ > 400) break;
+    if (el.closest('pre, code, kbd, input, textarea, select, svg') || moving(el)) continue;
+    const ecs = getComputedStyle(el);
+    if (ecs.textOverflow === 'ellipsis' || ecs.position === 'absolute' || ecs.position === 'fixed') continue;
+    // the words themselves, line by line
+    const ink = parseFloat(ecs.fontSize) * 0.45;
+    let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) {
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      // A line's box is taller than its letters (it holds the face's full
+      // ascent and descent). The letters are about one font-size tall around
+      // its middle; that is what is seen against the edge.
+      for (const q of rg.getClientRects()) { if (q.width < 1) continue; const mid = (q.top + q.bottom) / 2;
+        L = Math.min(L, q.left); T = Math.min(T, mid - ink); R = Math.max(R, q.right); B = Math.max(B, mid + ink); }
+    }
+    if (!(L < R && T < B)) continue;
+    // the nearest box that draws an edge; a box that scrolls or clips is
+    // judged by the "cut off" check instead, and one laid over its parent
+    // (a badge on a corner) is placed by hand
+    let box = null, sides = null, skip = false;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (a !== el && (cs.position === 'absolute' || cs.position === 'fixed') && !edged(a, cs)) { skip = true; break; }
+      const sd = edged(a, cs);
+      if (sd) {
+        if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') skip = true;
+        box = a; sides = sd; break;
+      }
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { skip = true; break; }
+    }
+    if (!box || skip || box === document.documentElement) continue;
+    const bcs = getComputedStyle(box), br = box.getBoundingClientRect();
+    if (br.width < 8 || br.height < 8 || br.width >= innerWidth - 1) continue;   // a full-width band is a page section, not a box
+    const inner = { left: br.left + parseFloat(bcs.borderLeftWidth), right: br.right - parseFloat(bcs.borderRightWidth),
+      top: br.top + parseFloat(bcs.borderTopWidth), bottom: br.bottom - parseFloat(bcs.borderBottomWidth) };
+    const gaps = { left: L - inner.left, right: inner.right - R, top: T - inner.top, bottom: inner.bottom - B };
+    const pad = { left: parseFloat(bcs.paddingLeft), right: parseFloat(bcs.paddingRight), top: parseFloat(bcs.paddingTop), bottom: parseFloat(bcs.paddingBottom) };
+    for (const side of ['bottom', 'top', 'right', 'left']) {
+      if (!sides[side]) continue;
+      const g = gaps[side], floor = (side === 'left' || side === 'right') ? 3 : 2;
+      // a line box is taller than its letters, so top and bottom get a lower floor
+      const spilled = pad[side] >= 8 && g < pad[side] / 2 - 0.5 && g < 8;
+      if (g < floor - 0.5 || spilled) {
+        crowd2.set(name(el), `${Math.round(g)}px from the ${side} edge of ${name(box)}${spilled ? `, which asks for ${Math.round(pad[side])}px of padding there` : ''}`);
+        break;
+      }
+    }
+  }
+  for (const [k, v] of crowd2) fails.push(`text crowds its container: ${v}  ${k}`);
+
   const wide = document.documentElement.scrollWidth;
   if (wide > innerWidth + 1) fails.push(`the page scrolls sideways: ${wide}px of content in a ${innerWidth}px window`);
   for (const [k, v] of contrast) fails.push(`contrast ${v}  ${k}`);
@@ -457,9 +537,9 @@ function audit({ phone }) {
   for (const [k, v] of edge) fails.push(`text ${v}, needs a ${gutter}px gutter  ${k}`);
   for (const [k, v] of tiny) warns.push(`text ${v}  ${k}`);
   for (const [family, set] of weights) {
-    // DESIGN.md allows two weights on the kit's websites; app-style uses four (200 for the one huge number, 400, 500, 600).
+    // Two weights is what the kit's websites load; app-style uses four (200 for the one huge number, 400, 500, 600).
     const allowed = document.querySelector('.ui') ? 4 : 2;
-    if (set.size > allowed) warns.push(`${set.size} weights of ${family} (${[...set].sort((a, b) => a - b).join(', ')}); ${allowed === 2 ? 'DESIGN.md allows two' : 'app-style uses four at most'}`);
+    if (set.size > allowed) warns.push(`${set.size} weights of ${family} (${[...set].sort((a, b) => a - b).join(', ')}); ${allowed === 2 ? 'each is a font file; fine if chosen' : 'the soft-pill look uses four at most'}`);
   }
   return { fails, warns, photo };
 }
@@ -536,8 +616,14 @@ async function check(browser, file) {
   let html = '';
   try { html = fs.readFileSync(file, 'utf8'); } catch {}
   const desktopOnly = process.argv.includes('--desktop-only') || /<meta\s+name=["']platform["']\s+content=["']desktop["']/i.test(html);
-  const sizes = desktopOnly ? [SIZES[1], { name: 'desktop-wide', width: 1440, height: 900 }] : SIZES;
+  /* A phone app screen with no desktop layout says so the same way
+     (content="phone"). It is checked at phone size only: stretched across a
+     1280 window it is a narrow column in an empty page, and passing that
+     says nothing. --all-sizes checks it at both anyway. */
+  const phoneOnly = !desktopOnly && !process.argv.includes('--all-sizes') && /<meta\s+name=["']platform["']\s+content=["']phone["']/i.test(html);
+  const sizes = desktopOnly ? [SIZES[1], { name: 'desktop-wide', width: 1440, height: 900 }] : phoneOnly ? [SIZES[0]] : SIZES;
   if (desktopOnly) console.log(`  ${rel}: desktop app screen, checked at 1280 and 1440 wide`);
+  if (phoneOnly) console.log(`  ${rel}: phone screen, checked at 400 wide`);
 
   for (const size of sizes) {
     const { context, page, blocked, errors } = await open(browser, file, { viewport: { width: size.width, height: size.height } });

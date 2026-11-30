@@ -242,7 +242,7 @@
 .or { padding: 0 60px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .2); }
 
-.kbd { height: 32px; padding: 0 var(--space-3); display: inline-flex; align-items: center; border-radius: 8px; background: rgba(255, 255, 255, .16); font: 600 15px/1 var(--ui-font); }
+.kbd { height: 32px; padding: 0 var(--space-3); display: inline-flex; align-items: center; border-radius: 8px; background: rgba(255, 255, 255, .16); font: 600 15px/1 var(--ui-font); white-space: nowrap; flex: none; }
 
 /* ---------------------------------------------------------- the shell */
 
@@ -302,7 +302,7 @@
 
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
 .tile {
-  height: 184px; padding: var(--space-8) var(--space-4) var(--space-5); position: relative;
+  min-height: 184px; padding: var(--space-8) var(--space-4) var(--space-5); position: relative;
   display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none;
   background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .01)); border: 1px solid var(--edge); border-radius: var(--radius-m);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
@@ -310,8 +310,12 @@
 }
 .tile .i-lg { width: 44px; height: 44px; margin-bottom: var(--space-3); }
 .tile b { font: 600 22px/1.2 var(--ui-display); }
-.tile span { margin-top: var(--space-2); padding: 0 30px; font-size: 14.5px; letter-spacing: -.005em; color: #e6e6ea; }
-.tile .go { position: absolute; right: 18px; bottom: 26px; width: 24px; height: 24px; stroke-width: 2; transition: transform var(--t-enter) var(--ease-out); }
+/* The line under a tile's name has the tile's full width and balances over
+   at most two lines. It used to give 30px a side to the arrow, which left
+   93px at 1280 wide: "Assets, sounds, models" broke over three lines and
+   the last sat on the border. The arrow now has the top right corner. */
+.tile span { margin-top: var(--space-2); font-size: 14.5px; line-height: 1.35; letter-spacing: -.005em; color: #e6e6ea; text-wrap: balance; }
+.tile .go { position: absolute; right: 14px; top: 14px; width: 20px; height: 20px; stroke-width: 2; opacity: .7; transition: transform var(--t-enter) var(--ease-out); }
 
 .section-head { display: flex; align-items: center; gap: var(--space-4); margin: 18px 0 14px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .1); }
 .section-head h2 { margin: 0; font: 600 22px/1 var(--ui-display); }
@@ -810,7 +814,11 @@
 .clip.sound { background: rgb(var(--accent) / .18); box-shadow: inset 0 0 0 1px rgb(var(--accent) / .4); }
 .clip.sound .wave { position: absolute; inset: 18px 4px 4px; background: rgb(var(--accent) / .75);   /* the shape comes from the mask */
   -webkit-mask: var(--wave); mask: var(--wave); }
-.clip.titles { background: #3a3a44; }
+.clip.titles { background: #3a3a44; overflow: visible; }
+/* A title or caption is often shorter than its own name. Its label is not
+   cut to "Ca...": it runs past the clip's end over the empty track, on its
+   own dark chip, and the clip's length is still read from the block. */
+.clip.titles .name { display: inline-block; max-width: none; overflow: visible; text-overflow: clip; }
 .clip[aria-selected="true"] { box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px rgba(0, 0, 0, .6); }
 /* a clip the proposal would change: a quiet stripe, not a colour flood */
 .clip.proposed { box-shadow: inset 0 0 0 1px rgb(var(--late)); }

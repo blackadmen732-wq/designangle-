@@ -134,10 +134,12 @@
 <script>
 
   DG.streaks(document.getElementById('art'), [
-    /* the light behind the welcome: rises from the tiles to the top edge */
+    /* the light beside the welcome: rises from the tiles to the top edge. It
+       starts at x 860, right of the welcome line's last word at 1280 wide;
+       begun at 640 its sheet ran behind "bring your ideas to life" (4.47:1). */
     { d: 'M880 238 C 1020 190, 1180 120, 1340 80', from: [880, 238], to: [1340, 80], hot: .62, width: 3.2, glow: 56,
-      sheet: 'M640 240 C 820 236, 1020 170, 1340 80 L 1340 130 C 1120 190, 960 236, 880 238 Z', sheetFrom: [640, 240], sheetTo: [1340, 90], sheetOpacity: .24, drift: [10, -5, .3], dur: 30 },
-    { d: 'M760 236 C 900 200, 1040 150, 1180 96', from: [760, 236], to: [1180, 96], hot: .5, width: 1, glow: 14, opacity: .45, drift: [8, -4, .3], dur: 24 },
+      sheet: 'M860 240 C 960 232, 1080 170, 1340 80 L 1340 130 C 1160 190, 1000 236, 900 240 Z', sheetFrom: [860, 240], sheetTo: [1340, 90], sheetOpacity: .24, drift: [10, -5, .3], dur: 30 },
+    { d: 'M900 214 C 990 186, 1090 140, 1180 96', from: [900, 214], to: [1180, 96], hot: .5, width: 1, glow: 14, opacity: .45, drift: [8, -4, .3], dur: 24 },
     /* a sheet curling out of the sidebar's lower edge */
     { d: 'M-20 720 C 80 690, 180 640, 252 560', from: [-20, 720], to: [252, 560], hot: .7, width: 2, glow: 30,
       sheet: 'M-20 720 C 80 690, 180 640, 252 560 L 252 700 C 160 720, 60 730, -20 740 Z', sheetFrom: [0, 740], sheetTo: [252, 600], sheetOpacity: .22, drift: [6, -4, .3], dur: 34 },

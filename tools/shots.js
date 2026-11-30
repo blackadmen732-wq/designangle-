@@ -9,7 +9,8 @@
  *
  *   --sizes    width x height, comma separated      (default 1440x900,400x860;
  *              a page marked <meta name="platform" content="desktop"> skips
- *              sizes narrower than 1000)
+ *              sizes narrower than 1000; one marked content="phone" is
+ *              photographed as a phone, never stretched to a wide size)
  *   --screens  how many screens down the page       (default 1: the first)
  *   --out      folder for the pictures              (default .check/shots)
  *   --jpeg     small JPEGs, to keep in the repo as evidence
@@ -51,6 +52,30 @@ const jpeg = args.includes('--jpeg');
       await page.goto(isUrl ? file : 'file://' + file, { waitUntil: 'load' });
       const desktopOnly = await page.evaluate(() => { const m = document.querySelector('meta[name="platform"]'); return !!m && m.content === 'desktop'; });
       if (desktopOnly && size.width < 1000) { await ctx.close(); continue; }
+      // A phone screen (content="phone") is never stretched across a desktop
+      // window: at a wide size it is photographed as a phone, on a plain
+      // backdrop the size that was asked for, so a contact sheet stays even.
+      const phoneOnly = await page.evaluate(() => { const m = document.querySelector('meta[name="platform"]'); return !!m && m.content === 'phone'; });
+      if (phoneOnly && size.width >= 1000) {
+        if (sizes.some((z) => z.width < 1000)) { await ctx.close(); continue; }   // the phone size is in the run already
+        await ctx.close();
+        const pw = 400, ph = Math.min(860, size.height - 40);
+        const pctx = await browser.newContext({ viewport: { width: pw, height: ph }, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' });
+        const pp = await pctx.newPage(); await mirror(pp);
+        await pp.goto(isUrl ? file : 'file://' + file, { waitUntil: 'load' });
+        await pp.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
+        await pp.waitForTimeout(1600);
+        const data = (await pp.screenshot({ type: 'png' })).toString('base64');
+        await pctx.close();
+        const fctx = await browser.newContext({ viewport: size });
+        const fp = await fctx.newPage();
+        await fp.setContent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#e9e9ec"><img src="data:image/png;base64,${data}" style="width:${pw}px;height:${ph}px;border-radius:28px;box-shadow:0 0 0 8px #111,0 24px 60px rgba(0,0,0,.25)"></body>`);
+        const fname = `${slug}-${size.width}-as-phone.${jpeg ? 'jpg' : 'png'}`;
+        await fp.screenshot({ path: path.join(OUT, fname), ...(jpeg ? { type: 'jpeg', quality: 62 } : {}) });
+        console.log(path.relative(process.cwd(), path.join(OUT, fname)) + '   (a phone screen: framed, not stretched)');
+        await fctx.close();
+        continue;
+      }
       await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
       await page.waitForTimeout(1600);
       for (let n = 0; n < screens; n++) {

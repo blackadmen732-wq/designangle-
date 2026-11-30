@@ -130,7 +130,7 @@ a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
 [hidden] { display: none !important; }
 b, strong { font-weight: 600; }
-.wrap { position: relative; z-index: 1; max-width: 760px; margin-inline: auto;
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin-inline: auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
 .dim { color: var(--ink-3); }
 
@@ -205,9 +205,22 @@ b, strong { font-weight: 600; }
 .name { margin-top: 8px; font-size: 29px; font-weight: 400; line-height: 34px; letter-spacing: -0.01em; text-wrap: balance; }
 
 /* ---- the number ---- */
-.hero { padding-top: 36px; }
+.hero { padding-top: 44px; }
+.side-title { font-size: 22px; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 12px; }
+.split { display: grid; gap: 0; }
+.sec.first { padding-top: 36px; }
+@media (min-width: 960px) {
+  .split { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: start; }
+  .side { position: sticky; top: 16px; }
+  .side .hero { padding-top: 36px; }
+  .side .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .side .sec { padding-top: 32px; }
+  .split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .split.even > .sec { grid-column: auto; }
+}
+.split.even > .sec:only-child, .split.even > .sec[hidden] + .sec { grid-column: 1 / -1; }
 .hero .label { font-size: 15px; color: var(--ink-2); }
-.hero .num { margin: 8px 0 0 -4px; font-size: 132px; font-weight: 200; line-height: .9; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+.hero .num { margin: 4px 0 0 -3px; font-size: 88px; font-weight: 200; line-height: .9; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
 .hero .what { margin-top: 16px; font-size: 29px; font-weight: 400; line-height: 1.14; letter-spacing: -0.01em; }
 .compare { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
 .track { position: relative; width: clamp(96px, 28vw, 169px); height: 3px; flex: none; border-radius: 12px; background: rgba(255, 255, 255, .14); }
@@ -217,7 +230,7 @@ b, strong { font-weight: 600; }
 .compare p { font-size: 15px; font-weight: 500; color: var(--ink-2); }
 
 /* ---- facts: three cards, number loud, label quiet ---- */
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 32px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
 .fact { min-height: 96px; padding: 16px 16px 16px; border-radius: 24px; background: var(--surface); display: grid; align-content: start; gap: 2px; }
 .fact b { font-size: 22px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .fact span { font-size: 13px; color: var(--ink-3); }
@@ -233,38 +246,36 @@ b, strong { font-weight: 600; }
 .sec { padding-top: 44px; scroll-margin-top: 16px; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .sec-head h2 { font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
-.sec-head .count { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: var(--fill); font-size: 15px; font-weight: 600; }
+.sec-head h2 { display: flex; align-items: center; gap: 12px; }
+.sec-head .count { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: 15px; font-weight: 600; }
 .sec-sub { margin: -4px 0 16px; font-size: 15px; color: var(--ink-3); max-width: 64ch; }
 
-/* ---- enquiries: a row that runs off the edge on a phone ---- */
-.leads { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-.leads::-webkit-scrollbar { display: none; }
-.leads.list { display: grid; overflow: visible; margin-inline: 0; padding-inline: 0; }
-.lead { flex: none; width: min(318px, 84vw); padding: 8px; border-radius: 24px; background: var(--surface); scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px; }
-.leads.list .lead { width: auto; }
-.lead header { display: flex; align-items: center; gap: 12px; padding: 8px 8px 0; }
-.avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 600;
+/* ---- enquiries: one list, the call beside each name ---- */
+.leads { display: grid; gap: 8px; }
+.lead { padding: 12px; border-radius: 24px; background: var(--surface); display: grid; gap: 12px; }
+.lead header { display: flex; align-items: center; gap: 12px; }
+.lead .who { flex: 1; min-width: 0; }
+.avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 600;
   background: #21483a; color: #d9efe5; }
 .lead h3 { font-size: 17px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .lead header p { font-size: 13px; color: var(--ink-3); }
-.lead .msg { padding: 0 8px; font-size: 15px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px; }
-.tag { min-height: 30px; padding: 4px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; background: var(--fill); font-size: 13px; color: var(--ink-2); }
-.tag .ic { --ic: 15px; color: var(--ink-3); }
-.tag.far { background: rgba(255, 155, 143, .14); color: var(--bad); }
-.tag.far .ic { color: var(--bad); }
-.lead .actions { display: flex; gap: 8px; margin-top: auto; }
-.lead .pill.gold { flex: 1; min-width: 0; height: 48px; padding-inline: 12px; font-size: 15px; }
-.lead .pill.gold span { overflow: hidden; text-overflow: ellipsis; }
-.lead .pill.off { flex: 1; height: 48px; background: var(--fill); color: var(--ink-3); font-weight: 400; font-size: 15px; }
-.lead .circle { width: 48px; height: 48px; background: var(--fill); }
-.more { margin-top: 12px; }
-.empty { padding: 24px; border-radius: 24px; background: var(--surface); color: var(--ink-2); font-size: 15px; }
-@media (min-width: 720px) {
-  .leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; }
-  .lead { width: auto; }
+.lead .msg { padding-left: 56px; font-size: 15px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.facts-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding-left: 56px; margin-top: -4px; font-size: 13px; color: var(--ink-3); }
+.facts-line > * { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; }
+.facts-line .ic { --ic: 15px; }
+.facts-line .addr { min-height: 44px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 4px; transition: text-decoration-color var(--t-quick) ease-out; }
+.facts-line .addr:hover { text-decoration-color: var(--ink-3); }
+.facts-line .far { color: var(--bad); }
+.lead.is-far .avatar { background: var(--fill); color: var(--ink-3); }
+.lead .actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.lead .pill.gold { height: 44px; padding-inline: 16px; font-size: 15px; }
+.lead .pill.gold .ic { --ic: 18px; }
+.lead .pill.off { height: 44px; padding-inline: 16px; background: var(--fill); color: var(--ink-3); font-weight: 400; font-size: 15px; }
+.lead .circle { background: var(--fill); }
+@media (max-width: 420px) {
+  .lead .msg, .facts-line { padding-left: 0; }
 }
+.empty { padding: 24px; border-radius: 24px; background: var(--surface); color: var(--ink-2); font-size: 15px; }
 
 /* ---- visits ---- */
 .chart-card { padding: 16px 16px 8px; border-radius: 24px; background: var(--surface); }
@@ -403,7 +414,16 @@ main { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
   </header>
 
   <main class="wrap">
+    <div class="split">
+    <section class="sec first" id="enquiries" aria-labelledby="leadsTitle">
+      <div class="sec-head"><h2 id="leadsTitle"><span class="count" id="leadCount" hidden></span>Call them back <span class="dim">newest first</span></h2></div>
+      <div id="leads"></div>
+      <p class="fine" id="leadsNote" hidden>Distances are estimates: a straight line adjusted for roads, not a planned route.</p>
+    </section>
+
+    <aside class="side">
     <section class="hero" id="overview" aria-labelledby="heroWhat">
+      <h2 class="side-title">This month</h2>
       <p class="label"><span id="range"></span></p>
       <p class="num" id="heroNum">0</p>
       <p class="what" id="heroWhat">Enquiries <span class="dim">from the form</span></p>
@@ -412,12 +432,6 @@ main { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
       <p class="fine" id="factsNote"></p>
       <p class="note"><i class="ic ic-info"></i><span><b>Call taps are not completed calls.</b> This counts people who tapped your
         phone number on the website. It cannot tell whether the call connected or was answered. A tracking number would show real calls.</span></p>
-    </section>
-
-    <section class="sec" id="enquiries" aria-labelledby="leadsTitle">
-      <div class="sec-head"><h2 id="leadsTitle">Call them back <span class="dim">newest first</span></h2><span class="count" id="leadCount" hidden></span></div>
-      <div id="leads"></div>
-      <p class="fine" id="leadsNote" hidden>Distances are estimates: a straight line adjusted for roads, not a planned route.</p>
     </section>
 
     <section class="sec" id="visits" aria-labelledby="chartTitle">
@@ -432,6 +446,10 @@ main { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
       </div>
     </section>
 
+    </aside>
+    </div>
+
+    <div class="split even">
     <section class="sec" id="details" hidden aria-labelledby="detailsTitle">
       <div class="sec-head"><h2 id="detailsTitle">Your <span class="dim">details</span></h2></div>
       <p class="sec-sub">Change these yourself, any time. They appear on your website within a minute.</p>
@@ -476,6 +494,8 @@ main { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
       <div id="editList"></div>
     </section>
 
+    </div>
+
     <section class="sec" id="lockedCard" hidden>
       <details class="locked">
         <summary><div><h2>Not on your plan yet</h2><span id="lockedCount"></span></div><i class="ic ic-chev-down"></i></summary>
@@ -487,8 +507,8 @@ main { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
 
   <nav class="dock" id="dock" aria-label="Sections">
     <div class="dock-bar">
-      <a href="#overview" data-sec="overview"><i class="ic ic-home"></i>Overview</a>
-      <a href="#enquiries" data-sec="enquiries"><i class="ic ic-inbox"></i>Enquiries</a>
+      <a href="#enquiries" data-sec="enquiries"><i class="ic ic-inbox"></i>Call back</a>
+      <a href="#overview" data-sec="overview"><i class="ic ic-home"></i>This month</a>
       <a href="#visits" data-sec="visits"><i class="ic ic-chart"></i>Visits</a>
       <a href="#changes" data-sec="changes"><i class="ic ic-pencil"></i>Changes</a>
     </div>
@@ -686,13 +706,7 @@ function renderLeads(leads, total) {
   }
   $('leadsNote').hidden = !leads.some((l) => l.road_miles != null);
   $('leads').innerHTML = `<div class="leads" id="leadRail">${leads.map(leadCard).join('')}</div>` +
-    (leads.length > 3 ? `<button class="pill glass more" type="button" id="leadMode">Show them as a list</button>` : '') +
     (total > leads.length ? `<p class="fine">Showing the ${leads.length} newest of ${fmtN(total)}.</p>` : '');
-  const mode = $('leadMode');
-  if (mode) mode.addEventListener('click', () => {
-    const list = $('leadRail').classList.toggle('list');
-    mode.textContent = list ? 'Show them in a row' : 'Show them as a list';
-  });
   setCallNext(leads.find((l) => phoneOf(l)));
 }
 
@@ -704,20 +718,19 @@ function leadCard(l) {
   const tags = [];
   if (l.road_miles != null) {
     const far = l.in_area === false;
-    tags.push(`<span class="tag${far ? ' far' : ''}">${ICON('pin')}${esc(l.road_miles)} mi${far ? ', outside your area' : l.drive_minutes != null ? `, about ${esc(l.drive_minutes)} min` : ''}</span>`);
+    tags.push(`<span class="${far ? 'far' : ''}">${ICON('pin')}about ${esc(l.road_miles)} mi${far ? ', outside your area' : l.drive_minutes != null ? `, about ${esc(l.drive_minutes)} min` : ''}</span>`);
   }
-  if (l.preferred) tags.push(`<span class="tag">${ICON('clock')}${esc(l.preferred)}</span>`);
-  return `<article class="lead">
+  if (l.preferred) tags.push(`<span>${ICON('clock')}${esc(l.preferred)}</span>`);
+  if (place) tags.unshift(`<a class="addr" href="${esc(mapLink(place))}" target="_blank" rel="noopener" aria-label="Open ${esc(place)} in maps">${ICON('home')}${esc(place)}</a>`);
+  return `<article class="lead${l.in_area === false ? ' is-far' : ''}">
     <header><span class="avatar" aria-hidden="true">${esc(initials(l.name))}</span>
-      <div><h3>${esc(l.name)}</h3><p>${[l.requested, ago(l.created_at)].filter(Boolean).map(esc).join(' · ')}</p></div></header>
+      <div class="who"><h3>${esc(l.name)}</h3><p>${[l.requested, ago(l.created_at)].filter(Boolean).map(esc).join(' · ')}</p></div>
+      <div class="actions">
+        ${email ? `<a class="circle" href="mailto:${esc(email)}" aria-label="Email ${esc(email)}">${ICON('mail')}</a>` : ''}
+        ${tel ? `<a class="pill gold" href="tel:${esc(tel)}" aria-label="Call ${esc(l.name)} on ${esc(phone)}">${ICON('phone')}<span>Call</span></a>` : '<span class="pill off">No phone</span>'}
+      </div></header>
     ${l.message ? `<p class="msg">${esc(l.message)}</p>` : ''}
-    ${place ? `<div class="tags"><span class="tag">${ICON('home')}${esc(place)}</span></div>` : ''}
-    ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
-    <div class="actions">
-      ${tel ? `<a class="pill gold" href="tel:${esc(tel)}" aria-label="Call ${esc(l.name)} on ${esc(phone)}">${ICON('phone')}<span>Call ${esc(String(l.name).split(/\s+/)[0])}</span></a>` : '<span class="pill off">No phone number given</span>'}
-      ${place ? `<a class="circle" href="${esc(mapLink(place))}" target="_blank" rel="noopener" aria-label="Open ${esc(place)} in maps">${ICON('pin')}</a>` : ''}
-      ${email ? `<a class="circle" href="mailto:${esc(email)}" aria-label="Email ${esc(email)}">${ICON('mail')}</a>` : ''}
-    </div>
+    ${tags.length ? `<div class="facts-line">${tags.join('')}</div>` : ''}
   </article>`;
 }
 
@@ -820,12 +833,12 @@ function wireDock() {
 function watchSections() {
   const links = [...document.querySelectorAll('.dock-bar a')];
   const mark = (id) => links.forEach((a) => (a.dataset.sec === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  mark('overview');
+  mark('enquiries');
   if (!('IntersectionObserver' in window)) return;
   const seen = new Map();
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => seen.set(en.target.id, en.isIntersecting ? en.intersectionRatio : 0));
-    const ids = ['overview', 'enquiries', 'visits', 'changes'];
+    const ids = ['enquiries', 'overview', 'visits', 'changes'];
     const best = ids.reduce((a, b) => ((seen.get(b) || 0) > (seen.get(a) || 0) ? b : a), ids[0]);
     mark(best);
   }, { threshold: [0, .2, .4, .6, .8, 1] });

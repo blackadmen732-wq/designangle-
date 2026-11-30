@@ -85,6 +85,28 @@ for (const [file, css] of Object.entries(own)) {
     clash.map((n) => `sets ${n} itself; take it from ${TOKENS}, or give the local value its own name`));
 }
 
+/* The opt-in site layouts (template/layouts/css/) and the plain tool parts
+   (app-style/tool.css) take their sizes from the tokens too. Their colours
+   are not in the files at all: build.js writes the roles into each page from
+   the site's brand colour (tools/palette.js), and a tool screen links a
+   palette file made the same way. */
+const LAYOUT_CSS = 'template/layouts/css';
+const more = (fs.existsSync(path.join(ROOT, LAYOUT_CSS)) ? fs.readdirSync(path.join(ROOT, LAYOUT_CSS)).filter((f) => f.endsWith('.css')).map((f) => `${LAYOUT_CSS}/${f}`) : [])
+  .concat(['app-style/tool.css'].filter((f) => fs.existsSync(path.join(ROOT, f))));
+check(`${more.length} more stylesheets (the opt-in layouts, the tool parts) leave the shared values to the tokens`,
+  more.flatMap((f) => [...new Set(defined(read(f)).filter((n) => tokenSet.has(n)))].map((n) => `${f} sets ${n} itself; take it from ${TOKENS}`)));
+{
+  const dist = path.join(ROOT, 'dist');
+  const pages = fs.existsSync(dist) ? fs.readdirSync(dist).map((d) => path.join(dist, d, 'index.html')).filter((f) => fs.existsSync(f)) : [];
+  const optIn = pages.filter((f) => /<body class="page layout-/.test(fs.readFileSync(f, 'utf8')));
+  if (optIn.length)
+    check(`every built opt-in layout page carries the colour roles from its brand colour (${optIn.length} in dist/)`,
+      optIn.flatMap((f) => {
+        const style = (fs.readFileSync(f, 'utf8').match(/<style>(:root\{[^<]*)<\/style>/) || [])[1] || '';
+        return ROLES.filter((r) => !style.includes(`${r}:`)).map((r) => `${path.relative(ROOT, f)} has no ${r}. Rebuild it: node build.js`);
+      }));
+}
+
 const app = noComments(read(APP));
 const firstRule = app.search(/[^\s@][^;{]*\{/);
 const imp = app.indexOf('@import url("../tokens/tokens.css")');

@@ -120,7 +120,9 @@
   function glow(el, x, y, size, a, color) {
     var g = document.createElement('div');
     g.className = 'dg-glow';
-    g.style.cssText = 'left:' + (x - size / 2) / 16.72 + 'vw;top:' + (y - size / 2) / 9.41 + 'vh;width:' + size / 16.72 + 'vw;height:' + size * .7 / 9.41 + 'vh;--a:' + (a || .1) + (color ? ';--c:' + color : '');
+    // in % of el, not of the window: the same on a full-screen layer, and
+    // right inside a small one (a preview tile, a panel)
+    g.style.cssText = 'left:' + (x - size / 2) / 16.72 + '%;top:' + (y - size / 2) / 9.41 + '%;width:' + size / 16.72 + '%;height:' + size * .7 / 9.41 + '%;--a:' + (a || .1) + (color ? ';--c:' + color : '');
     el.appendChild(g);
   }
 

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050506">
+<meta name="platform" content="desktop">
+<title>Last Service · Editor</title>
+<!--
+  EXAMPLE: a work surface, a desktop video editor. It shows a STRUCTURE for
+  any dense tool screen where someone works for hours: panes around the
+  object being made, a timeline under it, an inspector for what is
+  selected, and a place to review a change before it lands. The dark,
+  monochrome look is the preset's, not part of the example: an audio tool,
+  a CAD app or a spreadsheet takes the structure and chooses its own look.
+
+  The job:       an editor cutting a three-minute short opens the project
+                 to keep cutting, and first decides on two edits the
+                 assistant proposed overnight.
+  The one thing: the picture (the monitor) and, right now, the proposal
+                 beside it. "Accept" is the one solid button on the screen.
+  Structure:     app bar (menus, project, command palette, export)
+                 | bin (what you can use) | monitor (what you are making) |
+                 review + inspector (what you are deciding)
+                 timeline across the bottom (where it is), status bar.
+  Density:       14px content, 13px chrome, rows of 28 to 44px, timecode in
+                 tabular monospace. Opaque panes; only the palette and the
+                 toast float, so only they are glass.
+  Keyboard:      Space play/pause, J K L shuttle, Ctrl/Cmd K commands,
+                 A accept and R reject the proposal, Esc closes.
+  Motion:        none on selection, scrub or the playhead (they happen all
+                 day); the palette and toasts fade in fast (180 to 200ms);
+                 the background light is off: a work surface has no art.
+  Content:       ALL INVENTED. Footage stands in from the restaurant
+                 example's photographs; no real production.
+-->
+<link rel="stylesheet" href="../../desktop/dark-glass.css">
+</head>
+<body class="dg ws" style="--accent: 120 170 255">
+<div class="workspace">
+  <header class="appbar">
+    <span class="brand-word">CINEVORA</span>
+    <nav class="menubar" aria-label="Menus">
+      <button type="button">File</button><button type="button">Edit</button><button type="button">Clip</button><button type="button">Sequence</button><button type="button">View</button>
+    </nav>
+    <span class="doc"><svg class="i i-sm"><use href="#i-film"/></svg><b>Last Service</b> · Cut 3 · saved 12s ago</span>
+    <div class="end">
+      <button class="tbtn line" type="button" id="openPalette" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg class="i i-sm"><use href="#i-search"/></svg>Commands <span class="kbd">Ctrl K</span></button>
+      <button class="tbtn line" type="button" aria-keyshortcuts="Control+E"><svg class="i i-sm"><use href="#i-download"/></svg>Export</button>
+      <span class="initials" aria-label="Signed in as Ari Moreno" style="width:28px;height:28px;font-size:12px">AM</span>
+    </div>
+  </header>
+
+  <div class="panes">
+    <!-- the bin: what you can use, grouped by what it is -->
+    <section class="pane" aria-label="Media">
+      <div class="pane-head"><div class="ptabs" role="tablist"><button role="tab" aria-selected="true" type="button">Media <span class="n">9</span></button><button role="tab" aria-selected="false" type="button">Effects</button></div>
+        <div class="end"><button class="tbtn" type="button" aria-label="Import"><svg class="i i-sm"><use href="#i-import"/></svg></button></div></div>
+      <label class="bin-filter"><svg class="i i-sm"><use href="#i-filter"/></svg><input placeholder="Filter clips" aria-label="Filter clips"></label>
+      <div class="pane-body" role="listbox" aria-label="Clips">
+        <h3 class="bin-group">Kitchen · A camera</h3>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb"><img src="../../../sites/restaurant/img/room.webp" alt=""></span><span><b><i class="used"></i>Dining room</b><small>4K · 24 fps</small></span><span class="tc">00:22</span></a>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb"><img src="../../../sites/restaurant/img/steak.webp" alt=""></span><span><b><i class="used"></i>Pass, first steak</b><small>4K · 24 fps</small></span><span class="tc">00:31</span></a>
+        <a class="asset" role="option" href="#" aria-selected="true"><span class="thumb"><img src="../../../sites/restaurant/img/pizza.webp" alt=""></span><span><b><i class="used"></i>Oven, pizza out</b><small>4K · 24 fps</small></span><span class="tc">00:26</span></a>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb"><img src="../../../sites/restaurant/img/table.webp" alt=""></span><span><b><i class="used"></i>Table six</b><small>4K · 24 fps</small></span><span class="tc">00:48</span></a>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb"><img src="../../../sites/restaurant/img/fish.webp" alt=""></span><span><b><i class="used"></i>Fish, plated</b><small>4K · 24 fps</small></span><span class="tc">00:35</span></a>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb"><img src="../../../sites/restaurant/img/tagliatelle.webp" alt=""></span><span><b>Pasta, alt take</b><small>4K · 24 fps · unused</small></span><span class="tc">00:19</span></a>
+        <h3 class="bin-group">Sound</h3>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb audio"><svg class="i"><use href="#i-volume"/></svg></span><span><b><i class="used"></i>Dialogue, lav</b><small>48 kHz · mono</small></span><span class="tc">02:58</span></a>
+        <a class="asset" role="option" href="#" aria-selected="false"><span class="thumb audio"><svg class="i"><use href="#i-music"/></svg></span><span><b><i class="used"></i>Score, last orders</b><small>48 kHz · stereo</small></span><span class="tc">02:40</span></a>
+      </div>
+    </section>
+
+    <!-- the monitor: the thing being made, as large as the pane allows -->
+    <section class="pane" aria-label="Monitor">
+      <div class="pane-head"><h2>Program</h2><span class="doc" style="color:var(--ink-quiet);font-size:13px">Cut 3 · 1920 × 1080 · 24 fps</span>
+        <div class="end"><button class="tbtn" type="button" aria-pressed="false" aria-label="Safe area guides" id="safeBtn"><svg class="i i-sm"><use href="#i-layout"/></svg></button></div></div>
+      <div class="monitor"><div class="frame"><img src="../../../sites/restaurant/img/pizza.webp" alt="Program monitor: the pizza comes out of the oven"><span class="safe" hidden id="safe"></span><span class="caption">Last orders were at ten.</span></div></div>
+      <div class="transport">
+        <span class="tc now" id="now">00:00:47:12</span>
+        <div class="toolbar" role="toolbar" aria-label="Transport">
+          <button class="tbtn" type="button" aria-label="Back one frame" aria-keyshortcuts="ArrowLeft"><svg class="i"><use href="#i-skip-back"/></svg></button>
+          <button class="tbtn" type="button" id="play" aria-label="Play" aria-keyshortcuts="Space"><svg class="i"><use href="#i-play"/></svg></button>
+          <button class="tbtn" type="button" aria-label="Forward one frame" aria-keyshortcuts="ArrowRight"><svg class="i"><use href="#i-skip-fwd"/></svg></button>
+          <span class="sep"></span>
+          <button class="tbtn" type="button" aria-label="Volume"><svg class="i"><use href="#i-volume"/></svg></button>
+        </div>
+        <span class="tc dur">03:00:00</span>
+      </div>
+    </section>
+
+    <!-- what is being decided: the proposal first, then the selected clip -->
+    <aside class="pane" aria-label="Review and inspector">
+      <div class="pane-head"><div class="ptabs" role="tablist"><button role="tab" aria-selected="true" type="button">Review <span class="n" id="count">2</span></button><button role="tab" aria-selected="false" type="button">Notes</button></div></div>
+      <div class="pane-body">
+        <article class="proposal" id="proposal" tabindex="0" aria-label="Proposed edit 1 of 2">
+          <header><svg class="i i-sm"><use href="#i-wand"/></svg>Suggested overnight · 1 of 2</header>
+          <h3>Tighten the oven shot by 2 s</h3>
+          <p>The pause after the pizza lands holds 2 s past the line. Cutting it brings the score's hit onto the cut.</p>
+          <div class="diff" aria-label="Change">
+            <div class="del"><span>Oven, pizza out</span><span class="tc">00:41 – 00:58</span></div>
+            <div class="add"><span>Oven, pizza out</span><span class="tc">00:41 – 00:56</span></div>
+            <div class="add"><span>Sequence ripples −2 s</span><span class="tc">02:58</span></div>
+          </div>
+          <footer>
+            <button class="tbtn solid" type="button" id="accept" aria-keyshortcuts="A"><svg class="i i-sm"><use href="#i-check"/></svg>Accept <span class="kbd" style="background:rgba(0,0,0,.08);color:#4a4a52">A</span></button>
+            <button class="tbtn line" type="button" id="reject" aria-keyshortcuts="R">Reject <span class="kbd">R</span></button>
+          </footer>
+        </article>
+        <details class="props" open><summary><svg class="i"><use href="#i-chev-right"/></svg>Clip · Oven, pizza out</summary>
+          <div class="prop"><span>In</span><span class="val"><span class="tc">00:00:41:00</span></span></div>
+          <div class="prop"><span>Out</span><span class="val"><span class="tc">00:00:58:00</span></span></div>
+          <div class="prop"><label for="speed">Speed</label><span class="val"><input class="numfield" id="speed" value="100%"></span></div>
+        </details>
+        <details class="props" open><summary><svg class="i"><use href="#i-chev-right"/></svg>Colour</summary>
+          <div class="prop"><label for="expo">Exposure</label><span class="val"><input class="slider" id="expo" type="range" min="-100" max="100" value="12"><input class="numfield" value="+0.12" aria-label="Exposure value" style="width:56px"></span></div>
+          <div class="prop"><label for="temp">Warmth</label><span class="val"><input class="slider" id="temp" type="range" min="-100" max="100" value="28"><input class="numfield" value="+28" aria-label="Warmth value" style="width:56px"></span></div>
+        </details>
+        <details class="props"><summary><svg class="i"><use href="#i-chev-right"/></svg>Transform</summary>
+          <div class="prop"><span>Scale</span><span class="val"><input class="numfield" value="100%" aria-label="Scale"></span></div>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <!-- the timeline: where everything is in time; nothing here animates -->
+  <section class="timeline" id="timeline" aria-label="Timeline" style="--t: 47.5">
+    <div class="pane-head"><h2>Cut 3</h2>
+      <div class="toolbar" role="toolbar" aria-label="Edit tools" style="margin-left:var(--space-4)">
+        <button class="tbtn" type="button" aria-pressed="true" aria-label="Select (V)" aria-keyshortcuts="V"><svg class="i i-sm"><use href="#i-arrow-right"/></svg></button>
+        <button class="tbtn" type="button" aria-pressed="false" aria-label="Razor (C)" aria-keyshortcuts="C"><svg class="i i-sm"><use href="#i-scissors"/></svg></button>
+        <button class="tbtn" type="button" aria-pressed="true" aria-label="Snapping (S)" aria-keyshortcuts="S"><svg class="i i-sm"><use href="#i-magnet"/></svg></button>
+        <span class="sep"></span>
+        <button class="tbtn" type="button" aria-label="Undo" aria-keyshortcuts="Control+Z"><svg class="i i-sm"><use href="#i-undo"/></svg></button>
+        <button class="tbtn" type="button" aria-label="Redo" aria-keyshortcuts="Control+Shift+Z"><svg class="i i-sm"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="end"><span class="doc" style="font-size:12px;color:var(--ink-quiet);margin-right:var(--space-2)">Zoom to fit</span></div>
+    </div>
+    <div class="ruler-corner"><span class="tc" style="font-size:12px;color:var(--ink-quiet)">00:47</span></div>
+    <div class="ruler" id="ruler" aria-hidden="true"></div>
+    <div class="track-heads">
+      <div class="track-head"><b>V2</b><button class="tbtn" type="button" aria-label="Hide V2"><svg class="i"><use href="#i-eye"/></svg></button><button class="tbtn" type="button" aria-label="Lock V2"><svg class="i"><use href="#i-lock"/></svg></button></div>
+      <div class="track-head"><b>V1</b><button class="tbtn" type="button" aria-label="Hide V1"><svg class="i"><use href="#i-eye"/></svg></button><button class="tbtn" type="button" aria-label="Lock V1"><svg class="i"><use href="#i-lock"/></svg></button></div>
+      <div class="track-head"><b>A1</b><button class="tbtn" type="button" aria-label="Mute A1"><svg class="i"><use href="#i-volume"/></svg></button><button class="tbtn" type="button" aria-label="Lock A1"><svg class="i"><use href="#i-lock"/></svg></button></div>
+      <div class="track-head"><b>A2</b><button class="tbtn" type="button" aria-label="Mute A2"><svg class="i"><use href="#i-volume"/></svg></button><button class="tbtn" type="button" aria-label="Lock A2"><svg class="i"><use href="#i-lock"/></svg></button></div>
+    </div>
+    <div class="tracks" id="tracks"></div>
+    <div class="playhead" aria-hidden="true"></div>
+  </section>
+
+  <footer class="statusbar"><span class="ok">Proxies ready</span><span>7 clips · 2 tracks of sound</span><div class="end"><span>Playback 1/2 res</span><span class="num">Disk 412 GB free</span></div></footer>
+</div>
+
+<!-- the command palette: everything the menus do, by name, from the keyboard -->
+<div class="palette-scrim" id="palette" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Commands">
+    <label class="q"><svg class="i"><use href="#i-search"/></svg><input id="pq" placeholder="Type a command or a clip" aria-label="Command" aria-controls="plist" aria-activedescendant="p1" autocomplete="off"><span class="kbd">Esc</span></label>
+    <ul id="plist" role="listbox">
+      <li class="group" role="presentation">Suggested</li>
+      <li role="option" id="p1" aria-selected="true"><svg class="i"><use href="#i-check"/></svg>Accept all suggestions<span class="kbd">Shift A</span></li>
+      <li role="option" id="p2" aria-selected="false"><svg class="i"><use href="#i-scissors"/></svg>Add edit at playhead<span class="kbd">Ctrl B</span></li>
+      <li role="option" id="p3" aria-selected="false"><svg class="i"><use href="#i-text"/></svg>New caption<span class="kbd">T</span></li>
+      <li class="group" role="presentation">Go to</li>
+      <li role="option" id="p4" aria-selected="false"><svg class="i"><use href="#i-film"/></svg>Clip: Table six</li>
+      <li role="option" id="p5" aria-selected="false"><svg class="i"><use href="#i-download"/></svg>Export · H.264, 1080p<span class="kbd">Ctrl E</span></li>
+      <li role="option" id="p6" aria-selected="false"><svg class="i"><use href="#i-settings"/></svg>Settings<span class="kbd">Ctrl ,</span></li>
+    </ul>
+    <div class="foot"><span>↑ ↓ to move</span><span>Enter to run</span></div>
+  </div>
+</div>
+
+<div class="toasts" role="status" aria-live="polite" id="toasts"></div>
+
+<script src="../../desktop/icons.js"></script>
+<script>
+  // Invented sequence, in seconds. One number (--px) sets the zoom.
+  var V2 = [{ n: 'Title: Last Service', at: 2, len: 12, k: 'titles' }, { n: 'Caption', at: 44, len: 8, k: 'titles' }];
+  var V1 = [
+    { n: 'Dining room', at: 0, len: 22, img: 'room' }, { n: 'Pass, first steak', at: 22, len: 19, img: 'steak' },
+    { n: 'Oven, pizza out', at: 41, len: 17, img: 'pizza', sel: true, prop: true }, { n: 'Table six', at: 58, len: 32, img: 'table' },
+    { n: 'Fish, plated', at: 90, len: 28, img: 'fish' }, { n: 'Pork, last plate', at: 118, len: 32, img: 'pork' }, { n: 'Cake, lights down', at: 150, len: 30, img: 'cake' }];
+  var A1 = [{ n: 'Dialogue, lav', at: 0, len: 178, k: 'sound' }];
+  var A2 = [{ n: 'Score, last orders', at: 20, len: 160, k: 'sound' }];
+  var IMG = '../../../sites/restaurant/img/';
+  // a waveform drawn once as a mask, so audio clips read as audio
+  var bars = ''; for (var x = 0; x < 200; x++) { var h = 12 + 84 * Math.abs(Math.sin(x * .37) * Math.cos(x * .113) * (.55 + .45 * Math.sin(x * .05))); bars += '<rect x="' + x * 2 + '" y="' + (50 - h / 2) + '" width="1.3" height="' + h + '" rx=".6"/>'; }
+  var wave = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="none">' + bars + '</svg>') + '") 0 0 / 400px 100%';
+
+  function clip(c) {
+    var strip = c.img ? '<span class="strip">' + [0, 1, 2, 3, 4, 5].map(function () { return '<img src="' + IMG + c.img + '.webp" alt="">'; }).join('') + '</span>' : (c.k === 'sound' ? '<span class="wave"></span>' : '');
+    return '<div class="clip ' + (c.k || '') + (c.prop ? ' proposed' : '') + '" role="button" tabindex="-1" aria-selected="' + !!c.sel + '" style="--at:' + c.at + ';--len:' + c.len + '" title="' + c.n + '">' + strip + '<span class="name">' + c.n + '</span></div>';
+  }
+  var tracks = document.getElementById('tracks');
+  tracks.innerHTML = [V2, V1, A1, A2].map(function (t, i) { return '<div class="track' + (i > 1 ? ' audio' : '') + '">' + t.map(clip).join('') + '</div>'; }).join('');
+  // set from script, not in the style attribute: the mask's own quotes would end the attribute
+  tracks.querySelectorAll('.clip.sound').forEach(function (c) { c.style.setProperty('--wave', wave); });
+
+  // zoom to fit: three minutes and a little air across the tracks
+  var tl = document.getElementById('timeline'), ruler = document.getElementById('ruler');
+  function fit() {
+    var px = Math.max(4, (tracks.clientWidth - 8) / 186);
+    tl.style.setProperty('--px', px.toFixed(2) + 'px');
+    var marks = ''; for (var s = 0; s <= 180; s += 15) marks += '<span style="left:' + (s * px) + 'px">' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</span>';
+    ruler.innerHTML = marks;
+  }
+  fit(); addEventListener('resize', fit);
+
+  // the proposal: accept or reject, from a button or a key; a toast says what happened, with Undo
+  var toasts = document.getElementById('toasts');
+  function toast(msg, warn) {
+    var t = document.createElement('div');
+    t.className = 'toast' + (warn ? ' warn' : '');
+    t.innerHTML = '<svg class="i i-sm"><use href="#i-' + (warn ? 'alert' : 'check') + '"/></svg><span>' + msg + '</span><button class="tbtn" type="button">Undo</button>';
+    toasts.appendChild(t);
+    t.querySelector('button').onclick = function () { t.remove(); location.hash = ''; };
+    setTimeout(function () { t.remove(); }, 6000);
+  }
+  var left = 2;
+  function decide(ok) {
+    var p = document.getElementById('proposal');
+    if (!p || p.dataset.done) return;
+    p.dataset.done = '1';
+    if (ok) {   // trim and ripple: everything after the oven shot moves 2 s earlier, at once
+      var c = document.querySelector('.clip.proposed'); c.classList.remove('proposed'); c.style.setProperty('--len', 15);
+      c.parentNode.querySelectorAll('.clip').forEach(function (n) { var at = +n.style.getPropertyValue('--at'); if (at >= 58) n.style.setProperty('--at', at - 2); });
+    }
+    toast(ok ? 'Oven shot trimmed by 2 s. Sequence is 2:58.' : 'Suggestion rejected. The cut stays as it was.', !ok);
+    document.getElementById('count').textContent = --left;
+    p.querySelector('h3').textContent = 'Lower the score under the first line';
+    p.querySelector('header').lastChild.textContent = 'Suggested overnight · 2 of 2';
+    p.querySelector('p').textContent = 'The score sits 3 dB over the dialogue at 0:24, where the waiter speaks.';
+    p.querySelector('.diff').innerHTML = '<div class="del"><span>Score, last orders</span><span class="tc">−6 dB</span></div><div class="add"><span>Score, last orders</span><span class="tc">−9 dB</span></div><div class="add"><span>Only from 0:22 to 0:30</span><span class="tc"></span></div>';
+    delete p.dataset.done;
+  }
+  document.getElementById('accept').onclick = function () { decide(true); };
+  document.getElementById('reject').onclick = function () { decide(false); };
+
+  // the palette: Ctrl/Cmd K opens it, arrows move, Enter runs, Esc closes and returns focus
+  var pal = document.getElementById('palette'), pq = document.getElementById('pq'), opener;
+  var opts = function () { return [].slice.call(pal.querySelectorAll('[role="option"]')); };
+  function openPalette() { opener = document.activeElement; pal.hidden = false; pq.value = ''; pq.focus(); }
+  function closePalette() { pal.hidden = true; if (opener && opener.focus) opener.focus(); }
+  function move(d) {
+    var o = opts(), i = o.findIndex(function (e) { return e.getAttribute('aria-selected') === 'true'; });
+    o[i].setAttribute('aria-selected', 'false'); i = (i + d + o.length) % o.length;
+    o[i].setAttribute('aria-selected', 'true'); pq.setAttribute('aria-activedescendant', o[i].id); o[i].scrollIntoView({ block: 'nearest' });
+  }
+  document.getElementById('openPalette').onclick = openPalette;
+  pal.addEventListener('click', function (e) { if (e.target === pal) closePalette(); });
+  opts().forEach(function (o) { o.addEventListener('click', function () { closePalette(); if (o.id === 'p1') decide(true); }); });
+
+  var playing = false;
+  addEventListener('keydown', function (e) {
+    var typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target !== pq;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? openPalette() : closePalette(); return; }
+    if (!pal.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); var s = pal.querySelector('[aria-selected="true"]'); s && s.click(); }
+      return;
+    }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'a' || e.key === 'A') decide(true);
+    else if (e.key === 'r' || e.key === 'R') decide(false);
+    else if (e.key === ' ') { e.preventDefault(); playing = !playing; document.querySelector('#play use').setAttribute('href', playing ? '#i-pause' : '#i-play'); document.getElementById('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
+  });
+  document.getElementById('safeBtn').onclick = function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); document.getElementById('safe').hidden = !on; };
+  // selecting a clip in the bin: instant, no motion (it happens hundreds of times a day)
+  document.querySelectorAll('.asset').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); document.querySelectorAll('.asset').forEach(function (b) { b.setAttribute('aria-selected', b === a); }); }); });
+
+  // for screenshots and the motion audit: ?palette opens the palette, ?toast shows one
+  if (/palette/.test(location.search)) openPalette();
+  if (/toast/.test(location.search)) toast('Render preview finished. 2:58 at half resolution.');
+</script>
+<script type="application/json" id="motion-tour">
+[
+  { "click": "#openPalette", "why": "the palette: a fast fade, the only glass" },
+  { "key": "Escape", "why": "closes, focus goes back" },
+  { "click": "#accept", "why": "accept: the clip changes instantly, a toast slides up" },
+  { "click": ".asset:nth-of-type(2)", "why": "select in the bin: instant, on purpose" }
+]
+</script>
+</body>
+</html>

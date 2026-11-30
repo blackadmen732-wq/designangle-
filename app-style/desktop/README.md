@@ -7,7 +7,8 @@ points lower than building without it (`rules/BENCHMARKS.md`).
 Desktop app screens on a near-black ground: a creative tool, an editor, a
 launcher, a studio. The first two screens built with it are Mark's Cinema
 sign-in and CINEVORA home (`app-style/examples/cinema-login`,
-`cinevora-home`).
+`cinevora-home`); the editor and its settings followed
+(`editor-workspace`, `settings`).
 
 ```
 dark-glass.css   the style: colour roles, glass, and the desktop parts
@@ -34,10 +35,14 @@ art.js           DG.streaks(), DG.glow(), DG.sweep(), DG.mark(), DG.enter(),
    | Get somewhere: a launcher, a studio's home, four or five doors | doors | `app-style/examples/cinevora-home` |
    | Sign in, sign up, a splash | auth | `app-style/examples/cinema-login` |
    | Browse things with pictures: films, products, a gallery | media | `app-style/examples/streaming-study` |
-   | Anything else | nearest of the four; say which and what you changed | |
+   | Make something for hours: an editor, a timeline, a canvas with tools | editor | `app-style/examples/editor-workspace` |
+   | Go through items one by one: an inbox, tickets, orders | list-detail | `app-style/examples/tickets` (light); on dark glass the `.listdetail` and `.lrow` parts, not yet shown in an example |
+   | Change how the product behaves | settings | `app-style/examples/settings` |
+   | Anything else | nearest of these; say which and what you changed | |
 
-   A list with a detail pane, and a settings screen, have no example yet:
-   use "number" without the figure for a list, and say so.
+   The last three are work surfaces: read
+   `.claude/skills/work-surface/SKILL.md` and put `ws` on the body
+   (`<body class="dg ws">`) for the dense scale and opaque panes.
 2. Put `<meta name="platform" content="desktop">` in its head. The checks
    then test it at 1280 and 1440 wide and skip phone size.
 3. Design for 1280 to 1440 wide. Nothing important may sit off screen at
@@ -110,6 +115,25 @@ and screens built on a number (`.figure` with `.label`, `.amount`, `.sub`,
 `.state`, `.go`, `tr.done`; `.btn-quiet`; `.chev`; `.breakdown` with
 `.meter`; `.lede`; `.bars` with `.now`; `.nav .count`). See
 `tally-home` for all of them in place.
+
+Work surfaces (`<body class="dg ws">`, added 30 Nov 2026 for a video
+editor): the frame (`.workspace`, `.appbar`, `.menubar`, `.panes`,
+`.pane`, `.pane-head`, `.ptabs`, `.pane-body`, `.statusbar`), small
+controls (`.tbtn` with `.line` and `.solid`, `.toolbar`, `.sep`, `.kbd`),
+a media bin (`.bin-filter`, `.bin-group`, `.asset` with `.thumb`, `.used`),
+a monitor (`.monitor`, `.frame`, `.safe`, `.caption`, `.transport`, `.tc`
+for timecode), an inspector (`.props` on `<details>`, `.prop`, `.numfield`,
+`.slider`, `.swatch`), a timeline (`.timeline` with `--px` as the zoom,
+`.ruler`, `.track-heads`, `.track-head`, `.tracks`, `.track`, `.clip` with
+`--at` and `--len` in seconds, `.clip.sound` with a `--wave` mask,
+`.clip.titles`, `.clip.proposed`, `.playhead` with `--t`), a list with its
+detail (`.listdetail`, `.lrow`), settings (`.settings`, `.snav`, `.smain`,
+`.scol`, `.sgroup`, `.sbox`, `.srow`, `.srow.stack`, `.srow.danger`,
+`select.sel`, `.switch` on a checkbox, `.bgpick`), a proposal to review
+(`.proposal`, `.diff` with `.del` and `.add`), a command palette
+(`.palette-scrim`, `.palette`, with `role="option"` rows), and toasts
+(`.toasts`, `.toast`, `.toast.warn`). See `editor-workspace` and
+`settings`.
 
 Icon names are listed at the top of `icons.js`.
 

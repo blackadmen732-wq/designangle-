@@ -647,3 +647,17 @@
   .card.tall { width: 150px; }
   .row h2 a { min-height: 44px; min-width: 44px; }
 }
+
+/* --------------------------------------------- background presets (art.js)
+   DG.background(el, preset) draws these; DG.clear(el) removes them. */
+.dg-art > .dg-streaks { position: absolute; inset: 0; }
+.dg-bg-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 90% at 70% 30%, #000 30%, transparent 80%); mask-image: radial-gradient(120% 90% at 70% 30%, #000 30%, transparent 80%); }
+.dg-bg-solid { position: absolute; inset: 0; pointer-events: none; }
+/* motion: 'none' holds everything still; 'lively' drifts a little faster */
+.dg-still .dg-streak, .dg-still .dg-sheen, .dg-still .dg-sweep::before { animation: none; }
+.dg-still .dg-sheen { opacity: 0; }
+.dg-still .dg-sweep::before { translate: 250% 0; }
+.dg-lively .dg-streak { animation-duration: calc(var(--dur) * .6); }
+/* a hidden tab: every loop waits (art.js toggles .dg-paused on <html>) */
+.dg-paused .dg-streak, .dg-paused .dg-sheen, .dg-paused .dg-sweep::before, .dg-paused .billboard img { animation-play-state: paused; }

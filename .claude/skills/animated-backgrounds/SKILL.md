@@ -19,6 +19,35 @@ use, and stop at the first that does the job.
 
 `el` is a `.dg-art` layer: fixed, behind everything, never clickable.
 
+## One preset object (let the user choose)
+
+When a person should be able to pick or tune the background (a settings
+screen, a theme, a saved look), draw it from one plain object instead of
+separate calls. It is JSON, so it can be stored and edited:
+
+```js
+const bg = DG.background(document.getElementById('art'), {
+  kind: 'streaks',        // 'streaks' | 'glow' | 'sweep' | 'image' | 'solid'
+  accent: '#e8a33d',      // or '232 163 61'; left out, the light is white
+  intensity: .5,          // 0 to 1
+  motion: 'calm',         // 'none' | 'calm' | 'lively'
+  // src: 'img/room.webp' (image), lines: [...] (streaks), color: '#101014' (solid)
+});
+bg.update({ ...bg.preset, intensity: .3 });  // redraws in place
+bg.clear();                                   // or DG.clear(el)
+```
+
+- `DG.clear(el)` removes everything the art calls drew in `el`, so a
+  screen can switch backgrounds without stacking glows.
+- `DG.streaks()` called twice replaces its own streaks only (it used to
+  replace everything in `el`; the shipped examples are pixel-identical).
+- A hidden tab pauses every loop (`.dg-paused` on `<html>`), and
+  `prefers-reduced-motion` still stops them whatever `motion` says.
+- Intensity is a range, not a licence: the light still goes in corners and
+  behind the one thing, never across text. `.5` matches the examples.
+- A worked settings screen with this control:
+  `app-style/examples/settings/`.
+
 ## Placing streaks
 
 - Coordinates are the reference's pixels on a 1672 x 941 canvas; the SVG

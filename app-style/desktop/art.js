@@ -2,8 +2,26 @@
  * Dark glass art: the light streaks and the chrome mark, drawn in code.
  *
  *   DG.streaks(el, lines)   draws light streaks into el (a .dg-art layer)
+ *   DG.glow(el, x, y, size, strength, colour)   a soft light spot behind glass
+ *   DG.sweep(el, {strength, seconds})           a band of light that crosses and rests
  *   DG.mark(size)           the chrome "C" mark as an SVG string
  *   DG.enter(root)          staggers [data-enter] children in, once
+ *
+ *   DG.background(el, preset)   the whole background from one plain object,
+ *                               which a user can save and edit; returns a
+ *                               handle: .update(preset) .clear() .preset
+ *   DG.clear(el)                removes everything the calls above drew in el
+ *
+ * A preset is plain data (JSON-safe), so a settings screen can offer it:
+ *   { kind: 'streaks' | 'glow' | 'sweep' | 'image' | 'solid',
+ *     accent: '232 163 61' or '#e8a33d'   the light's colour (white if left out)
+ *     intensity: 0 to 1                   how much light, .5 by default
+ *     motion: 'none' | 'calm' | 'lively'  calm by default; reduced motion wins
+ *     src: 'img/hero.webp'                kind 'image' only
+ *     lines: [...]                        kind 'streaks' only; else a default pair }
+ *
+ * Every moving background pauses while the tab is hidden (the html element
+ * gets .dg-paused) and stops under prefers-reduced-motion (the CSS).
  *
  * What code can and cannot do here. A reference made in a 3D or image tool
  * has streaks with real depth: a lit sheet of glass that bends, catches a
@@ -58,7 +76,11 @@
         + '<path class="dg-sheen" pathLength="100" d="' + l.d + '" fill="none" stroke="#fff" stroke-width="' + ((l.width || 2) + 0.6) + '" stroke-linecap="round" filter="url(#' + id + 'b)"/>'
         + '</g>';
     });
-    el.innerHTML = '<svg xmlns="' + NS + '" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="mix-blend-mode:screen"><defs>' + defs + '</defs>' + body + '</svg>';
+    // Calling it again replaces the streaks it drew before, and nothing else
+    // in el (it used to replace all of el; every page called it first).
+    var old = el.querySelector(':scope > svg.dg-streaks');
+    if (old) old.remove();
+    el.insertAdjacentHTML('afterbegin', '<svg class="dg-streaks" xmlns="' + NS + '" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="mix-blend-mode:screen"><defs>' + defs + '</defs>' + body + '</svg>');
   }
 
   /* The mark: a C cut at an angle, an inner blade, and three slanted bars,
@@ -112,5 +134,79 @@
     el.appendChild(s);
   }
 
-  window.DG = { streaks: streaks, mark: mark, enter: enter, glow: glow, sweep: sweep };
+  /* ---------------------------------------------- teardown and presets */
+
+  function clear(el) {
+    if (!el) return;
+    el.querySelectorAll(':scope > .dg-streaks, :scope > .dg-glow, :scope > .dg-sweep, :scope > .dg-bg-image, :scope > .dg-bg-solid').forEach(function (n) { n.remove(); });
+    el.classList.remove('dg-still', 'dg-lively');
+    el.style.removeProperty('--dg-tempo');
+  }
+
+  // '232 163 61', '#e8a33d' or '#e8a' as three numbers; null if not a colour
+  function rgb(c) {
+    if (!c) return null;
+    c = String(c).trim();
+    if (/^\d{1,3}\s+\d{1,3}\s+\d{1,3}$/.test(c)) return c;
+    var m = c.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!m) return null;
+    var h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+    return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(' ');
+  }
+  var hex = function (t) { return '#' + t.split(' ').map(function (n) { return ('0' + (+n).toString(16)).slice(-2); }).join(''); };
+
+  var DEFAULT_LINES = [
+    { d: 'M-40 760 C 300 640, 620 600, 980 360 S 1500 80, 1720 -20', hot: .62, width: 2.4, glow: 30, dur: 30 },
+    { d: 'M1720 700 C 1420 760, 1180 820, 900 960', hot: .3, width: 1.8, glow: 24, dur: 34, opacity: .7 }
+  ];
+
+  function background(el, preset) {
+    var handle = { el: el, preset: null };
+    handle.update = function (p) {
+      p = p || {};
+      clear(el);
+      var kind = p.kind || 'streaks';
+      var a = rgb(p.accent);                      // null: white light
+      var k = p.intensity == null ? .5 : Math.max(0, Math.min(1, +p.intensity));
+      var motion = p.motion || 'calm';
+      if (motion === 'none' || motion === false) el.classList.add('dg-still');
+      if (motion === 'lively') el.classList.add('dg-lively');
+      if (kind === 'streaks') {
+        streaks(el, (p.lines || DEFAULT_LINES).map(function (l) {
+          var o = {}; for (var key in l) o[key] = l[key];
+          if (a && !o.color) o.color = hex(a);
+          o.opacity = (o.opacity == null ? 1 : o.opacity) * (.4 + k * 1.2);
+          return o;
+        }));
+        glow(el, 1180, 380, 900, .02 + k * .06, a);
+      } else if (kind === 'glow') {
+        glow(el, 1250, 300, 900, .03 + k * .1, a);
+        glow(el, 420, 760, 1100, .02 + k * .06, a);
+      } else if (kind === 'sweep') {
+        glow(el, 836, 300, 1200, .02 + k * .05, a);
+        sweep(el, { strength: .02 + k * .08, seconds: motion === 'lively' ? 12 : 18 });
+      } else if (kind === 'image' && p.src) {
+        var img = document.createElement('img');
+        img.className = 'dg-bg-image'; img.src = p.src; img.alt = ''; img.decoding = 'async';
+        img.style.opacity = String(.25 + k * .6);
+        el.appendChild(img);
+      } else if (kind === 'solid') {
+        var d = document.createElement('div');
+        d.className = 'dg-bg-solid';
+        d.style.background = p.color || (a ? 'rgb(' + a + ' / ' + (.04 + k * .12) + ')' : 'transparent');
+        el.appendChild(d);
+      }
+      handle.preset = JSON.parse(JSON.stringify(p));
+      return handle;
+    };
+    handle.clear = function () { clear(el); handle.preset = null; };
+    return handle.update(preset);
+  }
+
+  // Nothing animates in a tab nobody can see: pause every background loop.
+  function hidden() { document.documentElement.classList.toggle('dg-paused', document.hidden); }
+  document.addEventListener('visibilitychange', hidden);
+  hidden();
+
+  window.DG = { streaks: streaks, mark: mark, enter: enter, glow: glow, sweep: sweep, background: background, clear: clear };
 })();

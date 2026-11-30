@@ -12,7 +12,8 @@ sign-in and CINEVORA home (`app-style/examples/cinema-login`,
 ```
 dark-glass.css   the style: colour roles, glass, and the desktop parts
 icons.js         one stroke icon family plus Google, Discord and GitHub marks
-art.js           DG.streaks(), DG.mark(), DG.enter()
+art.js           DG.streaks(), DG.glow(), DG.sweep(), DG.mark(), DG.enter(),
+                 DG.background(el, preset), DG.clear(el)
 ```
 
 ## Start here
@@ -164,7 +165,8 @@ Found by a blind review of the same screen built by Haiku, Sonnet and Opus:
   `tools/trace-logo.py` (skill: `logo-recreate`): a cutout for big uses, a
   traced SVG for small ones. The Cinema mark, wordmark and CINEVORA lockup
   in `app-style/examples/cinema-art/` were made this way.
-- **Light:** `DG.glow()`, `DG.streaks()` and `DG.sweep()` (skill:
+- **Light:** `DG.glow()`, `DG.streaks()` and `DG.sweep()`, or all of it
+  from one saved object with `DG.background(el, preset)` (skill:
   `animated-backgrounds`).
 - **Pictures code cannot draw** (photographed or 3D-rendered light, smoke,
   metal): render them in an image tool and put an `<img>` in `.dg-art`.

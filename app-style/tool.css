@@ -100,7 +100,7 @@ body.tool {
 
 /* Filter chips: each says how many it holds; the pressed one fills. */
 .t-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.t-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 0; border-radius: var(--corner);
+.t-chip { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border: 0; border-radius: var(--corner); white-space: nowrap;
   background: transparent; color: var(--ink-quiet); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
 .t-chip:hover { color: var(--ink); background: var(--surface-2); }
 .t-chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); box-shadow: none; }
@@ -206,14 +206,14 @@ th[aria-sort="descending"] .t-sort svg { transform: rotate(180deg); }
 @media (min-width: 1280px) { .t-ld.has-aside { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr) 320px; } }
 .t-list { border-right: 1px solid var(--line); background: var(--surface); min-width: 0; }
 .t-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); width: 100%; padding: var(--space-3) var(--space-5); border: 0; border-bottom: 1px solid var(--line);
-  background: none; text-align: left; position: relative; }   /* 2px: a row's two lines belong together */
+  background: none; text-align: left; text-decoration: none; color: inherit; position: relative; }   /* 2px: a row's two lines belong together */
 .t-row:hover { background: var(--surface-2); }
-.t-row[aria-selected="true"] { background: var(--accent-soft); }
-.t-row[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.t-row:is([aria-selected="true"], [aria-current="true"]) { background: var(--accent-soft); }
+.t-row:is([aria-selected="true"], [aria-current="true"])::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
 .t-row-name { font-weight: var(--weight-strong); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t-row-time { color: var(--ink-quiet); font-size: var(--type-label); font-variant-numeric: var(--numeric-tabular); white-space: nowrap; }
 .t-row-sub { grid-column: 1 / -1; color: var(--ink-quiet); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.t-row[aria-selected="true"] :is(.t-row-time, .t-row-sub) { color: var(--on-accent-soft); }
+.t-row:is([aria-selected="true"], [aria-current="true"]) :is(.t-row-time, .t-row-sub) { color: var(--on-accent-soft); }
 .t-row-new { font-weight: var(--weight-strong); }
 
 /* ---- a toast: what happened, and the way back -------------------------------------------------------- */

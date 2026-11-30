@@ -1,0 +1,98 @@
+/* A colour system from #1f5f8b, by tools/palette.js. Regenerate; do not edit by hand. */
+:root {
+  --brand: #1f5f8b;
+  --neutral-50: #f7fbfd;
+  --neutral-100: #f0f3f6;
+  --neutral-200: #e0e6eb;
+  --neutral-300: #cfd4d9;
+  --neutral-400: #a6acb0;
+  --neutral-500: #82878b;
+  --neutral-600: #656a6e;
+  --neutral-700: #484e53;
+  --neutral-800: #2e3438;
+  --neutral-900: #1b2024;
+  --neutral-950: #0b1014;
+  --accent-50: #f6fbff;
+  --accent-100: #e8f4ff;
+  --accent-200: #cfe9ff;
+  --accent-300: #b0d9fa;
+  --accent-400: #7ab1dd;
+  --accent-500: #4f8dbb;
+  --accent-600: #306e9b;
+  --accent-700: #195178;
+  --accent-800: #083654;
+  --accent-900: #032136;
+  --accent-950: #00111f;
+}
+:root, .theme-light {
+  color-scheme: light;
+  --ground: #f7fbfd;
+  --surface: #ffffff;
+  --surface-2: #f0f3f6;
+  --line: #e0e6eb;
+  --line-strong: #878c90;
+  --ink: #11171c;
+  --ink-quiet: #5e6469;
+  --ink-faint: #868c91;
+  --accent: #1f5f8b;
+  --on-accent: #ffffff;
+  --accent-text: #1f5f8b;
+  --focus: #1f5f8b;
+  --accent-soft: #e8f4ff;
+  --on-accent-soft: #024c77;
+  --good: #007e3e;
+  --warn: #905c00;
+  --bad: #af3d36;
+}
+.theme-dark {
+  color-scheme: dark;
+  --ground: #0a0f13;
+  --surface: #14191d;
+  --surface-2: #1d2227;
+  --line: #292f33;
+  --line-strong: #686d71;
+  --ink: #edf1f3;
+  --ink-quiet: #a5acb1;
+  --ink-faint: #7b8186;
+  --accent: #1f5f8b;
+  --on-accent: #ffffff;
+  --accent-text: #518fbe;
+  --focus: #32719e;
+  --accent-soft: #03314e;
+  --on-accent-soft: #a6d7ff;
+  --good: #62d286;
+  --warn: #e7aa5b;
+  --bad: #ff968a;
+}
+
+/*
+Contrast, measured (WCAG 2.1). Text roles need 4.5:1; large text, icons and edges 3:1.
+
+light
+  --ink              17.34 on --ground  18.05 on --surface  16.21 on --surface-2   needs 4.5  pass
+  --ink-quiet         5.76 on --ground   6.00 on --surface   5.38 on --surface-2   needs 4.5  pass
+  --accent-text       6.58 on --ground   6.84 on --surface   6.15 on --surface-2   needs 4.5  pass
+  --good              4.98 on --ground   5.18 on --surface   4.65 on --surface-2   needs 4.5  pass
+  --warn              5.43 on --ground   5.65 on --surface   5.07 on --surface-2   needs 4.5  pass
+  --bad               5.69 on --ground   5.93 on --surface   5.32 on --surface-2   needs 4.5  pass
+  --ink-faint         3.27 on --ground   3.40 on --surface   3.05 on --surface-2   needs 3  pass
+  --line-strong       3.26 on --ground   3.40 on --surface   3.05 on --surface-2   needs 3  pass
+  --focus             6.58 on --ground   6.84 on --surface   6.15 on --surface-2   needs 3  pass
+  --on-accent         6.84 on --accent   needs 4.5  pass
+  --on-accent-soft    8.17 on --accent-soft   needs 4.5  pass
+
+dark
+  --ink              16.94 on --ground  15.57 on --surface  14.10 on --surface-2   needs 4.5  pass
+  --ink-quiet         8.38 on --ground   7.70 on --surface   6.97 on --surface-2   needs 4.5  pass
+  --accent-text       5.52 on --ground   5.08 on --surface   4.60 on --surface-2   needs 4.5  pass
+  --good             10.16 on --ground   9.34 on --surface   8.46 on --surface-2   needs 4.5  pass
+  --warn              9.44 on --ground   8.68 on --surface   7.86 on --surface-2   needs 4.5  pass
+  --bad               9.15 on --ground   8.41 on --surface   7.62 on --surface-2   needs 4.5  pass
+  --ink-faint         4.88 on --ground   4.49 on --surface   4.06 on --surface-2   needs 3  pass
+  --line-strong       3.68 on --ground   3.38 on --surface   3.06 on --surface-2   needs 3  pass
+  --focus             3.66 on --ground   3.36 on --surface   3.05 on --surface-2   needs 3  pass
+  --on-accent         6.84 on --accent   needs 4.5  pass
+  --on-accent-soft    8.88 on --accent-soft   needs 4.5  pass
+
+All 58 pairs pass.
+*/

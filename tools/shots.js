@@ -58,7 +58,7 @@ const jpeg = args.includes('--jpeg');
           // a real wheel, so scroll-driven motion (pins, reveals) runs as it would for a visitor
           await page.mouse.move(size.width / 2, size.height / 2);
           for (let k = 0; k < 6; k++) { await page.mouse.wheel(0, size.height * 0.9 / 6); await page.waitForTimeout(90); }
-          await page.waitForTimeout(1100);
+          await page.waitForTimeout(1900);   // long enough for a 1.4s scroll reveal to finish
         }
         const name = `${slug}-${size.width}${screens > 1 ? '-' + (n + 1) : ''}.${jpeg ? 'jpg' : 'png'}`;
         await page.screenshot({ path: path.join(OUT, name), ...(jpeg ? { type: 'jpeg', quality: 62 } : {}) });

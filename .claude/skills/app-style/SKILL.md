@@ -23,6 +23,7 @@ applied in, and the checks that prove it worked.
 | `app-style/examples/kanboard/` | Kanboard redesigned from its own data: a board, one column at a time on a phone, drag that springs into place. |
 | `app-style/examples/dokuwiki/` | DokuWiki redesigned from its own pages: long-form reading, a reading bar, an editor that says who holds the lock. |
 | `app-style/examples/chick-fil-a/` | An unofficial Chick-fil-A study (not affiliated): ordering, a bag that items fly into, rewards in one number. Built where the real app could not be photographed. |
+| `app-style/examples/habit-settings/` | A settings screen in the plain style, built through the design-engine skill as its test: grouped rows, `.toggle`, `.days`, changes that save as they are made. |
 | `app-style/app-motion.js` | The motion CSS cannot do alone: `sheet()` (flick to close), `toast()`, `flyTo()`, `bump()`. Reduced-motion aware. |
 | `tools/photos.py` | Photos for a screen: a contact sheet of candidate Unsplash ids to look at, then fetch with credits. |
 | `tools/cdn.js` | Where a CDN is blocked, the checks load the same library version from npm, so they test the page visitors get. |

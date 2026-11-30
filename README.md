@@ -6,6 +6,39 @@ animations, one build script. Each client site is a single content file plus pho
 The same layout and motion work for a restaurant, an HVAC company, a dentist, a gym or a
 law firm. You change the words, the photos and two colours.
 
+## Design anything: say what you want
+
+Ask for it plainly: "I want to design a settings screen for a habit
+app", "a premium landing page for a floor lamp", "the editor screen of a
+video app". In this repo that request starts the **design-engine** skill
+(`.claude/skills/design-engine/SKILL.md`), which runs the whole method:
+
+1. **Brief.** It fills `brief/<name>.md` from what you said and asks at
+   most five short questions, each with a suggested answer.
+2. **Kind of screen.** Website, phone app, desktop app or work surface,
+   and the one file to read for it.
+3. **Structure from the job.** The job, the one thing, the one action;
+   the closest example's structure, never its look.
+4. **The basics.** Contrast, target sizes, edges, one spacing scale,
+   keyboard, motion by how often things happen.
+5. **Build, then look, three rounds or more.** `check.js`, `audit.js`,
+   `motion.js` and screenshots from `shots.js`, fixing the worst thing
+   each round.
+6. **An honest rating** with the screenshots.
+
+Worked example, run on 30 November 2026: "design a settings screen for a
+habit-tracking app". One question was asked ("Calm, plain, encouraging;
+like Things?"). The brief (`brief/steady.md`) made the reminder time the
+one thing. Built on the phone style's plain look, it needed a switch the
+system did not have, so `.toggle` and `.set-row` went into
+`app-style/app-style.css`. Round 1 to 4 fixed toggles too small to hit,
+inputs that made iPhones zoom, a pressed segment that showed nothing and
+a 4.37:1 grey. Result, passing every check:
+`app-style/examples/habit-settings`, rated 8/10 in
+`docs/research/QUALITY-AUDIT.md`, with a landing page (`sites/halden`)
+and the editor and its settings (`app-style/examples/editor-workspace`,
+`settings`) beside it.
+
 ## What you get
 
 - **Shared design and animation** in `template/` — change it once, every site improves.
@@ -16,7 +49,10 @@ law firm. You change the words, the photos and two colours.
 
 ## Quick start
 
-Requires Node.js 18 or newer. No install step and no dependencies.
+Requires Node.js 20 or newer (`package.json`). The build has no dependencies and no
+install step. The checks that open a browser need Playwright and a Chromium; they do
+not download one (`CHROME_PATH` points at any Chromium). What each tool needs, and
+what it did when last run: `tools/README.md`.
 
 ```bash
 node build.js
@@ -228,7 +264,7 @@ a price list in the file while it is switched off is a reasonable thing to do,
 but it should not be silent.
 
 ```bash
-node tools/test-sections.js    # 12 checks that bad edits cannot reach a page
+node tools/test-sections.js    # 19 checks that bad edits cannot reach a page
 ```
 
 ## What is on the page

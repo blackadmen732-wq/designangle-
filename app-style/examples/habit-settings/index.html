@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f5">
+<title>Steady · Settings</title>
+<!--
+  An engine test: built through the design-engine skill from the one-line
+  request "design a settings screen for a habit-tracking app". Steady is an
+  invented app; nothing here is real.
+
+  Brief (brief/steady.md, filled from the request; one question asked:
+  "Calm, plain, encouraging; like Things?", accepted):
+  The job:       someone opens settings once or twice, usually to move the
+                 reminder, and sometimes to stop a streak breaking on a
+                 rest day.
+  The one thing: the reminder, as a time you can read from across a room.
+  The one action: none needed; changes save as they are made. Sign out and
+                 delete are last, apart, and say what they do.
+  Style:         plain (styles/plain.css): a utility, not a brand to browse.
+  Ground:        light, the kit's off-white. Accent: a leaf green, spent on
+                 the toggles that are on and the chosen days only.
+  New parts:     .set-group, .set-panel, .set-row, .toggle, .days, added to
+                 app-style.css (the system had no switch).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="../../app-style.css">
+<link rel="stylesheet" href="../../app-icons.css">
+<link rel="stylesheet" href="../../styles/plain.css">
+<style>
+  body { margin: 0; background: #f8f8f5; }
+  .st { --accent: #2f7553; --on-accent: #ffffff; min-height: 100dvh; }
+  .st-wrap { max-width: 560px; margin-inline: auto; padding: 16px 16px 64px; }
+  .st-top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .st-top a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-right: 8px; color: var(--ink); text-decoration: none; font-size: 16px; }
+  .st-top a .ic { --ic: 20px; }
+  .st-top h1 { margin: 0 auto 0 0; }
+  /* the one thing: the reminder time, large */
+  .st-remind { margin-top: 16px; padding: 20px; border-radius: var(--r-card); background: var(--surface-solid); }
+  .st-remind .lbl { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .st-remind .lbl b { font-size: 16px; font-weight: 600; }
+  .st-time { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; border: 0; padding: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; min-height: 44px; }
+  .st-time strong { font-size: 56px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .st-time span { font-size: 20px; color: var(--ink-3); }
+  .st-remind p { margin: 8px 0 0; font-size: 15px; color: var(--ink-3); }
+  .st-saved { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--ink-3); text-align: center; }
+  .st-time:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="ui ui-light style-plain st">
+  <main class="st-wrap">
+    <div class="st-top">
+      <a href="#"><i class="ic ic-chev-left" aria-hidden="true"></i>Today</a>
+    </div>
+    <h1 class="t-display" style="margin:8px 0 0">Settings</h1>
+
+    <section class="st-remind" aria-labelledby="rem">
+      <div class="lbl"><b id="rem">Daily reminder</b><input class="toggle" type="checkbox" id="remOn" checked aria-label="Daily reminder on"></div>
+      <button class="st-time" type="button" id="time" aria-label="Reminder time, 7:30 in the evening. Change">
+        <strong id="timeNum">7:30</strong><span>pm</span>
+      </button>
+      <p>A nudge if today's habits are not ticked yet. Never more than one a day.</p>
+      <div class="days" role="group" aria-label="Remind me on">
+        <label><input type="checkbox" checked aria-label="Monday"><span>M</span></label>
+        <label><input type="checkbox" checked aria-label="Tuesday"><span>T</span></label>
+        <label><input type="checkbox" checked aria-label="Wednesday"><span>W</span></label>
+        <label><input type="checkbox" checked aria-label="Thursday"><span>T</span></label>
+        <label><input type="checkbox" checked aria-label="Friday"><span>F</span></label>
+        <label><input type="checkbox" aria-label="Saturday"><span>S</span></label>
+        <label><input type="checkbox" aria-label="Sunday"><span>S</span></label>
+      </div>
+    </section>
+
+    <section class="set-group" aria-labelledby="g1">
+      <h2 id="g1">Streaks</h2>
+      <ul class="set-panel">
+        <li class="set-row"><label class="txt" for="rest"><b>Rest days keep the streak</b><small>A day you were not reminded does not count as missed.</small></label><input class="toggle" type="checkbox" id="rest" checked></li>
+        <li class="set-row"><label class="txt" for="grace"><b>One free miss a month</b><small>Forget once and the streak carries on. It says so when it happens.</small></label><input class="toggle" type="checkbox" id="grace"></li>
+        <li class="set-row"><span class="txt"><b>Week starts on</b></span><button class="val" type="button">Monday <i class="ic ic-chev-right" aria-hidden="true"></i></button></li>
+      </ul>
+    </section>
+
+    <section class="set-group" aria-labelledby="g2">
+      <h2 id="g2">Look</h2>
+      <ul class="set-panel">
+        <li class="set-row"><span class="txt"><b id="appLbl">Appearance</b></span>
+          <div class="segmented" role="group" aria-labelledby="appLbl" id="appearance" style="flex:none">
+            <button type="button" aria-pressed="false">Light</button><button type="button" aria-pressed="false">Dark</button><button type="button" aria-pressed="true">Auto</button>
+          </div></li>
+        <li class="set-row"><label class="txt" for="sounds"><b>Sound when you tick a habit</b></label><input class="toggle" type="checkbox" id="sounds" checked></li>
+      </ul>
+    </section>
+
+    <section class="set-group" aria-labelledby="g3">
+      <h2 id="g3">Your data</h2>
+      <ul class="set-panel">
+        <li class="set-row"><span class="txt"><b>Export as a spreadsheet</b><small>Every habit and every tick, as a CSV file.</small></span><button class="val" type="button">Export <i class="ic ic-download" aria-hidden="true"></i></button></li>
+        <li class="set-row danger"><span class="txt"><b>Delete my account</b><small>Removes your habits and history from this phone and our server. It cannot be undone.</small></span><button class="val" type="button">Delete…</button></li>
+      </ul>
+    </section>
+
+    <p class="st-saved" role="status" aria-live="polite" id="saved"></p>
+  </main>
+</div>
+<script>
+  // Changes save as they are made, and say so once, quietly.
+  var saved = document.getElementById('saved'), t;
+  function say() { saved.textContent = 'Saved'; clearTimeout(t); t = setTimeout(function () { saved.textContent = ''; }, 1500); }
+  document.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', say); });
+  document.querySelectorAll('#appearance button').forEach(function (b) {
+    b.onclick = function () { document.querySelectorAll('#appearance button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); say(); };
+  });
+  // the reminder: a tap steps through common times (a real app opens its time picker)
+  var times = ['7:00', '7:30', '8:00', '8:30', '9:00'], k = 1;
+  document.getElementById('time').onclick = function () {
+    k = (k + 1) % times.length; document.getElementById('timeNum').textContent = times[k];
+    this.setAttribute('aria-label', 'Reminder time, ' + times[k] + ' in the evening. Change'); say();
+  };
+  document.getElementById('remOn').addEventListener('change', function () {
+    document.getElementById('time').style.opacity = this.checked ? '' : '.4';
+  });
+</script>
+<script type="application/json" id="motion-tour">
+[
+  { "click": "#grace", "why": "a toggle: the knob slides, 180ms" },
+  { "click": "#appearance button:first-child", "why": "appearance: instant" },
+  { "click": "#time", "why": "the time steps: instant" }
+]
+</script>
+</body>
+</html>

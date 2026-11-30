@@ -295,8 +295,8 @@
 /* On the light track the label grey is darker than --ink-3: #6b6d6a on
    #ebebe8 is 4.37:1, this is 5.08:1. The selected segment stays ink. */
 .ui-light .segmented > :is(a, button) { color: #616360; }
-.segmented > :is(a[aria-current], [aria-selected="true"]) { background: #ffffff; color: #111111; }
-.ui-light .segmented > :is(a[aria-current], [aria-selected="true"]) { box-shadow: 0 1px 3px rgba(40, 40, 20, .12); }
+.segmented > :is(a[aria-current], [aria-selected="true"], [aria-pressed="true"]) { background: #ffffff; color: #111111; }
+.ui-light .segmented > :is(a[aria-current], [aria-selected="true"], [aria-pressed="true"]) { box-shadow: 0 1px 3px rgba(40, 40, 20, .12); }
 
 /* ---- facts in a row: the number loud, the label quiet ------------------ */
 .stats { display: flex; gap: 24px; }
@@ -625,6 +625,44 @@ html[data-nav=morph-back]::view-transition-new(root) { animation: 240ms var(--ea
 @keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-text-grow { to { scale: var(--vt-k, 1); } }
 @keyframes vt-text-settle { from { scale: calc(1 / var(--vt-k, 1)); } }
+
+/* ---- settings: grouped rows, a toggle, a value that opens a picker -------
+   Added 30 Nov 2026 for a habit tracker's settings (examples/habit-settings),
+   built through the design-engine skill: the system had no switch and no
+   settings row. A row is a name, one line of what it changes, and its
+   control at the far edge; groups sit on one panel with hairlines between.
+   The toggle is a real checkbox, so keyboards and screen readers get it. */
+.set-group { margin-top: var(--space-6); }
+.set-group > h2 { margin: 0 0 var(--space-2); padding-inline: var(--space-1); font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.set-panel { list-style: none; margin: 0; padding: 0 var(--space-4); border-radius: var(--r-card); background: var(--surface-solid); }
+.set-row { min-height: var(--tap); display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); }
+.set-row + .set-row { border-top: 1px solid var(--hair); }
+.set-row .txt { flex: 1; min-width: 0; }
+.set-row b { display: block; font-size: 16px; font-weight: var(--w-head, 500); }
+.set-row small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+.set-row .val { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); color: var(--ink-3); font-size: 16px; font-variant-numeric: tabular-nums; }
+.set-row button.val { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.set-row .val .ic { --ic: 16px; }
+.set-row.danger b { color: #b3261e; }
+/* 51 x 31 to the eye, 51 x 44 to a thumb: a clear border makes up the
+   height, and the fill stops at it (background-clip). 16px so iOS does not
+   zoom when it takes focus. */
+.toggle { position: relative; flex: none; appearance: none; margin: 0; box-sizing: border-box; width: 51px; height: 44px; font-size: 16px;
+  border: solid transparent; border-width: 6.5px 0; background-clip: padding-box; border-radius: 999px; background-color: var(--fill); cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hair); transition: background-color var(--t-quick) var(--ease-out); }
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .06); transition: translate var(--t-quick) var(--ease-out); }
+.toggle:checked { background-color: var(--accent); box-shadow: none; }
+.toggle:checked::after { translate: 20px 0; }
+.toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.set-row:has(.toggle) { cursor: pointer; }
+/* days of the week as seven small toggles */
+.days { display: flex; gap: var(--space-1); padding-block: var(--space-1) var(--space-3); }
+.days label { flex: 1; position: relative; }
+.days input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; font-size: 16px; }
+.days span { height: var(--tap); display: grid; place-items: center; border-radius: var(--r-control, 999px); background: var(--fill); font-size: 14px; font-weight: 600; color: var(--ink); }
+.days input:checked + span { background: var(--accent); color: var(--on-accent, #fff); }
+.days input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Reduced motion: fewer and gentler, not none. Fades and colour changes
    stay; anything that moves stops moving. A screen change is a quick fade. */

@@ -73,7 +73,11 @@ Rules:
 ## 3. Type
 
 Two typefaces: one with character for headings, one plain for text. Both from Google Fonts,
-set as `theme.fontsUrl`, `theme.display` and `theme.body`.
+set as `theme.fontsUrl`, `theme.display` and `theme.body`. Headings are set at
+800 unless `theme.displayWeight` says otherwise: a soft or classical serif
+at 800 reads as a poster, so give it the weight it was drawn for (500 for
+Fraunces or Newsreader) and load that weight in `fontsUrl`, or the browser
+fakes the bold.
 
 - Body text **17px**, line height **1.55**, measure **45 to 90 characters**.
   `54ch` gives that in Instrument Sans at 17px — measured, 45 to 60 per line.

@@ -25,7 +25,7 @@ fix there improves every site; a client's own look is the `theme` in
 
 No guarantee, response time, price, review count or certification unless the
 client said it. The example sites (hvac, restaurant, salon, meditation,
-barber, ninefold) are invented, and each says so at the top of its
+barber, ninefold, halden) are invented, and each says so at the top of its
 `content.js`.
 
 This applies at launch, not to a sales preview. A preview full of gaps looks

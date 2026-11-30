@@ -532,7 +532,7 @@ function render(site, sections) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(t.fontsUrl)}">
 <link rel="stylesheet" href="site.css">
-<style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body}}</style>
+<style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body}${t.displayWeight ? `;--display-weight:${t.displayWeight}` : ''}}</style>
 ${jsonLd(site)}
 </head>
 <body class="layout-${esc(site.layout || 'studio')}${site.preview ? ' has-preview' : ''}">

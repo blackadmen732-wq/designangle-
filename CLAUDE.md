@@ -24,6 +24,11 @@ short questions, each with a suggested answer); do not guess. Why:
 
 ## Start here
 
+**Any request to design, redesign or build a screen or page starts with
+`.claude/skills/design-engine/SKILL.md`:** brief, structure from the job,
+parts, basics, build, three look-and-fix rounds, an honest rating. It
+routes to the rows below.
+
 | The job | Read first | Then, if needed |
 |---|---|---|
 | A client's website | `sites/CLAUDE.md` | `DESIGN.md`, the locked values |
@@ -35,6 +40,7 @@ short questions, each with a suggested answer); do not guess. Why:
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |
 | The owner panel, the database, the edge functions | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
 | Motion | `app-style/recipes/README.md` for tested interaction recipes (expand, menu, sheet, modal, steps, cart, undo, reflow, states); `.claude/skills/animate/SKILL.md` | `.claude/skills/review-animations/SKILL.md`, to critique it |
+| A work surface: an editor, a timeline, an inbox to work through, settings | `.claude/skills/work-surface/SKILL.md` | `app-style/examples/editor-workspace`, `settings` |
 | Any other screen | `.claude/skills/design/SKILL.md` | |
 
 The design skill is the method under all of them: the order of work, the type,
@@ -111,9 +117,10 @@ template/             the websites' shared design, motion and tracking
 sites/                one folder per site (sites/CLAUDE.md)
 portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
 app-style/            the app style: parts, icons, styles/, recreations, examples
-tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check
-                      makers: preview, photos.py, reel, watch.py, compare, critique.py
+tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check, regress
+                      makers: preview, shots, photos.py, reel, watch.py, compare, critique.py
+                      what each needs: tools/README.md
 docs/research/        the research the design decisions came from
-.claude/skills/       design, app-style, app-redesign, redesign-eye, animate, review-animations,
-                      logo-recreate, animated-backgrounds
+.claude/skills/       design-engine (start here), design, work-surface, app-style, app-redesign,
+                      redesign-eye, animate, review-animations, logo-recreate, animated-backgrounds
 ```

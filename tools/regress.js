@@ -10,8 +10,8 @@
  * tools/slop.js score is shown beside it as advice, never as a failure. A new
  * rule (rules/RULES.md) is kept only when this passes.
  *
- * Where Playwright's own browser cannot be downloaded, point CHROME_PATH at
- * any Chromium.
+ * The browser: CHROME_PATH, else Playwright's own, else one on the machine
+ * (tools/browser.js). Nothing is downloaded.
  */
 const fs = require('fs');
 const path = require('path');

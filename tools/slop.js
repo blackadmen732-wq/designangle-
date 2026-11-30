@@ -26,11 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { mirror } = require('./cdn');
 
-let chromium;
-try { ({ chromium } = require('playwright')); } catch {
-  console.error('This needs Playwright:  npm i -D playwright  then  npx playwright install chromium');
-  process.exit(2);
-}
+const { launch } = require('./browser');
 
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -302,7 +298,7 @@ function audit() {
 (async () => {
   // File pages are opaque origins: without this, linked stylesheets cannot be
   // read, and every hover and focus rule in them goes uncounted.
-  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+  const browser = await launch({ args: ['--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: VIEW, deviceScaleFactor: 1 });
   // First, so the routes below (the panel's stand-in client) win over it:
   // Playwright asks the most recently added route first.

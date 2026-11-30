@@ -35,13 +35,7 @@ const fs = require('fs');
 const path = require('path');
 const { mirror } = require('./cdn');
 
-let chromium;
-try {
-  ({ chromium } = require('playwright'));
-} catch {
-  console.error('This needs Playwright:  npm i -D playwright  then  npx playwright install chromium');
-  process.exit(2);
-}
+const { launch } = require('./browser');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, '.check');
@@ -593,7 +587,7 @@ async function check(browser, file) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await launch();
   let failed = 0;
   try {
     for (const file of pages(process.argv.slice(2).filter((a) => !a.startsWith('--')))) failed += (await check(browser, file)) ? 1 : 0;

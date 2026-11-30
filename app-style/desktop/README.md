@@ -178,4 +178,4 @@ node tools/match.js app-style/examples/cinevora-home .refs/cinevora-home.png
 ```
 
 References live in `.refs/`, which git ignores. Where Playwright's browser
-cannot be downloaded, set `CHROME_PATH` to any Chromium.
+cannot be found, set `CHROME_PATH` to any Chromium (`tools/README.md`).

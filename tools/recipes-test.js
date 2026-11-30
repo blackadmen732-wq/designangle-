@@ -21,8 +21,12 @@
  * An engine that is not installed is reported as NOT RUN and fails the run,
  * so a missing browser is never mistaken for a pass. Install them with
  * `npx playwright install chromium firefox webkit`; CI does
- * (.github/workflows/recipes.yml). Where Playwright's own Chromium cannot be
- * downloaded, CHROME_PATH points at any Chromium.
+ * (.github/workflows/recipes.yml). Where only Chromium is present (most
+ * sandboxes), run `--browsers chromium` and say the other two were not run.
+ * Chromium comes from tools/browser.js: CHROME_PATH, Playwright's own, or
+ * one on the machine. Frame times depend on the machine: on a small shared
+ * CPU with software rendering a 50 to 120ms frame comes and goes between
+ * runs; run it again before treating `frames` as a regression.
  *
  * Touch drags use Chromium's DevTools protocol, which sends real touch
  * events, so the browser scrolls and cancels exactly as on a phone. Firefox
@@ -35,8 +39,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-let pw;
-try { pw = require('playwright'); } catch { console.error('This needs Playwright.'); process.exit(2); }
+const { launch, playwright } = require('./browser');
+const pw = playwright();
 
 const DIR = path.resolve('app-style/recipes');
 const args = process.argv.slice(2);
@@ -118,7 +122,7 @@ async function touchDrag(ctx, p, [name, from, to, steps, ms, hold, stays]) {
   let bad = 0;
   for (const engine of engines) {
     let browser;
-    try { browser = await pw[engine].launch(engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}); }
+    try { browser = engine === 'chromium' ? await launch() : await pw[engine].launch(); }
     catch (e) { console.log(`\nNOT RUN  ${engine}: not installed here (${e.message.split('\n')[0].slice(0, 80)})`); bad++; continue; }
     for (const device of ['desktop', 'phone']) {
       const phone = device === 'phone';
@@ -175,7 +179,12 @@ async function touchDrag(ctx, p, [name, from, to, steps, ms, hold, stays]) {
           if (hit.why && t.alt && sel !== t.alt) { const s2 = t.alt; const h2 = await p.evaluate(x => !!document.querySelector(x), s2); if (h2) { sel = s2; hit = await aim(); } }
           if (hit.why && hit.vt) {   // the browser ignores input while a view transition runs: say so, wait, press
             notes.push(`repeat-press: press ${i + 1} waited, the browser ignores input while a view transition runs`);
+            // the overlay leaves a frame or two after its animations end: look again until it has gone
             await settle(p); hit = await aim();
+            for (let k = 0; hit.why && k < 10; k++) { await p.waitForTimeout(50); hit = await aim(); }
+          } else if (hit.why === 'covered by html') {   // a view transition about to start: nothing animates yet, the page is a snapshot
+            for (let k = 0; hit.why && k < 20; k++) { await p.waitForTimeout(50); hit = await aim(); }
+            if (!hit.why) notes.push(`repeat-press: press ${i + 1} waited, a view transition was starting`);
           } else if (hit.why === 'off the screen' && await p.evaluate(() => document.getAnimations().some(a => a.playState === 'running'))) {
             notes.push(`repeat-press: press ${i + 1} waited, ${sel} was still moving onto the screen`);
             await settle(p); hit = await aim();

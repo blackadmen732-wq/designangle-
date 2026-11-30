@@ -12,7 +12,9 @@
     "sheet": "node tools/sheet.js",
     "decide": "node tools/decide.js",
     "regress": "node tools/regress.js",
-    "recipes": "node tools/recipes-test.js"
+    "recipes": "node tools/recipes-test.js",
+    "shots": "node tools/shots.js",
+    "recipes:chromium": "node tools/recipes-test.js --browsers chromium"
   },
   "devDependencies": {
     "playwright": "1.63.0"

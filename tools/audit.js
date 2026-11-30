@@ -64,8 +64,7 @@ function over(fg, bg) {
 function toHex(c) { return C.toHex([c.r, c.g, c.b]); }
 
 async function audit(target, opts) {
-  var { chromium } = require('playwright');
-  var browser = await chromium.launch();
+  var browser = await require('./browser').launch();
   var page = await browser.newPage({ viewport: { width: opts.width, height: opts.height } });
 
   var url = /^https?:/.test(target) ? target : 'file://' + path.resolve(target);

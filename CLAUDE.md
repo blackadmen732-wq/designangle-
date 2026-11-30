@@ -78,6 +78,7 @@ node tools/audit.js <page> --width 400   # one page in depth: contrast against t
 node tools/slop.js <page>                # advice only: taste signals, never a reason to change a design
 node tools/motion.js <page>              # every animation measured; filmstrips in .check/motion/
 node tools/match.js <page> <ref.png>     # against a reference: side by side and a score out of 100
+node tools/shots.js <page> --screens 4   # screens down the page at 1440 and 400, to rate by eye
 ```
 
 **What blocks and what does not.** `check.js` and `motion.js` catch
@@ -88,6 +89,9 @@ blocks. On unseen briefs, repairs made to satisfy it scored lower with
 blind reviewers, and it fails screens reviewers rated best
 (`rules/BENCHMARKS.md`). Change a design for taste only on a blind
 reviewer's notes.
+
+What each tool needs (Playwright, a Chromium via `CHROME_PATH`, ffmpeg,
+network) and what it did when last run: `tools/README.md`.
 
 Never ask a model whether a ratio passes. Do open the screenshots, and for
 anything that moves, the filmstrips: a recording once caught a tab hidden

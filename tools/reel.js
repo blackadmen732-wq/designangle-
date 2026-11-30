@@ -49,7 +49,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn, execFileSync } = require('child_process');
-const { chromium } = require('playwright');
+const { launch } = require('./browser');
 const { mirror } = require('./cdn');
 
 const ROOT = path.join(__dirname, '..');
@@ -80,7 +80,15 @@ function pageUrl(p) {
   const m = p.match(/^git:([^:]+):(.+)$/);
   if (m) {
     const dir = path.join(OUT_DIR, `git-${m[1]}`);
-    if (!fs.existsSync(dir)) {
+    if (!fs.existsSync(path.join(dir, m[2]))) {
+      // A shallow clone (the usual in CI and cloud sandboxes) lacks old
+      // commits: fetch the history once, then archive.
+      const has = () => { try { execFileSync('git', ['cat-file', '-e', m[1] + '^{commit}'], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
+      if (!has()) {
+        console.log(`  fetching history: ${m[1]} is not in this clone (shallow?)`);
+        try { execFileSync('git', ['fetch', '--quiet', '--unshallow'], { cwd: ROOT, stdio: 'ignore' }); } catch {}
+        if (!has()) { console.error(`The "before" page needs commit ${m[1]}, which this clone does not have and could not fetch. Run: git fetch --unshallow`); process.exit(2); }
+      }
       fs.mkdirSync(dir, { recursive: true });
       const tar = execFileSync('git', ['archive', m[1]], { cwd: ROOT, maxBuffer: 1 << 30 });
       execFileSync('tar', ['-x', '-C', dir], { input: tar, maxBuffer: 1 << 30 });
@@ -285,7 +293,7 @@ function stage(shots, tl) {
 
 // ---- frames into ffmpeg -----------------------------------------------------
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   console.log(`reel: ${name}`);
   const shots = await photograph(browser);
   const tl = timeline(shots);

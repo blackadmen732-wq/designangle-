@@ -22,11 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 
-let chromium;
-try { ({ chromium } = require('playwright')); } catch {
-  console.error('This needs Playwright:  npm i -D playwright  then  npx playwright install chromium');
-  process.exit(2);
-}
+const { launch } = require('./browser');
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith('--'));
@@ -42,7 +38,7 @@ const name = path.basename(screen, '.html');
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 });
   await page.goto('file://' + screen, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts && document.fonts.ready);

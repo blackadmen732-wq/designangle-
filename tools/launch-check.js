@@ -149,6 +149,13 @@ function check(site) {
   if (!got) return { site, missing: true };
 
   const blocked = [], confirm = [];
+  // An example folder never launches as it is, even when its text has nothing a pattern catches
+  // (Halden, an invented product with no phone or email, passed every pattern). A client's site
+  // starts as a copy under the client's own folder name, which is not in EXAMPLES.
+  if (EXAMPLES.has(site)) {
+    blocked.push({ id: 'example-site', line: `sites/${site}`,
+      why: 'this folder is an example about an invented business: copy it into a folder named for the client, then check that' });
+  }
   for (const line of got.lines) {
     for (const b of BLOCKERS) if (b.re.test(line)) blocked.push({ ...b, line });
     for (const c of CONFIRM) if (c.re.test(line)) confirm.push({ ...c, line });

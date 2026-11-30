@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Angle tokens: the type scale and a palette</title>
+<!--
+  The specimen for tokens/tokens.css and tools/palette.js.
+  The job:       see the seven type roles and one generated palette, in
+                 light and dark, at the size you are looking at.
+  The one thing: the type scale, set in its own roles.
+  The action:    none; it is a reference page.
+  The colours below are the output of  node tools/palette.js "#8a5a1c"
+  pasted as it was printed. Change the brand colour, run it again, paste.
+-->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="roles.css">
+<style>
+/* A colour system from #8a5a1c, by tools/palette.js. Regenerate; do not edit by hand. */
+:root {
+  --brand: #8a5a1c;
+  --neutral-50: #fdf9f6; --neutral-100: #f5f2ef; --neutral-200: #e9e4df; --neutral-300: #d7d3ce; --neutral-400: #afaaa5; --neutral-500: #8a8581;
+  --neutral-600: #6c6864; --neutral-700: #524c46; --neutral-800: #37322c; --neutral-900: #231e19; --neutral-950: #130f0a;
+  --accent-50: #fff9f3; --accent-100: #fdf0e3; --accent-200: #f8e1c9; --accent-300: #f0cca6; --accent-400: #d0a16d; --accent-500: #ad7b40;
+  --accent-600: #8d5d20; --accent-700: #6c4307; --accent-800: #4a2b00; --accent-900: #301900; --accent-950: #1b0b00;
+}
+:root, .theme-light {
+  color-scheme: light;
+  --ground: #fdf9f6; --surface: #ffffff; --surface-2: #f5f2ef; --line: #e9e4df; --line-strong: #908b87;
+  --ink: #1a150f; --ink-quiet: #67625d; --ink-faint: #8f8a84;
+  --accent: #8a5a1c; --on-accent: #ffffff; --accent-text: #8a5a1c; --focus: #8a5a1c; --accent-soft: #fdf0e3; --on-accent-soft: #663d00;
+  --good: #007e3e; --warn: #716c00; --bad: #af3d36;
+}
+.theme-dark {
+  color-scheme: dark;
+  --ground: #120d09; --surface: #1b1712; --surface-2: #25211c; --line: #322d28; --line-strong: #706b67;
+  --ink: #f2efec; --ink-quiet: #afaaa4; --ink-faint: #857f7a;
+  --accent: #8a5a1c; --on-accent: #ffffff; --accent-text: #b17e44; --focus: #936226; --accent-soft: #432600; --on-accent-soft: #fcc58a;
+  --good: #62d286; --warn: #c1bc5b; --bad: #ff968a;
+}
+
+/* The page: only tokens below this line. */
+:root { --font-text: "Instrument Sans", "Helvetica Neue", Arial, system-ui, sans-serif; --font-display: var(--font-text); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-text); font-size: var(--type-body); line-height: var(--leading-body); }
+.page { max-width: 1180px; margin-inline: auto; padding: var(--space-12) max(20px, env(safe-area-inset-left, 0px)) var(--space-24); display: grid; gap: var(--space-16); }
+header { display: grid; gap: var(--space-4); }
+header p { color: var(--ink-quiet); }
+section { display: grid; gap: var(--space-6); }
+.scale { display: grid; gap: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-6); }
+.role { display: grid; gap: var(--space-2) var(--space-8); grid-template-columns: minmax(0, 1fr); align-items: baseline; }
+.role .type-label { color: var(--ink-quiet); }
+@media (min-width: 861px) { .role { grid-template-columns: 180px minmax(0, 1fr); } }
+.schemes { display: grid; gap: var(--space-6); }
+@media (min-width: 861px) { .schemes { grid-template-columns: 1fr 1fr; } }
+.scheme { background: var(--ground); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-l); padding: var(--space-6); display: grid; gap: var(--space-5); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--space-5); display: grid; gap: var(--space-3); }
+.sunk { background: var(--surface-2); border-radius: var(--radius-m); padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-1); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.btn { min-height: var(--tap); padding: 0 var(--space-5); border-radius: var(--radius-pill); border: 0; background: var(--accent); color: var(--on-accent); font: var(--weight-strong) var(--type-small)/1 var(--font-text); cursor: pointer; transition: transform var(--t-press) var(--ease-out); }
+.btn:active { transform: scale(.97); }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tag { padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--on-accent-soft); }
+.status { display: inline-flex; align-items: center; gap: var(--space-2); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ramp { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); border-radius: var(--radius-m); overflow: hidden; border: 1px solid var(--line); }
+.ramp i { height: var(--space-12); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <p class="type-label caps type-quiet">Design Angle tokens</p>
+    <h1 class="type-display">Seven roles of type, one colour in.</h1>
+    <p class="type-body">Every size on this page is a role from <span class="type-mono">tokens/tokens.css</span>, and every colour a role printed by <span class="type-mono">node tools/palette.js "#8a5a1c"</span>. Resize the window: display, title, heading and body move in a straight line from a 400px phone to a 1440px desktop.</p>
+  </header>
+
+  <section aria-label="The type scale">
+    <h2 class="type-title">The type scale</h2>
+    <div class="scale">
+      <div class="role"><span class="type-label">display · 40 to 72</span><span class="type-display">Daylight at five</span></div>
+      <div class="role"><span class="type-label">title · 28 to 40</span><span class="type-title">One lamp, four kinds of light</span></div>
+      <div class="role"><span class="type-label">heading · 20 to 24</span><span class="type-heading">Brass, linen and one dial</span></div>
+      <div class="role"><span class="type-label">body · 16 to 17</span><span class="type-body">The stem is turned brass, left unlacquered so it darkens where hands touch it. The shade is linen over a diffuser, so you never see the light source, only the glow.</span></div>
+      <div class="role"><span class="type-label">small · 14</span><span class="type-small type-quiet">An invented product, made to test this kit. Prices are examples.</span></div>
+      <div class="role"><span class="type-label">label · 12</span><span class="type-label caps">Finishes and prices</span></div>
+      <div class="role"><span class="type-label">mono, tabular</span><span class="type-body"><span class="type-mono">2700 K</span> · <span class="type-num">1,240.00</span> · <span class="type-num">1,111.11</span></span></div>
+    </div>
+  </section>
+
+  <section aria-label="The colour system">
+    <h2 class="type-title">The colour system, from #8a5a1c</h2>
+    <div class="ramp" aria-label="Neutral ramp"><i style="background:var(--neutral-50)"></i><i style="background:var(--neutral-100)"></i><i style="background:var(--neutral-200)"></i><i style="background:var(--neutral-300)"></i><i style="background:var(--neutral-400)"></i><i style="background:var(--neutral-500)"></i><i style="background:var(--neutral-600)"></i><i style="background:var(--neutral-700)"></i><i style="background:var(--neutral-800)"></i><i style="background:var(--neutral-900)"></i><i style="background:var(--neutral-950)"></i></div>
+    <div class="ramp" aria-label="Accent ramp"><i style="background:var(--accent-50)"></i><i style="background:var(--accent-100)"></i><i style="background:var(--accent-200)"></i><i style="background:var(--accent-300)"></i><i style="background:var(--accent-400)"></i><i style="background:var(--accent-500)"></i><i style="background:var(--accent-600)"></i><i style="background:var(--accent-700)"></i><i style="background:var(--accent-800)"></i><i style="background:var(--accent-900)"></i><i style="background:var(--accent-950)"></i></div>
+    <div class="schemes">
+      <div class="scheme theme-light">
+        <p class="type-label caps type-quiet">Light</p>
+        <div class="card">
+          <h3 class="type-heading">Raw brass</h3>
+          <p class="type-small type-quiet">Secondary text on a surface: 6.03 to 1.</p>
+          <p class="type-small" style="color:var(--accent-text)">Accent text: 5.90 to 1.</p>
+          <div class="row"><button class="btn" type="button">Choose a finish</button><button class="btn quiet" type="button">Compare</button><span class="tag type-label">In stock</span></div>
+        </div>
+        <div class="sunk"><span class="type-small">A sunk surface</span><span class="type-small type-quiet">Quiet text still passes here: 5.41 to 1.</span></div>
+        <div class="row type-small"><span class="status" style="color:var(--good)">Delivered</span><span class="status" style="color:var(--warn)">Due soon</span><span class="status" style="color:var(--bad)">Late</span></div>
+      </div>
+      <div class="scheme theme-dark">
+        <p class="type-label caps type-quiet">Dark</p>
+        <div class="card">
+          <h3 class="type-heading">Raw brass</h3>
+          <p class="type-small type-quiet">Secondary text on a surface: 7.73 to 1.</p>
+          <p class="type-small" style="color:var(--accent-text)">Accent text: 5.04 to 1.</p>
+          <div class="row"><button class="btn" type="button">Choose a finish</button><button class="btn quiet" type="button">Compare</button><span class="tag type-label">In stock</span></div>
+        </div>
+        <div class="sunk"><span class="type-small">A sunk surface</span><span class="type-small type-quiet">Quiet text still passes here: 6.94 to 1.</span></div>
+        <div class="row type-small"><span class="status" style="color:var(--good)">Delivered</span><span class="status" style="color:var(--warn)">Due soon</span><span class="status" style="color:var(--bad)">Late</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

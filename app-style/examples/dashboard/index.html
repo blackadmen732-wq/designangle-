@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- A desktop tool: checked at 1280 and 1440 wide. -->
+<meta name="platform" content="desktop">
+<title>Overview · Saltmarsh Roastery</title>
+<!--
+  A light, dense dashboard for a business tool: the wholesale side of an
+  invented coffee roaster. Every café, coffee, weight and price is made up,
+  and the page says "Sample data". If the name is ever used for something
+  real, check it first.
+
+  The job:       the roaster opens this first thing and between batches, to
+                 see what must be roasted and shipped next, and what is late.
+  The one thing: the orders, sorted by when they are due, with late ones
+                 marked. The charts and tiles above them answer "are we on
+                 track" in one glance and do not compete with the table.
+  The one action: New order. Everything else is a filter, a sort or a view.
+  Look:          plain tool (app-style/tool.css): semibold one-tone headings,
+                 12px corners, solid surfaces on hairlines. Type from the
+                 roles, body at the small role for density. Colour from one
+                 brand colour, a sea blue, by tools/palette.js (palette.css).
+  Charts:        honest ones (the dataviz method): bars from zero, the unit
+                 and the window in the title, this week drawn open and
+                 labelled "so far" because it is not over, one series and so
+                 no legend, a tooltip on hover and keyboard focus, and every
+                 value in a table under "Show the numbers".
+  States:        it loads (a skeleton for a moment), and ?state=loading,
+                 ?state=empty and ?state=error show the others. A search or
+                 filter that matches nothing says so and offers to clear it.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../../tokens/tokens.css">
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="../../tool.css">
+<style>
+  /* This screen's own arrangement; every part is in tool.css. */
+  body.tool { --font-text: Inter, system-ui, sans-serif; --font-display: Inter, system-ui, sans-serif; }
+  .db-charts { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4); margin-bottom: var(--space-6); }
+  /* The orders are the work: the charts above them stay short enough that
+     the table's first rows are on the first screen at 1440 x 900. */
+  .db-charts .t-card-head { margin-bottom: var(--space-3); }
+  .db-charts .t-meter { padding-block: var(--space-2); }
+  .db-orders-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+  .db-orders-head h2 { margin-right: auto; }
+  .db-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .db-filters .t-search { width: 16rem; margin-left: auto; }
+  .db-due-late { color: var(--bad); font-weight: var(--weight-strong); }
+</style>
+</head>
+<body class="tool">
+<div class="t-app">
+  <aside class="t-side">
+    <div class="t-brand"><span class="t-brand-mark" aria-hidden="true">S</span><div class="t-brand-text"><b>Saltmarsh</b><span>Roastery · wholesale</span></div></div>
+    <nav class="t-nav" aria-label="Sections">
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+      <a href="#orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Orders<span class="t-count" id="navOpen"></span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Cafés</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(35 12 12)"/><path d="M8.5 18.5c3-2.5 4.5-9 7-13"/></svg>Green coffee</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21c4 0 6.5-2.6 6.5-6.3 0-3.7-3-6-4.4-9.7-.6 2.6-2.1 4.1-3.6 4.6C10 7.5 9.2 5.5 9.5 3.5 6.8 5.9 5.5 9.7 5.5 14.7 5.5 18.4 8 21 12 21Z"/></svg>Roasts</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg>Invoices</a>
+    </nav>
+    <p class="t-side-foot">Sample data. Saltmarsh Roastery and its cafés are invented, to show this screen.</p>
+  </aside>
+
+  <main class="t-main" id="main">
+    <header class="t-bar">
+      <div class="t-bar-text">
+        <h1 class="t-title">Overview <span class="t-sample">Sample data</span></h1>
+        <p class="t-quiet" id="today">Thursday 3 December · week 49</p>
+      </div>
+      <button class="t-btn primary" type="button" id="newOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New order</button>
+    </header>
+
+    <section class="t-stats" aria-label="This week" id="stats"></section>
+
+    <div class="db-charts">
+      <section class="t-card" aria-labelledby="wk-h">
+        <div class="t-card-head"><div><h2 class="t-h" id="wk-h">Roasted per week, kg</h2><p>Last 8 weeks; this week, drawn open, is not over.</p></div></div>
+        <div class="t-chart" id="weekly"></div>
+      </section>
+      <section class="t-card" aria-labelledby="gc-h">
+        <div class="t-card-head"><div><h2 class="t-h" id="gc-h">Green coffee in stock</h2><p>Weeks each lasts at the last 4 weeks’ pace; reorder at the line, 2 weeks.</p></div></div>
+        <div id="stock"></div>
+      </section>
+    </div>
+
+    <section id="orders" aria-labelledby="or-h">
+      <div class="db-orders-head"><h2 class="t-h" id="or-h">Orders</h2><span class="t-quiet" id="orCount" role="status" aria-live="polite"></span></div>
+      <div class="db-filters">
+        <div class="t-chips" role="group" aria-label="Show orders" id="chips"></div>
+        <label class="t-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="q" aria-label="Search orders" placeholder="Search café, coffee or order" autocomplete="off"></label>
+      </div>
+      <div class="t-table-wrap" id="tableWrap"></div>
+    </section>
+  </main>
+</div>
+<div class="t-toast" id="toast" role="status" hidden><span></span></div>
+
+<script type="application/json" id="motion-tour">
+[
+  { "label": "sort by weight", "click": "th[data-key=kg] .t-sort", "frequent": true },
+  { "label": "filter to late", "click": "#chips button:nth-child(2)", "frequent": true },
+  { "label": "show the numbers", "click": ".t-data > summary" }
+]
+</script>
+<script>
+(function () {
+  'use strict';
+  /* ---- sample data: invented, seeded, so every load is the same ---- */
+  var TODAY = new Date(2026, 11, 3);            // Thursday 3 December 2026
+  function seeded(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rnd = seeded(49);
+  var CAFES = ['Harbour Lights Café', 'The Ferry Kiosk', 'Pemberton Bakehouse', 'Larch & Line', 'Corner Hall Canteen', 'Driftwood Deli', 'Tidewater Books & Coffee', 'Quayside Kitchen', 'Gull’s Rest', 'Mill Street Café', 'Lantern Yard Bakery', 'North Pier Kiosk'];
+  var COFFEES = [['Harbour Blend', 22], ['Espresso No. 2', 24], ['Colombia Huila', 27], ['Ethiopia Guji', 31], ['Brazil Cerrado', 21], ['Decaf Sugarcane', 26]];
+  var STAGES = ['To roast', 'Roasting', 'Packed', 'Shipped'];
+  var ORDERS = [];
+  for (var i = 0; i < 44; i++) {
+    var due = new Date(TODAY); due.setDate(TODAY.getDate() + Math.round(rnd() * 12) - 5);
+    var c = COFFEES[Math.floor(rnd() * COFFEES.length)], kg = 5 * (1 + Math.floor(rnd() * 10));
+    var days = Math.round((due - TODAY) / 864e5), stage;
+    if (days < -1) stage = rnd() < 0.93 ? 'Shipped' : 'To roast';
+    else if (days < 1) stage = ['Shipped', 'Packed', 'Roasting', 'Shipped'][Math.floor(rnd() * 4)];
+    else if (days < 3) stage = ['Packed', 'Roasting', 'To roast'][Math.floor(rnd() * 3)];
+    else stage = rnd() < 0.85 ? 'To roast' : 'Roasting';
+    ORDERS.push({ id: 'SM-' + (2041 + i), cafe: CAFES[Math.floor(rnd() * CAFES.length)], coffee: c[0], kg: kg, due: due, stage: stage, total: kg * c[1] });
+  }
+  // Two that are late on purpose, so the screen shows what late looks like.
+  ORDERS[3].due = new Date(2026, 11, 1); ORDERS[3].stage = 'Packed';
+  ORDERS[9].due = new Date(2026, 10, 30); ORDERS[9].stage = 'To roast';
+  var WEEKS = [['W42', 268], ['W43', 291], ['W44', 276], ['W45', 318], ['W46', 302], ['W47', 334], ['W48', 297], ['W49', 214]];
+  var SAME_DAYS_LAST_WEEK = 205;   // W48, Monday to Thursday: what this week so far is fairly compared with
+  var STOCK = [['Brazil Cerrado', 412, 95], ['Colombia Huila', 186, 62], ['Guatemala Huehuetenango', 130, 28], ['Kenya Nyeri', 75, 18], ['Ethiopia Guji', 48, 31], ['Decaf Sugarcane', 22, 14]];
+
+  /* ---- helpers ---- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var fmtDay = function (d) { return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  var money = function (n) { return '$' + n.toLocaleString('en-US'); };
+  function isLate(o) { return o.stage !== 'Shipped' && o.due < TODAY; }
+  function dueText(o) {
+    var d = Math.round((o.due - TODAY) / 864e5);
+    if (isLate(o)) return (-d) + (d === -1 ? ' day late' : ' days late');
+    if (d === 0) return 'Today'; if (d === 1) return 'Tomorrow';
+    return fmtDay(o.due);
+  }
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STATE = new URLSearchParams(location.search).get('state');   // loading | empty | error
+  var ICON = {
+    up: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16l-1.5 12h-13L4 7Z"/><path d="M9 7V5h6v2"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
+    sort: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M3 7l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  /* ---- the stat tiles ---- */
+  function stats(data) {
+    var box = $('stats'); box.innerHTML = '';
+    var open = data ? data.orders.filter(function (o) { return o.stage !== 'Shipped'; }) : [];
+    var soon = open.filter(function (o) { var d = (o.due - TODAY) / 864e5; return d >= 0 && d <= 2; });
+    var late = open.filter(isLate);
+    var kg = function (list) { return list.reduce(function (s, o) { return s + o.kg; }, 0); };
+    $('navOpen').textContent = data ? open.length : '';
+    var now = data ? data.weeks[7][1] : 0, before = data ? data.sameDaysLastWeek : 0;
+    var change = before ? Math.round((now - before) / before * 100) : 0;
+    var tiles = [
+      ['Roasted this week, so far', now, 'kg', data && before ? [change >= 0 ? 'up-good' : 'down-bad', Math.abs(change) + '% ' + (change >= 0 ? 'more' : 'less') + ' than the same days last week'] : ['', 'nothing roasted yet']],
+      ['Open orders', open.length, '', ['', kg(open) + ' kg to roast or ship']],
+      ['Due by Saturday', soon.length, '', ['', kg(soon) + ' kg']],
+      ['Late', late.length, '', late.length ? ['bad', 'past due, not shipped'] : ['', 'nothing late']]
+    ];
+    tiles.forEach(function (t) {
+      var card = el('div', 't-card t-stat');
+      card.appendChild(el('p', 't-stat-label', t[0]));
+      if (!data && STATE !== 'error') { var s = el('span', 't-skel'); s.style.cssText = 'height:32px;width:60%;margin-block:4px'; card.appendChild(s); box.appendChild(card); return; }
+      var v = el('p', 't-stat-value', data ? String(t[1]) : '—');
+      if (data && t[2]) v.appendChild(el('small', '', t[2]));
+      card.appendChild(v);
+      if (!data) { card.appendChild(el('p', 't-delta', 'not loaded')); box.appendChild(card); return; }
+      if (t[3][0] === 'bad') card.appendChild(el('span', 't-status s-bad', t[3][1]));
+      else { var d = el('p', 't-delta ' + t[3][0]); if (t[3][0]) d.innerHTML = t[3][0] === 'up-good' ? ICON.up : ICON.up.replace('M8 13V3M4 7l4-4 4 4', 'M8 3v10M4 9l4 4 4-4'); d.appendChild(document.createTextNode(t[3][1])); card.appendChild(d); }
+      box.appendChild(card);
+    });
+  }
+
+  /* ---- roasted per week: bars from zero, this week open ---- */
+  var tip = null;
+  function weekly(data) {
+    var box = $('weekly'); box.innerHTML = '';
+    if (!data) { var sk = el('div'); sk.style.cssText = 'display:flex;align-items:flex-end;gap:16px;height:200px;padding:8px 40px'; [60, 75, 68, 82, 79, 88, 77, 55].forEach(function (h) { var s = el('span', 't-skel'); s.style.cssText = 'flex:1;height:' + h + '%'; sk.appendChild(s); }); box.appendChild(sk); if (STATE === 'error') { box.innerHTML = ''; box.appendChild(errorState('Couldn’t load the roasts.', false)); } return; }
+    if (!data.weeks.some(function (w) { return w[1] > 0; })) { box.appendChild(state('No roasts recorded in the last 8 weeks.', 'Roasts appear here as batches are logged.', null)); return; }
+    // As tall as the stock list beside it, so the two cards end together
+    // (measured from the list's own content, never from the stretched card).
+    var mine = box.parentNode.querySelector('.t-card-head'), other = $('stock'), oHead = other.parentNode.querySelector('.t-card-head');
+    var room = other.offsetHeight + oHead.offsetHeight - mine.offsetHeight - 44;   // 44: the "Show the numbers" line
+    var W = box.clientWidth || 600, H = Math.max(196, Math.min(320, room)), L = 40, R = 8, T = 18, B = 26;
+    var max = 400, ticks = [0, 100, 200, 300, 400];
+    var x = function (i) { return L + (i + 0.5) * (W - L - R) / data.weeks.length; };
+    var y = function (v) { return T + (1 - v / max) * (H - T - B); };
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', 'Roasted per week, kilograms, last 8 weeks. Use Tab to read each week.');
+    function n(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+    var grid = n('g', { class: 'grid' }), axis = n('g', { class: 'axis' });
+    ticks.forEach(function (t) { n('line', { x1: L, x2: W - R, y1: y(t), y2: y(t) }, grid); var tx = n('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, axis); tx.textContent = t; });
+    var bw = Math.min(24, (W - L - R) / data.weeks.length * 0.5);
+    data.weeks.forEach(function (w, i) {
+      var partial = i === data.weeks.length - 1, top = y(w[1]), bottom = y(0), cx = x(i);
+      var label = (partial ? 'Week ' + w[0].slice(1) + ', so far: ' : 'Week ' + w[0].slice(1) + ': ') + w[1] + ' kg';
+      var hit = n('rect', { class: 'hit', x: cx - 22, y: T, width: 44, height: bottom - T, tabindex: '0', role: 'img', 'aria-label': label });   // the hit area is bigger than the mark
+      // a 4px rounded data end, square at the baseline
+      var r = 4, d = 'M' + (cx - bw / 2) + ' ' + bottom + 'V' + (top + r) + 'Q' + (cx - bw / 2) + ' ' + top + ' ' + (cx - bw / 2 + r) + ' ' + top + 'H' + (cx + bw / 2 - r) + 'Q' + (cx + bw / 2) + ' ' + top + ' ' + (cx + bw / 2) + ' ' + (top + r) + 'V' + bottom + 'Z';
+      var bar = n('path', { class: 'bar' + (partial ? ' partial' : ''), d: d });
+      if (partial) { bar.setAttribute('stroke', 'var(--accent)'); bar.setAttribute('stroke-width', '1.5'); }
+      var lx = n('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }, axis); lx.textContent = w[0];
+      // Label selectively: this week (so far) and the highest week only.
+      var best = Math.max.apply(null, data.weeks.slice(0, -1).map(function (q) { return q[1]; }));
+      if (partial || w[1] === best) { var v = n('text', { class: 'mark-label', x: cx, y: top - 6, 'text-anchor': 'middle' }); v.textContent = w[1] + (partial ? ' so far' : ''); }
+      function show() { tip = tip || el('div', 't-tip'); tip.innerHTML = ''; tip.appendChild(el('b', '', w[1] + ' kg')); tip.appendChild(document.createTextNode(partial ? 'Week ' + w[0].slice(1) + ', Mon to Thu so far' : 'Week ' + w[0].slice(1))); tip.style.left = cx / W * 100 + '%'; tip.style.top = (top / H * 100) + '%'; box.appendChild(tip); tip.hidden = false; }
+      function hide() { if (tip) tip.hidden = true; }
+      hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide); hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
+    });
+    box.appendChild(svg);
+    box.appendChild(numbers(['Week', 'Kilograms'], data.weeks.map(function (w, i) { return [w[0] + (i === data.weeks.length - 1 ? ' (so far)' : ''), w[1]]; })));
+  }
+  function numbers(head, rows) {
+    var d = el('details', 't-data'); d.appendChild(el('summary', '', 'Show the numbers'));
+    var t = el('table', 't-table'), tr = el('tr'); head.forEach(function (h, i) { var th = el('th', i ? 'num' : '', h); th.scope = 'col'; tr.appendChild(th); });
+    var thead = el('thead'); thead.appendChild(tr); t.appendChild(thead); var tb = el('tbody');
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (v, i) { row.appendChild(el('td', i ? 'num' : '', String(v))); }); tb.appendChild(row); });
+    t.appendChild(tb); var w = el('div', 't-table-wrap'); w.appendChild(t); d.appendChild(w); return d;
+  }
+
+  /* ---- green coffee: one meter per origin, against its own pace ---- */
+  function stock(data) {
+    var box = $('stock'); box.innerHTML = '';
+    if (!data) { if (STATE === 'error') { box.appendChild(errorState('Couldn’t load the stock.', false)); return; } for (var k = 0; k < 6; k++) { var s = el('span', 't-skel'); s.style.cssText = 'height:14px;margin:14px 0'; box.appendChild(s); } return; }
+    if (!data.stock.length) { box.appendChild(state('No green coffee recorded.', 'Add a delivery to see how long each origin lasts.', null)); return; }
+    var list = el('ul', 't-meters');
+    data.stock.slice().sort(function (a, b) { return a[1] / a[2] - b[1] / b[2]; }).forEach(function (s) {
+      var weeks = s[1] / s[2], low = weeks < 2;
+      var li = el('li', 't-meter' + (low ? ' low' : ''));
+      li.appendChild(el('span', 't-meter-name', s[0]));
+      var bar = el('span', 't-meter-bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', s[0] + ': ' + weeks.toFixed(1) + ' weeks of stock' + (low ? ', below the reorder line' : ''));
+      var fill = el('i'); fill.style.width = Math.min(100, weeks / 6 * 100) + '%'; bar.appendChild(fill);
+      var line = el('b'); line.style.left = (2 / 6 * 100) + '%'; bar.appendChild(line);
+      li.appendChild(bar);
+      var fig = el('span', 't-meter-fig', s[1] + ' kg'); fig.appendChild(el('span', '', weeks.toFixed(1) + ' weeks' + (low ? ' · reorder' : ''))); li.appendChild(fig);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+  }
+
+  /* ---- the orders table: filter, search, sort ---- */
+  // It opens on what is still to do: the orders not yet shipped, soonest due first (late ones lead).
+  var sortKey = 'due', sortDir = 1, filter = 'Open', query = '';
+  var COLS = [['id', 'Order'], ['cafe', 'Café'], ['coffee', 'Coffee'], ['kg', 'Weight, kg', true], ['due', 'Due'], ['stage', 'Status'], ['total', 'Total', true]];
+  function chips(data) {
+    var box = $('chips'); box.innerHTML = '';
+    ['Open', 'Late'].concat(STAGES, ['All']).forEach(function (f) {
+      var count = !data ? 0 : data.orders.filter(function (o) { return matches(o, f); }).length;
+      var b = el('button', 't-chip'); b.type = 'button'; b.setAttribute('aria-pressed', String(f === filter)); b.disabled = !data;
+      b.appendChild(document.createTextNode(f + ' ')); b.appendChild(el('span', 't-count', data ? String(count) : ''));
+      b.addEventListener('click', function () { filter = f; chips(DATA); table(DATA); });
+      box.appendChild(b);
+    });
+  }
+  function matches(o, f) {
+    return f === 'All' || (f === 'Open' ? o.stage !== 'Shipped' : f === 'Late' ? isLate(o) : o.stage === f);
+  }
+  function table(data) {
+    var wrap = $('tableWrap'); wrap.innerHTML = '';
+    if (!data) {
+      if (STATE === 'error') { wrap.appendChild(errorState('Couldn’t load the orders.', true)); $('orCount').textContent = ''; return; }
+      var t0 = el('table', 't-table'); var tb0 = el('tbody');
+      for (var k = 0; k < 8; k++) { var r0 = el('tr'); for (var j = 0; j < 7; j++) { var td0 = el('td'); var s = el('span', 't-skel'); s.style.width = [60, 140, 110, 40, 70, 80, 50][j] + 'px'; td0.appendChild(s); r0.appendChild(td0); } tb0.appendChild(r0); }
+      t0.appendChild(tb0); t0.setAttribute('aria-busy', 'true'); t0.setAttribute('aria-label', 'Loading orders'); wrap.appendChild(t0); $('orCount').textContent = 'Loading…'; return;
+    }
+    if (!data.orders.length) { wrap.appendChild(state('No orders yet.', 'When a café orders, it appears here with its due date.', ['New order', function () { $('newOrder').click(); }])); $('orCount').textContent = ''; return; }
+    var q = query.toLowerCase();
+    var rows = data.orders.filter(function (o) {
+      if (!matches(o, filter)) return false;
+      return !q || (o.id + ' ' + o.cafe + ' ' + o.coffee).toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) { var x = a[sortKey], y = b[sortKey]; if (x < y) return -sortDir; if (x > y) return sortDir; return a.id < b.id ? -1 : 1; });
+    $('orCount').textContent = rows.length + ' of ' + data.orders.length;
+    if (!rows.length) {
+      var what = (filter !== 'All' ? filter.toLowerCase() + ' orders' : 'orders') + (q ? ' matching “' + query + '”' : '');
+      wrap.appendChild(state('No ' + what + '.', 'The orders are all still there: the filter hides them.', ['Show all orders', function () { filter = 'All'; query = ''; $('q').value = ''; chips(DATA); table(DATA); }]));
+      return;
+    }
+    var t = el('table', 't-table'), head = el('tr');
+    COLS.forEach(function (c) {
+      var th = el('th', c[2] ? 'num' : ''); th.scope = 'col'; th.dataset.key = c[0];
+      if (sortKey === c[0]) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+      var b = el('button', 't-sort'); b.type = 'button'; b.appendChild(document.createTextNode(c[1])); b.insertAdjacentHTML('beforeend', ICON.sort);
+      b.addEventListener('click', function () { if (sortKey === c[0]) sortDir = -sortDir; else { sortKey = c[0]; sortDir = 1; } table(DATA); var again = document.querySelector('th[data-key="' + c[0] + '"] .t-sort'); if (again) again.focus(); });
+      th.appendChild(b); head.appendChild(th);
+    });
+    var thead = el('thead'); thead.appendChild(head); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (o) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 't-num', o.id));
+      tr.appendChild(el('td', '', o.cafe));
+      tr.appendChild(el('td', '', o.coffee));
+      tr.appendChild(el('td', 'num', String(o.kg)));
+      var due = el('td', isLate(o) ? 'db-due-late' : '', dueText(o)); tr.appendChild(due);
+      var st = el('td'); st.appendChild(el('span', 't-status ' + (isLate(o) ? 's-bad' : o.stage === 'Shipped' ? 's-good' : o.stage === 'To roast' ? '' : 's-accent'), isLate(o) ? 'Late, ' + o.stage.toLowerCase() : o.stage)); tr.appendChild(st);
+      tr.appendChild(el('td', 'num', money(o.total)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  function state(title, text, action) {
+    var s = el('div', 't-state'); var ic = el('span', 't-state-icon'); ic.innerHTML = ICON.empty; s.appendChild(ic);
+    s.appendChild(el('p', 't-h', title)); s.lastChild.style.color = 'var(--ink)'; s.appendChild(el('p', '', text));
+    if (action) { var b = el('button', 't-btn', action[0]); b.type = 'button'; b.addEventListener('click', action[1]); s.appendChild(b); }
+    return s;
+  }
+  function errorState(title, retry) {
+    var s = el('div', 't-state error'); s.setAttribute('role', 'alert'); var ic = el('span', 't-state-icon'); ic.innerHTML = ICON.error; s.appendChild(ic);
+    s.appendChild(el('p', 't-h', title)); s.lastChild.style.color = 'var(--ink)';
+    s.appendChild(el('p', '', retry ? 'The order system did not answer. Nothing was changed; your orders are safe there.' : 'Nothing was changed. Try again from the orders below.'));
+    if (retry) { var b = el('button', 't-btn', 'Try again'); b.type = 'button'; b.addEventListener('click', function () { STATE = null; load(); }); s.appendChild(b); }
+    return s;
+  }
+
+  /* ---- loading: a moment of skeleton, then the data (or the state asked for) ---- */
+  var DATA = null;
+  function draw() { stats(DATA); stock(DATA); weekly(DATA); chips(DATA); table(DATA); }
+  function load() {
+    DATA = null; draw();
+    if (STATE === 'loading' || STATE === 'error') return;
+    setTimeout(function () {
+      DATA = STATE === 'empty' ? { orders: [], weeks: WEEKS.map(function (w) { return [w[0], 0]; }), stock: [], sameDaysLastWeek: 0 } : { orders: ORDERS, weeks: WEEKS, stock: STOCK, sameDaysLastWeek: SAME_DAYS_LAST_WEEK };
+      draw();
+    }, 500);
+  }
+  $('q').addEventListener('input', function () { query = this.value.trim(); if (DATA) table(DATA); });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { weekly(DATA); }, 120); });
+  $('newOrder').addEventListener('click', function () {
+    var t = $('toast'); t.firstElementChild.textContent = 'New order opens here. This sample screen has no form.'; t.hidden = false;
+    clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 3200);
+  });
+  load();
+})();
+</script>
+</body>
+</html>

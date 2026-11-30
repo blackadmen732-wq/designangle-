@@ -44,11 +44,7 @@ const fs = require('fs');
 const path = require('path');
 const { mirror } = require('./cdn');
 
-let chromium;
-try { ({ chromium } = require('playwright')); } catch {
-  console.error('This needs Playwright:  npm i -D playwright  then  npx playwright install chromium');
-  process.exit(2);
-}
+const { launch } = require('./browser');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, '.check', 'motion');
@@ -333,7 +329,7 @@ async function strip(browser, label, shots, outFile, view) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+  const browser = await launch({ args: ['--allow-file-access-from-files'] });
   let tour = opt('--steps') ? JSON.parse(opt('--steps')) : null;
   if (!tour) {
     const p = await browser.newPage();

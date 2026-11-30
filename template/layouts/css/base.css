@@ -1,0 +1,122 @@
+/* =========================================================================
+   The opt-in layouts' base: editorial, product, booking.
+
+   Read after tokens/tokens.css (space, corners, touch, motion, the seven
+   type roles) and tokens/roles.css. The colour roles (--ground, --surface,
+   --surface-2, --line, --line-strong, --ink, --ink-quiet, --ink-faint,
+   --accent, --on-accent, --accent-text, --accent-soft, --on-accent-soft,
+   --focus, --good, --warn, --bad) are written into each page by build.js
+   from the site's one brand colour, through tools/palette.js, which
+   measures every text role on every ground. The faces are --font-display,
+   --font-text and --font-ui, from the site's theme.
+
+   So nothing here is a colour, and sizes are roles and steps of the scale.
+   A value off the scale says why beside it. Each layout sets --corner (its
+   buttons and cards) and --corner-field (its inputs).
+
+   The default, atelier and still layouts never load this file.
+   ========================================================================= */
+
+.page, .page *, .page *::before, .page *::after { box-sizing: border-box; }
+html:has(> body.page) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--space-24); }
+@media (prefers-reduced-motion: no-preference) { html:has(> body.page) { scroll-behavior: smooth; } }
+body.page {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font-family: var(--font-text); font-size: var(--type-body); line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+.page :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset, legend, address) { margin: 0; padding: 0; }
+.page :where(fieldset) { border: 0; min-width: 0; }
+.page :where(address) { font-style: normal; }
+.page :where(img, svg) { display: block; max-width: 100%; }
+.page :where(img) { height: auto; }
+.page :where(a) { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.page :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.page :where(button) { cursor: pointer; }
+.page :where(table) { border-collapse: collapse; }
+.page [hidden] { display: none !important; }
+.page :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-s); }
+.page ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
+
+/* Hidden from the eye, read aloud. */
+.vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.wrap {
+  width: 100%; max-width: 1360px; margin-inline: auto;   /* 1360: 1440 less a 40px margin each side */
+  padding-inline: max(var(--space-5), env(safe-area-inset-left, 0px)) max(var(--space-5), env(safe-area-inset-right, 0px));
+}
+@media (min-width: 860px) { .wrap { padding-inline: var(--space-12); } }
+
+.skip { position: absolute; z-index: 60; left: var(--space-5); top: calc(-1 * var(--space-24)); display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-4);
+  border-radius: var(--radius-s); background: var(--ink); color: var(--ground); font: var(--weight-strong) var(--type-small)/1 var(--font-ui); text-decoration: none; }
+.skip:focus { top: var(--space-3); }
+
+/* ---- buttons: one solid, one quiet ---------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 48px;   /* a touch target with room: --tap is 44, and 48 lines up with the fields */
+  padding: 0 var(--space-6); border: 0; border-radius: var(--corner, var(--radius-m));
+  background: var(--accent); color: var(--on-accent);
+  font: var(--weight-strong) var(--type-body)/1.2 var(--font-ui); letter-spacing: 0; text-decoration: none; white-space: nowrap;
+  cursor: pointer; transition: background-color var(--t-quick) var(--ease-out), transform var(--t-button) var(--ease-out);
+}
+.btn:hover { background: color-mix(in oklab, var(--accent) 86%, var(--ink)); }
+.btn:active { transform: scale(.98); }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn.quiet:hover { background: var(--surface-2); }
+.btn.small { min-height: var(--tap); padding-inline: var(--space-4); font-size: var(--type-small); }
+.btn.wide { width: 100%; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+/* ---- fields ----------------------------------------------------------------- */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+.fields .full { grid-column: 1 / -1; }
+@media (max-width: 640px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+.field { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; gap: var(--space-2) var(--space-2); font: var(--weight-strong) var(--type-small)/var(--leading-small) var(--font-ui); color: var(--ink); }
+/* The label's words (and "optional") on one line, the control under them. */
+.field > :is(input, select, textarea, .field-err) { flex: 1 0 100%; }
+.field .opt { font-weight: var(--weight-regular); color: var(--ink-quiet); }
+.field :is(input, select, textarea) {
+  width: 100%; min-height: 48px; padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong); border-radius: var(--corner-field, var(--radius-s));
+  background: var(--surface); color: var(--ink);
+  font: var(--weight-regular) var(--type-body)/1.4 var(--font-text);   /* 16px or more: an iPhone does not zoom */
+}
+.field textarea { min-height: 104px; resize: vertical; }
+.field select { appearance: none; padding-right: var(--space-10);
+  background: var(--surface) url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"%3E%3Cpath d="m6 9 6 6 6-6" fill="none" stroke="%23777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E') no-repeat right var(--space-3) center / 20px; }
+.field ::placeholder { color: var(--ink-quiet); opacity: 1; }
+.field :is(input, select, textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--ink); border-radius: var(--corner-field, var(--radius-s)); }
+.field :is(input, textarea)[aria-invalid="true"] { border-color: var(--bad); box-shadow: inset 3px 0 0 var(--bad); }
+.field-err { font: var(--weight-strong) var(--type-small)/var(--leading-small) var(--font-ui); color: var(--bad); }
+.field-err:empty { display: none; }
+.page fieldset > legend { font: var(--weight-strong) var(--type-label)/var(--leading-label) var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-quiet); margin-bottom: var(--space-3); }
+
+/* ---- the lead form (editorial and product) ---------------------------------- */
+.lead { display: grid; gap: var(--space-6); }
+.lead-title { font: var(--weight-display, var(--weight-strong)) var(--type-heading)/var(--leading-heading) var(--font-display); letter-spacing: var(--tracking-heading); }
+.lead-send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.lead-fine { font: var(--weight-regular) var(--type-small)/var(--leading-small) var(--font-ui); color: var(--ink-quiet); max-width: 40ch; }
+
+/* What happened to a request: said plainly, in the words of the form. */
+.msg { padding: var(--space-4) var(--space-5); border-radius: var(--corner, var(--radius-m)); background: var(--surface-2);
+  font: var(--weight-regular) var(--type-small)/var(--leading-small) var(--font-ui); color: var(--ink); box-shadow: inset 3px 0 0 var(--good); }
+.msg b { font-weight: var(--weight-strong); }
+.msg.err { box-shadow: inset 3px 0 0 var(--bad); }
+.msg a { font-weight: var(--weight-strong); }
+
+/* ---- a preview's banner, and the owner's notice ------------------------------ */
+.preview-bar { background: var(--ink); color: var(--ground); font: var(--weight-regular) var(--type-small)/var(--leading-small) var(--font-ui); }
+.preview-bar .wrap { padding-block: var(--space-2); }
+.preview-bar b { font-weight: var(--weight-strong); margin-right: var(--space-2); }
+.notice-bar { background: var(--accent-soft); color: var(--on-accent-soft); font: var(--weight-strong) var(--type-small)/var(--leading-small) var(--font-ui); }
+.notice-bar .wrap { padding-block: var(--space-3); }
+
+/* ---- questions: one way to open them, everywhere -------------------------------- */
+.page details > summary { cursor: pointer; list-style: none; }
+.page details > summary::-webkit-details-marker { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; }
+}

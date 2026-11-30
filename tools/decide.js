@@ -46,12 +46,15 @@ const oneThing = (job.match(/one thing[:\s]+(.*)/i) || [, job])[1];
 const figure = ((oneThing.match(/\$?\d[\d,.]*\s?%?/) || [])[0] || '').trim().replace(/[,.]+$/, '') || null;
 let pattern, why;
 if (/sign[ -]?in|log[ -]?in|sign[ -]?up|splash|password/.test(all)) { pattern = 'auth'; why = 'the job is getting in'; }
+else if (/settings|preferences|configure|options screen|account screen/.test(all)) { pattern = 'settings'; why = 'the job is changing how the product behaves'; }
+else if (/inbox|queue|tickets?|list (and|with) (a |its )?detail|triage|messages|issues|orders to|review (each|one by one)/.test(all)) { pattern = 'list-detail'; why = 'the job is going through items one by one'; }
+else if (/\beditor\b|timeline|tracks?\b|\bcanvas\b|inspector|cut (a|the)|edit(ing)? (a |the )?(video|film|clip|track|sound|photo)|mixer|daw\b|ide\b|work surface/.test(all)) { pattern = 'editor'; why = 'the job is making something, for hours, with tools around it'; }
 else if (/browse|watch|gallery|catalog|films?|series|shop front|products? to|collection/.test(all)) { pattern = 'media'; why = 'the job is choosing among pictures'; }
 else if (/ways in|doors|launcher|get (back )?in(to)? (a |your )?(project|work)|start (one|a new|work)|open (a |your )?recent|recent projects/.test(all)) { pattern = 'doors'; why = 'the job is getting somewhere: ways in, and recent work'; }
 else if (figure) { pattern = 'number'; why = `"the one thing" is a figure (${figure.trim()})`; }
 else if (/launcher|studio|start (a|work)|open (a|recent)|doors|create/.test(all)) { pattern = 'doors'; why = 'the job is getting somewhere'; }
 else { pattern = 'number'; why = 'no rule matched; "number" is the default for a home screen. Say so in the file'; }
-const EX = { number: 'tally-home', doors: 'cinevora-home', auth: 'cinema-login', media: 'streaming-study' };
+const EX = { number: 'tally-home', doors: 'cinevora-home', auth: 'cinema-login', media: 'streaming-study', editor: 'editor-workspace', 'list-detail': 'tickets', settings: 'settings' };
 
 // ---------------------------------------------------------------- figure size
 // The figure carries the screen: it should take about 40% of the stage's
@@ -112,6 +115,9 @@ const MOTION = {
   doors: 'sidebar from the left, panels from the right, tiles rise in order; tiles lift 4px and glow on hover, their arrow moves; streaks drift.',
   auth: 'the card rises once; fields brighten on focus; the white button glows on hover; the light sweeps once and rests.',
   media: 'the still pushes in slowly; rows rise in; cards lift, zoom and show play on hover.',
+  editor: 'nothing on what happens all day (select, scrub, the playhead, tools); the palette and menus fade in under 200ms; a toast slides up 8px; no background light on the work surface (body class "dg ws").',
+  'list-detail': 'selecting a row is instant; the detail swaps without a slide; only a new item arriving may fade in. On dark glass: body class "dg ws" and the .listdetail and .lrow parts.',
+  settings: 'switches slide 180ms; everything else changes at once and says "Saved"; no arrival animation.',
 };
 
 // ---------------------------------------------------------------- candidates
@@ -153,6 +159,9 @@ const ALT = {
   doors: 'the welcome with the picture or light behind it and the tiles in one row of four larger tiles',
   auth: 'the card on the left third with the art filling the right two thirds',
   media: 'a taller billboard with one row under it, cards larger',
+  editor: 'the inspector and review on the left, the bin as a tab beside it, so the monitor gets the full right side',
+  'list-detail': 'a three-column layout (filters, list, detail) when there are more than two ways to narrow the list',
+  settings: 'one long page with the categories as headings and the nav jumping to them, when there are fewer than 25 settings',
 };
 
 // ---------------------------------------------------------------- print
@@ -161,6 +170,9 @@ const o = [];
 
 o.push(`Decisions for ${name} (tools/decide.js, from ${path.basename(file)})`, '');
 o.push(`Pattern:   ${pattern}, because ${why}. Start from app-style/examples/${EX[pattern]} for its structure; write your own words, figures and rows.`);
+if (pattern === 'editor' || pattern === 'list-detail' || pattern === 'settings') {
+  o.push(`Surface:   a work surface: opaque panes, 13 to 14px chrome, tabular numbers, keyboard first (.claude/skills/work-surface/SKILL.md). Glass only for what floats.`);
+}
 if (pattern === 'number') {
   o.push(`Figure:    "${figure ? figure.trim() : 'none found'}" in .figure .amount${figSize ? ` at ${figSize}px (style="font-size:${figSize}px")` : ''}; its label names it, the line under it says what is urgent in the warning tone, the one white button sits beside it.`);
   o.push(`           Under it: three facts in a .facts strip (never three cards). Then the list (.ledger), six rows at most. Side panels must add what the list does not: a .breakdown with .meter, and .bars over time.`);

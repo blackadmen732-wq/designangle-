@@ -15,17 +15,12 @@ docs/
 
 ## The rules that hold in both places
 
-Do not re-derive these per platform. They are the method.
-
-- **Name the one job** the screen does, in a sentence, before anything else.
-- **Hierarchy by value and weight before size.** Three greys beats three sizes.
-- **Exactly one filled primary button.** Two filled buttons means none.
-- **One spacing scale**, and gaps come from the layout, not per-element margins.
-- **Two typefaces at most**, three or four sizes.
-- **Two colours plus one accent**, neutrals tinted toward the accent.
-- **Body text passes 4.5:1.** Measured, never eyeballed.
-- **Nothing frequent is animated.** Navigation and the main button are instant.
-- **Never ship an invented client fact.**
+They are the principles in `.claude/skills/design/SKILL.md`, section 2, and
+are written only there: hierarchy, one primary action, type from the
+scale, colour from one brand colour, measured contrast, spacing from the
+scale, text that fits its box, states, motion by how often a thing
+happens, content that shows this product. What differs by platform is in
+its section 3, and below.
 
 ---
 

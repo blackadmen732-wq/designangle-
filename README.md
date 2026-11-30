@@ -4,7 +4,45 @@ A reusable kit for building animated business websites. One design system, one s
 animations, one build script. Each client site is a single content file plus photos.
 
 The same layout and motion work for a restaurant, an HVAC company, a dentist, a gym or a
-law firm. You change the words, the photos and two colours.
+law firm. You change the words, the photos, the colours and the faces.
+
+## Design anything: say what you want
+
+Ask for it plainly: "I want to design a settings screen for a habit
+app", "a premium landing page for a floor lamp", "the editor screen of a
+video app". In this repo that request starts the **design-engine** skill
+(`.claude/skills/design-engine/SKILL.md`), which runs the whole method:
+
+1. **Brief.** It fills `brief/<name>.md` from what you said and asks at
+   most five short questions, each with a suggested answer.
+2. **Kind of screen.** Website, phone app, desktop app or work surface,
+   and the one file to read for it.
+3. **Structure from the job.** The job, the one thing, the one action;
+   the closest example's structure, never its look.
+4. **Content fit.** Where every picture and fact comes from: each one
+   shows this product, in the phone crop too.
+5. **The look and the basics.** The look from the brief (type from the
+   scale in `tokens/tokens.css`, colour from `tools/palette.js` and one
+   brand colour; a named preset only if the brief asks). Then contrast,
+   target sizes, edges, text that fits, keyboard, motion by how often
+   things happen.
+6. **Build, then look.** `check.js`, `audit.js`, `motion.js` and
+   screenshots from `shots.js`, fixing the worst thing each round until a
+   round finds nothing.
+7. **An honest rating** with the screenshots.
+
+Worked example, run on 30 November 2026: "design a settings screen for a
+habit-tracking app". One question was asked ("Calm, plain, encouraging;
+like Things?"). The brief (`brief/steady.md`) made the reminder time the
+one thing. Built on the phone style's plain look, it needed a switch the
+system did not have, so `.toggle` and `.set-row` went into
+`app-style/app-style.css`. Round 1 to 4 fixed toggles too small to hit,
+inputs that made iPhones zoom, a pressed segment that showed nothing and
+a 4.37:1 grey. Result, passing every check:
+`app-style/examples/habit-settings`, rated 8/10 in
+`docs/research/QUALITY-AUDIT.md`, with a landing page (`sites/halden`)
+and the editor and its settings (`app-style/examples/editor-workspace`,
+`settings`) beside it.
 
 ## What you get
 
@@ -16,7 +54,10 @@ law firm. You change the words, the photos and two colours.
 
 ## Quick start
 
-Requires Node.js 18 or newer. No install step and no dependencies.
+Requires Node.js 20 or newer (`package.json`). The build has no dependencies and no
+install step. The checks that open a browser need Playwright and a Chromium; they do
+not download one (`CHROME_PATH` points at any Chromium). What each tool needs, and
+what it did when last run: `tools/README.md`.
 
 ```bash
 node build.js
@@ -151,8 +192,15 @@ module.exports = { layout: 'still', /* ... */ };
 | `still` | meditation, therapy, anything calm | One centred column, one photograph, and none of the carousel furniture. Suits a business where nobody compares five options and picks the best value, and where the controls are noise. |
 | `atelier` | salons, studios, anywhere the work is what sells | One photograph at full bleed with the name over it, then an asymmetric gallery and a price ledger. Suits a business whose visitor is **not reading a feature list** — they are deciding whether the place looks like somewhere they want to spend an hour. |
 
+| `editorial` | a practice or workshop whose case is its knowledge | A masthead, a display headline and standfirst, numbered chapters with a contents column and margin notes, a price ledger, the form last. Example: `sites/wellmere`. |
+| `product` | one product | The product large with its views and a buy panel (finishes, price, one action) on the first screen, then details, the specification beside a dimension drawing, the enquiry form. Example: `sites/tilde`. |
+| `booking` | anyone people book: groomers, clinics, studios | The services with their lengths and prices in a four-step booking request on the first screen; it sends a request and never says a time is booked. Example: `sites/sudworth`. |
+
 The difference is structural. `studio` renders a carousel, thumbnails, a blob,
-an arch mask and a marquee; `still` and `atelier` render none of them.
+an arch mask and a marquee; `still` and `atelier` render none of them. The last
+three are drawn by `template/layouts/`, with their own sections, from the type
+roles and one brand colour (`sites/CLAUDE.md` lists what each needs); a
+misspelled `layout` stops the build.
 `<body>` carries `layout-<name>` so the stylesheet can vary spacing and type
 weight too.
 
@@ -163,7 +211,8 @@ that is a legibility requirement, not a style choice, and it stops at the fold.
 `tools/audit.js` grades it by reading the pixels actually painted behind the
 text, so the scrim has to earn its keep rather than merely look present.
 
-Adding a third is a block in `build.js` and a section in `template/site.css`.
+Adding another is a file in `template/layouts/` (its sections, checks and
+markup) with its stylesheet and script, registered in `template/layouts/index.js`.
 
 ## Sections
 
@@ -228,7 +277,7 @@ a price list in the file while it is switched off is a reasonable thing to do,
 but it should not be silent.
 
 ```bash
-node tools/test-sections.js    # 12 checks that bad edits cannot reach a page
+node tools/test-sections.js    # 19 checks that bad edits cannot reach a page
 ```
 
 ## What is on the page

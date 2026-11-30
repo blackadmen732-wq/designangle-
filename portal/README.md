@@ -15,6 +15,15 @@ the same dashboard; nobody is migrated to a different system.
 | `functions/load-zips/index.ts` — one-off Census ZIP centroid loader | **deployed, already run** |
 | Ordering, messaging, AI tiers | not built — see `../OFFER.md` |
 
+**Before deploying `functions/collect` from this repo, compare it with what is live.** On
+30 Nov the copy here stored only `name`, `contact`, `requested`, `preferred` and `message`, while
+every form sends the number as `phone`, and it did not refuse a lead with no phone (rule 4). The
+checks below say the deployed function stores the phone, address and distance, so the live copy
+and this one had drifted: a deploy from here would have dropped every phone number. The rules now
+live in `functions/collect/lead.ts` and are tested with
+`npm run test:collect` (Node 22.6 or newer). To compare, run
+`supabase functions download collect` and diff it against `functions/collect/`.
+
 Tables are prefixed `mk_` so the portal can share a Postgres database with
 other work. To move it to a dedicated project later, `pg_dump` the `mk_` tables
 and restore them there.

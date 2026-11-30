@@ -31,17 +31,13 @@
  * paused at the end of its entrance), so the score does not depend on when
  * the shutter fell.
  *
- * Where Playwright's own browser cannot be downloaded, point CHROME_PATH at
- * any Chromium: CHROME_PATH=/path/to/chrome node tools/match.js ...
+ * The browser: CHROME_PATH, else Playwright's own, else one on the machine
+ * (tools/browser.js). Nothing is downloaded.
  */
 const fs = require('fs');
 const path = require('path');
 
-let chromium;
-try { ({ chromium } = require('playwright')); } catch {
-  console.error('This needs Playwright:  npm i -D playwright  then  npx playwright install chromium');
-  process.exit(2);
-}
+const { launch } = require('./browser');
 
 const args = process.argv.slice(2);
 const files = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
@@ -64,7 +60,7 @@ const refURL = 'data:image/png;base64,' + head.toString('base64');
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const browser = await launch();
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   await page.goto('file://' + screen);
   await page.waitForTimeout(wait);

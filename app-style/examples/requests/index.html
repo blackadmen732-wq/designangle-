@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Responsive: no platform meta, so tools/check.js holds it to a phone (400) and a desktop (1280). -->
+<title>Requests · Sudworth</title>
+<!--
+  A responsive list with its detail: the owner's side of the booking demo
+  (sites/sudworth). Each request the booking page sends lands here. Every
+  name, dog, phone number and time is invented, and the page says
+  "Sample data".
+
+  The job:       between grooms, the owner works through new requests: is
+                 the time free, call the customer, then confirm or not.
+  The one thing: the request in front of them: who, which dog, which
+                 service, the time they asked for, and whether it is free.
+  The one action: Mark as confirmed. Calling is a phone link beside it, and
+                 a tap on it is not recorded as a call (CLAUDE.md, rule 1).
+  At 1440:       three panes: the list, the request, and that day's diary
+                 with the asked-for time drawn on it, so the decision needs
+                 no other screen. 760 to 1279: the diary goes under the
+                 request. Under 760: one pane at a time; the back button and
+                 the browser's back both return to the list.
+  Keyboard:      up and down arrows (or j and k) move through the list from
+                 anywhere outside a text field; Enter on a row opens it.
+  Look:          plain tool (app-style/tool.css), the business's own teal
+                 and Figtree, colour by tools/palette.js (palette.css).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../../tokens/tokens.css">
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="../../tool.css">
+<style>
+  /* This screen's arrangement; the parts are in tool.css. */
+  body.tool { --font-text: Figtree, system-ui, sans-serif; --font-display: Figtree, system-ui, sans-serif; }
+  .rq-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--space-6); min-height: 56px; padding: 0 var(--space-5); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .rq-top .t-brand { padding: 0; }
+  .rq-tabs { display: flex; gap: var(--space-1); }
+  .rq-tabs a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-3); border-radius: var(--radius-s); color: var(--ink-quiet); text-decoration: none; font-weight: 500; }
+  .rq-tabs a[aria-current="page"] { color: var(--ink); background: var(--surface-2); font-weight: var(--weight-strong); }
+  .rq-tabs .t-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: var(--type-label); display: inline-grid; place-items: center; }
+  .rq-today { margin-left: auto; color: var(--ink-quiet); }
+
+  .t-ld { height: calc(100vh - 57px); }
+  .t-ld > * { overflow-y: auto; }
+  .rq-list-head { position: sticky; top: 0; z-index: 2; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .rq-list-head .t-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); scrollbar-width: none; }
+  .rq-status { font-size: var(--type-label); }
+
+  .rq-detail { padding: var(--space-6) var(--space-8) var(--space-12); min-width: 0; }
+  .rq-back { display: none; }
+  .rq-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+  .rq-head-text { margin-right: auto; display: grid; gap: var(--space-1); }
+  .rq-name { font: var(--weight-strong) var(--type-title)/var(--leading-title) var(--font-display); letter-spacing: var(--tracking-title); }
+  .rq-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-4) var(--space-6); padding-block: var(--space-6); border-bottom: 1px solid var(--line); }
+  .rq-facts dt { margin-bottom: var(--space-1); }
+  .rq-facts dd { font-size: var(--type-body); font-weight: 500; font-variant-numeric: var(--numeric-tabular); }
+  .rq-ask { font-size: var(--type-heading) !important; font-weight: var(--weight-strong) !important; }
+  .rq-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-6); border-bottom: 1px solid var(--line); }
+  .rq-actions .t-btn.primary { min-width: 12rem; }
+  .rq-callnote { flex-basis: 100%; color: var(--ink-quiet); font-size: var(--type-label); }
+  .rq-block { padding-block: var(--space-6); border-bottom: 1px solid var(--line); }
+  .rq-block:last-child { border-bottom: 0; }
+  .rq-block h2 { margin-bottom: var(--space-3); }
+  .rq-quote { font-size: var(--type-body); padding-left: var(--space-4); border-left: 3px solid var(--line-strong); max-width: 60ch; }
+  .rq-log li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-2); }
+  .rq-log time { color: var(--ink-quiet); font-variant-numeric: var(--numeric-tabular); }
+
+  .rq-aside { background: var(--surface-2); border-left: 1px solid var(--line); padding: var(--space-6) var(--space-5) var(--space-12); }
+  .rq-aside section + section { margin-top: var(--space-8); }
+  .rq-aside h2 { margin-bottom: var(--space-1); }
+  .rq-day { position: relative; margin-top: var(--space-4); }
+  .rq-hour { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: start; height: 44px; border-top: 1px solid var(--line); }   /* 44px: an hour */
+  /* The hour sits on its line, on a patch of the pane's colour that hides the line behind the figures. */
+  .rq-hour span { transform: translateY(-.6em); background: var(--surface-2); color: var(--ink-quiet); font-size: var(--type-label); font-variant-numeric: var(--numeric-tabular); width: max-content; padding: 0 var(--space-1); margin-left: calc(-1 * var(--space-1)); }
+  .rq-slot { position: absolute; left: 3.5rem; right: 0; display: grid; align-content: start; gap: 2px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-s); overflow: hidden;
+    background: var(--surface); box-shadow: inset 3px 0 0 var(--ink-faint), inset 0 0 0 1px var(--line); font-size: var(--type-label); line-height: 1.3; }   /* 2px: a booking's two lines belong together */
+  .rq-slot b { font-size: var(--type-small); }
+  .rq-slot.asked { left: 4.5rem; background: var(--accent-soft); color: var(--on-accent-soft); box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 1px var(--accent); }
+  .rq-slot.clash { box-shadow: inset 3px 0 0 var(--bad), inset 0 0 0 1px var(--bad); }
+  .rq-verdict { margin-block: var(--space-2) var(--space-1); }
+  .rq-visits li { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--line); }
+  .rq-visits li:last-child { border-bottom: 0; }
+
+  /* 760 to 1279: two panes; the day's diary goes under the request. */
+  @media (min-width: 760px) and (max-width: 1279px) {
+    .t-ld { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); grid-template-rows: auto 1fr; overflow-y: auto; }
+    .t-ld > * { overflow: visible; }
+    .t-list { grid-row: 1 / span 2; position: sticky; top: 0; max-height: calc(100vh - 57px); overflow-y: auto; }
+    .rq-aside { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); padding-inline: var(--space-8); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+    .rq-aside section + section { margin-top: 0; }
+  }
+  /* Under 760: one pane at a time. */
+  @media (max-width: 759px) {
+    .rq-top { gap: var(--space-3); }
+    .rq-tabs a:not([aria-current]), .rq-today { display: none; }
+    .t-ld { display: block; height: auto; }
+    .t-ld > * { overflow: visible; }
+    .t-list { border-right: 0; }
+    body.rq-open .t-list { display: none; }
+    body:not(.rq-open) :is(.rq-detail, .rq-aside) { display: none; }
+    .rq-detail { padding: var(--space-4) var(--space-5) var(--space-6); }
+    .rq-aside { border-left: 0; padding-inline: var(--space-5); }
+    .rq-back { display: inline-flex; margin: 0 0 var(--space-3) calc(-1 * var(--space-3)); }
+    .rq-actions .t-btn { flex: 1 1 auto; }
+    .rq-list-head { top: 57px; }
+    .t-row { padding-block: var(--space-4); }
+  }
+</style>
+</head>
+<body class="tool">
+<header class="rq-top">
+  <div class="t-brand"><span class="t-brand-mark" aria-hidden="true">S</span><div class="t-brand-text"><b>Sudworth</b><span>Sample data</span></div></div>
+  <nav class="rq-tabs" aria-label="Sections">
+    <a href="#" aria-current="page">Requests <span class="t-count" id="tabCount"></span></a>
+    <a href="#">Diary</a>
+    <a href="#">Customers</a>
+  </nav>
+  <p class="rq-today">Thursday 3 December</p>
+</header>
+
+<div class="t-ld has-aside">
+  <section class="t-list" aria-label="Requests">
+    <div class="rq-list-head">
+      <div class="t-chips" role="group" aria-label="Show requests" id="chips"></div>
+      <label class="t-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="q" aria-label="Search requests" placeholder="Search a name, dog or service" autocomplete="off"></label>
+    </div>
+    <ul id="rows" aria-label="Requests, newest first"></ul>
+  </section>
+
+  <main class="rq-detail" id="detail" aria-live="polite"></main>
+  <aside class="rq-aside" id="aside" aria-label="The day asked for, and the dog"></aside>
+</div>
+<div class="t-toast" id="toast" role="status" hidden><span></span><button class="t-btn" type="button" id="undo">Undo</button></div>
+
+<script type="application/json" id="motion-tour">
+[
+  { "label": "next request", "key": "ArrowDown", "frequent": true },
+  { "label": "filter to waiting", "click": "#chips button:nth-child(2)", "frequent": true },
+  { "label": "confirm", "click": "#confirm" }
+]
+</script>
+<script>
+(function () {
+  'use strict';
+  /* ---- sample data: invented. "Today" is fixed, so the screen is the same on every load. ---- */
+  var TODAY = new Date(2026, 11, 3);
+  function at(day, hhmm) { var p = hhmm.split(':'); return new Date(2026, 11, day, +p[0], +p[1]); }
+  var SERVICES = { 'Bath and brush': [60, '$45'], 'Full groom': [120, '$75'], 'Hand-strip': [150, '$90'], 'De-shedding treatment': [90, '$60'], 'Puppy’s first groom': [45, '$35'], 'Nail trim': [15, '$15'] };
+  var R = [
+    { id: 'r9', name: 'Ana Ruiz', phone: '(555) 010-2231', dog: 'Biscuit', breed: 'border terrier', service: 'Hand-strip', asked: at(4, '10:00'), got: at(3, '07:52'), status: 'new', note: 'Nervous of clippers. Last stripped in September.', visits: [['Hand-strip', '12 Sep'], ['Hand-strip', '6 Jun']] },
+    { id: 'r8', name: 'Tom Hale', phone: '(555) 010-4410', dog: 'Mabel', breed: 'cockapoo', service: 'Full groom', asked: at(5, '09:00'), got: at(3, '06:40'), status: 'new', note: 'A teddy cut, please, a bit shorter on the legs.', visits: [] },
+    { id: 'r7', name: 'Priya Nair', phone: '(555) 010-7782', dog: 'Otis', breed: 'labrador', service: 'De-shedding treatment', asked: at(8, '13:00'), got: at(2, '18:41'), status: 'new', note: '', visits: [['De-shedding treatment', '2 Oct']] },
+    { id: 'r6', name: 'Jo Carter', phone: '(555) 010-3305', dog: 'Pip', breed: 'Jack Russell', service: 'Nail trim', asked: at(4, '16:30'), got: at(2, '12:15'), status: 'waiting', note: '', visits: [['Nail trim', '4 Nov'], ['Nail trim', '7 Oct']], log: [[at(2, '17:05'), 'You noted: called, no answer, left a message.']] },
+    { id: 'r5', name: 'Sam Okafor', phone: '(555) 010-9120', dog: 'Luna', breed: 'springer spaniel', service: 'Bath and brush', asked: at(10, '11:00'), got: at(1, '20:02'), status: 'waiting', note: 'She rolled in something. Sorry.', visits: [], log: [[at(2, '09:40'), 'You noted: called, asked to ring back after five.']] },
+    { id: 'r4', name: 'Erin Walsh', phone: '(555) 010-6618', dog: 'Ziggy', breed: 'miniature schnauzer', service: 'Full groom', asked: at(9, '09:30'), got: at(1, '11:30'), status: 'confirmed', note: '', visits: [['Full groom', '9 Sep']], log: [[at(1, '15:10'), 'You marked it confirmed.']] },
+    { id: 'r3', name: 'Kai Brennan', phone: '(555) 010-5527', dog: 'Kiko', breed: 'shih tzu', service: 'Full groom', asked: at(4, '09:00'), got: at(1, '08:15'), status: 'confirmed', note: '', visits: [], log: [[at(1, '10:02'), 'You marked it confirmed.']] },
+    { id: 'r2', name: 'Ben Fry', phone: '(555) 010-2049', dog: 'Rolo', breed: 'dachshund puppy', service: 'Puppy’s first groom', asked: at(5, '10:30'), got: at(1, '07:30'), status: 'confirmed', note: 'Twelve weeks old. First time anywhere like this.', visits: [], log: [[at(1, '12:44'), 'You marked it confirmed.']] },
+    { id: 'r1', name: 'Lee Park', phone: '(555) 010-8836', dog: 'Bear', breed: 'Newfoundland', service: 'Bath and brush', asked: at(4, '13:00'), got: at(1, '06:58'), status: 'declined', note: 'He is big.', visits: [], log: [[at(1, '09:15'), 'You noted: no room for a large dog that day; offered Tuesday 8th.'], [at(1, '09:16'), 'You marked it as not possible.']] }
+  ];
+  // The opening hours from the booking page (sites/sudworth): the diary draws only the open day.
+  var HOURS = { 0: null, 1: null, 2: [9, 17.5], 3: [9, 17.5], 4: [9, 19], 5: [9, 17.5], 6: [8.5, 14] };
+  var FILTERS = [['new', 'To call'], ['waiting', 'Waiting'], ['confirmed', 'Confirmed'], ['all', 'All']];
+  var STATUS = { new: ['Needs a call', 's-accent'], waiting: ['Waiting to hear', 's-warn'], confirmed: ['Confirmed', 's-good'], declined: ['Not possible', ''] };
+
+  /* ---- helpers ---- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var day = function (d) { return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  var longDay = function (d) { return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); };
+  var clock = function (d) { return d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }); };
+  var NOW = at(3, '09:58');
+  function ago(d) {
+    var m = Math.round((NOW - d) / 6e4);
+    if (m < 60) return m + ' min ago'; if (m < 60 * 12) return Math.round(m / 60) + ' h ago';
+    return d.getDate() === NOW.getDate() - 1 ? 'Yesterday' : day(d);
+  }
+  function ends(r) { return new Date(r.asked.getTime() + SERVICES[r.service][0] * 6e4); }
+  function length(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + r + ' min' : '') : r + ' min'; }
+  // Confirmed bookings that overlap the time a request asks for.
+  function clashes(r) {
+    return R.filter(function (o) { return o !== r && o.status === 'confirmed' && o.asked < ends(r) && ends(o) > r.asked; });
+  }
+
+  var filter = 'new', query = '', current = null, focusRow = false, wide = window.matchMedia('(min-width: 760px)');
+
+  /* ---- the list ---- */
+  function visible() {
+    var q = query.toLowerCase();
+    return R.filter(function (r) {
+      if (filter !== 'all' && r.status !== filter) return false;
+      return !q || (r.name + ' ' + r.dog + ' ' + r.breed + ' ' + r.service).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function chips() {
+    var box = $('chips'); box.innerHTML = '';
+    FILTERS.forEach(function (f) {
+      var n = f[0] === 'all' ? R.length : R.filter(function (r) { return r.status === f[0]; }).length;
+      var b = el('button', 't-chip'); b.type = 'button'; b.setAttribute('aria-pressed', String(filter === f[0]));
+      b.appendChild(document.createTextNode(f[1] + ' ')); b.appendChild(el('span', 't-count', String(n)));
+      b.addEventListener('click', function () { filter = f[0]; chips(); list(); });
+      box.appendChild(b);
+    });
+    $('tabCount').textContent = R.filter(function (r) { return r.status === 'new'; }).length;
+  }
+  function list() {
+    var ul = $('rows'); ul.innerHTML = '';
+    var rows = visible();
+    if (!rows.length) {
+      var li = el('li', 't-state');
+      li.appendChild(el('p', 't-h', filter === 'new' && !query ? 'Nobody is waiting for a call.' : 'No requests match.'));
+      li.appendChild(el('p', '', filter === 'new' && !query ? 'New requests from the booking page appear here.' : 'They are all still there: the filter hides them.'));
+      if (query || filter !== 'all') { var b = el('button', 't-btn', 'Show all requests'); b.type = 'button'; b.addEventListener('click', function () { filter = 'all'; query = ''; $('q').value = ''; chips(); list(); }); li.appendChild(b); }
+      ul.appendChild(li); return;
+    }
+    rows.forEach(function (r) {
+      var li = el('li'), a = el('a', 't-row'); a.href = '#' + r.id; a.dataset.id = r.id;
+      if (current && current.id === r.id) a.setAttribute('aria-current', 'true');
+      a.appendChild(el('span', 't-row-name' + (r.status === 'new' ? '' : ''), r.name + ' · ' + r.dog));
+      a.appendChild(el('span', 't-row-time', ago(r.got)));
+      var sub = el('span', 't-row-sub'); sub.textContent = r.service + ' · ' + day(r.asked) + ', ' + clock(r.asked);
+      a.appendChild(sub);
+      if (filter === 'all') { var st = el('span', 't-status rq-status ' + STATUS[r.status][1], STATUS[r.status][0]); st.style.gridColumn = '1 / -1'; a.appendChild(st); }
+      li.appendChild(a); ul.appendChild(li);
+    });
+  }
+
+  /* ---- the request ---- */
+  function detail(r) {
+    var main = $('detail'); main.innerHTML = '';
+    if (!r) {
+      var s = el('div', 't-state'); s.appendChild(el('p', 't-h', 'Choose a request.')); s.appendChild(el('p', '', 'Its details, and the day it asks for, open here.'));
+      main.appendChild(s); $('aside').innerHTML = ''; return;
+    }
+    var back = el('a', 't-btn ghost rq-back', '‹ Requests'); back.href = '#'; main.appendChild(back);
+    var head = el('div', 'rq-head'), ht = el('div', 'rq-head-text');
+    ht.appendChild(el('h1', 'rq-name', r.name));
+    ht.appendChild(el('p', 't-quiet', r.dog + ', ' + r.breed + (r.visits.length ? ' · been ' + r.visits.length + (r.visits.length === 1 ? ' time' : ' times') : ' · first visit')));
+    head.appendChild(ht); head.appendChild(el('span', 't-status ' + STATUS[r.status][1], STATUS[r.status][0]));
+    main.appendChild(head);
+
+    var svc = SERVICES[r.service], facts = el('dl', 'rq-facts');
+    [['Asks for', longDay(r.asked) + ', ' + clock(r.asked), true], ['Service', r.service], ['Length', length(svc[0]) + ', until ' + clock(ends(r))], ['Price', svc[1]], ['Sent', ago(r.got) + ', from the booking page']].forEach(function (f) {
+      var d = el('div'); d.appendChild(el('dt', 't-label', f[0])); d.appendChild(el('dd', f[2] ? 'rq-ask' : '', f[1]));
+      if (f[2]) d.style.gridColumn = '1 / -1';
+      facts.appendChild(d);
+    });
+    main.appendChild(facts);
+
+    var acts = el('div', 'rq-actions');
+    if (r.status === 'new' || r.status === 'waiting') {
+      var ok = el('button', 't-btn primary', 'Mark as confirmed'); ok.type = 'button'; ok.id = 'confirm';
+      ok.addEventListener('click', function () { change(r, 'confirmed', r.name.split(' ')[0] + '’s ' + r.service.toLowerCase() + ' is confirmed for ' + day(r.asked) + ', ' + clock(r.asked) + '.'); });
+      var call = el('a', 't-btn'); call.href = 'tel:' + r.phone.replace(/[^0-9+]/g, ''); call.textContent = 'Call ' + r.phone;
+      var no = el('button', 't-btn', 'Can’t do this time'); no.type = 'button';
+      no.addEventListener('click', function () { change(r, 'declined', 'Marked as not possible. Call ' + r.name.split(' ')[0] + ' to offer another time.'); });
+      acts.appendChild(ok); acts.appendChild(call); acts.appendChild(no);
+      acts.appendChild(el('p', 'rq-callnote', 'Call first: nothing is booked until you confirm it with them. A tap on the number opens your phone; it is not counted as a call.'));
+    } else {
+      var again = el('button', 't-btn', r.status === 'confirmed' ? 'Undo confirming' : 'Reopen this request'); again.type = 'button';
+      again.addEventListener('click', function () { change(r, 'new', 'Back with the requests that need a call.'); });
+      acts.appendChild(again);
+    }
+    main.appendChild(acts);
+
+    if (r.note) { var nb = el('section', 'rq-block'); nb.appendChild(el('h2', 't-h', 'What ' + r.name.split(' ')[0] + ' wrote')); nb.appendChild(el('p', 'rq-quote', r.note)); main.appendChild(nb); }
+    var lb = el('section', 'rq-block'); lb.appendChild(el('h2', 't-h', 'History'));
+    var log = el('ul', 'rq-log');
+    [[r.got, 'Sent from the booking page.']].concat(r.log || []).forEach(function (e) {
+      var li = el('li'), t = el('time', '', day(e[0]) + ', ' + clock(e[0])); t.dateTime = e[0].toISOString(); li.appendChild(t); li.appendChild(el('span', '', e[1])); log.appendChild(li);
+    });
+    lb.appendChild(log); main.appendChild(lb);
+    aside(r);
+  }
+
+  /* ---- the day it asks for, and the dog ---- */
+  function aside(r) {
+    var box = $('aside'); box.innerHTML = '';
+    var s1 = el('section'); s1.appendChild(el('h2', 't-h', longDay(r.asked)));
+    var open = HOURS[r.asked.getDay()] || [8, 18];
+    var dayBox = el('div', 'rq-day'), from = Math.floor(open[0]), to = Math.ceil(open[1]);
+    for (var h = from; h < to; h++) { var row = el('div', 'rq-hour'); row.appendChild(el('span', '', (h < 10 ? '0' : '') + h + ':00')); dayBox.appendChild(row); }
+    var y = function (d) { return ((d.getHours() + d.getMinutes() / 60) - from) * 44; };
+    var same = R.filter(function (o) { return o.status === 'confirmed' && o !== r && o.asked.toDateString() === r.asked.toDateString(); });
+    var bad = clashes(r);
+    same.forEach(function (o) {
+      var b = el('div', 'rq-slot' + (bad.indexOf(o) >= 0 ? ' clash' : '')); b.style.top = y(o.asked) + 'px'; b.style.height = Math.max(22, y(ends(o)) - y(o.asked) - 2) + 'px';
+      b.appendChild(el('b', '', o.dog + ', ' + o.service.toLowerCase())); b.appendChild(el('span', '', clock(o.asked) + ' to ' + clock(ends(o))));
+      dayBox.appendChild(b);
+    });
+    var me = el('div', 'rq-slot asked'); me.style.top = y(r.asked) + 'px'; me.style.height = Math.max(22, y(ends(r)) - y(r.asked) - 2) + 'px';
+    me.appendChild(el('b', '', 'Asked: ' + r.dog)); me.appendChild(el('span', '', clock(r.asked) + ' to ' + clock(ends(r))));
+    dayBox.appendChild(me);
+    // The answer first, then the day it comes from.
+    var v = el('p', 'rq-verdict t-status ' + (bad.length ? 's-bad' : 's-good'),
+      bad.length ? 'Clashes with ' + bad.map(function (o) { return o.dog + ' (' + clock(o.asked) + ' to ' + clock(ends(o)) + ')'; }).join(' and ') + '.' : 'Free: nothing confirmed overlaps it.');
+    s1.appendChild(v);
+    s1.appendChild(el('p', 't-quiet', 'Open ' + clock(new Date(2026, 0, 1, Math.floor(open[0]), open[0] % 1 * 60)) + ' to ' + clock(new Date(2026, 0, 1, Math.floor(open[1]), open[1] % 1 * 60)) + '. Confirmed bookings, and the time asked for:'));
+    s1.appendChild(dayBox);
+    box.appendChild(s1);
+    var s2 = el('section'); s2.appendChild(el('h2', 't-h', r.dog + ', ' + r.breed));
+    if (r.visits.length) { s2.appendChild(el('p', 't-quiet', 'Earlier visits')); var ul = el('ul', 'rq-visits'); r.visits.forEach(function (v2) { var li = el('li'); li.appendChild(el('span', '', v2[0])); li.appendChild(el('span', 't-quiet', v2[1])); ul.appendChild(li); }); s2.appendChild(ul); }
+    else s2.appendChild(el('p', 't-quiet', 'First visit: no earlier grooms on record.'));
+    box.appendChild(s2);
+  }
+
+  /* ---- changing a request, with a way back ---- */
+  var last = null;
+  function change(r, to, msg) {
+    last = { r: r, from: r.status };
+    r.status = to; (r.log = r.log || []).push([NOW, to === 'confirmed' ? 'You marked it confirmed.' : to === 'declined' ? 'You marked it as not possible.' : 'You reopened it.']);
+    chips(); list(); detail(r);
+    var t = $('toast'); t.firstElementChild.textContent = msg; t.hidden = false;
+    clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 5000);
+  }
+  $('undo').addEventListener('click', function () {
+    if (!last) return; last.r.status = last.from; last.r.log.pop(); var r = last.r; last = null;
+    $('toast').hidden = true; chips(); list(); detail(r);
+  });
+
+  /* ---- which request is open: the address says, so Back works ---- */
+  function route() {
+    var id = location.hash.slice(1), r = R.filter(function (x) { return x.id === id; })[0] || null;
+    if (!r && wide.matches) r = visible()[0] || null;   // a wide screen always shows one
+    current = r;
+    document.body.classList.toggle('rq-open', !!(r && location.hash.length > 1));
+    list(); detail(r);
+    // The list was redrawn: a row moved to by the keyboard keeps the focus.
+    if (focusRow && r) { var link = document.querySelector('.t-row[data-id="' + r.id + '"]'); if (link) link.focus(); focusRow = false; }
+    if (r && !wide.matches && location.hash.length > 1) window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  if (wide.addEventListener) wide.addEventListener('change', route);
+  $('q').addEventListener('input', function () { query = this.value.trim(); list(); });
+
+  // Up and down (or j and k) move through the list, from anywhere but a text field.
+  document.addEventListener('keydown', function (e) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    var d = e.key === 'ArrowDown' || e.key === 'j' ? 1 : e.key === 'ArrowUp' || e.key === 'k' ? -1 : 0;
+    if (!d) return;
+    var rows = visible(); if (!rows.length) return;
+    var i = current ? rows.indexOf(current) : -1, next = rows[Math.max(0, Math.min(rows.length - 1, i + d))];
+    e.preventDefault();
+    focusRow = true;
+    if (location.hash === '#' + next.id) route(); else location.hash = next.id;
+  });
+
+  chips(); route();
+})();
+</script>
+</body>
+</html>

@@ -15,17 +15,13 @@
  * that would most improve it. Then fix the winner and delete the others.
  * See app-style/desktop/README.md, "Final pass".
  *
- * Where Playwright's own browser cannot be downloaded, point CHROME_PATH at
- * any Chromium.
+ * The browser: CHROME_PATH, else Playwright's own, else one on the machine
+ * (tools/browser.js). Nothing is downloaded.
  */
 const fs = require('fs');
 const path = require('path');
 
-let chromium;
-try { ({ chromium } = require('playwright')); } catch {
-  console.error('This needs Playwright:  npm i -D playwright  then  npx playwright install chromium');
-  process.exit(2);
-}
+const { launch } = require('./browser');
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -42,7 +38,7 @@ const OUT = path.join('.check', 'sheet');
 fs.mkdirSync(OUT, { recursive: true });
 
 (async () => {
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const browser = await launch();
   const shots = [];
   for (let i = 0; i < pages.length; i++) {
     const L = String.fromCharCode(65 + i);

@@ -45,6 +45,10 @@ const ROOT = __dirname;
 const SITES = path.join(ROOT, 'sites');
 const TEMPLATE = path.join(ROOT, 'template');
 const DIST = path.join(ROOT, 'dist');
+/* The opt-in layouts (editorial, product, booking) live in template/layouts/
+   with their own markup, stylesheet and script. Nothing below this line
+   draws them, and nothing in that folder touches the layouts drawn here. */
+const PAGES = require('./template/layouts');
 
 const DEFAULT_THEME = {
   bg: '#ffffff', ink: '#1e1512', muted: '#6f625c', line: '#eee7e2', soft: '#fff4f1',
@@ -77,7 +81,10 @@ const arrowBack = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" a
 
 function photo(src, alt, opts) {
   const o = opts || {};
-  return `<img class="photo" src="img/${esc(src)}" alt="${esc(alt || '')}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'}${o.id ? ` id="${o.id}"` : ''}>`;
+  // focus: where a cover crop holds ("62% 40%"), so the subject of a wide
+  // photo stays in a tall phone crop. Opt-in; without it the crop is centred.
+  const focus = o.focus && /^[\d.]+% [\d.]+%$/.test(o.focus) ? ` style="object-position:${o.focus}"` : '';
+  return `<img class="photo" src="img/${esc(src)}" alt="${esc(alt || '')}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'}${o.id ? ` id="${o.id}"` : ''}${focus}>`;
 }
 
 // A phone number becomes a tel: link (tappable, and countable). An email
@@ -123,7 +130,7 @@ function heroSection(site, t) {
   if (site.layout === 'atelier') return `
   <section class="hero hero-atelier" aria-label="${esc(hero.label || 'Featured')}">
     <div class="shot">
-      <div class="shot-img">${photo(hero.slides[0].img, hero.slides[0].alt, { eager: true })}</div>
+      <div class="shot-img">${photo(hero.slides[0].img, hero.slides[0].alt, { eager: true, focus: hero.slides[0].focus })}</div>
       <div class="hero-scrim" aria-hidden="true"></div>
     </div>
     <div class="wrap">
@@ -425,6 +432,42 @@ function nearest(word, options) {
 }
 
 /*
+ * Which layout a site asked for, checked. `layout` is one name: left out (or
+ * 'showcase', or 'studio', the names the docs use for it) is the default; then
+ * 'atelier' and 'still', drawn here; then the opt-in layouts in
+ * template/layouts/. A misspelling stops the build: before this check,
+ * `layout: 'ateleir'` quietly built the default page, and nobody would have
+ * known until the client did.
+ */
+const DEFAULT_LAYOUT_NAMES = ['showcase', 'studio'];
+const LAYOUT_NAMES = ['atelier', 'still', ...PAGES.NAMES];
+
+function resolveLayout(site, name) {
+  const where = `sites/${name}/content.js`;
+  const l = site.layout;
+  if (l === undefined || DEFAULT_LAYOUT_NAMES.includes(l)) return undefined;
+  const all = `showcase (the default: leave \`layout\` out), ${LAYOUT_NAMES.join(', ')}`;
+  if (typeof l !== 'string')
+    throw new Error(`${where}: \`layout\` must be one name, like 'editorial'; got ${Array.isArray(l) ? 'a list' : typeof l}.\n`
+      + `  Layouts: ${all}`);
+  if (!LAYOUT_NAMES.includes(l)) {
+    const guess = nearest(l, LAYOUT_NAMES.concat(DEFAULT_LAYOUT_NAMES));
+    throw new Error(`${where}: \`layout\` is "${l}", which is not a layout.\n`
+      + `  Layouts: ${all}` + (guess ? `\n  Did you mean "${guess}"?` : ''));
+  }
+  return l;
+}
+
+/* The sections a layout knows, its default list, and what a business must
+   keep. The layouts drawn here share the six blocks; each opt-in layout has
+   its own (sections that are not its own stop the build, by name). */
+function sectionSpec(site, name) {
+  const L = PAGES.LAYOUTS[resolveLayout(site, name)];
+  if (!L) return { names: SECTION_NAMES, defaults: DEFAULT_SECTIONS, required: REQUIRED_BY_KIND, of: '', all: false };
+  return { names: Object.keys(L.sections), defaults: L.defaults, required: L.required, of: ` of the ${site.layout} layout`, all: true };
+}
+
+/*
  * Turn content.js's `sections` into a checked list, or stop the build.
  *
  * Every message names the file, quotes the offending value, and says what to
@@ -434,26 +477,35 @@ function nearest(word, options) {
  */
 function resolveSections(site, name) {
   const where = `sites/${name}/content.js`;
+  const spec = sectionSpec(site, name);
+  const NAMES = spec.names;
 
   if (site.sections === undefined) {
-    if (kindOf(site, where) === 'business') return DEFAULT_SECTIONS.slice();
+    const kind = kindOf(site, where);
+    if (kind === 'business' && !spec.all) return DEFAULT_SECTIONS.slice();
     /* Not a business, and no list: every section the file has a block for,
-       in the usual order, so a product page is not asked for a form. */
-    const have = DEFAULT_SECTIONS.filter((s) => site[s]);
-    if (!have.length)
+       in the usual order, so a product page is not asked for a form. (An
+       opt-in layout always works this way, then checks what it must keep.) */
+    const have = spec.defaults.filter((s) => site[s]);
+    if (!have.length && !spec.all)
       throw new Error(`${where}: there is no \`sections\` list and no section blocks,\n`
         + `  so the page would be a header and a footer.\n`
-        + `  Add some of: ${SECTION_NAMES.join(', ')}`);
+        + `  Add some of: ${NAMES.join(', ')}`);
+    for (const req of spec.required[kind] || [])
+      if (!have.includes(req))
+        throw new Error(`${where}: the ${site.layout} layout needs a \`${req}:\` block.\n`
+          + `  It carries the enquiry form, and a business site that cannot take a lead\n`
+          + `  has failed at its one job.`);
     return have;
   }
 
   if (!Array.isArray(site.sections))
     throw new Error(`${where}: \`sections\` must be an array of names, one per line.\n`
-      + `  Got ${typeof site.sections}. Valid names: ${SECTION_NAMES.join(', ')}`);
+      + `  Got ${typeof site.sections}. Valid names: ${NAMES.join(', ')}`);
 
-  if (!site.sections.length)
+  if (!site.sections.length && !spec.all)
     throw new Error(`${where}: \`sections\` is empty, so the page would be a header and a footer.\n`
-      + `  Either list some of: ${SECTION_NAMES.join(', ')}\n`
+      + `  Either list some of: ${NAMES.join(', ')}\n`
       + `  Or remove \`sections\` entirely to get the default set.`);
 
   const seen = new Set();
@@ -462,10 +514,10 @@ function resolveSections(site, name) {
       throw new Error(`${where}: \`sections\` must hold plain names, not ${typeof s}.\n`
         + `  Write one name per line, e.g. 'story' — no objects, no options.`);
 
-    if (!SECTIONS[s]) {
-      const guess = nearest(s, SECTION_NAMES);
-      throw new Error(`${where}: \`sections\` lists "${s}", which is not a section.\n`
-        + `  Valid names: ${SECTION_NAMES.join(', ')}`
+    if (!NAMES.includes(s)) {
+      const guess = nearest(s, NAMES);
+      throw new Error(`${where}: \`sections\` lists "${s}", which is not a section${spec.of}.\n`
+        + `  Valid names: ${NAMES.join(', ')}`
         + (guess ? `\n  Did you mean "${guess}"?` : ''));
     }
 
@@ -479,7 +531,7 @@ function resolveSections(site, name) {
         + `  Either add a \`${s}:\` block, or remove "${s}" from \`sections\`.`);
   }
 
-  for (const req of REQUIRED_BY_KIND[kindOf(site, where)] || [])
+  for (const req of spec.required[kindOf(site, where)] || [])
     if (!seen.has(req))
       throw new Error(`${where}: \`sections\` must include "${req}".\n`
         + `  The ${req} section carries the enquiry form. Without it this business\n`
@@ -490,7 +542,7 @@ function resolveSections(site, name) {
   /* Content that exists but is not listed renders nowhere. That is a legitimate
      thing to do — keeping a price list around while it is switched off — so it
      is said out loud rather than treated as an error. */
-  const unused = SECTION_NAMES.filter((s) => site[s] && !seen.has(s));
+  const unused = NAMES.filter((s) => site[s] && !seen.has(s));
   if (unused.length)
     console.warn(`  note: sites/${name} has ${unused.map((s) => `\`${s}\``).join(', ')} `
       + `written but not in \`sections\`, so ${unused.length > 1 ? 'they do' : 'it does'} not render.`);
@@ -532,7 +584,7 @@ function render(site, sections) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(t.fontsUrl)}">
 <link rel="stylesheet" href="site.css">
-<style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body}}</style>
+<style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body}${t.displayWeight ? `;--display-weight:${t.displayWeight}` : ''}}</style>
 ${jsonLd(site)}
 </head>
 <body class="layout-${esc(site.layout || 'studio')}${site.preview ? ' has-preview' : ''}">
@@ -595,7 +647,11 @@ function build(name) {
   if (!fs.existsSync(file)) throw new Error(`No such site: sites/${name}/content.js`);
   delete require.cache[require.resolve(file)];
   const site = require(file);
+  const layout = resolveLayout(site, name);
+  // 'showcase' and 'studio' are the default's names: the page is the default's, exactly.
+  if (layout === undefined) delete site.layout;
   const sections = resolveSections(site, name);
+  if (PAGES.LAYOUTS[layout]) return PAGES.build(site, name, sections, layout, { ROOT, SITES, DIST, TEMPLATE });
   check(site, name, sections);
   const out = path.join(DIST, name);
   fs.rmSync(out, { recursive: true, force: true });
@@ -626,4 +682,14 @@ if (require.main === module) {
   try { names.forEach(build); } catch (e) { console.error('\nBuild failed.\n  ' + e.message + '\n'); process.exit(1); }
 }
 
-module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, build, render };
+/* Everything a check needs without writing a site to disk: the layout and
+   section rules, and an opt-in layout's content checks (checkLayout runs
+   them with no folder, so it reads no pictures). */
+function checkLayout(site, name) {
+  const layout = resolveLayout(site, name);
+  const sections = resolveSections(site, name);
+  if (PAGES.LAYOUTS[layout]) PAGES.validate(site, name, sections, layout, null);
+  return { layout, sections };
+}
+
+module.exports = { resolveSections, resolveLayout, checkLayout, LAYOUT_NAMES, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, build, render };

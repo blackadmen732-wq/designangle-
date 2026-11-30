@@ -1,21 +1,34 @@
 ---
 name: app-style
-description: Build and check phone app screens, and app-like pages such as the owner panel, in the style measured from the app redesign recordings - large type in regular weight, two-tone headings, one white pill with circles the same height, photos that fade into a dark or light ground, floating docks - with motion that has a job (springs, shared-element transitions, sheets), then prove they do not look AI-made with the unslop audit and move well with the motion audit. Use when designing, redesigning or reviewing any app screen, when adding animation or transitions to one, when recreating a screen from a recording or screenshot, or when asked to make something look premium, less generic or "unslopped".
+description: Build and check phone app screens, and app-like pages such as the owner panel. Carries the phone parts, the motion (springs, shared-element transitions, sheets), the check loop, and one named optional look, "soft-pill phone", measured from app redesign recordings - large type in regular weight, two-tone headings, one pill with circles the same height, photos that fade into a dark or light ground, floating docks. Use when designing, redesigning or reviewing any phone app screen, when adding animation or transitions to one, or when recreating a screen from a recording or screenshot.
 ---
 
 # App style
 
-Read `.claude/skills/design/SKILL.md` first. It is the method: name the job,
-find the one thing, make it bigger than feels comfortable, cut what
-competes, apply the systems, look. This skill is the style that method is
-applied in, and the checks that prove it worked.
+Read `.claude/skills/design/SKILL.md` first. It is the method: the job,
+the one thing, the one action, content fit, the principles, the look from
+the brief, build, look. This skill adds what a phone app screen needs:
+parts, motion and checks, and one named look.
+
+**The look here is "soft-pill phone"**, a preset. Use it when the brief
+asks for a consumer app that feels like a current iOS redesign (media,
+food, travel, rewards) or gives a reference like it. Every number under
+"Building a new screen" (29pt titles, the white pill, the 16pt gaps)
+defines that look; it is not a rule for phone screens in general. A brief
+that asks for something else takes its sizes from the type scale
+(`tokens/tokens.css`) and its colours from `node tools/palette.js`, and
+still uses this skill's parts as structure, its motion and its check
+loop. `app-style/styles/plain.css` is a second look, "plain tool".
+
+Mark the page `<meta name="platform" content="phone">` unless it has a
+real desktop layout: the checks and screenshots then treat it as a phone.
 
 ## What is in the repo
 
 | Path | What it is |
 |---|---|
-| `app-style/app-style.css` | The system: two grounds and the components, her look as the default. Every value measured from the recordings, in iOS points. The shared scales and motion come from `tokens/tokens.css`. |
-| `app-style/styles/` | Other looks for the same parts and markup. `plain.css` (semibold one-tone headings, 12pt corners, solid surfaces) is for an app people work in rather than browse; add `style-plain` to `.ui`. Her look stays the default; use another only when the brief asks for a tool rather than a brand. `styles/index.html` shows one screen in both. |
+| `app-style/app-style.css` | The system: two grounds and the components, in the soft-pill look. Every value measured from the recordings, in iOS points. The shared scales and motion come from `tokens/tokens.css`. |
+| `app-style/styles/` | Other looks for the same parts and markup. `plain.css` (semibold one-tone headings, 12pt corners, solid surfaces) is for an app people work in rather than browse; add `style-plain` to `.ui`. Choose between the looks from the brief: a tool people work in, or a brand people browse. `styles/index.html` shows one screen in both. |
 | `app-style/app-icons.css` | 91 icons drawn as CSS masks (`<i class="ic ic-play-fill">`). Generated: edit `app-style/tools/make-icons.py`. |
 | `app-style/screens/` | Eight recreations of the redesigns (Netflix x2, Uber Eats, Maps, Airbnb, Starbucks, Gmail, sign-in). Studies: read them to see the style used. |
 | `app-style/examples/podcast/` | Earshot, an original app designed with this skill as its test, and `ai-default.html`, the deliberately bad version both audits are proved on. Start from Earshot's structure, not from a recreation. |
@@ -23,6 +36,7 @@ applied in, and the checks that prove it worked.
 | `app-style/examples/kanboard/` | Kanboard redesigned from its own data: a board, one column at a time on a phone, drag that springs into place. |
 | `app-style/examples/dokuwiki/` | DokuWiki redesigned from its own pages: long-form reading, a reading bar, an editor that says who holds the lock. |
 | `app-style/examples/chick-fil-a/` | An unofficial Chick-fil-A study (not affiliated): ordering, a bag that items fly into, rewards in one number. Built where the real app could not be photographed. |
+| `app-style/examples/habit-settings/` | A settings screen in the plain style, built through the design-engine skill as its test: grouped rows, `.toggle`, `.days`, changes that save as they are made. |
 | `app-style/app-motion.js` | The motion CSS cannot do alone: `sheet()` (flick to close), `toast()`, `flyTo()`, `bump()`. Reduced-motion aware. |
 | `tools/photos.py` | Photos for a screen: a contact sheet of candidate Unsplash ids to look at, then fetch with credits. |
 | `tools/cdn.js` | Where a CDN is blocked, the checks load the same library version from npm, so they test the page visitors get. |
@@ -36,7 +50,7 @@ applied in, and the checks that prove it worked.
 | `tools/compare.js` | A render beside a reference frame, with rows in points. Only for recreating. |
 | `.claude/agents/design-advisor.md` | A second opinion on Fable 5.2. Needs usage credits on the account. |
 
-## Building a new screen
+## Building a new screen in the soft-pill look
 
 1. **Write the brief at the top of the file**, five lines: the job, the one
    thing, what was cut, the ground, the accent. Earshot's header comment is
@@ -51,7 +65,7 @@ applied in, and the checks that prove it worked.
    first Chick-fil-A study did, and read as beige.
 3. **One accent, spent on what is live or primary.** The progress, the
    current tab, the main circle. The main button is a white pill on dark and
-   a dark pill on light, not the accent. Never purple or indigo.
+   a dark pill on light, not the accent.
 4. **Compose from the parts**, in this order of importance:
    - the headline: what the person came for (the place, the balance, the
      address, the show), at `.t-title` (29pt, 400); 44-48pt only over a
@@ -80,7 +94,7 @@ applied in, and the checks that prove it worked.
      floating pill, in place of a tab bar)
    If a part is missing, build it in the page, then move it into
    `app-style.css` once it works, so the next screen has it.
-5. **Type**, as she sets it: 13 labels, 15 body, 17 names on cards, 22
+5. **Type**, as this look sets it: 13 labels, 15 body, 17 names on cards, 22
    section heads, 29 the screen's title; 44-48 only over a full-screen
    photo on dark; 131 for one number. Five or six sizes on a screen. 400
    for anything large (500 only for 17pt names), 600 for buttons and short
@@ -100,7 +114,7 @@ applied in, and the checks that prove it worked.
    itself (tickets example, ticket 10).
 8. **Motion last, and only where it has a job.** Below.
 9. **Check, then look, then watch.** Below.
-10. **Then put it beside her nearest screen,** the recreation in
+10. **Then, since the brief chose this look, put it beside the nearest recreation,** the recreation in
    `app-style/screens/` on the same ground, at the same size, and compare
    the ground colour, the title's size and weight, the gaps between blocks,
    how facts are shown. The audits measure AI tells, usability and motion,
@@ -132,7 +146,7 @@ was read and what was left.
 5. **One tempo, from the tokens in `tokens/tokens.css`:** `--ease-out` for what
    enters, leaves or is pressed; `--spring` with `--t-spring` for what
    travels; `--spring-sheet` with `--t-sheet` for sheets. Never ease-in.
-   Done to the eye (95% of the way) within 300ms. `tools/spring.js` makes
+   Done to the eye (95% of the way) within 300ms. `app-style/tools/spring.js` makes
    another spring when one is needed.
 6. **A shared element travels over an empty page.** When an element moves
    between screens, the old screen fades at once and the new one arrives
@@ -182,10 +196,13 @@ or gif). The tickets recording caught what no audit had: a tab sitting under
 the floating "Resolve as fixed" button, so a tap meant for the tab closed the
 ticket. check.js fails that now.
 
-## The 18 tells, and how the style answers them
+## The 18 tells, and how the soft-pill look answers them
 
 From "18 things to give to Claude to unslop your website" (@julianxuofficial).
-slop.js measures 15; three need a person.
+slop.js measures 15; three need a person. All of it is advice: on unseen
+briefs, repairs made to satisfy these points scored lower with blind
+reviewers (`rules/BENCHMARKS.md`). The middle column is this look's
+answer, not a rule for another look.
 
 | # | Tell | The rule here | How it is checked |
 |---|---|---|---|

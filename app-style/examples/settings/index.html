@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050506">
+<meta name="platform" content="desktop">
+<title>Settings · Appearance</title>
+<!--
+  EXAMPLE: a settings screen. It shows a STRUCTURE for any app's settings:
+  categories on the left, one readable column of rows on the right, each
+  row a name, one line saying what it changes, and its control at the far
+  edge, in groups. Changes apply at once (no Save button) and say so; the
+  one destructive action is last, in its own group. The dark look is the
+  preset's: take the structure, not the colour.
+
+  The job:       someone tunes how the editor looks before a long session,
+                 and sees each change on the screen as they make it.
+  The one thing: the background choice, which is previewed live in the
+                 picker and behind this screen (DG.background).
+  Density:       14px rows of 56px, 13px help text; a 760px column so a
+                 row's name and its control stay in one glance.
+  Keyboard:      every control is a real input, select or button; Tab
+                 order is the reading order; Ctrl/Cmd F filters settings.
+  Motion:        switches slide 180ms; nothing else moves. The background
+                 follows the "Motion" setting, and reduced motion always.
+  Content:       invented. Choices are kept in this browser only.
+-->
+<link rel="stylesheet" href="../../desktop/dark-glass.css">
+<style>
+  /* the page's own art layer sits behind the settings column only */
+  .smain { background: transparent; position: relative; }
+</style>
+</head>
+<body class="dg ws" style="--accent: 120 170 255">
+<div class="dg-art" id="art" aria-hidden="true"></div>
+<div class="settings">
+  <header class="appbar" style="padding-inline: var(--space-5)">
+    <span class="brand-word">CINEVORA</span>
+    <span class="doc"><svg class="i i-sm"><use href="#i-settings"/></svg><b>Settings</b></span>
+    <div class="end">
+      <label class="bin-filter" style="margin:0;width:260px"><svg class="i i-sm"><use href="#i-search"/></svg><input id="find" placeholder="Find a setting" aria-label="Find a setting" aria-keyshortcuts="Control+F"><span class="kbd">Ctrl F</span></label>
+      <a class="tbtn line" href="../editor-workspace/index.html"><svg class="i i-sm"><use href="#i-close"/></svg>Done</a>
+    </div>
+  </header>
+
+  <nav class="snav" aria-label="Settings">
+    <a href="#"><svg class="i"><use href="#i-sliders"/></svg>General</a>
+    <a href="#" aria-current="page"><svg class="i"><use href="#i-image"/></svg>Appearance</a>
+    <a href="#"><svg class="i"><use href="#i-play"/></svg>Playback</a>
+    <a href="#"><svg class="i"><use href="#i-keyboard"/></svg>Keyboard</a>
+    <a href="#"><svg class="i"><use href="#i-folder"/></svg>Storage and proxies</a>
+    <h2 class="group">Account</h2>
+    <a href="#"><svg class="i"><use href="#i-user"/></svg>Profile</a>
+    <a href="#"><svg class="i"><use href="#i-users"/></svg>Team</a>
+  </nav>
+
+  <main class="smain">
+    <div class="scol">
+      <h1>Appearance</h1>
+      <p class="lede">Changes apply as you make them. <span id="saved" role="status" aria-live="polite"></span></p>
+
+      <section class="sgroup" aria-labelledby="g-bg">
+        <h2 id="g-bg">Background</h2>
+        <div class="sbox">
+          <div class="srow stack">
+            <div><b>Light behind the work</b><small>Shown behind the home and empty screens. The timeline and monitor are never lit.</small></div>
+            <div class="bgpick" id="bgpick" role="group" aria-label="Background">
+              <button type="button" data-kind="streaks" aria-pressed="true"><span class="dg-art"></span><span>Streaks</span></button>
+              <button type="button" data-kind="glow" aria-pressed="false"><span class="dg-art"></span><span>Glow</span></button>
+              <button type="button" data-kind="sweep" aria-pressed="false"><span class="dg-art"></span><span>Sweep</span></button>
+              <button type="button" data-kind="image" aria-pressed="false"><span class="dg-art"></span><span>Your picture</span></button>
+              <button type="button" data-kind="solid" aria-pressed="false"><span class="dg-art"></span><span>Plain</span></button>
+            </div>
+          </div>
+          <div class="srow">
+            <div><b><label for="intensity">Intensity</label></b><small>How much light. Lower is calmer for long sessions.</small></div>
+            <div class="val" style="display:flex;align-items:center;gap:var(--space-3)"><input class="slider" id="intensity" type="range" min="0" max="100" value="50" style="width:180px"><output class="num" for="intensity" id="intensityOut" style="width:36px;text-align:right">50%</output></div>
+          </div>
+          <div class="srow">
+            <div><b id="motionLbl">Motion</b><small>Whether the light drifts. Reduced motion in your system always wins.</small></div>
+            <div class="seg" role="group" aria-labelledby="motionLbl" id="motion"><button type="button" data-v="none" aria-pressed="false">None</button><button type="button" data-v="calm" aria-pressed="true">Calm</button><button type="button" data-v="lively" aria-pressed="false">Lively</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sgroup" aria-labelledby="g-look">
+        <h2 id="g-look">Interface</h2>
+        <div class="sbox">
+          <div class="srow">
+            <div><b id="accentLbl">Accent</b><small>Selections, the playhead's tools and the light take this colour.</small></div>
+            <div class="seg" role="group" aria-labelledby="accentLbl" id="accent">
+              <button type="button" data-v="120 170 255" aria-pressed="true" aria-label="Blue"><span class="swatch" style="background:rgb(120 170 255)"></span></button>
+              <button type="button" data-v="232 163 61" aria-pressed="false" aria-label="Amber"><span class="swatch" style="background:rgb(232 163 61)"></span></button>
+              <button type="button" data-v="94 214 160" aria-pressed="false" aria-label="Green"><span class="swatch" style="background:rgb(94 214 160)"></span></button>
+              <button type="button" data-v="255 255 255" aria-pressed="false" aria-label="White"><span class="swatch" style="background:#fff"></span></button>
+            </div>
+          </div>
+          <div class="srow">
+            <div><b id="densLbl">Density</b><small>Compact fits two more tracks on a 900px screen.</small></div>
+            <div class="seg" role="group" aria-labelledby="densLbl"><button type="button" aria-pressed="true">Compact</button><button type="button" aria-pressed="false">Comfortable</button></div>
+          </div>
+          <div class="srow">
+            <div><b><label for="size">Text size</label></b><small>Panels and menus. The monitor's captions keep their own size.</small></div>
+            <select class="sel" id="size"><option>13 px</option><option selected>14 px</option><option>15 px</option><option>16 px</option></select>
+          </div>
+          <div class="srow">
+            <div><b><label for="glass">Reduce transparency</label></b><small>Floating panels become solid. Easier to read over a busy picture.</small></div>
+            <input class="switch" type="checkbox" id="glass" role="switch">
+          </div>
+          <div class="srow">
+            <div><b><label for="tc">Show timecode in frames</label></b><small>00:00:47:12 instead of 00:47.5.</small></div>
+            <input class="switch" type="checkbox" id="tc" role="switch" checked>
+          </div>
+        </div>
+      </section>
+
+      <section class="sgroup" aria-labelledby="g-reset">
+        <h2 id="g-reset">Reset</h2>
+        <div class="sbox">
+          <div class="srow danger">
+            <div><b>Reset appearance</b><small>Every choice on this page goes back to how it came. Projects are not touched.</small></div>
+            <button class="tbtn line" type="button" id="reset">Reset…</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../../desktop/icons.js"></script>
+<script src="../../desktop/art.js"></script>
+<script>
+  // One preset object is the whole background; it is what gets saved.
+  var DEFAULT = { kind: 'streaks', accent: '120 170 255', intensity: .5, motion: 'calm' };
+  var preset = DEFAULT;
+  try { var s = JSON.parse(localStorage.getItem('dg-bg') || 'null'); if (s && s.kind) preset = s; } catch (e) {}
+  var PIC = '../../../sites/restaurant/img/room.webp';
+  // the light stays right of the settings column, never behind its words
+  var RIGHT = [
+    { d: 'M1000 980 C 1180 760, 1400 520, 1720 300', hot: .7, width: 2.2, glow: 28, dur: 30 },
+    { d: 'M1250 980 C 1420 860, 1560 800, 1720 760', hot: .45, width: 1.6, glow: 22, dur: 34, opacity: .7 }];
+  var page = DG.background(document.getElementById('art'), withSrc(preset));
+  function withSrc(p) { var o = Object.assign({}, p); if (o.kind === 'image') o.src = PIC; if (o.kind === 'streaks' && !o.lines) o.lines = RIGHT; return o; }
+
+  // each choice previews itself, small and still
+  var picks = document.querySelectorAll('#bgpick button');
+  picks.forEach(function (b) { DG.background(b.querySelector('.dg-art'), { kind: b.dataset.kind, accent: preset.accent, intensity: .7, motion: 'none', src: PIC }); });
+
+  var said;
+  function apply(change) {
+    preset = Object.assign({}, preset, change);
+    page.update(withSrc(preset));
+    document.body.style.setProperty('--accent', preset.accent);
+    try { localStorage.setItem('dg-bg', JSON.stringify(preset)); } catch (e) {}
+    clearTimeout(said); var s = document.getElementById('saved'); s.textContent = 'Saved.'; said = setTimeout(function () { s.textContent = ''; }, 1600);
+    sync();
+  }
+  function press(group, attr, value) { document.querySelectorAll(group + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset[attr] === value)); }); }
+  function sync() {
+    press('#bgpick', 'kind', preset.kind); press('#motion', 'v', preset.motion); press('#accent', 'v', preset.accent);
+    var v = Math.round(preset.intensity * 100); document.getElementById('intensity').value = v; document.getElementById('intensityOut').textContent = v + '%';
+    picks.forEach(function (b) { DG.background(b.querySelector('.dg-art'), { kind: b.dataset.kind, accent: preset.accent, intensity: .7, motion: 'none', src: PIC }); });
+  }
+  picks.forEach(function (b) { b.onclick = function () { apply({ kind: b.dataset.kind }); }; });
+  document.querySelectorAll('#motion button').forEach(function (b) { b.onclick = function () { apply({ motion: b.dataset.v }); }; });
+  document.querySelectorAll('#accent button').forEach(function (b) { b.onclick = function () { apply({ accent: b.dataset.v }); }; });
+  document.getElementById('intensity').oninput = function () { apply({ intensity: this.value / 100 }); };
+  document.getElementById('reset').onclick = function () { if (confirm('Reset appearance to how it came?')) apply(DEFAULT); };
+  // plain segmented controls (density): one pressed at a time
+  document.querySelectorAll('.seg:not(#motion):not(#accent) button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+  // Ctrl/Cmd F: find a setting; rows that do not match fade back, nothing moves
+  var find = document.getElementById('find');
+  addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); find.focus(); } });
+  find.oninput = function () { var q = find.value.trim().toLowerCase(); document.querySelectorAll('.srow').forEach(function (r) { r.style.opacity = !q || r.textContent.toLowerCase().indexOf(q) >= 0 ? '' : '.35'; }); };
+  sync();
+</script>
+<script type="application/json" id="motion-tour">
+[
+  { "click": "#glass", "why": "a switch: the knob slides, 180ms" },
+  { "click": "#bgpick [data-kind=\"glow\"]", "why": "pick a background: it changes at once behind the page" },
+  { "click": "#motion [data-v=\"none\"]", "why": "motion off: the light holds still" }
+]
+</script>
+</body>
+</html>

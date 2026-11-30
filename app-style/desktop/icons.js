@@ -4,7 +4,9 @@
  * chev-down chev-right arrow-right user lock eye clock history cube bolt
  * sparkle record import grid list diamond activity minus plus-plain play
  * check receipt dollar send calendar alert download filter trend-up square
- * close truck map-pin box flower bag cart; brands: google discord github) and
+ * close truck map-pin box flower bag cart pause skip-back skip-fwd scissors
+ * magnet undo redo volume text wand music sliders command eye-off chev-up
+ * layout image keyboard; brands: google discord github) and
  * into the page as an SVG sprite so a screen opened from disk still shows
  * them. Use: <svg class="i"><use href="#i-home"/></svg>
  *
@@ -60,7 +62,25 @@
     'trend-up': '<path d="m3.5 16.5 6-6 4 4 7-7M15 7.5h5.5V13"/>',
     play: '<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2Z" fill="currentColor" stroke="none"/>',
     square: '<rect x="5.5" y="5.5" width="13" height="13" rx="1"/>',
-    close: '<path d="m6 6 12 12M18 6 6 18"/>'
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
+    'skip-back': '<path d="M6 5.5v13M18.5 5.8v12.4L9 12Z"/>',
+    'skip-fwd': '<path d="M18 5.5v13M5.5 5.8v12.4L15 12Z"/>',
+    scissors: '<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.4 19.5 17M8.6 15.6 19.5 7"/>',
+    magnet: '<path d="M5.5 4.5v7a6.5 6.5 0 0 0 13 0v-7h-4v7a2.5 2.5 0 0 1-5 0v-7Z"/><path d="M5.5 8.5h4M14.5 8.5h4"/>',
+    undo: '<path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/>',
+    redo: '<path d="M15.5 5 20 9.5 15.5 14"/><path d="M20 9.5H10a5.5 5.5 0 0 0 0 11h3"/>',
+    volume: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    text: '<path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/>',
+    wand: '<path d="m4 20 11-11M13 7l4 4"/><path d="M18 3.5v3M16.5 5h3M20 10v2M19 11h2M9.5 3.5v2M8.5 4.5h2"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    command: '<path d="M9 9h6v6H9Z"/><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9M15 9V6.5A2.5 2.5 0 1 1 17.5 9H15M9 15v2.5A2.5 2.5 0 1 1 6.5 15H9M15 15v2.5a2.5 2.5 0 1 0 2.5-2.5H15"/>',
+    'eye-off': '<path d="M4 4l16 16"/><path d="M10.6 6A9.7 9.7 0 0 1 12 5.8c5.8 0 9.2 6.2 9.2 6.2a16 16 0 0 1-2.9 3.6M6.4 7.5A15.7 15.7 0 0 0 2.8 12s3.4 6.2 9.2 6.2a8.6 8.6 0 0 0 4-1"/>',
+    'chev-up': '<path d="m6.5 14.5 5.5-5.5 5.5 5.5"/>',
+    layout: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M9 9v10.5"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17.5 5-4.5 4 3.5 3-2.5 4.5 3.5"/>',
+    keyboard: '<rect x="2.8" y="6.5" width="18.4" height="11" rx="2"/><path d="M6.5 10h1M10 10h1M13.5 10h1M17 10h.5M7.5 14h9"/>'
   };
   var filled = {
     google: '<path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6Z"/>',

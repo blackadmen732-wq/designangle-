@@ -35,7 +35,9 @@ const SITES = path.join(ROOT, 'sites');
 // client's site begun as a copy of an example keeps that header, and must
 // still be checked. A new example site goes in this list; a stale list only
 // checks too much.
-const EXAMPLES = new Set(['restaurant', 'hvac', 'salon', 'meditation', 'barber', 'ninefold']);
+const EXAMPLES = new Set(['restaurant', 'hvac', 'salon', 'meditation', 'barber', 'ninefold', 'halden',
+  // one demo per opt-in layout (template/layouts/): editorial, product, booking
+  'wellmere', 'tilde', 'sudworth']);
 
 /* Things that must not reach a live client site. ------------------------- */
 
@@ -103,7 +105,7 @@ let examples = null;
 // Keys that hold no words a visitor reads as a claim: the design (fonts,
 // colours), file names, links, a photo's description (true for as long as the
 // photo is used, on anyone's site) and the page's structure.
-const NOT_WORDS = /^(theme|img|href|id|type|layout|lang|kind|sections|alt|tint)$/;
+const NOT_WORDS = /^(theme|img|href|id|type|layout|lang|kind|sections|alt|tint|thumb|svg|swatch|hours|clock)$/;
 function exampleText() {
   if (examples) return examples;
   const names = new Set(), places = new Set(), prose = new Set();
@@ -113,6 +115,7 @@ function exampleText() {
     const c = got.content;
     for (const n of [c.name, c.short, c.footer && c.footer.mark]) if (n && String(n).length > 2) names.add(String(n));
     for (const b of (c.contact && c.contact.blocks) || []) for (const l of b.lines || []) places.add(String(l).trim());
+    for (const l of (c.visit && c.visit.address) || []) places.add(String(l).trim());   // the booking layout's address
     const a = (c.seo && c.seo.address) || {};
     for (const k of ['streetAddress', 'postalCode']) if (a[k]) places.add(String(a[k]).trim());
     // Sentences, from 24 characters up ("Evenings, weekends and holidays."
@@ -149,6 +152,13 @@ function check(site) {
   if (!got) return { site, missing: true };
 
   const blocked = [], confirm = [];
+  // An example folder never launches as it is, even when its text has nothing a pattern catches
+  // (Halden, an invented product with no phone or email, passed every pattern). A client's site
+  // starts as a copy under the client's own folder name, which is not in EXAMPLES.
+  if (EXAMPLES.has(site)) {
+    blocked.push({ id: 'example-site', line: `sites/${site}`,
+      why: 'this folder is an example about an invented business: copy it into a folder named for the client, then check that' });
+  }
   for (const line of got.lines) {
     for (const b of BLOCKERS) if (b.re.test(line)) blocked.push({ ...b, line });
     for (const c of CONFIRM) if (c.re.test(line)) confirm.push({ ...c, line });

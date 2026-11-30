@@ -11,6 +11,9 @@
  *   node tools/audit.js docs/phone/app-patterns-dark.html --width 400
  *   node tools/audit.js dist/hvac/index.html --json
  *   node tools/audit.js dist/hvac/index.html --motion   (the motion spec too)
+ *   node tools/audit.js page.html --desktop             mouse rules: 24px targets, no iOS zoom
+ *     (a page marked <meta name="platform" content="desktop"> gets these
+ *     on its own, at 1280 wide unless --width is given)
  *
  * Exit code 1 if any rule fails, so it can gate a build.
  */
@@ -64,12 +67,18 @@ function over(fg, bg) {
 function toHex(c) { return C.toHex([c.r, c.g, c.b]); }
 
 async function audit(target, opts) {
-  var { chromium } = require('playwright');
-  var browser = await chromium.launch();
+  var browser = await require('./browser').launch();
   var page = await browser.newPage({ viewport: { width: opts.width, height: opts.height } });
 
   var url = /^https?:/.test(target) ? target : 'file://' + path.resolve(target);
   await page.goto(url, { waitUntil: 'load' });
+  // A desktop app screen (<meta name="platform" content="desktop">, the
+  // same mark tools/check.js reads) is used with a mouse: its targets need
+  // 24px (WCAG 2.5.8), and the iOS input-zoom rule does not apply. Before,
+  // this tool held desktop screens to phone rules at any width.
+  var desk = opts.desktop || await page.evaluate(function () { var m = document.querySelector('meta[name="platform"]'); return !!m && m.content === 'desktop'; });
+  if (desk && opts.width < 1024 && !opts.widthGiven) { opts.width = 1280; await page.setViewportSize({ width: 1280, height: opts.height }); }
+  var minTarget = desk ? 24 : MIN_TARGET;
   await page.waitForTimeout(1200);
 
   var found = await page.evaluate(function (cfg) {
@@ -87,10 +96,29 @@ async function audit(target, opts) {
        way through to the page default, the answer is a guess, and that is the
        only case where the pixels need photographing. */
     var groundFound = false;
-    function groundOf(el) {
+    // relative luminance of an rgb()/rgba() string, for picking a gradient's worst stop
+    function lum(c) {
+      var v = (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (x) { x = x / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); });
+      return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+    }
+    function groundOf(el, fg) {
       var n = el;
       groundFound = false;
       while (n && n !== document.documentElement) {
+        /* A button painted by an opaque gradient (the white button) has a
+           transparent background-color; walking past it read the dark page
+           behind and reported its dark label at 1:1. Take the gradient stop
+           closest in lightness to the text: the worst case. */
+        var gi = getComputedStyle(n).backgroundImage;
+        if (gi && /gradient/.test(gi) && !/url\(/.test(gi)) {
+          var gs = gi.match(/rgba?\([^)]*\)/g) || [];
+          var opaque = gs.filter(function (c) { var q = c.match(/[\d.]+/g); return q.length < 4 || parseFloat(q[3]) > 0.92; });
+          if (gs.length && opaque.length === gs.length) {
+            var lf = fg ? lum(fg) : 0;
+            opaque.sort(function (a, b) { return Math.abs(lum(a) - lf) - Math.abs(lum(b) - lf); });
+            groundFound = true; return opaque[0];
+          }
+        }
         var bg = getComputedStyle(n).backgroundColor;
         var m = bg.match(/rgba?\(([^)]+)\)/);
         if (m) {
@@ -171,7 +199,7 @@ async function audit(target, opts) {
       /* groundOf() must run before this: it sets groundFound, and an element
          that sits on a real opaque background (a white pill button over a
          photograph) needs no sampling — the walk already had it right. */
-      var ground = groundOf(el);
+      var ground = groundOf(el, cs.color);
       var over = groundFound ? false : paintedOver(el);
       var mark = null, rect = null;
       if (over) {
@@ -352,7 +380,7 @@ async function audit(target, opts) {
       };
     }
     return out;
-  }, { MIN_TARGET: MIN_TARGET, MIN_INPUT_FONT: MIN_INPUT_FONT, LAYOUT_PROPS: LAYOUT_PROPS, SLOW_PAINT_MS: SLOW_PAINT_MS });
+  }, { MIN_TARGET: minTarget, MIN_INPUT_FONT: MIN_INPUT_FONT, LAYOUT_PROPS: LAYOUT_PROPS, SLOW_PAINT_MS: SLOW_PAINT_MS });
 
   /* ---- Read the pixels actually behind text that sits over a photograph ----
      The text is hidden, the region is photographed, and the worst-contrasting
@@ -360,6 +388,10 @@ async function audit(target, opts) {
      only if its palest letter clears the brightest thing behind it. This is the
      one case the DOM walk cannot answer, and guessing it either waves through
      white-on-white or condemns every photographic hero on the web. */
+  /* A status dot or an icon drawn in ::before sits beside the glyphs, not
+     behind them; read as ground it reported "Paid" at 1.6:1 against its own
+     green dot. Hidden while the box is photographed. */
+  await page.addStyleTag({ content: '[data-da-hide]::before, [data-da-hide]::after { visibility: hidden !important; }' });
   for (var ti = 0; ti < found.text.length; ti++) {
     var tr = found.text[ti];
     if (!tr.overPaint || !tr.mark || !tr.rect) continue;
@@ -377,6 +409,7 @@ async function audit(target, opts) {
         e.setAttribute('data-da-transition', e.style.transition || '');
         e.style.transition = 'none';
         e.style.color = 'transparent'; e.style.textShadow = 'none';
+        e.setAttribute('data-da-hide', '');
         /* An outline button paints a ring and no ground: the ring is the
            button, not what lies behind it. Counted as ground, the white ring
            of a header's "Book" over a photograph reported 1.07:1. */
@@ -397,7 +430,7 @@ async function audit(target, opts) {
       var shot = await page.screenshot({ clip: tr.rect });
       await page.$eval(sel, function (e) {
         e.style.color = e.getAttribute('data-da-colour') || '';
-        e.style.textShadow = ''; e.removeAttribute('data-da-colour');
+        e.style.textShadow = ''; e.removeAttribute('data-da-colour'); e.removeAttribute('data-da-hide');
         e.style.transition = e.getAttribute('data-da-transition') || ''; e.removeAttribute('data-da-transition');
         if (e.hasAttribute('data-da-ring')) {
           var ring = JSON.parse(e.getAttribute('data-da-ring'));
@@ -507,7 +540,9 @@ async function audit(target, opts) {
     }
     // Two different floors. Body copy must clear 15px. Anything else only
     // has to stay readable at all, which is 11px.
-    var floor = (t.bodyish && !t.inCode) ? MIN_BODY_FONT : MIN_ANY_FONT;
+    // a desktop screen's body copy may be 13px: macOS sets body text at
+    // 13pt, Windows at 14px; 15px is the phone floor
+    var floor = (t.bodyish && !t.inCode) ? (desk ? 13 : MIN_BODY_FONT) : MIN_ANY_FONT;
     if (t.size < floor && !t.large) {
       var k2 = 'size' + t.sel + t.size;
       if (!seen[k2]) { seen[k2] = 1;
@@ -523,12 +558,12 @@ async function audit(target, opts) {
     var key = 'tgt' + t.sel + t.w + t.h;
     if (seen[key]) return; seen[key] = 1;
     fails.push({ rule: 'touch-target', where: t.sel,
-      detail: t.w + 'x' + t.h + 'px, needs ' + MIN_TARGET + 'px in both directions',
+      detail: t.w + 'x' + t.h + 'px, needs ' + minTarget + 'px in both directions' + (desk ? ' (a desktop screen: a mouse)' : ''),
       sample: t.text,
       fix: 'keep the look, grow the box: ::after { content:""; position:absolute; inset:-Npx }' });
   });
 
-  found.inputs.forEach(function (i) {
+  if (!desk) found.inputs.forEach(function (i) {
     fails.push({ rule: 'input-zoom', where: i.name,
       detail: i.size + 'px font, iOS zooms the page below ' + MIN_INPUT_FONT + 'px',
       sample: '', fix: 'set font-size: ' + MIN_INPUT_FONT + 'px' });
@@ -601,12 +636,14 @@ if (require.main === module) {
   var argv = process.argv.slice(2);
   var target = argv.find(function (a) { return a[0] !== '-'; });
   if (!target) {
-    console.log('usage: node tools/audit.js <file-or-url> [--width 400] [--json] [--motion]');
+    console.log('usage: node tools/audit.js <file-or-url> [--width 400] [--desktop] [--json] [--motion]');
     process.exit(2);
   }
   var wi = argv.indexOf('--width');
   var opts = {
     width: wi !== -1 ? parseInt(argv[wi + 1], 10) : 400,
+    widthGiven: wi !== -1,
+    desktop: argv.indexOf('--desktop') !== -1,
     height: 900,
     json: argv.indexOf('--json') !== -1,
     motion: argv.indexOf('--motion') !== -1

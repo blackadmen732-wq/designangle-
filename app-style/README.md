@@ -21,6 +21,10 @@ examples/kanboard/    Kanboard redesigned from its own data: a board, drag that 
 examples/dokuwiki/    DokuWiki redesigned from its own pages: reading, editing, locks
 examples/chick-fil-a/ an unofficial Chick-fil-A study (not affiliated), Unsplash stand-ins
 examples/front-desk/  a barbershop's front-desk screen in the plain style: the second look's test
+tool.css              the plain tool look's parts for desktop and responsive screens (table, charts,
+                      stat tiles, states, list and detail), from the type roles and a palette file
+examples/dashboard/   a light, dense business dashboard on tool.css: sortable orders, honest charts, states
+examples/requests/    a list with its detail on tool.css, three panes at 1440 down to one on a phone
 app-motion.js         sheet(), toast(), flyTo(), bump(): the motion CSS cannot do alone
 vendor/               auto-animate 0.11.0, Floating UI 1.8.0, pure-web-bottom-sheet 1.1.1 (all MIT), licences in vendor/licenses/
 tools/                make-icons.py, inline-icons.py, spring.js (a spring as a CSS curve)

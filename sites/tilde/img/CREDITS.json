@@ -1,0 +1,14 @@
+{
+  "note": "Every picture is an original render of the invented Tilde kettle, made for this page in Blender 4.0.2 (Cycles on the CPU, use_denoising off, then sites/halden/render/denoise.py) from sites/tilde/render/kettle.py. The dimension drawing is sites/tilde/render/drawing.js, from the same profile numbers. No photograph, stock image or third-party model is used. They are renders, and the page says so.",
+  "images": {
+    "tilde-slate.webp": "render: the kettle in slate, three-quarter view",
+    "tilde-oat.webp": "render: the kettle in oat, three-quarter view",
+    "tilde-clay.webp": "render: the kettle in clay, three-quarter view",
+    "tilde-side.webp": "render: the kettle from the side, in slate",
+    "tilde-top.webp": "render: the kettle from above, in slate",
+    "tilde-spout.webp": "render: the spout, close",
+    "tilde-handle.webp": "render: the walnut handle, close",
+    "tilde-*-s.webp": "the same renders, 240 px, for the view buttons",
+    "tilde-drawing.svg": "drawing: side elevation with measurements, computed from kettle.py's profile"
+  }
+}

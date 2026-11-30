@@ -40,8 +40,18 @@ Invent it and label it as invented. Prices are examples, not offers.
 Calm: the kit's arrivals and the photo's slow push only.
 
 ## 10. Art
-Stand-in photographs from the kit's free-licence stock (rooms with a floor
-lamp); the real product needs its own photography.
+Content fit (design-engine step 4): every picture must show the lamp.
+
+| Slot | Must show | Source |
+|---|---|---|
+| hero | the lamp lit in a room in the evening, visible in the phone crop | original render, `sites/halden/render/lamp.py` |
+| four showcase plates | the same lamp and room at five, seven, nine and eleven | the same scene, four light settings (4000, 3200, 2700, 1900 K) |
+| story | the shade, the stem and the dial, close | render |
+| band | the three finishes side by side | render |
+
+The first build used stock rooms from another example; none showed the
+lamp. A real product needs its own photography; these renders stand in for
+that and the page says so.
 
 ## 11. Done means
 Passes the checks, three look-fix rounds, and a rating with screenshots.

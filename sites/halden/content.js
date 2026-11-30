@@ -1,8 +1,13 @@
 /*
  * EXAMPLE CONTENT, an engine test. Halden is an invented product: a floor
  * lamp. There is no company, no shop and no stock; every name, price and
- * claim is made up. The photos are the kit's free-licence stock, copied
- * from sites/hvac/img; they show rooms with floor lamps, not this lamp.
+ * claim is made up. The pictures are original renders of the lamp, made for
+ * this page with Blender (sites/halden/render/lamp.py, credits in
+ * img/CREDITS.json): no photograph of an invented product can exist, and a
+ * stock room with someone else's lamp in it does not show this one. The
+ * first version used rooms from sites/hvac/img; none showed the lamp, and on
+ * a phone the hero's scrim hid the only lamp there was. That is the
+ * content-fit rule in the design-engine skill.
  *
  * Why it exists: the first page built through the design-engine skill
  * (brief/halden.md), from the one-line request "I want to design a premium
@@ -54,7 +59,8 @@ module.exports = {
     primary: { label: 'Choose a finish', href: '#finishes' },
     footNote: 'Scroll',
     slides: [
-      { img: 'room-chair.webp', alt: 'A quiet room with a yellow armchair beside a brass floor lamp', title: 'Halden', text: '', meta: '' }
+      // focus keeps the lamp in a tall phone crop, its shade above the scrim
+      { img: 'halden-evening.webp', focus: '62% 40%', alt: 'A render of the Halden floor lamp, lit warm, beside a green armchair and a low table with a book', title: 'Halden', text: '', meta: '' }
     ]
   },
 
@@ -65,10 +71,10 @@ module.exports = {
     title: 'One lamp, four kinds of light',
     text: 'Nothing to set. It follows the time where you live, and a turn of the dial holds it where you like it.',
     cards: [
-      { img: 'room-modern.webp', alt: 'A bright, open living room in afternoon light', title: 'Five o’clock', meta: '4000 K', text: 'Clear and cool while there is still daylight to match.' },
-      { img: 'room-light.webp', alt: 'A living room with a sofa, a plant and a floor lamp', title: 'Seven', meta: '3200 K', text: 'Warmer as the windows go dark, bright enough to read by.' },
-      { img: 'room-warm.webp', alt: 'A warm neutral living room with a sectional sofa', title: 'Nine', meta: '2700 K', text: 'The colour of an old bulb, low on the wall.' },
-      { img: 'room-blue.webp', alt: 'A dim blue room at dusk', title: 'Eleven', meta: '1900 K', text: 'Candle amber, dimmed, so the room is already half asleep.' }
+      { img: 'halden-1700.webp', alt: 'The lamp at five: a clear, cool white light in a room still lit by the window', title: 'Five o’clock', meta: '4000 K', text: 'Clear and cool while there is still daylight to match.' },
+      { img: 'halden-1900.webp', alt: 'The lamp at seven: a warmer white, the window light gone blue', title: 'Seven', meta: '3200 K', text: 'Warmer as the windows go dark, bright enough to read by.' },
+      { img: 'halden-2100.webp', alt: 'The lamp at nine: the colour of an old bulb, the room dark around it', title: 'Nine', meta: '2700 K', text: 'The colour of an old bulb, low on the wall.' },
+      { img: 'halden-2300.webp', alt: 'The lamp at eleven: dim candle amber, a small pool of light on the rug', title: 'Eleven', meta: '1900 K', text: 'Candle amber, dimmed, so the room is already half asleep.' }
     ]
   },
 
@@ -77,8 +83,8 @@ module.exports = {
     navLabel: 'How it is made',
     eyebrow: 'Brass, linen and one dial',
     title: 'Made to stand in a room for twenty years',
-    img: 'room-chair.webp',
-    alt: 'A brass floor lamp arching over a yellow armchair',
+    img: 'halden-detail.webp',
+    alt: 'Close on the lamp: the lit linen shade, the brass stem and the one dial',
     paragraphs: [
       'The stem is turned brass, left unlacquered so it darkens where hands touch it. The shade is linen over a diffuser, so you never see the light source, only the glow.',
       'There is one control, a dial on the stem. Turn it to dim; press it to hold the colour where it is until morning.'
@@ -96,7 +102,7 @@ module.exports = {
     eyebrow: 'Finishes and prices',
     title: 'Choose a finish',
     text: 'Every finish has the same light. The shade comes in natural linen, or charcoal for a darker room.',
-    note: 'An invented product for testing this kit: nothing on this page can be bought, and the prices are examples.',
+    note: 'An invented product for testing this kit: nothing on this page can be bought, the prices are examples, and the pictures are renders.',
     groups: [
       { name: 'Lamp', items: [
         { title: 'Raw brass', meta: '$640', text: 'Darkens to a soft brown over the years.' },
@@ -111,8 +117,8 @@ module.exports = {
   },
 
   band: {
-    img: 'room-warm.webp',
-    alt: 'A living room in warm evening light',
+    img: 'halden-finishes.webp',
+    alt: 'Three Halden lamps side by side: raw brass, blackened steel, and white oak with a charcoal shade',
     title: 'Let the room wind down with you.',
     link: { label: 'Choose a finish', href: '#finishes' }
   },
@@ -120,6 +126,6 @@ module.exports = {
   footer: {
     mark: 'Halden',
     left: 'A floor lamp that warms with the evening',
-    right: 'An invented product, made to test this kit'
+    right: 'An invented product, made to test this kit. Pictures are renders.'
   }
 };

@@ -1,0 +1,12 @@
+{
+  "note": "Every picture is an original render of the invented Halden lamp, made for this page in Blender 4.0.2 (Cycles) from sites/halden/render/lamp.py. No photograph, stock image or third-party model is used. They are renders, and the page says so.",
+  "images": {
+    "halden-evening.webp": "render: the lamp at nine in the evening, with a chair and a table",
+    "halden-1700.webp": "render: the same scene at five, 4000 K",
+    "halden-1900.webp": "render: the same scene at seven, 3200 K",
+    "halden-2100.webp": "render: the same scene at nine, 2700 K",
+    "halden-2300.webp": "render: the same scene at eleven, 1900 K, dimmed",
+    "halden-detail.webp": "render: the shade, the stem and the dial",
+    "halden-finishes.webp": "render: raw brass, blackened steel, white oak with a charcoal shade"
+  }
+}

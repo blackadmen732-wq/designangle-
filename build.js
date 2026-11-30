@@ -77,7 +77,10 @@ const arrowBack = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" a
 
 function photo(src, alt, opts) {
   const o = opts || {};
-  return `<img class="photo" src="img/${esc(src)}" alt="${esc(alt || '')}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'}${o.id ? ` id="${o.id}"` : ''}>`;
+  // focus: where a cover crop holds ("62% 40%"), so the subject of a wide
+  // photo stays in a tall phone crop. Opt-in; without it the crop is centred.
+  const focus = o.focus && /^[\d.]+% [\d.]+%$/.test(o.focus) ? ` style="object-position:${o.focus}"` : '';
+  return `<img class="photo" src="img/${esc(src)}" alt="${esc(alt || '')}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'}${o.id ? ` id="${o.id}"` : ''}${focus}>`;
 }
 
 // A phone number becomes a tel: link (tappable, and countable). An email
@@ -123,7 +126,7 @@ function heroSection(site, t) {
   if (site.layout === 'atelier') return `
   <section class="hero hero-atelier" aria-label="${esc(hero.label || 'Featured')}">
     <div class="shot">
-      <div class="shot-img">${photo(hero.slides[0].img, hero.slides[0].alt, { eager: true })}</div>
+      <div class="shot-img">${photo(hero.slides[0].img, hero.slides[0].alt, { eager: true, focus: hero.slides[0].focus })}</div>
       <div class="hero-scrim" aria-hidden="true"></div>
     </div>
     <div class="wrap">

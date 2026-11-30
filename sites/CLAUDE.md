@@ -68,6 +68,15 @@ Credits go in `img/CREDITS.json`, with any crop that took another business's
 lettering out of the frame. Stock is a stand-in: the client's own photos
 replace it before launch.
 
+**Every picture shows this business or this product** (the content-fit step
+in the design-engine skill). A stand-in must at least show the same kind of
+thing: rooms from the heating example are not pictures of a lamp. Where no
+honest photo exists (an invented product, something not yet made), render
+it and label it, as `sites/halden` does (`sites/halden/render/`), or leave
+the section out. A wide hero photo keeps its subject in a phone's tall crop
+with `focus` on the slide (`focus: '62% 40%'`); look at the 400-wide
+screenshot before calling it done.
+
 ## Before it is done
 
 ```bash

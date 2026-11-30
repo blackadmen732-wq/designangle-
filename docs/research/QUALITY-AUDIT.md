@@ -106,3 +106,25 @@ second reviewer has scored any of this blind.
 - `.listdetail` and `.lrow` are in the preset without a dark example.
 - A blind, batched review of the four new screens (cheapest shape, per
   `rules/BENCHMARKS.md`).
+
+## Stage 1 system fixes, 30 November 2026 (after an independent review rated the branch 6/10)
+
+Not re-rated: the same model did the work, and the next score should come
+from the blind benchmark. What changed, each verified with the checks and
+with screenshots at 1440 x 900 and 400 x 860:
+
+- **Type and colour are tokens now.** Seven type roles in
+  `tokens/tokens.css`; `tools/palette.js` builds light and dark from one
+  brand colour with measured contrast. `tokens/index.html` is the specimen.
+- **Halden shows the lamp.** All seven pictures are original renders of the
+  product (`sites/halden/render/`); the phone hero keeps the shade above
+  the scrim (`focus`). Still true: they are renders at 1280 wide and soft,
+  not photographs, and the page's structure is the kit's.
+- **Two checks that were missing.** Text crowding its box (it found
+  cinevora-home's tiles and kanboard's initials) and phone-only screens
+  (front-desk, podcast and habit-settings are framed as phones).
+- **cinevora-home**: tile labels on two lines, the streak off the welcome
+  line. **editor-workspace**: V2 labels no longer truncate.
+- **Not done:** tickets, dokuwiki, kanboard and chick-fil-a keep their
+  existing wide layouts (each has one and passes at 1280); they were not
+  redesigned for the desktop. The website template's sameness is stage 2.

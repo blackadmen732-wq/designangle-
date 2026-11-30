@@ -22,6 +22,17 @@
   her light screen (Uber Eats) is white, titles are 29pt at 400, blocks sit
   16pt apart and categories are clean icons. This one follows her.
 
+  Third version, November 2026, after newer reports: an order sent to the
+  wrong restaurant (a formal complaint, July 2026), rewards that are slow to
+  reach and fail to redeem (app reviews), and Chick-fil-A overhauling its
+  app in answer to those gripes (Digiday). Three answers were added:
+    - Wrong restaurant: if the restaurant in the bag is not the nearest one,
+      Place order asks once, with both distances, before anything is sent.
+    - After ordering: the order is a status, not a message. Placed, then
+      "Tell us you're here" (with your curbside space, if curbside), then
+      cooking, then ready, each with its time; the same card sits on Home.
+    - A failed order says that no money was taken and no points were used.
+
   The job:       order the usual, or something new, from the right restaurant,
                  and know what your points will get you.
   The one thing: your usual, one tap from ordering again.
@@ -197,7 +208,30 @@
   .cf-done b { margin-top: 8px; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
   .cf-done p { max-width: 34ch; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
   .cf-done .pill { margin-top: 16px; width: 100%; }
+  .cf-steps { display: grid; margin: 24px 0 0; padding: 8px 16px; list-style: none; text-align: left; }
+  .cf-steps li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 15px; color: var(--ink-3); }
+  .cf-steps li + li::before { content: ""; position: absolute; left: 13px; top: -14px; height: 28px; width: 2px; background: var(--fill); }
+  .cf-steps .dot { position: relative; z-index: 1; width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--fill); }
+  .cf-steps .dot .ic { --ic: 16px; }
+  .cf-steps li.done { color: var(--ink); }
+  .cf-steps li.done .dot { background: var(--ink); color: #fff; }
+  .cf-steps li.now { color: var(--ink); font-weight: 500; }
+  .cf-steps li.now .dot { background: #fff; box-shadow: inset 0 0 0 2px var(--accent); }
+  .cf-steps li.now .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .cf-steps small { margin-left: auto; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .cf-here { display: grid; gap: 12px; margin-top: 16px; }
+  .cf-done-btn { width: 100%; margin-top: 16px; }
+  .cf-done-btn.light { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .cf-here .field { margin: 0; }
+  .cf-here .pill { width: 100%; }
+  .cf-check { display: grid; gap: 8px; margin-bottom: 16px; }
+  .cf-check .row { display: flex; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 16px; background: var(--fill); font-size: 15px; }
+  .cf-check .row b { font-weight: 500; }
+  .cf-check .row span { color: var(--ink-3); }
+  .cf-check .row.far span { color: #9b0024; }
+  .sheet .pill.light { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
   .cf-status { margin-top: var(--space-block); padding: 16px; display: grid; gap: 4px; }
+  .cf-status .cf-steps { margin: 8px -16px 0; padding-block: 0; }
   .cf-status b { font-size: 17px; font-weight: 500; }
   .cf-status p { font-size: 15px; line-height: 1.4; color: var(--ink-3); }
   .cf-status .pill { margin-top: 12px; }
@@ -370,6 +404,15 @@
     <p class="cf-fine" style="margin-top:16px">Distances are estimates: a straight line, adjusted for roads. These restaurants are samples.</p>
   </dialog>
 
+  <dialog class="sheet" id="checkSheet" aria-labelledby="checkTitle" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="cf-sheet-head"><h2 id="checkTitle">Is this the right restaurant?</h2>
+      <button class="circle" type="button" data-close aria-label="Close"><i class="ic ic-close"></i></button></div>
+    <div class="cf-check" id="checkRows"></div>
+    <div class="cf-here"><button class="pill" type="button" id="checkKeep"></button><button class="pill light" type="button" id="checkSwap"></button></div>
+    <p class="cf-fine" style="margin-top:16px">Distances are estimates: a straight line, adjusted for roads.</p>
+  </dialog>
+
   <div class="toast" id="toast" role="status" hidden><span></span><button type="button"></button></div>
 </div>
 
@@ -459,7 +502,7 @@
     $('#bagCount').textContent = n || '';
     $('#bagBtn').setAttribute('aria-label', n ? `Your bag, ${n} ${n === 1 ? 'item' : 'items'}, ${money(total())}` : 'Your bag, empty');
     $('#again').innerHTML = `Order again <span class="sub">${money(usualPrice())}</span>`;
-    $('#status').innerHTML = st.placed ? `<div class="card cf-status"><b>Order ${esc(st.placed.no)} is placed</b><p>At ${esc(st.placed.place)}, ${esc(st.placed.how.toLowerCase())}. Tap below when you arrive and we start it.</p><button class="pill" type="button" id="here">I'm here</button></div>` : '';
+    $('#status').innerHTML = st.placed ? `<div class="card cf-status"><b>Order ${esc(st.placed.no)} · ${esc(st.placed.place)}</b>${stepsHtml(st.placed)}${hereHtml(st.placed)}</div>` : '';
   }
 
   // A card per dish (Home), a row per dish (Menu): name, and the prices as
@@ -493,8 +536,9 @@
     const B = $('#bagBody');
     if (st.placed && !n) {
       B.innerHTML = `<div class="cf-done ${st.placed.fresh ? 'fresh' : ''}" role="status"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36"/><path d="M24 37l8 8 16-17"/></svg>
-        <b>Order ${esc(st.placed.no)} is placed</b><p>At ${esc(st.placed.place)}, ${esc(st.placed.how.toLowerCase())}. Tap I'm here when you arrive, and we start cooking then.</p>
-        <a class="pill" href="#/home">Done</a></div>`;
+        <b>Order ${esc(st.placed.no)} is placed</b><p>At ${esc(st.placed.place)}, ${esc(st.placed.how.toLowerCase())}. We start cooking when you tell us you're here, so it is hot when you get it.</p></div>
+        <ol class="card cf-steps" aria-label="Your order's progress">${stepsHtml(st.placed, true)}</ol>${hereHtml(st.placed)}
+        <a class="pill ${st.placed.here ? '' : 'light'} cf-done-btn" href="#/home">${st.placed.here ? 'Done' : 'Back to the menu'}</a>`;
       st.placed.fresh = false;
       return;
     }
@@ -532,6 +576,31 @@
       <div class="total"><span>Total</span><b>${money(total())}</b></div>`;
   }
   function renderAll() { renderShared(); renderBag(); renderRewards(); }
+
+  // ---- after ordering: a status, not a message ------------------------------
+  const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  function stepsHtml(p, bare) {
+    const steps = [
+      ['Placed', p.at],
+      [p.how === 'Curbside' ? `You're here${p.space ? ', space ' + p.space : ''}` : "You're here", p.here],
+      ['Cooking', p.here],
+      ['Ready', p.here ? p.here + 4 * 6e4 : null],
+    ];
+    const now = p.here ? 2 : 1;
+    const li = steps.map(([label, t], i) => `<li class="${i < now ? 'done' : i === now ? 'now' : ''}"><span class="dot">${i < now ? '<i class="ic ic-check"></i>' : ''}</span>${esc(i === 1 && !p.here ? "Tell us you're here" : label)}<small>${i === 3 && t ? 'about ' + clock(t) : t ? clock(t) : i === now ? 'next' : ''}</small></li>`).join('');
+    return bare ? li : `<ol class="cf-steps" aria-label="Your order's progress">${li}</ol>`;
+  }
+  function hereHtml(p) {
+    if (p.here) return `<p class="cf-fine" style="margin-top:8px">${p.how === 'Curbside' ? `We bring it to space ${esc(p.space)}. ` : ''}Ready times are estimates from the orders ahead of yours.</p>`;
+    return `<div class="cf-here">${p.how === 'Curbside' ? `<label class="field">Your space number<input type="text" inputmode="numeric" maxlength="3" placeholder="The number on the sign" data-space></label>` : ''}<button class="pill" type="button" data-here>I'm here</button></div>`;
+  }
+  function imHere(btn) {
+    const box = btn.closest('.cf-here'), sp = box.querySelector('[data-space]');
+    if (sp && !sp.value.trim()) { sp.focus(); AppMotion.toast($('#toast'), 'Add your space number, so we know where to bring it'); return; }
+    st.placed.here = Date.now(); if (sp) st.placed.space = sp.value.trim();
+    renderAll();
+    AppMotion.toast($('#toast'), `${st.placed.place} is cooking your order`);
+  }
 
   // ---- the bag -------------------------------------------------------------
   function add(lines, from) {
@@ -628,7 +697,7 @@
       return;
     }
     if (t.closest('#place')) return place();
-    if (t.closest('#here')) { AppMotion.toast($('#toast'), `${st.place.name} has your order. It will be ready in a few minutes.`); return; }
+    const here = t.closest('[data-here]'); if (here) return imHere(here);
     const jump = t.closest('[data-jump]');
     if (jump) { $$('#menuChips .chip').forEach((c) => c.setAttribute('aria-pressed', c === jump)); document.getElementById('g-' + jump.dataset.jump.replace(/\W+/g, '-')).scrollIntoView({ behavior: AppMotion.still() ? 'auto' : 'smooth', block: 'start' }); }
     const cat = t.closest('[data-cat]'); if (cat) setTimeout(() => $(`#menuChips [data-jump="${cat.dataset.cat}"]`)?.click(), 0);
@@ -641,18 +710,41 @@
     if (e.target.id === 'useReward') { st.reward = e.target.checked; renderShared(); $('#bagSum').innerHTML = sumHtml(); $('#placeTotal').textContent = money(total()); }
   });
   // An order that fails keeps the bag and says what to do; nothing is charged twice.
+  // Wrong restaurant: before anything is sent, a restaurant that is not the
+  // nearest is checked once, with both distances side by side.
+  const miles = (p) => parseFloat(p.far.replace(/[^0-9.]/g, ''));
+  const nearest = () => PLACES.reduce((a, b) => (miles(b) < miles(a) ? b : a));
+  const checkSheet = AppMotion.sheet($('#checkSheet'));
+  let checked = null;
   function place() {
+    const near = nearest();
+    if (st.place !== near && checked !== st.place.id) {
+      $('#checkRows').innerHTML = `<div class="row far"><b>${esc(st.place.name)}</b><span>${esc(st.place.far)} from you</span></div><div class="row"><b>${esc(near.name)}</b><span>${esc(near.far)} · nearest</span></div>`;
+      $('#checkKeep').textContent = `Yes, order from ${st.place.name}`;
+      $('#checkSwap').textContent = `Switch to ${near.name}`;
+      checkSheet.showModal();
+      return;
+    }
+    send();
+  }
+  $('#checkKeep').addEventListener('click', () => { checked = st.place.id; checkSheet.close(); send(); });
+  $('#checkSwap').addEventListener('click', () => {
+    st.place = nearest(); if (!st.place.how.includes(st.how)) st.how = st.place.how[0];
+    checkSheet.close(); renderAll(); AppMotion.toast($('#toast'), `Picking up at ${st.place.name}`);
+  });
+  function send() {
     const btn = $('#place'); btn.disabled = true; btn.textContent = 'Placing your order…';
     setTimeout(() => {
       if (location.search.includes('fail')) {
         btn.disabled = false; renderBag();
-        $('#bagErr').innerHTML = `<p class="cf-err" role="alert">${esc(st.place.name)} did not answer, so nothing was charged. Your bag is kept: try again, or pick another restaurant.</p>`;
+        $('#bagErr').innerHTML = `<p class="cf-err" role="alert">${esc(st.place.name)} did not answer, so no money was taken and no points were used. Your bag is kept: try again, or pick another restaurant.</p>`;
         return;
       }
       if (st.reward) st.points -= 600;
       st.yearPts += Math.round(total() * 10);
-      st.placed = { no: '#' + (4400 + Math.floor(total() * 7)), place: st.place.name, how: st.how, fresh: true };
+      st.placed = { no: '#' + (4400 + Math.floor(total() * 7)), place: st.place.name, how: st.how, at: Date.now(), here: null, space: '', fresh: true };
       st.bag = []; st.reward = false;
+      $('#toast').hidden = true;   // an "Added" note is stale once the order is in
       renderAll(); renderHome();
     }, 450);
   }

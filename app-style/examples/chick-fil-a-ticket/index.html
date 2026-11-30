@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ee">
+<title>Chick-fil-A Ticket Study</title>
+<!--
+  A fresh redesign study of the Chick-fil-A app: a new look and a new
+  structure, built beside the earlier study (../chick-fil-a), not on it.
+  Unofficial, not affiliated with Chick-fil-A, no logo. Photos are the
+  earlier study's Unsplash stand-ins (../chick-fil-a/img/CREDITS.json), not
+  Chick-fil-A's food. Prices, points and restaurants are samples, and the
+  screen says so.
+
+  The before, as reported: points that are confusing and slow to reach
+  (Digiday, app reviews), points failing to redeem, money loaded before
+  paying, checkout errors, and an order sent to the wrong restaurant (a
+  formal complaint, July 2026).
+
+  The job:       get your food, hot, from the right restaurant, the way you
+                 are picking it up.
+  The one thing: the ticket. Everything you choose lands on one slip that
+                 shows where, how, what, what it costs and what it earns;
+                 after you order, the same slip is the status.
+  Structure:     one screen, not tabs. The menu is the page; the ticket rises
+                 from the bottom on a phone and stands beside the menu on a
+                 wide screen. Points live on the ticket and in one sheet, not
+                 in a tab of their own.
+  Look:          warm, not neutral: biscuit cream (#fbf6ee), warm brown ink,
+                 one red for the ticket and the main buttons, Caprasimo for the
+                 few big words (a friendly, rounded display face), Figtree for
+                 everything you read and press. The ticket is paper: white,
+                 with a torn edge.
+  Answers:       wrong restaurant: the ticket says so, inline, the moment the
+                 chosen one is not the nearest, with both distances and a
+                 one-tap switch. Points: the ticket says what this order earns
+                 and which reward it can use, and applies it with one switch.
+                 Paying: a card or Apple Pay, no balance. Failures: nothing
+                 charged, no points used, the ticket kept. After ordering: four
+                 steps, with "I'm here" and the curbside space.
+  Motion:        a tile's + flies the photo onto the ticket; the ticket rises
+                 on the house spring; steps fill as they happen. Reduced motion
+                 is respected.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../tokens/tokens.css">
+<link rel="stylesheet" href="../../app-icons.css">
+<style>
+  :root {
+    --ground: #fbf6ee; --surface: #ffffff; --ink: #2a1d17; --ink-quiet: #6f6056; --line: #eadfce; --soft: #f3ebdf;
+    --red: #c8102e; --on-red: #ffffff; --red-soft: #fbe7e9; --good: #2f6b3f;
+    --display: "Caprasimo", "Cooper Black", Georgia, serif;
+    --body: "Figtree", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --shadow: 0 1px 2px rgba(42, 29, 23, .06), 0 8px 24px rgba(42, 29, 23, .07);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
+  [hidden] { display: none !important; }
+  .q { color: var(--ink-quiet); }
+  .ic { --ic: 20px; }
+
+  .app { min-height: 100dvh; }
+  .page { max-width: 760px; margin-inline: auto; padding: 0 var(--space-5) 140px; }
+
+  /* ---- top: how and where, as one sentence ----------------------------- */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding-top: max(var(--space-10), env(safe-area-inset-top, 0px)); }
+  .hello { font-size: 15px; color: var(--ink-quiet); }
+  .where { margin-top: var(--space-1); font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.08; letter-spacing: -0.005em; text-wrap: balance; }
+  /* 44px to tap without moving the line: padding out, margin back in. */
+  .where button { display: inline-block; padding-block: 5px; margin-block: -5px; text-align: left; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: rgba(200, 16, 46, .35); text-underline-offset: 6px;
+    transition: text-decoration-color var(--t-quick) var(--ease-out); }
+  .where button:hover { text-decoration-color: var(--red); }
+  .where-sub { margin-top: var(--space-2); font-size: 15px; color: var(--ink-quiet); }
+  .me { width: var(--tap); height: var(--tap); flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow); font-weight: 600; }
+
+  /* ---- the usual: one wide card, one tap ------------------------------- */
+  .usual { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--space-4); align-items: center; margin-top: var(--space-6); padding: var(--space-3); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow); }
+  .usual img { width: 128px; height: 128px; border-radius: var(--radius-l); object-fit: cover; display: block; }
+  .usual .lbl { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--red); }
+  .usual h2 { margin-top: var(--space-1); font-size: 19px; font-weight: 600; line-height: 1.25; }
+  .usual p { margin-top: 2px; font-size: 15px; color: var(--ink-quiet); }
+  .btn { height: var(--tap); padding-inline: var(--space-5); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    font-weight: 600; font-size: 16px; white-space: nowrap; background: var(--red); color: var(--on-red);
+    transition: transform var(--t-press) var(--ease-out), filter var(--t-quick) var(--ease-out); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: scale(.97); }
+  .btn.quiet { background: var(--soft); color: var(--ink); }
+  .btn.outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .btn.wide { width: 100%; height: 56px; font-size: 17px; }
+  .btn .sub { font-weight: 400; opacity: .8; }
+  .usual .btn { margin-top: var(--space-3); }
+
+  /* ---- points: one line, a gauge, a sheet ------------------------------ */
+  .points { display: flex; align-items: center; gap: var(--space-3); width: 100%; margin-top: var(--space-3); padding: var(--space-4); border-radius: var(--radius-xl); background: var(--soft); text-align: left;
+    transition: transform var(--t-press) var(--ease-out); }
+  .points:active { transform: scale(.985); }
+  .points b { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .points .txt { flex: 1; min-width: 0; font-size: 15px; line-height: 1.35; }
+  .points .txt span { display: block; color: var(--ink-quiet); font-size: 13px; }
+  .points .ic { color: var(--ink-quiet); }
+
+  /* ---- the menu: sticky words, two photo tiles a row ------------------- */
+  .cats { position: sticky; top: 0; z-index: 5; display: flex; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; margin: var(--space-8) calc(-1 * var(--space-5)) 0; padding: var(--space-3) var(--space-5) 0;
+    background: var(--ground); border-bottom: 1px solid var(--line); }
+  .cats::-webkit-scrollbar { display: none; }
+  .cats button { position: relative; flex: none; min-height: var(--tap); min-width: var(--tap); font-size: 16px; font-weight: 600; color: var(--ink-quiet); transition: color var(--t-quick) var(--ease-out); }
+  .cats button[aria-current="true"] { color: var(--ink); }
+  .cats button[aria-current="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px; background: var(--red); }
+  .group { padding-top: var(--space-7); scroll-margin-top: 64px; }
+  .group h2 { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
+  .tile { position: relative; display: grid; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .tile .open { display: grid; text-align: left; transition: transform var(--t-press) var(--ease-out); }
+  .tile .open:active { transform: scale(.98); }
+  .tile img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .tile .bd { display: grid; gap: 2px; padding: var(--space-3) var(--space-3) var(--space-4); padding-right: 60px; }
+  .tile .nm { font-size: 16px; font-weight: 600; line-height: 1.25; }
+  .tile .pr { font-size: 15px; color: var(--ink-quiet); font-variant-numeric: tabular-nums; }
+  .tile .add { position: absolute; right: var(--space-2); bottom: var(--space-2); width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center;
+    background: var(--red); color: var(--on-red); box-shadow: 0 6px 14px rgba(200, 16, 46, .25); transition: transform var(--t-press) var(--ease-out); }
+  .tile .add:active { transform: scale(.92); }
+  .fine { margin-top: var(--space-8); font-size: 13px; line-height: 1.45; color: var(--ink-quiet); }
+
+  /* ---- the ticket: paper with a torn edge ------------------------------ */
+  .ticket { background: var(--surface); color: var(--ink); }
+  .ticket-in { padding: var(--space-5) var(--space-5) var(--space-6); }
+  .t-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+  .t-head h2 { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1.1; }
+  .t-head span { font-size: 15px; color: var(--ink-quiet); }
+  .t-sec { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1.5px dashed var(--line); }
+  .t-label { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-quiet); margin-bottom: var(--space-2); }
+  .t-where { display: flex; align-items: center; gap: var(--space-3); }
+  .t-where .txt { flex: 1; min-width: 0; }
+  .t-where b { display: block; font-size: 17px; font-weight: 600; }
+  .t-where span { font-size: 13px; color: var(--ink-quiet); }
+  .t-where button { min-height: var(--tap); padding-inline: var(--space-3); border-radius: var(--radius-pill); font-size: 15px; font-weight: 600; color: var(--red); }
+  .warn { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--red-soft); color: #7d0a1d; font-size: 15px; line-height: 1.4; }
+  .warn .btn { height: 40px; justify-self: start; font-size: 15px; }
+  .hows { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .hows label { position: relative; }
+  .hows input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .hows span { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--soft); font-size: 15px; font-weight: 600;
+    transition: background-color var(--t-quick) var(--ease-out), color var(--t-quick) var(--ease-out); }
+  .hows span .ic { --ic: 17px; }
+  .hows input:checked + span { background: var(--ink); color: #fff; }
+  .hows input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .lines { display: grid; gap: var(--space-4); }
+  .line { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; }
+  .line img { width: 52px; height: 52px; border-radius: var(--radius-m); object-fit: cover; display: block; }
+  .line h3 { font-size: 16px; font-weight: 600; line-height: 1.25; }
+  .line p { font-size: 13px; color: var(--ink-quiet); line-height: 1.35; }
+  .line .pr { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .qty { display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); border-radius: var(--radius-pill); background: var(--soft); }
+  .qty button { width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; }
+  .qty .ic { --ic: 16px; }
+  .qty output { min-width: 16px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .reward { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; }
+  .reward .txt { flex: 1; font-size: 15px; font-weight: 600; }
+  .reward small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-quiet); }
+  .switch { appearance: none; position: relative; flex: none; width: 52px; height: 32px; margin: 0; border-radius: 999px; background: #e2d8ca; cursor: pointer; transition: background-color var(--t-quick) var(--ease-out); }
+  .switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); transition: translate var(--t-spring) var(--spring); }
+  .switch:checked { background: var(--good); }
+  .switch:checked::before { translate: 20px 0; }
+  .sum { display: grid; gap: var(--space-2); font-size: 15px; }
+  .sum div { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .sum b { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .sum .total { padding-top: var(--space-2); font-size: 19px; font-weight: 600; }
+  .sum .total b { font-weight: 600; }
+  .earn { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-size: 15px; color: var(--good); font-weight: 600; }
+  .earn .ic { --ic: 18px; }
+  .pays { display: grid; gap: var(--space-2); }
+  .pay { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; font-size: 15px; font-weight: 600;
+    transition: box-shadow var(--t-quick) var(--ease-out); }
+  .pay input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .pay small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-quiet); }
+  .pay:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+  .pay:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .err { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--red-soft); color: #7d0a1d; font-size: 15px; line-height: 1.4; }
+  .place { margin-top: var(--space-5); }
+  .empty { padding: var(--space-6) 0 var(--space-2); }
+  .empty b { display: block; font-family: var(--display); font-weight: 400; font-size: 22px; }
+  .empty p { margin-top: var(--space-1); font-size: 15px; color: var(--ink-quiet); }
+  .empty .btn { margin-top: var(--space-4); }
+
+  /* after ordering: the same slip, as a status */
+  .no { font-family: var(--display); font-weight: 400; font-size: 56px; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .steps { display: grid; margin: 0; padding: 0; list-style: none; }
+  .steps li { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 52px; font-size: 16px; color: var(--ink-quiet); }
+  .steps li + li::before { content: ""; position: absolute; left: 13px; top: -14px; height: 28px; width: 2px; background: var(--line); }
+  .steps .dot { position: relative; z-index: 1; width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+  .steps .dot .ic { --ic: 16px; }
+  .steps li.done { color: var(--ink); }
+  .steps li.done .dot { background: var(--good); color: #fff; }
+  .steps li.now { color: var(--ink); font-weight: 600; }
+  .steps li.now .dot { background: #fff; box-shadow: inset 0 0 0 2px var(--red); }
+  .steps li.now .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+  .steps small { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--ink-quiet); font-variant-numeric: tabular-nums; }
+  .field { display: grid; gap: var(--space-2); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-quiet); }
+  .field input { font: inherit; font-size: 17px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); height: 52px; padding: 0 var(--space-4); border-radius: var(--radius-m); border: 1.5px solid var(--line); background: #fff; }
+  .field input:focus { outline: none; border-color: var(--ink); }
+  .here { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+
+  /* ---- the ticket bar and the slip on a phone ------------------------- */
+  .bar { position: fixed; z-index: 30; left: var(--space-5); right: var(--space-5); bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px)); max-width: 560px; margin-inline: auto;
+    display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); border-radius: var(--radius-pill);
+    background: var(--red); color: var(--on-red); box-shadow: 0 12px 28px rgba(200, 16, 46, .3); text-align: left; transition: transform var(--t-press) var(--ease-out); }
+  .bar:active { transform: scale(.98); }
+  .bar .txt { flex: 1; min-width: 0; font-size: 15px; line-height: 1.3; }
+  .bar .txt b { display: block; font-size: 17px; }
+  .bar .go { height: 48px; padding-inline: var(--space-4); border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: var(--space-2); background: #fff; color: var(--red); font-weight: 600; font-size: 15px; }
+  .scrim { position: fixed; inset: 0; z-index: 39; background: rgba(42, 29, 23, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none;
+    transition: opacity var(--t-enter) var(--ease-out); }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  @media (max-width: 1023px) {
+    .ticket { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; max-width: 560px; margin-inline: auto; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+      border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; box-shadow: 0 -12px 40px rgba(42, 29, 23, .18);
+      translate: 0 105%; visibility: hidden; transition: translate var(--t-enter) var(--ease-out), visibility 0s linear var(--t-enter); }
+    .ticket.open { translate: 0 0; visibility: visible; transition: translate var(--t-sheet) var(--spring-sheet), visibility 0s; }
+    .grip { display: grid; place-items: center; height: 24px; }
+    .grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+    .ticket .close { position: absolute; right: var(--space-3); top: var(--space-4); width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+    .ticket-in { padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); }
+    .t-head { padding-right: 56px; }
+  }
+
+  /* ---- sheets: an item, where, points --------------------------------- */
+  dialog.sheet { position: fixed; inset: auto 0 0 0; z-index: 50; width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); margin: 0 auto; padding: 0 var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    overflow: auto; border: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--surface); color: var(--ink); box-shadow: 0 -12px 40px rgba(42, 29, 23, .18);
+    translate: 0 var(--drag, 0px); transition: translate var(--t-sheet) var(--spring-sheet), display var(--t-sheet) allow-discrete, overlay var(--t-sheet) allow-discrete; }
+  dialog.sheet:not([open]) { translate: 0 100%; transition-duration: var(--t-enter); transition-timing-function: var(--ease-out); }
+  @starting-style { dialog.sheet[open] { translate: 0 100%; } }
+  dialog.sheet::backdrop { background: rgba(42, 29, 23, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: opacity var(--t-enter) var(--ease-out), display var(--t-enter) allow-discrete, overlay var(--t-enter) allow-discrete; }
+  dialog.sheet:not([open])::backdrop { opacity: 0; }
+  @starting-style { dialog.sheet[open]::backdrop { opacity: 0; } }
+  .sheet-grip { display: grid; place-items: center; height: 28px; cursor: grab; touch-action: none; }
+  .sheet-grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+  .s-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-1) 0 var(--space-4); }
+  .s-head h2 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+  .x { width: var(--tap); height: var(--tap); flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--soft); }
+  .item-photo { width: calc(100% + 2 * var(--space-5)); margin: -28px calc(-1 * var(--space-5)) 0; height: 220px; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; object-fit: cover; display: block; }
+  .sheet:has(.item-photo) .sheet-grip { position: relative; z-index: 2; }
+  .sheet:has(.item-photo) .sheet-grip::before { background: rgba(255, 255, 255, .85); }
+  .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); margin: var(--space-4) 0 var(--space-1); }
+  .item-head h2 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+  .item-head b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .item-desc { margin-bottom: var(--space-4); font-size: 15px; line-height: 1.45; color: var(--ink-quiet); }
+  fieldset { border: 0; margin: 0 0 var(--space-4); padding: 0; }
+  legend { padding: 0; margin-bottom: var(--space-2); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-quiet); }
+  .opts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .opts label { position: relative; }
+  .opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opts span { display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--soft); font-size: 15px; font-weight: 600;
+    transition: background-color var(--t-quick) var(--ease-out), color var(--t-quick) var(--ease-out); }
+  .opts input:checked + span { background: var(--ink); color: #fff; }
+  .opts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .qrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); font-size: 15px; font-weight: 600; }
+  .qrow .qty { margin-top: 0; }
+  .places { display: grid; gap: var(--space-2); }
+  .placeopt { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-m); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+  .placeopt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .placeopt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+  .placeopt:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .placeopt .txt { flex: 1; font-size: 16px; font-weight: 600; }
+  .placeopt small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-quiet); }
+  .placeopt .ic { color: var(--red); }
+  .big { font-family: var(--display); font-weight: 400; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .gauge { position: relative; height: 8px; margin-top: var(--space-3); border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .gauge i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--red); }
+  .tierline { display: flex; justify-content: space-between; margin-top: var(--space-2); font-size: 13px; color: var(--ink-quiet); }
+  .rewards { display: grid; gap: var(--space-2); margin-top: var(--space-5); }
+  .rw { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-2); border-radius: var(--radius-l); background: var(--soft); }
+  .rw img { width: 56px; height: 56px; border-radius: var(--radius-m); object-fit: cover; display: block; }
+  .rw b { display: block; font-size: 15px; }
+  .rw span { font-size: 13px; color: var(--ink-quiet); }
+  .rw .btn { height: 40px; font-size: 15px; padding-inline: var(--space-4); }
+  .rw .btn:disabled { background: transparent; color: var(--ink-quiet); box-shadow: inset 0 0 0 1.5px var(--line); cursor: default; filter: none; }
+  .how-list { display: grid; gap: var(--space-2); margin: var(--space-5) 0 0; padding: 0; list-style: none; counter-reset: how; font-size: 15px; line-height: 1.4; }
+  .how-list li { display: flex; gap: var(--space-3); counter-increment: how; }
+  .how-list li::before { content: counter(how); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font-size: 13px; font-weight: 600; }
+
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: var(--space-3); width: max-content; max-width: calc(100% - 32px);
+    min-height: 52px; padding: 6px 6px 6px 20px; border-radius: var(--radius-pill); background: var(--ink); color: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .2); font-size: 15px; font-weight: 400;
+    translate: -50% 0; transition: translate var(--t-enter) var(--ease-out), opacity var(--t-enter) var(--ease-out), display var(--t-enter) allow-discrete; }
+  .toast[hidden] { display: none; translate: -50% 12px; opacity: 0; }
+  @starting-style { .toast:not([hidden]) { translate: -50% 12px; opacity: 0; } }
+  .toast button { height: 40px; padding-inline: var(--space-4); border-radius: var(--radius-pill); background: rgba(255, 255, 255, .16); font-weight: 600; }
+  .toast button[hidden] { display: none; }
+  .toast:has(button[hidden]) { padding-right: 20px; }
+
+  /* ---- wide: the menu, and the ticket standing beside it -------------- */
+  @media (min-width: 1024px) {
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--space-8); max-width: 1280px; margin-inline: auto; padding-inline: var(--space-8); }
+    .page { max-width: none; padding-inline: 0; padding-bottom: var(--space-16); }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cats { margin-inline: 0; padding-inline: 0; }
+    .ticket { position: sticky; top: var(--space-6); align-self: start; margin-top: var(--space-6); max-height: calc(100dvh - 48px); overflow-y: auto; border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow);
+      /* the torn edge of a paper slip */
+      -webkit-mask: radial-gradient(8px at 50% 100%, transparent 98%, #000) 50% 100% / 20px 100% repeat-x;
+      mask: radial-gradient(8px at 50% 100%, transparent 98%, #000) 50% 100% / 20px 100% repeat-x; padding-bottom: 8px; }
+    .bar, .scrim, .grip, .ticket .close { display: none !important; }
+    .toast { bottom: var(--space-6); }
+    .where { font-size: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="page" aria-labelledby="whereTitle">
+    <header class="top">
+      <div>
+        <p class="hello" id="hello">Hi, Jo</p>
+        <h1 class="where" id="whereTitle"><span id="howWord"></span> at <button type="button" data-where aria-haspopup="dialog"></button></h1>
+        <p class="where-sub" id="whereSub"></p>
+      </div>
+      <button class="me" type="button" aria-label="Your account, Jo">J</button>
+    </header>
+
+    <article class="usual" aria-labelledby="usualName">
+      <img src="../chick-fil-a/img/sandwich.webp" alt="" id="usualImg">
+      <div>
+        <p class="lbl">Your usual</p>
+        <h2 id="usualName">Chicken Sandwich meal</h2>
+        <p>Waffle Potato Fries, Lemonade</p>
+        <button class="btn" type="button" id="again"></button>
+      </div>
+    </article>
+
+    <button class="points" type="button" id="pointsBtn" aria-haspopup="dialog">
+      <b data-points></b><span class="txt"><span>points</span><span data-points-line></span></span><i class="ic ic-chev-right"></i>
+    </button>
+
+    <nav class="cats" id="cats" aria-label="The menu"></nav>
+    <div id="groups"></div>
+    <p class="fine">An unofficial design study, not Chick-fil-A's app. Prices, points and restaurants are samples; photos are stand-ins, not Chick-fil-A's food.</p>
+  </main>
+
+  <aside class="ticket" id="ticket" aria-labelledby="ticketTitle">
+    <div class="grip" aria-hidden="true"></div>
+    <button class="close" type="button" id="ticketClose" aria-label="Close the ticket"><i class="ic ic-close"></i></button>
+    <div class="ticket-in" id="ticketBody"></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <button class="bar" type="button" id="bar" aria-controls="ticket" aria-expanded="false" hidden>
+    <span class="txt"><b id="barCount"></b><span id="barEarn"></span></span>
+    <span class="go"><span id="barTotal"></span><i class="ic ic-chev-up"></i></span>
+  </button>
+
+  <dialog class="sheet" id="itemSheet" aria-labelledby="itemName" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <form id="itemForm" novalidate></form>
+  </dialog>
+
+  <dialog class="sheet" id="whereSheet" aria-labelledby="whereSheetTitle" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="s-head"><h2 id="whereSheetTitle">Where, and how?</h2><button class="x" type="button" data-close aria-label="Close"><i class="ic ic-close"></i></button></div>
+    <div class="places" id="placeList" role="radiogroup" aria-labelledby="whereSheetTitle"></div>
+    <p class="fine" style="margin-top:16px">Distances are estimates: a straight line, adjusted for roads. These restaurants are samples.</p>
+  </dialog>
+
+  <dialog class="sheet" id="pointsSheet" aria-labelledby="pointsTitle" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="s-head"><h2 id="pointsTitle">Your points</h2><button class="x" type="button" data-close aria-label="Close"><i class="ic ic-close"></i></button></div>
+    <p class="big" data-points></p>
+    <div class="gauge" id="tierGauge" role="progressbar" aria-label="Points this year towards the next tier" aria-valuemin="0"><i></i></div>
+    <div class="tierline"><span id="tierNow"></span><span id="tierNext"></span></div>
+    <div class="rewards" id="rewardList"></div>
+    <ol class="how-list">
+      <li>Every order in the app earns 10 points for each $1, more at higher tiers.</li>
+      <li>Spend them on a reward: it goes on your ticket and costs nothing.</li>
+      <li>If an order fails, the points you spent come straight back.</li>
+    </ol>
+    <p class="fine" style="margin-top:16px">A design study: points and tiers here are samples, not an account.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden><span></span><button type="button"></button></div>
+</div>
+
+<script type="application/json" id="motion-tour">
+[
+  { "click": "#again", "why": "your usual flies onto the ticket" },
+  { "click": "[data-add=\"fries\"]", "why": "a tile's + adds it straight away" },
+  { "click": "[data-open=\"nuggets\"]", "why": "a tile opens its sheet, on the spring" },
+  { "click": "#itemForm label:has(input[value=\"Polynesian\"])", "why": "a choice: instant" },
+  { "click": "#addBtn", "why": "added: it flies onto the ticket" },
+  { "click": "#bar", "phone": true, "why": "the ticket rises" },
+  { "click": "#useReward", "why": "a reward: the switch, the total" },
+  { "click": "#place", "why": "ordered: the ticket becomes the status" }
+]
+</script>
+<script src="../../app-motion.js"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (n) => '$' + n.toFixed(2);
+  const wide = matchMedia('(min-width: 1024px)');
+  const IMG = (n) => `../chick-fil-a/img/${n}.webp`;
+  const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  // ---- samples (the screen says so) -----------------------------------------
+  const MENU = [
+    { id: 'sandwich', cat: 'Sandwiches', name: 'Chicken Sandwich', desc: 'Breaded chicken breast on a toasted, buttered bun with pickles.', price: 5.29, meal: true },
+    { id: 'nuggets', cat: 'Nuggets & strips', name: 'Nuggets, 8 count', desc: 'Bite-sized pieces of breaded chicken breast, with a sauce.', price: 5.19, meal: true, sauce: true },
+    { id: 'strips', cat: 'Nuggets & strips', name: 'Chick-n-Strips, 3 count', desc: 'Strips of whole chicken breast, breaded by hand, with a sauce.', price: 5.79, meal: true, sauce: true },
+    { id: 'fries', cat: 'Sides', name: 'Waffle Potato Fries', desc: 'Crisp, salted, and the usual side in a meal.', price: 2.59, sizes: true },
+    { id: 'salad', cat: 'Sides', name: 'Cobb Salad', desc: 'Greens, egg, corn and cheese, with nuggets on top.', price: 10.19 },
+    { id: 'lemonade', cat: 'Drinks & treats', name: 'Lemonade', desc: 'Lemons, sugar and water.', price: 2.39, sizes: true },
+    { id: 'tea', cat: 'Drinks & treats', name: 'Iced Tea', desc: 'Brewed, sweetened or not.', price: 2.09, sizes: true },
+    { id: 'shake', cat: 'Drinks & treats', name: 'Cookies & Cream Milkshake', desc: 'Hand-spun, with cookie pieces through it.', price: 4.59 },
+  ];
+  const CATS = [...new Set(MENU.map((m) => m.cat))];
+  const SAUCES = ['Chick-fil-A Sauce', 'Polynesian', 'Honey Mustard', 'Barbeque'];
+  const MEAL = 4.1, SIZE = { Small: 0, Medium: 0.4, Large: 0.8 };
+  const PLACES = [
+    { id: 'riverside', name: 'Riverside Plaza', mi: 1.2, how: ['Carry-out', 'Drive-thru', 'Curbside'] },
+    { id: 'oak', name: 'Oak Street', mi: 2.8, how: ['Carry-out', 'Drive-thru', 'Dine-in'] },
+    { id: 'northgate', name: 'Northgate', mi: 4.1, how: ['Carry-out', 'Curbside', 'Dine-in'] },
+  ];
+  const HOW_ICON = { 'Carry-out': 'bag', 'Drive-thru': 'car', 'Curbside': 'pin', 'Dine-in': 'fork' };
+  const REWARDS = [{ id: 'fries', pts: 300 }, { id: 'sandwich', pts: 600 }, { id: 'shake', pts: 1000 }];
+  const TIERS = [['Member', 0, 10], ['Silver', 1000, 11], ['Red', 4000, 12], ['Signature', 10000, 13]];
+  const USUAL = [{ id: 'sandwich', meal: { side: 'Waffle Potato Fries', drink: 'Lemonade' }, qty: 1 }];
+
+  const st = { place: PLACES[0], how: 'Curbside', bag: [], points: 1240, year: 1240, reward: null, pay: 'apple', placed: null, open: false };
+  const byId = (id) => MENU.find((m) => m.id === id);
+  const far = (p) => `about ${p.mi} mi`;
+  const nearest = () => PLACES.reduce((a, b) => (b.mi < a.mi ? b : a));
+  const linePrice = (l) => (byId(l.id).price + (l.meal ? MEAL : 0) + (SIZE[l.size] || 0)) * l.qty;
+  const lineName = (l) => byId(l.id).name + (l.meal ? ' meal' : '');
+  const lineNote = (l) => [l.meal && `${l.meal.side}, ${l.meal.drink}`, l.size && l.size !== 'Medium' && l.size, l.sauce].filter(Boolean).join(' · ') || byId(l.id).cat;
+  const subtotal = () => st.bag.reduce((s, l) => s + linePrice(l), 0);
+  const rewardLine = (r = st.reward) => (r ? st.bag.find((l) => l.id === r.id) : null);
+  const offer = () => [...REWARDS].reverse().find((r) => r.pts <= st.points && st.bag.some((l) => l.id === r.id)) || null;
+  const rewardValue = () => (st.reward && rewardLine() ? byId(st.reward.id).price : 0);
+  const tax = () => Math.round((subtotal() - rewardValue()) * 0.075 * 100) / 100;
+  const total = () => subtotal() - rewardValue() + tax();
+  const count = () => st.bag.reduce((s, l) => s + l.qty, 0);
+  const tierOf = (y) => { let i = 0; TIERS.forEach((t, k) => { if (y >= t[1]) i = k; }); return i; };
+  const earns = () => Math.round((subtotal() - rewardValue()) * TIERS[tierOf(st.year)][2]);
+  const usualPrice = () => USUAL.reduce((s, l) => s + linePrice(l), 0);
+  const ICON = (n) => `<i class="ic ic-${n}"></i>`;
+
+  // ---- the page ---------------------------------------------------------------
+  function renderTop() {
+    const h = new Date().getHours();
+    $('#hello').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, Jo`;
+    $('#howWord').textContent = st.how;
+    $('[data-where]').textContent = st.place.name;
+    $('[data-where]').setAttribute('aria-label', `${st.place.name}, ${far(st.place)}. Change where or how`);
+    $('#whereSub').textContent = `${far(st.place)} · ${st.how === 'Dine-in' ? 'we bring it to your table' : 'we start cooking when you arrive'}`;
+    $('#again').innerHTML = `Add it <span class="sub">${money(usualPrice())}</span>`;
+    $$('[data-points]').forEach((e) => (e.textContent = st.points.toLocaleString('en-US')));
+    const can = [...REWARDS].reverse().find((r) => r.pts <= st.points), next = REWARDS.find((r) => r.pts > st.points);
+    $('[data-points-line]').textContent = (can ? `Enough for a free ${byId(can.id).name}` : 'Not enough for a reward yet') + (next ? ` · ${next.pts - st.points} more for a ${byId(next.id).name}` : '');
+    const t = tierOf(st.year), nt = TIERS[t + 1];
+    const g = $('#tierGauge');
+    g.style.setProperty('--p', nt ? ((st.year - TIERS[t][1]) / (nt[1] - TIERS[t][1])).toFixed(3) : 1);
+    g.setAttribute('aria-valuemax', nt ? nt[1] : st.year); g.setAttribute('aria-valuenow', st.year);
+    $('#tierNow').textContent = `${TIERS[t][0]}: ${TIERS[t][2]} points per $1`;
+    $('#tierNext').textContent = nt ? `${(nt[1] - st.year).toLocaleString('en-US')} more this year to ${nt[0]}` : 'The top tier';
+    $('#rewardList').innerHTML = REWARDS.map((r) => {
+      const m = byId(r.id), ok = r.pts <= st.points;
+      return `<div class="rw"><img src="${IMG(m.id)}" alt=""><div><b>${esc(m.name)}</b><span>${r.pts.toLocaleString('en-US')} points${ok ? '' : ` · ${(r.pts - st.points).toLocaleString('en-US')} to go`}</span></div>
+        <button class="btn" type="button" data-redeem="${r.id}" ${ok ? '' : 'disabled'}>${ok ? 'Use' : 'Not yet'}</button></div>`;
+    }).join('');
+  }
+  function renderMenu() {
+    $('#cats').innerHTML = CATS.map((c, i) => `<button type="button" data-jump="${esc(c)}" aria-current="${i === 0}">${esc(c)}</button>`).join('');
+    $('#groups').innerHTML = CATS.map((c) => `<section class="group" id="g-${c.replace(/\W+/g, '-')}" aria-labelledby="h-${c.replace(/\W+/g, '-')}">
+      <h2 id="h-${c.replace(/\W+/g, '-')}">${esc(c)}</h2>
+      <div class="tiles">${MENU.filter((m) => m.cat === c).map((m) => `<div class="tile">
+        <button class="open" type="button" data-open="${m.id}" aria-label="${esc(m.name)}, ${money(m.price)}. Choose options"><img src="${IMG(m.id)}" alt="" loading="lazy">
+          <span class="bd"><span class="nm">${esc(m.name)}</span><span class="pr">${money(m.price)}${m.meal ? ` · meal ${money(m.price + MEAL)}` : ''}</span></span></button>
+        <button class="add" type="button" data-add="${m.id}" aria-label="Add ${esc(m.name)} to your ticket">${ICON('plus')}</button></div>`).join('')}</div></section>`).join('');
+  }
+
+  // ---- the ticket -------------------------------------------------------------
+  function renderTicket() {
+    const n = count(), B = $('#ticketBody');
+    // The bar at the thumb: what is on the ticket, what it costs, what it earns.
+    const bar = $('#bar');
+    bar.hidden = !(n || st.placed);
+    if (st.placed && !n) { $('#barCount').textContent = `Order ${st.placed.no}`; $('#barEarn').textContent = stepNow(st.placed); $('#barTotal').textContent = 'Status'; }
+    else { $('#barCount').textContent = `${n} ${n === 1 ? 'item' : 'items'} on your ticket`; $('#barEarn').textContent = `Earns ${earns()} points`; $('#barTotal').textContent = money(total()); }
+    bar.setAttribute('aria-label', st.placed && !n ? `Order ${st.placed.no}: ${stepNow(st.placed)}. Open` : `Your ticket: ${n} items, ${money(total())}. Open`);
+
+    if (st.placed && !n) { B.innerHTML = statusHtml(st.placed); return; }
+    if (!n) {
+      B.innerHTML = `<div class="t-head"><h2 id="ticketTitle">Your ticket</h2></div>
+        <div class="empty"><b>Nothing on it yet</b><p>Tap + on anything, or add your usual: ${esc(lineName(USUAL[0]))}, ${money(usualPrice())}.</p><button class="btn outline" type="button" data-again>Add your usual</button></div>`;
+      return;
+    }
+    const near = nearest(), wrong = st.place !== near, of = offer();
+    if (st.reward && !rewardLine()) st.reward = null;
+    B.innerHTML = `
+      <div class="t-head"><h2 id="ticketTitle">Your ticket</h2><span>${n} ${n === 1 ? 'item' : 'items'}</span></div>
+      <section class="t-sec" aria-labelledby="whereLbl"><p class="t-label" id="whereLbl">Where</p>
+        <div class="t-where">${ICON('pin-fill')}<div class="txt"><b>${esc(st.place.name)}</b><span>${far(st.place)}${wrong ? '' : ' · nearest to you'}</span></div><button type="button" data-where>Change</button></div>
+        ${wrong ? `<div class="warn" role="note"><span><b>${esc(st.place.name)} is ${far(st.place)} away.</b> ${esc(near.name)} is ${far(near)}. Make sure this is the one you are driving to.</span><button class="btn quiet" type="button" data-switch>Switch to ${esc(near.name)}</button></div>` : ''}
+        <div class="hows" role="radiogroup" aria-label="How you pick it up">${st.place.how.map((h) => `<label><input type="radio" name="how" value="${h}" ${h === st.how ? 'checked' : ''}><span>${ICON(HOW_ICON[h])}${h}</span></label>`).join('')}</div>
+      </section>
+      <section class="t-sec" aria-labelledby="whatLbl"><p class="t-label" id="whatLbl">What</p>
+        <div class="lines">${st.bag.map((l, i) => `<div class="line"><img src="${IMG(l.id)}" alt=""><div><h3>${esc(lineName(l))}</h3><p>${esc(lineNote(l))}</p>
+          <div class="qty" role="group" aria-label="How many ${esc(lineName(l))}"><button type="button" data-less="${i}" aria-label="${l.qty > 1 ? 'One less' : 'Take it off'}">${ICON(l.qty > 1 ? 'minus' : 'close')}</button><output aria-live="polite">${l.qty}</output><button type="button" data-more="${i}" aria-label="One more">${ICON('plus')}</button></div></div>
+          <span class="pr">${money(linePrice(l))}</span></div>`).join('')}</div>
+      </section>
+      ${of ? `<section class="t-sec"><label class="reward">${ICON('gift')}<span class="txt">Use ${of.pts} points<small>${esc(byId(of.id).name)}, free · you have ${st.points.toLocaleString('en-US')}</small></span><input class="switch" type="checkbox" id="useReward" ${st.reward ? 'checked' : ''}></label></section>` : ''}
+      <section class="t-sec"><div class="sum" id="sum">${sumHtml()}</div><p class="earn" id="earn">${ICON('star')}<span>This order earns ${earns()} points</span></p></section>
+      <section class="t-sec" aria-labelledby="payLbl"><p class="t-label" id="payLbl">Pay with</p>
+        <div class="pays" role="radiogroup" aria-labelledby="payLbl">
+          <label class="pay"><input type="radio" name="pay" value="apple" ${st.pay === 'apple' ? 'checked' : ''}>${ICON('apple')}<span>Apple Pay</span></label>
+          <label class="pay"><input type="radio" name="pay" value="card" ${st.pay === 'card' ? 'checked' : ''}>${ICON('card')}<span>Visa ending 4242<small>Charged when you order. No balance to load first.</small></span></label>
+        </div></section>
+      <div id="err"></div>
+      <button class="btn wide place" type="button" id="place">Place order <span class="sub" id="placeTotal">${money(total())}</span></button>`;
+  }
+  const sumHtml = () => `<div><span>Subtotal</span><b>${money(subtotal())}</b></div>
+    ${st.reward ? `<div><span>${st.reward.pts} points</span><b>−${money(rewardValue())}</b></div>` : ''}
+    <div><span>Tax, estimated</span><b>${money(tax())}</b></div><div class="total"><span>Total</span><b>${money(total())}</b></div>`;
+
+  // ---- after ordering: the same slip, as a status ----------------------------------
+  const stepNow = (p) => (p.here ? `Cooking · ready about ${clock(p.here + 4 * 6e4)}` : "Tell us when you're here");
+  function statusHtml(p) {
+    const now = p.here ? 2 : 1;
+    const steps = [['Placed', clock(p.at)], [p.here ? `You're here${p.space ? ', space ' + p.space : ''}` : "Tell us you're here", p.here ? clock(p.here) : 'next'],
+      ['Cooking', p.here ? clock(p.here) : ''], ['Ready', p.here ? 'about ' + clock(p.here + 4 * 6e4) : '']];
+    return `<div class="t-head"><h2 id="ticketTitle">Order placed</h2><span>${esc(p.place)}</span></div>
+      <section class="t-sec"><p class="t-label">Your order number</p><p class="no">${esc(p.no)}</p>
+        <p class="q" style="margin-top:8px;font-size:15px">${esc(p.how)} · ${esc(p.items)} · ${money(p.total)} · you earned ${p.earned} points</p></section>
+      <section class="t-sec" aria-label="Progress"><ol class="steps">${steps.map(([label, t], i) => `<li class="${i < now ? 'done' : i === now ? 'now' : ''}"><span class="dot">${i < now ? ICON('check') : ''}</span>${esc(label)}<small>${esc(t)}</small></li>`).join('')}</ol>
+        ${p.here ? `<p class="q" style="margin-top:12px;font-size:15px">${p.how === 'Curbside' ? `We bring it to space ${esc(p.space)}. ` : ''}Ready times are estimates from the orders ahead of yours.</p>`
+          : `<div class="here">${p.how === 'Curbside' ? `<label class="field" for="space">Your space number<input id="space" type="text" inputmode="numeric" maxlength="3" placeholder="The number on the sign"></label>` : ''}
+             <button class="btn wide" type="button" id="here">I'm here</button><p class="q" style="font-size:15px">We start cooking when you tap this, so it is hot when you get it.</p></div>`}
+      </section>
+      <section class="t-sec"><button class="btn outline wide" type="button" data-new>Start another order</button></section>`;
+  }
+
+  // ---- adding --------------------------------------------------------------------
+  function add(lines, from) {
+    for (const l of lines) {
+      const same = st.bag.find((b) => JSON.stringify({ ...b, qty: 0 }) === JSON.stringify({ ...l, qty: 0 }));
+      same ? (same.qty += l.qty) : st.bag.push({ ...l });
+    }
+    st.placed = null;
+    renderTicket(); renderTop();
+    AppMotion.flyTo(from, wide.matches ? $('#ticketTitle') : $('#bar'));
+    const n = lines.reduce((s, l) => s + l.qty, 0);
+    AppMotion.toast($('#toast'), `Added ${lines.length === 1 ? lineName(lines[0]) : n + ' items'}`, wide.matches ? '' : 'Undo', () => {
+      for (const l of lines) { const b = st.bag.find((x) => JSON.stringify({ ...x, qty: 0 }) === JSON.stringify({ ...l, qty: 0 })); if (b) { b.qty -= l.qty; if (b.qty < 1) st.bag.splice(st.bag.indexOf(b), 1); } }
+      renderTicket();
+    });
+  }
+  const quick = (m) => ({ id: m.id, qty: 1, ...(m.sizes ? { size: 'Medium' } : {}), ...(m.sauce ? { sauce: SAUCES[0] } : {}) });
+
+  // ---- an item -----------------------------------------------------------------------
+  const itemSheet = AppMotion.sheet($('#itemSheet'));
+  let editing = null;
+  function openItem(id) {
+    const m = byId(id); editing = m;
+    const f = $('#itemForm');
+    const radios = (name, opts, on) => `<div class="opts">${opts.map(([v, label]) => `<label><input type="radio" name="${name}" value="${esc(v)}" ${v === on ? 'checked' : ''}><span>${esc(label)}</span></label>`).join('')}</div>`;
+    f.innerHTML = `<img class="item-photo" src="${IMG(m.id)}" alt="" id="itemPhoto">
+      <div class="item-head"><h2 id="itemName">${esc(m.name)}</h2><b id="itemPrice"></b></div>
+      <p class="item-desc">${esc(m.desc)}</p>
+      ${m.meal ? `<fieldset><legend>Make it a meal</legend>${radios('meal', [['no', 'On its own'], ['yes', `Meal, +${money(MEAL)}`]], 'no')}</fieldset>
+        <div id="mealOpts" hidden><fieldset><legend>Side</legend>${radios('side', [['Waffle Potato Fries', 'Waffle Potato Fries'], ['Fruit Cup', 'Fruit Cup']], 'Waffle Potato Fries')}</fieldset>
+        <fieldset><legend>Drink</legend>${radios('drink', [['Lemonade', 'Lemonade'], ['Iced Tea', 'Iced Tea'], ['Soft drink', 'Soft drink']], 'Lemonade')}</fieldset></div>` : ''}
+      ${m.sauce ? `<fieldset><legend>Sauce</legend>${radios('sauce', SAUCES.map((s) => [s, s]), SAUCES[0])}</fieldset>` : ''}
+      ${m.sizes ? `<fieldset><legend>Size</legend>${radios('size', Object.keys(SIZE).map((s) => [s, s]), 'Medium')}</fieldset>` : ''}
+      <div class="qrow"><span id="qtyLbl">How many</span><div class="qty" role="group" aria-labelledby="qtyLbl"><button type="button" data-q="-1" aria-label="One less">${ICON('minus')}</button><output id="qty" aria-live="polite">1</output><button type="button" data-q="1" aria-label="One more">${ICON('plus')}</button></div></div>
+      <button class="btn wide" type="submit" id="addBtn"></button>`;
+    const sync = () => {
+      const meal = new FormData(f).get('meal') === 'yes';
+      const mo = $('#mealOpts', f); if (mo) mo.hidden = !meal;
+      const l = current();
+      $('#itemPrice', f).textContent = money(linePrice({ ...l, qty: 1 }));
+      $('#addBtn', f).innerHTML = `Add to ticket <span class="sub">${money(linePrice(l))}</span>`;
+    };
+    f.onchange = sync;
+    f.onclick = (e) => { const q = e.target.closest('[data-q]'); if (!q) return; const o = $('#qty', f); o.textContent = Math.max(1, Math.min(20, +o.textContent + +q.dataset.q)); sync(); };
+    sync();
+    itemSheet.showModal();
+  }
+  function current() {
+    const f = $('#itemForm'), d = new FormData(f), m = editing;
+    const l = { id: m.id, qty: +$('#qty', f).textContent };
+    if (d.get('meal') === 'yes') l.meal = { side: d.get('side'), drink: d.get('drink') };
+    if (d.get('size')) l.size = d.get('size');
+    if (d.get('sauce')) l.sauce = d.get('sauce');
+    return l;
+  }
+  $('#itemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const l = current(), photo = $('#itemPhoto'), r = photo.getBoundingClientRect(), stand = document.createElement('img');
+    stand.src = photo.src; Object.assign(stand.style, { position: 'fixed', left: r.left + r.width / 2 - 60 + 'px', top: r.top + r.height / 2 - 60 + 'px', width: '120px', height: '120px', opacity: 0, pointerEvents: 'none' });
+    document.body.appendChild(stand); itemSheet.close(); add([l], stand); setTimeout(() => stand.remove(), 600);
+  });
+
+  // ---- where and how ----------------------------------------------------------------
+  const whereSheet = AppMotion.sheet($('#whereSheet'));
+  function openWhere() {
+    const near = nearest();
+    $('#placeList').innerHTML = PLACES.map((p) => `<label class="placeopt"><input type="radio" name="place" value="${p.id}" ${p === st.place ? 'checked' : ''}>${ICON('pin-fill')}<span class="txt">${esc(p.name)}<small>${far(p)}${p === near ? ' · nearest' : ''} · ${esc(p.how.join(', '))}</small></span></label>`).join('');
+    whereSheet.showModal();
+  }
+  function setPlace(p, say) {
+    st.place = p; if (!p.how.includes(st.how)) st.how = p.how[0];
+    renderTop(); renderTicket();
+    if (say) AppMotion.toast($('#toast'), `${st.how} at ${p.name}`);
+  }
+  $('#placeList').addEventListener('change', (e) => { whereSheet.close(); setPlace(PLACES.find((p) => p.id === e.target.value), true); });
+
+  // ---- points --------------------------------------------------------------------------
+  const pointsSheet = AppMotion.sheet($('#pointsSheet'));
+
+  // ---- the ticket on a phone: it rises and falls -------------------------------------------
+  function openTicket(on) {
+    if (wide.matches) return;
+    st.open = on;
+    $('#ticket').classList.toggle('open', on); $('#scrim').classList.toggle('on', on);
+    $('#bar').setAttribute('aria-expanded', on);
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    if (on) setTimeout(() => $('#ticketTitle')?.focus?.(), 50);
+  }
+  $('#bar').addEventListener('click', () => openTicket(true));
+  $('#ticketClose').addEventListener('click', () => openTicket(false));
+  $('#scrim').addEventListener('click', () => openTicket(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.open) openTicket(false); });
+
+  // ---- presses -------------------------------------------------------------------------------
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-where]')) return openWhere();
+    if (t.closest('[data-switch]')) return setPlace(nearest(), true);
+    if (t.closest('#pointsBtn')) return pointsSheet.showModal();
+    const o = t.closest('[data-open]'); if (o) return openItem(o.dataset.open);
+    const a = t.closest('[data-add]'); if (a) return add([quick(byId(a.dataset.add))], a.closest('.tile').querySelector('img'));
+    if (t.closest('#again, [data-again]')) return add(USUAL.map((l) => ({ ...l })), $('#usualImg'));
+    const red = t.closest('[data-redeem]');
+    if (red && !red.disabled) {
+      const r = REWARDS.find((x) => x.id === red.dataset.redeem);
+      pointsSheet.close();
+      if (!st.bag.some((l) => l.id === r.id)) add([quick(byId(r.id))], $('#usualImg'));
+      st.reward = r; renderTicket();
+      AppMotion.toast($('#toast'), `${r.pts} points make the ${byId(r.id).name} free`);
+      return;
+    }
+    const less = t.closest('[data-less]'), more = t.closest('[data-more]');
+    if (less || more) {
+      const l = st.bag[+(less || more).dataset[less ? 'less' : 'more']];
+      l.qty += more ? 1 : -1; if (l.qty < 1) st.bag.splice(st.bag.indexOf(l), 1);
+      renderTicket(); renderTop(); return;
+    }
+    if (t.closest('#place')) return place();
+    if (t.closest('#here')) return imHere();
+    if (t.closest('[data-new]')) { st.placed = null; renderTicket(); openTicket(false); scrollTo({ top: 0, behavior: AppMotion.still() ? 'auto' : 'smooth' }); return; }
+    const j = t.closest('[data-jump]');
+    if (j) { document.getElementById('g-' + j.dataset.jump.replace(/\W+/g, '-')).scrollIntoView({ behavior: AppMotion.still() ? 'auto' : 'smooth', block: 'start' }); }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.name === 'how') { st.how = e.target.value; renderTop(); }
+    if (e.target.name === 'pay') st.pay = e.target.value;
+    if (e.target.id === 'useReward') {
+      st.reward = e.target.checked ? offer() : null;
+      $('#sum').innerHTML = sumHtml(); $('#earn').innerHTML = `${ICON('star')}<span>This order earns ${earns()} points</span>`; $('#placeTotal').textContent = money(total());
+      $('#barTotal').textContent = money(total()); $('#barEarn').textContent = `Earns ${earns()} points`;
+    }
+  });
+
+  // An order that fails keeps the ticket, takes no money and spends no points.
+  function place() {
+    const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending to the kitchen…';
+    setTimeout(() => {
+      if (location.search.includes('fail')) {
+        btn.disabled = false; btn.innerHTML = `Try again <span class="sub" id="placeTotal">${money(total())}</span>`;
+        $('#err').innerHTML = `<p class="err" role="alert"><b>${esc(st.place.name)} did not answer.</b> No money was taken and no points were used. Your ticket is kept: try again, or change the restaurant.</p>`;
+        return;
+      }
+      const earned = earns();
+      if (st.reward) st.points -= st.reward.pts;
+      st.points += earned; st.year += earned;
+      st.placed = { no: '#' + (4400 + Math.floor(total() * 7)), place: st.place.name, how: st.how, at: Date.now(), here: null, space: '',
+        items: `${count()} ${count() === 1 ? 'item' : 'items'}`, total: total(), earned };
+      st.bag = []; st.reward = null;
+      $('#toast').hidden = true;
+      renderTicket(); renderTop();
+    }, 450);
+  }
+  function imHere() {
+    const sp = $('#space');
+    if (sp && !sp.value.trim()) { sp.focus(); AppMotion.toast($('#toast'), 'Add your space number, so we know where to bring it'); return; }
+    st.placed.here = Date.now(); if (sp) st.placed.space = sp.value.trim();
+    renderTicket();
+    AppMotion.toast($('#toast'), `${st.placed.place} is cooking your order`);
+  }
+
+  // The category under the sticky bar is the one marked.
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const c = en.target.querySelector('h2').textContent;
+      $$('#cats button').forEach((b) => b.setAttribute('aria-current', b.dataset.jump === c));
+    }), { rootMargin: '-80px 0px -70% 0px' });
+    setTimeout(() => $$('.group').forEach((g) => io.observe(g)), 0);
+  }
+  wide.addEventListener('change', () => openTicket(false));
+
+  renderMenu(); renderTop(); renderTicket();
+})();
+</script>
+</body>
+</html>

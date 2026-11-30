@@ -133,7 +133,7 @@ was read and what was left.
 5. **One tempo, from the tokens in `tokens/tokens.css`:** `--ease-out` for what
    enters, leaves or is pressed; `--spring` with `--t-spring` for what
    travels; `--spring-sheet` with `--t-sheet` for sheets. Never ease-in.
-   Done to the eye (95% of the way) within 300ms. `tools/spring.js` makes
+   Done to the eye (95% of the way) within 300ms. `app-style/tools/spring.js` makes
    another spring when one is needed.
 6. **A shared element travels over an empty page.** When an element moves
    between screens, the old screen fades at once and the new one arrives

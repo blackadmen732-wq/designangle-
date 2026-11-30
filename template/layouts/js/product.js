@@ -48,8 +48,10 @@
      first screen, where the panel's button is in reach anyway. */
   var bar = P.$('buyBar'), btn = P.$('buyBtn'), form = document.querySelector('.pd-enquire');
   if (bar && btn && 'IntersectionObserver' in window) {
-    var past = false, atForm = false;
-    function place() { bar.classList.toggle('is-down', !past || atForm); }
+    var past = false, atForm = false, top = document.querySelector('.pd-top');
+    // One action on screen at a time: while the bar is up, the header's own
+    // button steps aside (on a phone; the bar never shows on a wide screen).
+    function place() { var up = past && !atForm; bar.classList.toggle('is-down', !up); if (top) top.classList.toggle('bar-up', up); }
     bar.classList.add('is-down'); bar.hidden = false;
     new IntersectionObserver(function (es) { var e = es[0]; past = !e.isIntersecting && e.boundingClientRect.top < 0; place(); }).observe(btn);
     if (form) new IntersectionObserver(function (es) { atForm = es[0].isIntersecting; place(); }, { rootMargin: '0px 0px -30% 0px' }).observe(form);

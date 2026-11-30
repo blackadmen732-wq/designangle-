@@ -78,7 +78,8 @@ body.layout-editorial {
 
 /* A chapter: the text in a reading measure, notes beside it in the margin. */
 .ed-chapter, .ed-part { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
-.ed-chapter + .ed-chapter, .ed-flow > * + .ed-part, .ed-part + .ed-chapter { margin-top: var(--space-16); padding-top: var(--space-12); border-top: 1px solid var(--line); }
+.ed-chapter + .ed-chapter, .ed-flow > * + .ed-part, .ed-part + .ed-chapter { margin-top: var(--space-12); padding-top: var(--space-10); border-top: 1px solid var(--line); }
+@media (min-width: 960px) { .ed-chapter + .ed-chapter, .ed-flow > * + .ed-part, .ed-part + .ed-chapter { margin-top: var(--space-16); padding-top: var(--space-12); } }
 @media (min-width: 1100px) {
   .ed-chapter { grid-template-columns: minmax(0, var(--ed-text)) minmax(180px, 1fr); column-gap: var(--space-12); }
   .ed-chapter > * { grid-column: 1; }
@@ -87,7 +88,7 @@ body.layout-editorial {
 }
 .ed-part > * { max-width: var(--ed-text); }
 
-.ed-h { display: flex; gap: .45em; align-items: baseline; margin-bottom: var(--space-8);
+.ed-h { display: flex; gap: .45em; align-items: baseline; margin-bottom: var(--space-6);
   font: var(--weight-display, var(--weight-strong)) var(--type-title)/var(--leading-title) var(--font-display); letter-spacing: var(--tracking-title); text-wrap: balance; }
 .ed-num { color: var(--accent-text); font-variant-numeric: var(--numeric-tabular); }
 

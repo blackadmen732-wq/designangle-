@@ -169,7 +169,9 @@ function hero(site, ctx) {
   </section>`;
 }
 
-function listSection(cls) {
+/* `how` is a sequence, so it is numbered; `policies` are not in any order,
+   so they are not. */
+function listSection(cls, numbered) {
   return (site, ctx, key) => {
     const { esc } = ctx;
     const s = site[key];
@@ -178,9 +180,9 @@ function listSection(cls) {
     <div class="wrap">
       <h2 id="${esc(s.id)}-h" class="bk-sec-title">${esc(s.title)}</h2>
       ${s.text ? `<p class="bk-sec-lede">${esc(s.text)}</p>` : ''}
-      <ol class="bk-list">
-        ${s.items.map((it, i) => `<li><span class="bk-list-n" aria-hidden="true">${i + 1}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('\n        ')}
-      </ol>
+      <${numbered ? 'ol' : 'ul'} class="bk-list">
+        ${s.items.map((it, i) => `<li>${numbered ? `<span class="bk-list-n" aria-hidden="true">${i + 1}</span>` : ''}<h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('\n        ')}
+      </${numbered ? 'ol' : 'ul'}>
     </div>
   </section>`;
   };
@@ -224,7 +226,7 @@ function faqSection(site, ctx) {
   </section>`;
 }
 
-const how = listSection('bk-how'), policies = listSection('bk-policies');
+const how = listSection('bk-how', true), policies = listSection('bk-policies', false);
 const sections = {
   how: (site, ctx) => how(site, ctx, 'how'),
   policies: (site, ctx) => policies(site, ctx, 'policies'),

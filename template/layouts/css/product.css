@@ -130,6 +130,7 @@ body.layout-product {
 .pd-bar-name { font: var(--weight-strong) var(--type-body)/1.2 var(--font-display); }
 .pd-bar-price { margin-right: auto; font: var(--weight-regular) var(--type-body)/1.2 var(--font-ui); font-variant-numeric: var(--numeric-tabular); color: var(--ink-quiet); }
 @media (min-width: 1024px) { .pd-bar { display: none !important; } }
+@media (max-width: 1023px) { .pd-top.bar-up .pd-top-buy { visibility: hidden; } }
 
 .pd-foot { border-top: 1px solid var(--line); }
 .pd-foot-in { display: grid; gap: var(--space-2); padding-block: var(--space-10) var(--space-24); font: var(--weight-regular) var(--type-small)/var(--leading-small) var(--font-ui); color: var(--ink-quiet); }

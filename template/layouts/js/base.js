@@ -100,10 +100,16 @@
         if (btn) btn.disabled = false;
         if (r === 'failed') { failure(msg, form.dataset.failed, form.dataset.callfallback); return; }
         msg.className = 'msg'; msg.textContent = '';
+        var said = form.dataset.confirm.replace('{name}', name).replace('{choice}', payload.requested).replace('{date}', date || 'a day that suits you');
         var b = document.createElement('b');
-        b.textContent = form.dataset.confirm.replace('{name}', name).replace('{choice}', payload.requested).replace('{date}', date || 'a day that suits you');
-        msg.appendChild(b);
-        if (r === 'demo' && form.dataset.note) msg.appendChild(document.createTextNode(' ' + form.dataset.note));
+        if (r === 'demo') {
+          // A demo sent nothing, so it does not open with "we have your request".
+          b.textContent = 'Not sent: this is a demonstration.';
+          msg.appendChild(b);
+          msg.appendChild(document.createTextNode(' A live site would answer: \u201c' + said + '\u201d ' + (form.dataset.note || '')));
+        } else {
+          b.textContent = said; msg.appendChild(b);
+        }
         form.reset();
       });
     });

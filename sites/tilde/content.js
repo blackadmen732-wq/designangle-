@@ -70,7 +70,7 @@ module.exports = {
     items: [
       { img: 'tilde-spout.webp', w: 1200, h: 1500, alt: 'Close on the steel spout: it rises from the foot of the kettle and narrows toward the tip', title: 'A spout that pours a thread', text: 'It leaves the body low and narrows to a 6 mm opening, so the stream stays thin at any tilt.' },
       { img: 'tilde-handle.webp', w: 1200, h: 1500, alt: 'The walnut handle, a loop from the shoulder of the kettle to its foot', title: 'A handle that balances it', text: 'Oiled walnut, set so a full kettle tips forward under your wrist rather than your fingers.' },
-      { img: 'tilde-top.webp', w: 1200, h: 1200, alt: 'The kettle from above: the domed lid, the walnut knob and the steel rim it sits in', title: 'A lid that stays put', text: 'The lid sits inside a steel rim, so it does not slide when you pour the last of the water.' }
+      { img: 'tilde-top.webp', w: 1200, h: 1500, alt: 'The kettle from above: the domed lid, the walnut knob and the steel rim it sits in', title: 'A lid that stays put', text: 'The lid sits inside a steel rim, so it does not slide when you pour the last of the water.' }
     ]
   },
 

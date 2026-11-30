@@ -205,3 +205,23 @@ node tools/match.js app-style/examples/cinevora-home .refs/cinevora-home.png
 
 References live in `.refs/`, which git ignores. Where Playwright's browser
 cannot be found, set `CHROME_PATH` to any Chromium (`tools/README.md`).
+
+## What reviews of this look found
+
+Rules of dark glass only; they do not apply to another look.
+
+| Problem seen | Rule in this look |
+|---|---|
+| A glass card looked like grey plastic | Dark glass is mostly dark: a diagonal sheen from 6% to under 2%, a 4% grain, no brightness lift (`--glass`, `--grain`) |
+| The rim was a flat grey stroke | Rim light is directional: bright top left and bottom right, nearly gone between (`.glass.rim::after`) |
+| Fields lighter than the card they sit in | A nested surface is darker than its parent, with an inner shadow (`.field`) |
+| Icons thin and small | Icon sizes by role: 30 navigation, 26 buttons, 44 tiles, 24 inline |
+| A selected sidebar item barely different | A selected state is clearly lighter, with a bright edge and a glow |
+| Streaks thin, dim, too many hairlines | Fewer, bolder streaks; a hot core with stacked glows, screen-blended; never across text |
+| Dashed borders invisible on black | Decorative strokes at 26% or more on a black ground |
+| The primary button looked soft | The primary is solid white and bold; glass is for everything else |
+| Each model wrote its own numbers and tables | Data parts: `.stats`, `.stat-num`, `.delta`, `.table`, `.status` (a dot and a word, three tones) |
+| Smaller models laid the parts out like a template | `app-style/examples/tally-home` and its parts (`.figure`, `.facts`, `.ledger`, `.breakdown`, `.bars`) |
+| A row of cards running off the edge failed the edge check | `.strip` scrolls sideways, so the cut card means "more" |
+| No way to give a screen its business's colour or picture | `--accent` tints the selected item, icons, meters and bars; `DG.streaks` lines take `color`; `.scene` puts their photo behind the figure; `--late` and `--good` move if the brand colour clashes |
+| A tile's label wrapped into its border | Tiles are sized for their longest label at 1280; `tools/check.js` fails text that crowds its box |

@@ -30,7 +30,12 @@ code" in one line.
 | 5 | type | must | top bar | Two-word brand name wrapped in the top bar | Weak part | `.brand-word` never wraps | `.brand-word` |
 | 6 | usability | must | text over photos | Words over a photo under 4.5:1 | Weak part | Words over `.scene` get brighter with a shadow | `.stage:has(> .scene)` |
 
+| 7 | identity | must | every screen with pictures | A lamp page showed rooms from a heating company's site and no lamp; on a phone the hero crop hid the one lamp there was | Missing rule | Content fit: every image and word shows this product, in every crop; an honest render or a labelled slot where no picture exists | design-engine step 4, `tools/critic.md`, `hero.slides[0].focus` |
+
 ## Enforced by code
+
+- Text may not crowd its own box: under 3px from the side, 2px from the top or bottom, or spilled over half the box's own padding (`tools/check.js`; found on cinevora-home's Library tile).
+- A phone screen with no desktop layout says `<meta name="platform" content="phone">`; it is checked at 400 and photographed as a phone.
 
 - Desktop screens are checked at 1280 and 1440 only (`<meta name="platform" content="desktop">`).
 - Status is a dot and a word, never a pill.

@@ -6,6 +6,15 @@ breakage checks, and matching against a reference. It does not replace the
 model's creative judgment, and it imposes no house look. Read this page,
 then only what your job needs.
 
+**One method, in one place: `.claude/skills/design/SKILL.md`.** It
+separates principles that hold for every screen (hierarchy, one primary
+action, type and colour from tokens, contrast, spacing, text that fits,
+states, motion by frequency, content that shows this product) from
+*looks*: named, optional presets (soft-pill phone, plain tool, dark
+glass, work surface, the three site layouts) chosen from the brief. Every
+other skill applies that method to one kind of screen. If two files
+disagree, the design skill is right and the other file has a bug.
+
 **Start from the product, not a layout.** Understand what the business
 sells, who uses the screen and what they do there, then design for that.
 Benchmarks on unseen briefs showed that rules, layouts and review loops
@@ -26,38 +35,47 @@ short questions, each with a suggested answer); do not guess. Why:
 
 **Any request to design, redesign or build a screen or page starts with
 `.claude/skills/design-engine/SKILL.md`:** brief, structure from the job,
-parts, basics, build, three look-and-fix rounds, an honest rating. It
-routes to the rows below.
+content fit (every image and word shows this product), the look and the
+basics, build, look-and-fix rounds, an honest rating. It routes to the
+rows below.
 
 | The job | Read first | Then, if needed |
 |---|---|---|
 | A client's website | `sites/CLAUDE.md` | `DESIGN.md`, the locked values |
 | A web page that is not a business: a product, a portfolio, docs | `sites/CLAUDE.md`, the part on `kind` | `DESIGN.md` |
-| A desktop app screen: an editor, a studio, a launcher, a dashboard, a business tool | Choose the look from the brief. `app-style/desktop/` (dark glass) is one preset, only for briefs that ask for dark, cinematic or glass, or give a reference like it. Benchmarks: `rules/BENCHMARKS.md` | `.claude/skills/design/SKILL.md` for the method |
+| A desktop app screen: an editor, a studio, a launcher, a dashboard, a business tool | Choose the look from the brief: the type scale and `tools/palette.js`, or the dark glass preset (`app-style/desktop/`) only for briefs that ask for dark, cinematic or glass, or give a reference like it. Benchmarks: `rules/BENCHMARKS.md` | `.claude/skills/design/SKILL.md` for the method |
 | A logo in a reference picture | `.claude/skills/logo-recreate/SKILL.md` | `tools/trace-logo.py` |
 | A background, or making one move | `.claude/skills/animated-backgrounds/SKILL.md` | `app-style/desktop/art.js` |
-| A phone app screen | `.claude/skills/app-style/SKILL.md` | `app-style/styles/` when the brief wants a tool, not a brand |
+| A phone app screen | `.claude/skills/app-style/SKILL.md` (parts, motion, checks, and the soft-pill look when the brief asks for it) | `app-style/styles/` when the brief wants a tool, not a brand |
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |
 | The owner panel, the database, the edge functions | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
 | Motion | `app-style/recipes/README.md` for tested interaction recipes (expand, menu, sheet, modal, steps, cart, undo, reflow, states); `.claude/skills/animate/SKILL.md` | `.claude/skills/review-animations/SKILL.md`, to critique it |
 | A work surface: an editor, a timeline, an inbox to work through, settings | `.claude/skills/work-surface/SKILL.md` | `app-style/examples/editor-workspace`, `settings` |
 | Any other screen | `.claude/skills/design/SKILL.md` | |
 
-The design skill is the method under all of them: the order of work, the type,
-colour, spacing and motion systems, the phone rules, and how to fix something
-that looks bad. The other skills say when to open it. A copy edit does not
-need it.
+The design skill is the method under all of them: the order of work, the
+principles, the looks, the platform constraints and the build-then-look
+loop. The other skills say when to open it. A copy edit does not need it.
 
 ## One design system
 
-- `tokens/tokens.css` holds the space scale, the corners, the touch sizes and
-  the motion, for the websites, the app screens and the panel alike. Change a
-  value there, never in a stylesheet: `node tools/tokens.js` fails if anything
-  sets its own.
+- `tokens/tokens.css` holds the space scale, the corners, the touch sizes,
+  the motion and the type scale (seven roles: display, title, heading, body,
+  small, label, mono; fluid from 400 to 1440 wide), for the websites, the app
+  screens and the panel alike. Change a value there, never in a stylesheet:
+  `node tools/tokens.js` fails if anything sets its own. `tokens/roles.css`
+  is the opt-in stylesheet that spends the type roles; `tokens/index.html`
+  shows the scale and a palette.
+- `node tools/palette.js "#rrggbb"` builds the colour system from one brand
+  colour: a neutral ramp, an accent ramp and every role, for light and dark,
+  with the contrast of each text role measured (`--site` prints a website
+  `theme`).
 - `template/` draws every website; a client's look is the `theme` in its
   `content.js`.
-- `app-style/` draws the app screens, in her look by default. `app-style/styles/`
-  holds other looks for the same parts and markup.
+- `app-style/` draws the app screens. Its stylesheet is the soft-pill phone
+  look; `app-style/styles/` holds other looks for the same parts and markup.
+- The existing websites and app examples keep their own measured sizes and
+  colours. New work starts from the scale and the palette.
 
 ## Five rules that are not style
 
@@ -78,7 +96,8 @@ non-zero, so they can gate a build. Then open the screenshots. Then judge.
 ```bash
 node build.js                            # every site into dist/; node build.js hvac for one
 node tools/test-sections.js              # a wrong section list or kind cannot reach a built page
-node tools/tokens.js                     # one set of tokens
+node tools/tokens.js                     # one set of tokens; the type scale in order; the palette's contrast promise
+node tools/palette.js "#8a5a1c"          # a colour system from one brand colour, light and dark, with its contrast table
 node tools/check.js [page]               # 400x860 and 1280x900: contrast, tap size, sideways scroll; shots in .check/
 node tools/audit.js <page> --width 400   # one page in depth: contrast against the painted ground, with the fix
 node tools/slop.js <page>                # advice only: taste signals, never a reason to change a design
@@ -88,8 +107,11 @@ node tools/shots.js <page> --screens 4   # screens down the page at 1440 and 400
 ```
 
 **What blocks and what does not.** `check.js` and `motion.js` catch
-breakage: words cut off, overlap, sideways scroll, contrast, broken images,
-motion that ignores reduced motion. Fix those always. `slop.js` measures
+breakage: words cut off, text crowding its own box, overlap, sideways
+scroll, contrast, broken images, motion that ignores reduced motion. A page
+marked `<meta name="platform" content="desktop">` is checked at 1280 and
+1440; one marked `content="phone"` at 400 only, and `shots.js` frames it as
+a phone instead of stretching it. Fix those always. `slop.js` measures
 taste (type sizes, badges, spacing grid, radii); it is advice and never
 blocks. On unseen briefs, repairs made to satisfy it scored lower with
 blind reviewers, and it fails screens reviewers rated best
@@ -111,14 +133,14 @@ are blocked, the checks load the same GSAP and Lenis versions from npm
 CLAUDE.md             this map
 DESIGN.md             the websites' locked values
 OFFER.md              packages, and the rules that protect the business
-tokens/tokens.css     the shared scales and motion
+tokens/               tokens.css: the shared scales, type roles and motion; roles.css: the type classes; index.html: specimen
 build.js              sites/<name>/content.js into static files in dist/
 template/             the websites' shared design, motion and tracking
 sites/                one folder per site (sites/CLAUDE.md)
 portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
 app-style/            the app style: parts, icons, styles/, recreations, examples
 tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check, regress
-                      makers: preview, shots, photos.py, reel, watch.py, compare, critique.py
+                      makers: palette, preview, shots, photos.py, reel, watch.py, compare, critique.py
                       what each needs: tools/README.md
 docs/research/        the research the design decisions came from
 .claude/skills/       design-engine (start here), design, work-surface, app-style, app-redesign,

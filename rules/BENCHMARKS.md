@@ -21,7 +21,34 @@ a point between rounds on the same screens.
 
 What changed because of this: no house look (dark glass is a preset);
 taste checks are advice, only breakage blocks; layout decisions, extra
-review passes and regeneration are optional and off by default.
+review passes and regeneration are optional and off by default. The
+written rules were then cut to match: the table below.
+
+## What was cut or softened after these rounds (30 November 2026)
+
+Not re-tested yet. Each line names the round that argues for it, so the
+next blind benchmark can confirm or reverse it. Nothing below was scored
+after the change; treat it as a hypothesis with a reason.
+
+| Cut or softened | Where it was | Why (round) | What stands instead |
+|---|---|---|---|
+| "Two colours. A deep ground and a warm or cool light", "a third brand colour is almost always a mistake", "never pure black" as rules for every screen | design skill, `DESIGN.md` | 1: an imposed palette made the yoga screen black when the brief asked for calm; both bare builds chose their own colour and scored two points higher | Colour from the product's brand colour through `tools/palette.js`; only contrast is a rule |
+| "Two faces at most", "two weights only", "three or four sizes", "never below 15" | design skill, `DESIGN.md`, design-engine step 4 | 2: repairs that enforced size and count limits were marked plainer; Opus's best screen used 10.5px labels and failed them | A type scale with seven roles to pick from; the weights warning in `check.js` now says what it costs, not what is allowed |
+| "Make it bigger than feels comfortable", "double its size", "never a second filled button", "fewer things is almost always better" | design skill sections 1 and 4 | 2 and 3: reviewers called the repaired screens "a web page, not a tool"; dense screens need peers, not one giant thing | "One thing leads" and "one primary action" as principles, with density left to the product |
+| The eleven dark-app patterns (glow, floating nav, pills without borders, value-only cards) inside the method | design skill section 2b | 1: this is the dark look that scored 5.4 against 7.35 | They belong to the soft-pill phone look and stay in its skill and in `docs/phone/` |
+| The ten-item "what generated design looks like" list as things to avoid | design skill section 5 | 2: avoiding listed tells is what the slop repairs did, and they scored lower | Two questions asked of the screenshot: does it show this product, would you know the business with the words covered |
+| The 15-box "before calling it done" list, with taste boxes (two typefaces, two colours, one tempo, no item from the list) | design skill section 7 | 2 | Eight boxes, each true or false and none about taste |
+| "Depth in four layers", "glass is 3 to 6% white", "glow, not shadow, on dark", "light does the work on dark screens" as the cure for generic design | `docs/WHY-AI-DESIGN-IS-GENERIC.md` | 1 | The cause is now "it reaches for a house style"; the dark glass rules live in `app-style/desktop/README.md` |
+| "At least three rounds" of look-and-fix | design-engine step 5 | 3: extra repair passes cost about twice the tokens for no gain | Look after building, fix breakage and brief mismatches, stop when a round finds nothing; one round minimum |
+| The soft-pill phone sizes and colours ("29pt title", "never purple", "white pill") read as rules for all phone screens | app-style skill | 1, by the same mechanism as dark glass (not tested on a phone brief) | The skill names them as one optional look |
+| `critique.py`'s prompt ("two faces at most", "one accent", "never a second filled button") | `tools/critique.py` | 2 | The principles, with content fit first |
+
+What was added, and is equally untested: the type scale and
+`tools/palette.js` (so type and colour are chosen, not re-invented or
+imposed), the content-fit step, and the "text crowds its container" and
+phone-only checks (both breakage, which rounds 2 and 3 say is the useful
+kind of check). The round-1 to round-3 briefs are spent; a re-test needs
+new unseen briefs.
 
 ## Next tests: isolated components, not whole apps
 

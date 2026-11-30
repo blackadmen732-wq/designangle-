@@ -36,38 +36,35 @@ DEFAULT_MAX_TOKENS = 6000
 # The method, in the order it is applied. Taken from how app redesigns are
 # actually done: make the important thing bigger, show fewer things, give the
 # screen one obvious action, and let everything else recede.
-METHOD = """You judge a screen against this method, in this order of importance:
+METHOD = """You judge a screen against this method (.claude/skills/design/SKILL.md),
+in this order of importance. None of it is a style: any look can pass.
 
-1. ONE JOB. A screen has one thing the person came to do. That thing should be
-   the largest, highest-contrast element. If two things compete, the screen has
-   no primary action.
-2. SIZE CARRIES MEANING. The most important content (artwork, hero image, the
-   price, the answer) should be visibly larger than everything else. Timid
-   sizing is the most common fault.
-3. FEWER THINGS. Cutting the number of items on screen almost always improves
-   it. Density is not richness.
-4. SECONDARY ACTIONS RECEDE. They become icons, or quiet text, never a second
-   filled button.
-5. SPACING IS A SYSTEM. Gaps come from one scale (multiples of 4 or 8). Uneven
-   or arbitrary gaps read as careless.
-6. TYPE IS A SYSTEM. Two faces at most, few sizes, hierarchy by weight and
-   colour before size. Body text 15-17px, line height around 1.5, line length
-   45-90 characters.
-7. COLOUR IS A SYSTEM. One accent, used for the primary action and little else.
-   Neutrals tinted slightly toward the accent, never flat grey. Body text at
-   least 4.5:1 against its background.
-8. TOUCH TARGETS. Anything tappable is at least 44px tall on a phone.
-9. ALIGNMENT. Edges line up on a shared grid. Ragged left edges are visible
-   from across a room.
-10. NOTHING PLACEHOLDER. Lorem text, stock-looking filler, default shadows and
-    identical rounded cards everywhere all read as unfinished."""
+1. CONTENT FIT. Does every image and every word show THIS product? A picture
+   of something else, a stand-in passed off as the product, a crop that hides
+   the subject, placeholder or borrowed words: say so first.
+2. ONE JOB. A screen has one thing the person came to do. Can you say what it
+   is from the image alone?
+3. HIERARCHY. One thing leads, by size, weight, contrast or space. If two
+   things compete, nothing leads.
+4. ONE PRIMARY ACTION. One control is styled as the primary and sits next to
+   what it acts on; the others are visibly secondary.
+5. TEXT FITS. Nothing cut off, wrapped into its own border, or run under
+   another element.
+6. TYPE IS A SYSTEM. A small set of sizes with clear roles; body text large
+   enough to read; lines of 45 to 90 characters.
+7. COLOUR IS A SYSTEM. Text readable against what is behind it; the colour
+   that means "act here" is not also decoration; status is not the brand colour.
+8. SPACING IS A SYSTEM. Related things close, unrelated things far; edges
+   line up.
+9. TOUCH TARGETS. Anything tappable is at least 44px on a phone.
+10. IDENTITY. With the words covered, would you know what business this is,
+    or is it a template with new words?"""
 
-TELLS = """Signs the screen was generated rather than designed, which you must
-call out by name if present: the Inter typeface with an indigo-to-purple
-gradient; three equal rounded cards in a row; an emoji used as an icon; the
-same border radius and drop shadow on every element; a centred hero with a
-headline, a subheading and two buttons; glassy cards floating over colour
-blobs; an eyebrow label above every single heading."""
+TELLS = """Do not mark a screen down for a style choice (a dense tool, small
+labels, several colours, a second button) when it serves the product. Do
+name anything that looks undecided: a look that could belong to any
+business, identical cards with nothing leading, an emoji standing in for
+an icon, decoration with no job."""
 
 
 def encode(path: str, width: int = 900) -> str:

@@ -29,15 +29,16 @@ missing (each exited 1 with "Executable doesn't exist"). They now share
 |---|---|---|---|---|
 | `build.js` | every site into `dist/` | Node | 1 on a bad `content.js` | runs |
 | `tools/test-sections.js` | a wrong section list cannot build | Node | 1 | 9/9 pass |
-| `tools/tokens.js` | one set of tokens | Node | 1 | 9/9 pass |
-| `tools/check.js [page]` | breakage at phone and desktop size: contrast, tap size, sideways scroll, overlap, cut words, script errors | browser | 1 on breakage | every page passes |
+| `tools/tokens.js` | one set of tokens; the type scale's seven roles in order at 400 and 1440; the palette's contrast promise on 14 hard brand colours | Node | 1 | 13/13 pass |
+| `tools/palette.js "#rrggbb"` | a colour system from one brand colour: neutral and accent ramps and every role, light and dark, with the contrast of each text role measured (`--site` a website theme, `--json`, `--out file.css`, `--auto`) | Node | 1 only if a pair it printed fails (a bug in the tool) | runs; 58/58 pairs pass for each colour tried |
+| `tools/check.js [page]` | breakage at phone and desktop size: contrast, tap size, sideways scroll, overlap, cut words, text crowding its own box, script errors. A page marked `platform` `desktop` is checked at 1280 and 1440, `phone` at 400 only (`--all-sizes` overrides) | browser | 1 on breakage | every page passes |
 | `tools/audit.js <page> --width N` | one page in depth, contrast against the painted pixels, with the fix | browser | 1 | runs (a desktop page at 400 wide reports phone problems; use `--width 1280` for desktop) |
 | `tools/slop.js <page> [--desktop]` | taste signals; **advice, never a gate** | browser | 1 on a failed point | runs |
 | `tools/motion.js <page>` | every animation measured, filmstrips | browser, a tour (`<script id="motion-tour">` or `--steps`) | 1; 2 with no tour | runs |
 | `tools/match.js <page> <ref.png>` | score against a reference | browser | 0 | runs |
 | `tools/compare.js <screen> <ref.png>` | phone screen beside a recording crop | browser | 0 | runs |
 | `tools/sheet.js <a> <b>` | two versions side by side, for a blind reviewer | browser | 0 | runs |
-| `tools/shots.js <pages> [--screens n]` | screenshots several screens down a page, for rating by eye | browser | 0 | runs |
+| `tools/shots.js <pages> [--screens n]` | screenshots several screens down a page, for rating by eye; a page marked `platform` `phone` is photographed as a phone, never stretched to a desktop size | browser | 0 | runs |
 | `tools/regress.js` | re-checks the screens once judged good | browser | 1 if one got worse | "No screen got worse" |
 | `tools/recipes-test.js` | each interaction recipe, desktop and phone | browser; Firefox and WebKit for the full run | 1 | Chromium: 18/18 desktop and phone pass on most runs; Firefox and WebKit NOT RUN (not installed). `frames` flickers on a slow CPU (see below) |
 | `tools/launch-check.js <site>` | blocks placeholders and example text at launch | Node | 1 = do not ship | blocks every example site, as it should |

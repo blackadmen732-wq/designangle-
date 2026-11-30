@@ -4,7 +4,7 @@ A reusable kit for building animated business websites. One design system, one s
 animations, one build script. Each client site is a single content file plus photos.
 
 The same layout and motion work for a restaurant, an HVAC company, a dentist, a gym or a
-law firm. You change the words, the photos and two colours.
+law firm. You change the words, the photos, the colours and the faces.
 
 ## Design anything: say what you want
 
@@ -19,12 +19,17 @@ video app". In this repo that request starts the **design-engine** skill
    and the one file to read for it.
 3. **Structure from the job.** The job, the one thing, the one action;
    the closest example's structure, never its look.
-4. **The basics.** Contrast, target sizes, edges, one spacing scale,
-   keyboard, motion by how often things happen.
-5. **Build, then look, three rounds or more.** `check.js`, `audit.js`,
-   `motion.js` and screenshots from `shots.js`, fixing the worst thing
-   each round.
-6. **An honest rating** with the screenshots.
+4. **Content fit.** Where every picture and fact comes from: each one
+   shows this product, in the phone crop too.
+5. **The look and the basics.** The look from the brief (type from the
+   scale in `tokens/tokens.css`, colour from `tools/palette.js` and one
+   brand colour; a named preset only if the brief asks). Then contrast,
+   target sizes, edges, text that fits, keyboard, motion by how often
+   things happen.
+6. **Build, then look.** `check.js`, `audit.js`, `motion.js` and
+   screenshots from `shots.js`, fixing the worst thing each round until a
+   round finds nothing.
+7. **An honest rating** with the screenshots.
 
 Worked example, run on 30 November 2026: "design a settings screen for a
 habit-tracking app". One question was asked ("Calm, plain, encouraging;

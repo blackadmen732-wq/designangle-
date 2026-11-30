@@ -1,6 +1,6 @@
 # Styles
 
-The parts in `app-style.css` draw her look by default. A style is one small
+The parts in `app-style.css` draw the soft-pill phone look. A style is one small
 file that gives the same parts, and the same markup, another look.
 
 | Style | File | For |

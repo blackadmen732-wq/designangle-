@@ -386,7 +386,14 @@ function audit({ phone }) {
   while (tw.nextNode() && chopped.length < 5) {
     const node = tw.currentNode, el = node.parentElement;
     if (!el || !painted(el)) continue;
+    // A drop cap floats the first letter beside the lines it spans, so the
+    // first word always reads as split across lines. That word is set on
+    // purpose; every other word in the paragraph is still checked.
+    const fl = getComputedStyle(el, '::first-letter');
+    const dropCap = el.firstChild === node && (fl.float !== 'none' || (fl.initialLetter && fl.initialLetter !== 'normal'));
+    const lead = node.textContent.search(/\S/);
     for (const m of node.textContent.matchAll(/[A-Za-z]{6,}/g)) {
+      if (dropCap && m.index <= lead + 1) continue;
       const range = document.createRange(); range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
       const tops = [...range.getClientRects()].map((r) => Math.round(r.top));
       if (new Set(tops).size > 1) { chopped.push(el); break; }

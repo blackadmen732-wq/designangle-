@@ -1,0 +1,83 @@
+{
+ "living.webp": {
+  "source": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   900
+  ]
+ },
+ "bedroom.webp": {
+  "source": "https://images.unsplash.com/photo-1615874959474-d609969a20ed",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   1200
+  ]
+ },
+ "plants.webp": {
+  "source": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   893
+  ]
+ },
+ "empty.webp": {
+  "source": "https://images.unsplash.com/photo-1581858726788-75bc0f6a952d",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   1800
+  ]
+ },
+ "sofa.webp": {
+  "source": "https://images.unsplash.com/photo-1567016432779-094069958ea5",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   1200
+  ]
+ },
+ "fitted.webp": {
+  "source": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   633
+  ]
+ },
+ "settled.webp": {
+  "source": "https://images.unsplash.com/photo-1631679706909-1844bbd07221",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   879
+  ]
+ },
+ "warm.webp": {
+  "source": "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   800
+  ]
+ },
+ "dining.webp": {
+  "source": "https://images.unsplash.com/photo-1617806118233-18e1de247200",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   1200,
+   675
+  ]
+ }
+}

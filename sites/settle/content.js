@@ -5,8 +5,8 @@
  *
  * Every sentence is invented. The phone number, email and prices are left
  * in [brackets] on purpose: the owner fills them in, or the launch check
- * refuses the site. The photos are the kit's free-licence stock, copied from
- * sites/hvac/img; they show rooms in general, not rooms Settle made.
+ * refuses the site. The photos are Unsplash stand-ins (img/CREDITS.json);
+ * they show rooms in general, not rooms Settle made.
  *
  * Brief, as decided (the person said "a product", "a request", "invent it",
  * and left the mood open):
@@ -68,23 +68,23 @@ module.exports = {
     headlineAccent: 'meaning to finish.',
     primary: { label: 'Ask for a call', href: '#call' },
     slides: [
-      { img: 'room-chair.webp',
-        alt: 'A yellow armchair under a brass floor lamp beside a dark door',
+      { img: 'plants.webp',
+        alt: 'A sunny living room with a grey sofa, a wooden chair and shelves of plants',
         title: 'The reading corner',
         text: 'A chair you sink into, a lamp at the right height, and somewhere to put the cup down.',
         meta: 'Corner',
         tint: '#efe4cf' },
-      { img: 'room-blue.webp',
-        alt: 'A blue sofa in a bright living room with herringbone floor and tall windows',
+      { img: 'living.webp',
+        alt: 'A bright living room with a leather sofa, a white armchair and a wall of framed prints',
         title: 'The living room',
         text: 'Seating that faces each other, not just the screen, and storage that hides the cables.',
         meta: 'Living',
         tint: '#e1e6ee' },
-      { img: 'room-light.webp',
-        alt: 'A small black sofa and a white dresser against a pale wall with a tall plant',
-        title: 'The small room',
-        text: 'For the room that has to be a study on Monday and a guest room on Friday.',
-        meta: 'Spare room',
+      { img: 'bedroom.webp',
+        alt: 'A calm bedroom with sage walls, a green throw, orange cushions and hanging plants',
+        title: 'The bedroom',
+        text: 'Light you can read by, curtains that close all the way, and nothing on the chair.',
+        meta: 'Bedroom',
         tint: '#ece6da' }
     ]
   },
@@ -97,26 +97,26 @@ module.exports = {
     text: 'You keep living in the house. We do the measuring, the choosing, '
         + 'the ordering and the waiting for deliveries.',
     cards: [
-      { img: 'plans.webp',
-        alt: 'Hands drawing a floor plan on paper with a ruler',
+      { img: 'empty.webp',
+        alt: 'An empty room with a pale wooden floor and white walls, before anything goes in',
         title: 'We measure',
         meta: 'Week 1',
         text: 'Your designer comes round, measures the room, and asks how you '
             + 'actually use it, on a weekday and at the weekend.' },
-      { img: 'desk.webp',
-        alt: 'A designer sketching a layout at a table covered in drawings',
+      { img: 'sofa.webp',
+        alt: 'An orange sofa with a pink cushion against a green wall',
         title: 'You choose',
         meta: 'Week 2',
         text: 'One plan, drawn to scale, with every piece named. Swap anything '
             + 'you do not like until there is nothing left to swap.' },
-      { img: 'room-modern.webp',
-        alt: 'An open living room with a grey sofa, walnut panelling and big windows',
+      { img: 'fitted.webp',
+        alt: 'A long living room with low sofas, a rug and tall windows onto trees',
         title: 'We fit',
         meta: 'Week 5',
         text: 'Paint, shelves, lights and furniture, in one go. The boxes '
             + 'leave with us.' },
-      { img: 'room-warm.webp',
-        alt: 'A calm living room with a pale sofa, a round table and a wall clock',
+      { img: 'settled.webp',
+        alt: 'A soft cream room with a curved sofa, round mirrors and dried grasses',
         title: 'You settle in',
         meta: 'Week 6',
         text: 'A last visit a week later, to move what is not quite right. '
@@ -129,8 +129,8 @@ module.exports = {
     navLabel: 'Why one room',
     eyebrow: 'Why one room at a time',
     title: 'Small enough to actually finish',
-    img: 'room-open.webp',
-    alt: 'A bright open-plan living and dining room with tall windows',
+    img: 'warm.webp',
+    alt: 'A warm living room with a rust sofa, pink chairs and a woven wall hanging',
     paragraphs: [
       'Whole-house projects stall. Somewhere around the third room the '
       + 'budget, the patience or the delivery dates give out, and you live '
@@ -171,8 +171,8 @@ module.exports = {
   },
 
   band: {
-    img: 'house.webp',
-    alt: 'A modern house at dusk with warm light in every window',
+    img: 'dining.webp',
+    alt: 'A dining room with green velvet chairs around a wooden table',
     title: 'Start with the room you walk past every day.',
     link: { label: 'Ask for a call', href: '#call' }
   },

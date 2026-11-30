@@ -24,9 +24,9 @@
        ahead for a set time arrived in May 2026. (Modern Retail, NBC)
     4. Customising a drink means a long list of options for every drink.
 
-  No coffee photos could be fetched here (every photo host is blocked), so
-  the drinks are drawn: one cup each, in the drink's own colour. That is a
-  stand-in, not a claim about how the drinks look.
+  The photos are Unsplash stand-ins (img/CREDITS.json), not Starbucks'
+  drinks. A drink without a fitting photo falls back to a drawn cup in its
+  own colour.
 
   The job:       get the drink you want, from the right cafe, at the time
                  you want it, and know what your stars will get you.
@@ -76,6 +76,8 @@
   /* ---- a drawn cup in a tinted tile: the drink's own colour -------------- */
   .cup { display: grid; place-items: center; overflow: hidden; background: var(--tint, #efe9df); }
   .cup svg { width: 74%; height: 74%; }
+  .cup.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sb-item-art.ph img { object-position: 50% 72%; }
 
   /* ---- Home: the cafe is the headline, and when it will be ready -------- */
   .sb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-top: max(56px, env(safe-area-inset-top, 0px)); }
@@ -245,6 +247,10 @@
   .sb-rew .sb-title { color: #fff; }
   .sb-rew .dim, .sb-rew .sb-fine { color: #a9c2b7; }
   .sb-rew .tag { background: rgba(255, 255, 255, .12); color: #fff; }
+  .sb-rew-photo { position: absolute; inset: 0 0 auto 0; height: 520px; overflow: hidden; pointer-events: none; }
+  .sb-rew-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; filter: saturate(.85) brightness(.7) blur(2px); transform: scale(1.04); }
+  .sb-rew-photo::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(15, 42, 33, .7), rgba(15, 42, 33, .2) 80%), linear-gradient(to bottom, rgba(15, 42, 33, .35), rgba(15, 42, 33, .6) 45%, #0f2a21 96%); }
   .sb-pts { margin-top: var(--space-block); }
   .sb-pts .have { font-size: 15px; color: #a9c2b7; }
   .sb-pts .t-mega { margin-top: 4px; font-size: 128px; font-variant-numeric: tabular-nums; }
@@ -339,7 +345,7 @@
             <div class="sec-head"><h2 id="popTitle">Popular <span class="dim">at <span data-where-name></span></span></h2><a class="go" href="#/menu" aria-label="The whole menu"><i class="ic ic-arrow-right"></i></a></div>
             <div class="rail sb-cards" id="popular"></div>
           </section>
-          <p class="sb-fine">An unofficial design study, not Starbucks' app. Prices, stars, waits and cafes here are samples, and the drinks are drawn.</p>
+          <p class="sb-fine">An unofficial design study, not Starbucks' app. Prices, stars, waits and cafes here are samples; photos are stand-ins, not Starbucks' drinks.</p>
         </div>
       </section>
 
@@ -356,6 +362,7 @@
       </section>
 
       <section class="sb-screen sb-rew" id="s-rewards" aria-labelledby="rewTitle" hidden>
+        <div class="sb-rew-photo" aria-hidden="true"><img src="img/table.webp" alt=""></div>
         <div class="sb-col">
           <header class="sb-top"><h1 class="sb-title" id="rewTitle" style="margin:0">Rewards</h1><span class="tag lg"><span data-tier></span>&nbsp;tier</span></header>
           <div class="sb-pts">
@@ -446,17 +453,16 @@
   // ---- samples (the brief says so; the screens say so too) ------------------
   // c: the drink, f: foam or cream on top, t: the tile behind it.
   const MENU = [
-    { id: 'latte', cat: 'Hot coffee', name: 'Caffè Latte', desc: 'Espresso with steamed milk and a thin layer of foam.', price: 4.95, art: { kind: 'hot', c: '#c9a27a', t: '#efe4d6' }, milk: true, shots: 2 },
-    { id: 'flat', cat: 'Hot coffee', name: 'Flat White', desc: 'Ristretto shots with whole milk, steamed thin and velvety.', price: 5.45, art: { kind: 'hot', c: '#b48a5e', t: '#ece1d2' }, milk: true, shots: 3 },
-    { id: 'americano', cat: 'Hot coffee', name: 'Caffè Americano', desc: 'Espresso topped up with hot water.', price: 3.95, art: { kind: 'hot', c: '#5a3a22', t: '#e9e0d5' }, shots: 3 },
-    { id: 'brewed', cat: 'Hot coffee', name: 'Brewed Coffee', desc: "Today's medium roast, poured to order.", price: 3.25, art: { kind: 'hot', c: '#3e2616', t: '#e8e1d8' } },
-    { id: 'shaken', cat: 'Cold coffee', name: 'Iced Brown Sugar Oatmilk Shaken Espresso', short: 'Brown Sugar Shaken Espresso', desc: 'Blonde espresso shaken with brown sugar and cinnamon, topped with oat milk.', price: 5.95, art: { kind: 'iced', c: '#a87850', f: '#eadbc6', t: '#efe3d3' }, milk: true, shots: 3, sweet: true },
-    { id: 'coldbrew', cat: 'Cold coffee', name: 'Cold Brew', desc: 'Steeped cold for 20 hours, smooth and less bitter.', price: 4.75, art: { kind: 'iced', c: '#3d2414', t: '#e6ded4' }, sweet: true },
-    { id: 'creamcb', cat: 'Cold coffee', name: 'Vanilla Sweet Cream Cold Brew', short: 'Sweet Cream Cold Brew', desc: 'Cold brew with a float of vanilla sweet cream.', price: 5.45, art: { kind: 'iced', c: '#4a2c19', f: '#f1e6d3', t: '#ebe2d6' }, sweet: true },
-    { id: 'matcha', cat: 'Tea and more', name: 'Iced Matcha Latte', desc: 'Matcha shaken with milk and ice.', price: 5.75, art: { kind: 'iced', c: '#9bbf6a', f: '#e8f0d8', t: '#e5ecd9' }, milk: true, sweet: true },
-    { id: 'refresher', cat: 'Tea and more', name: 'Strawberry Açaí Refresher', short: 'Strawberry Açaí Refresher', desc: 'Strawberry and açaí with green coffee extract, shaken with ice.', price: 4.95, art: { kind: 'iced', c: '#e0607a', t: '#f5dde1' }, sweet: true },
-    { id: 'croissant', cat: 'Bakery', name: 'Butter Croissant', desc: 'Flaky, buttery, warmed if you like.', price: 3.75, art: { kind: 'bake', c: '#d79a45', t: '#f3e6cf' }, food: true },
-    { id: 'banana', cat: 'Bakery', name: 'Banana Bread', desc: 'A slice of banana walnut bread.', price: 3.95, art: { kind: 'loaf', c: '#9a6534', t: '#efe2d0' }, food: true },
+    { id: 'latte', img: 'latte', cat: 'Hot coffee', name: 'Caffè Latte', desc: 'Espresso with steamed milk and a thin layer of foam.', price: 4.95, art: { kind: 'hot', c: '#c9a27a', t: '#efe4d6' }, milk: true, shots: 2 },
+    { id: 'flat', img: 'flat', cat: 'Hot coffee', name: 'Flat White', desc: 'Ristretto shots with whole milk, steamed thin and velvety.', price: 5.45, art: { kind: 'hot', c: '#b48a5e', t: '#ece1d2' }, milk: true, shots: 3 },
+    { id: 'americano', img: 'americano', cat: 'Hot coffee', name: 'Caffè Americano', desc: 'Espresso topped up with hot water.', price: 3.95, art: { kind: 'hot', c: '#5a3a22', t: '#e9e0d5' }, shots: 3 },
+    { id: 'brewed', img: 'brewed', cat: 'Hot coffee', name: 'Brewed Coffee', desc: "Today's medium roast, poured to order.", price: 3.25, art: { kind: 'hot', c: '#3e2616', t: '#e8e1d8' } },
+    { id: 'shaken', img: 'shaken', cat: 'Cold coffee', name: 'Iced Brown Sugar Oatmilk Shaken Espresso', short: 'Brown Sugar Shaken Espresso', desc: 'Blonde espresso shaken with brown sugar and cinnamon, topped with oat milk.', price: 5.95, art: { kind: 'iced', c: '#a87850', f: '#eadbc6', t: '#efe3d3' }, milk: true, shots: 3, sweet: true },
+    { id: 'coldbrew', img: 'coldbrew', cat: 'Cold coffee', name: 'Cold Brew', desc: 'Steeped cold for 20 hours, smooth and less bitter.', price: 4.75, art: { kind: 'iced', c: '#3d2414', t: '#e6ded4' }, sweet: true },
+    { id: 'creamcb', img: 'creamcb', cat: 'Cold coffee', name: 'Vanilla Sweet Cream Cold Brew', short: 'Sweet Cream Cold Brew', desc: 'Cold brew with a float of vanilla sweet cream.', price: 5.45, art: { kind: 'iced', c: '#4a2c19', f: '#f1e6d3', t: '#ebe2d6' }, sweet: true },
+    { id: 'matcha', img: 'matcha', cat: 'Tea and more', name: 'Matcha Tea Latte', desc: 'Matcha whisked into steamed milk.', price: 5.75, art: { kind: 'hot', c: '#9bbf6a', t: '#e5ecd9' }, milk: true, sweet: true },
+    { id: 'tea', img: 'tea', cat: 'Tea and more', name: 'Iced Black Tea', desc: 'Black tea shaken with ice, with a slice of lime.', price: 3.95, art: { kind: 'iced', c: '#8a4b1c', t: '#efe0d0' }, sweet: true },
+    { id: 'croissant', img: 'croissant', cat: 'Bakery', name: 'Butter Croissant', desc: 'Flaky, buttery, warmed if you like.', price: 3.75, art: { kind: 'bake', c: '#d79a45', t: '#f3e6cf' }, food: true },
   ];
   const CATS = [...new Set(MENU.map((m) => m.cat))];
   const SIZE = { Tall: 0, Grande: 0.7, Venti: 1.2 };
@@ -473,7 +479,7 @@
     { stars: 60, name: 'A syrup, milk or extra shot', id: 'latte' },
     { stars: 100, name: 'Brewed coffee or a bakery item', id: 'croissant' },
     { stars: 200, name: 'Any handcrafted drink', id: 'shaken' },
-    { stars: 300, name: 'A sandwich or protein box', id: 'banana' },
+    { stars: 300, name: 'A sandwich or protein box', id: 'croissant', img: 'pastries' },
     { stars: 400, name: 'A mug or tumbler', id: 'brewed' },
   ];
   const TIERS = [['Green', 0, 1], ['Gold', 500, 1.2], ['Reserve', 2500, 1.7]];
@@ -486,7 +492,7 @@
   const lineName = (l) => (l.size ? l.size + ' ' : '') + shortName(byId(l.id));
   const lineNote = (l) => { const m = byId(l.id); return [l.milk && l.milk + ' milk', m.shots && l.shots !== m.shots && l.shots + ' shots', l.sweet && l.sweet !== 'Usual' && (l.sweet === 'None' ? 'no sweetener' : l.sweet.toLowerCase() + ' sweet'), l.syrup, l.ice && l.ice !== 'Usual' && l.ice.toLowerCase() + ' ice', l.warm && 'warmed'].filter(Boolean).join(' · ') || m.cat; };
   const subtotal = () => st.bag.reduce((s, l) => s + linePrice(l), 0);
-  const FITS = { 100: (l) => ['croissant', 'banana', 'brewed'].includes(l.id), 200: (l) => !byId(l.id).food };
+  const FITS = { 100: (l) => ['croissant', 'brewed'].includes(l.id), 200: (l) => !byId(l.id).food };
   // The reward this order could use: the dearest one the stars cover that fits something in it.
   const offer = () => [200, 100].find((c) => st.stars >= c && st.bag.some(FITS[c])) || 0;
   const rewardLine = (c = st.reward || offer()) => (c ? st.bag.find(FITS[c]) : null);
@@ -512,7 +518,9 @@
     if (a.kind === 'bake') return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40c4-12 14-20 24-20s20 8 24 20c-6 4-14 6-24 6S14 44 8 40z" fill="${a.c}"/><path d="M22 23c2 7 2 14 0 21M32 20v26M42 23c-2 7-2 14 0 21" stroke="rgba(120,64,10,.35)" stroke-width="2" fill="none"/><ellipse cx="32" cy="50" rx="20" ry="3" fill="rgba(0,0,0,.07)"/></svg>`;
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="22" width="40" height="24" rx="5" fill="${a.c}"/><path d="M12 28c6-8 34-8 40 0v-1c0-4-3-7-7-7H19c-4 0-7 3-7 7z" fill="#6f4522"/><circle cx="24" cy="34" r="2" fill="#5a3518"/><circle cx="34" cy="38" r="2" fill="#5a3518"/><circle cx="42" cy="32" r="2" fill="#5a3518"/><ellipse cx="32" cy="50" rx="22" ry="3" fill="rgba(0,0,0,.07)"/></svg>`;
   }
-  const cup = (m, cls = '') => `<span class="cup ${cls}" style="--tint:${m.art.t}">${art(m.art)}</span>`;
+  // The drink's photo; the drawn cup only where there is none.
+  const pic = (img) => `<img src="img/${img}.webp" alt="" loading="lazy" decoding="async">`;
+  const cup = (m, cls = '', img = m.img) => `<span class="cup ${img ? 'ph ' : ''}${cls}" style="--tint:${m.art.t}">${img ? pic(img) : art(m.art)}</span>`;
 
   // ---- render --------------------------------------------------------------
   function renderShared() {
@@ -551,7 +559,7 @@
   const row = (m) => `<li><button class="sb-row" type="button" data-item="${m.id}">${cup(m)}
     <span class="txt"><span class="nm">${esc(m.name)}</span><span class="sb-desc">${esc(m.desc)}</span></span><span class="price">${money(m.price)}</span></button></li>`;
 
-  function renderHome() { $('#popular').innerHTML = ['shaken', 'latte', 'creamcb', 'refresher', 'croissant'].map((id) => card(byId(id))).join(''); }
+  function renderHome() { $('#popular').innerHTML = ['shaken', 'latte', 'creamcb', 'matcha', 'croissant'].map((id) => card(byId(id))).join(''); }
   function renderMenu() {
     $('#menuChips').innerHTML = CATS.map((c, i) => `<button class="chip" type="button" data-jump="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('');
     $('#menuGroups').innerHTML = CATS.map((c) => `<section class="sb-group" id="g-${c.replace(/\W+/g, '-')}" aria-label="${esc(c)}"><div class="sec-head"><h2>${esc(c)}</h2></div>
@@ -560,7 +568,7 @@
   function renderRewards() {
     $('#redeemable').innerHTML = REWARDS.map((r) => {
       const m = byId(r.id), can = r.stars <= st.stars, drink = r.stars === 200 || r.stars === 100;
-      return `<div class="sb-redeem">${cup(m)}<div class="bd"><span class="cost">${r.stars}★</span><h3>${esc(r.name)}</h3><p>${can ? 'Yours to take' : `${r.stars - st.stars} Stars to go`}</p></div>
+      return `<div class="sb-redeem">${cup(m, '', r.img || m.img)}<div class="bd"><span class="cost">${r.stars}★</span><h3>${esc(r.name)}</h3><p>${can ? 'Yours to take' : `${r.stars - st.stars} Stars to go`}</p></div>
         <button class="pill" type="button" ${drink && can ? `data-redeem="${r.stars}"` : ''} ${can && drink ? '' : 'disabled aria-disabled="true"'}>${can ? (drink ? 'Add free' : 'At the counter') : 'Not yet'}</button></div>`;
     }).join('');
   }
@@ -640,7 +648,7 @@
     const p = preset || {};
     const f = $('#itemForm');
     f.innerHTML = `
-      <div class="sb-item-art cup" style="--tint:${m.art.t}" id="itemArt">${art(m.art)}</div>
+      <div class="sb-item-art cup${m.img ? ' ph' : ''}" style="--tint:${m.art.t}" id="itemArt">${m.img ? pic(m.img) : art(m.art)}</div>
       <div class="sb-item-head"><h2 id="itemName">${esc(m.name)}</h2><b id="itemPrice"></b></div>
       <p class="sb-item-desc">${esc(m.desc)}</p>
       ${m.food ? `<fieldset class="field"><legend>Warmed</legend><div class="seg-radio"><label><input type="radio" name="warm" value="no" checked><span>As it is</span></label><label><input type="radio" name="warm" value="yes"><span>Warmed</span></label></div></fieldset>` : `

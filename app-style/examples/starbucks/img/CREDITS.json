@@ -1,0 +1,110 @@
+{
+ "latte.webp": {
+  "source": "https://images.unsplash.com/photo-1572442388796-11668a67e53d",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   823
+  ]
+ },
+ "flat.webp": {
+  "source": "https://images.unsplash.com/photo-1485808191679-5f86510681a2",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1350
+  ]
+ },
+ "americano.webp": {
+  "source": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1350
+  ]
+ },
+ "brewed.webp": {
+  "source": "https://images.unsplash.com/photo-1551030173-122aabc4489c",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1350
+  ]
+ },
+ "shaken.webp": {
+  "source": "https://images.unsplash.com/photo-1517701604599-bb29b565090c",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1350
+  ]
+ },
+ "coldbrew.webp": {
+  "source": "https://images.unsplash.com/photo-1559496417-e7f25cb247f3",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1125
+  ]
+ },
+ "creamcb.webp": {
+  "source": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   601
+  ]
+ },
+ "matcha.webp": {
+  "source": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   600
+  ]
+ },
+ "tea.webp": {
+  "source": "https://images.unsplash.com/photo-1556679343-c7306c1976bc",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1125
+  ]
+ },
+ "croissant.webp": {
+  "source": "https://images.unsplash.com/photo-1555507036-ab1f4038808a",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   720
+  ]
+ },
+ "pastries.webp": {
+  "source": "https://images.unsplash.com/photo-1530610476181-d83430b64dcd",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1200
+  ]
+ },
+ "table.webp": {
+  "source": "https://images.unsplash.com/photo-1534778101976-62847782c213",
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "fetched": "2026-11-30",
+  "size": [
+   900,
+   1349
+  ]
+ }
+}

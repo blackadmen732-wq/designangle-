@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ed">
+<title>Starbucks Redesign Study</title>
+<!--
+  An unofficial redesign study of the whole Starbucks ordering app (home,
+  menu, a drink, the order, rewards), made only with this repo: the design
+  and app-style skills, app-style.css, app-motion.js and the checks. Not
+  affiliated with Starbucks; no logo is used. The real app could not be
+  photographed here, so the "before" is what was reported, November 2026:
+
+    1. The app goes down, and checkout fails. Outages on Apr 7, mid-April
+       (version 6.120.1: crashes and log-in failures), May and Jul 6 2026;
+       on Apr 7 about 30% of reports were checkout. (IBTimes, Finger Lakes 1,
+       mwm.ai, CBS)
+    2. Stars are hard to follow. Earning now differs by tier (Green 1, Gold
+       1.2, Reserve 1.7 stars per $1), double stars for a loaded card went,
+       and the stars a reward costs have changed more than once. (AOL,
+       NBC, Fortune, Nation's Restaurant News)
+    3. Mobile orders pile up at busy cafes, so "ready" is a guess; ordering
+       ahead for a set time arrived in May 2026. (Modern Retail, NBC)
+    4. Customising a drink means a long list of options for every drink.
+
+  No coffee photos could be fetched here (every photo host is blocked), so
+  the drinks are drawn: one cup each, in the drink's own colour. That is a
+  stand-in, not a claim about how the drinks look.
+
+  The job:       get the drink you want, from the right cafe, at the time
+                 you want it, and know what your stars will get you.
+  The one thing: your usual, one tap from ordering again, with when it
+                 will be ready.
+  Cut:           the promotions carousel, the gift-card and "load money"
+                 steps, the inbox. Paying is a card or Apple Pay.
+  Ground:        a warm off-white like a paper cup (#f6f3ed), white cards,
+                 a soft shadow. Rewards gets the house green, dark, so you
+                 know where you are.
+  Accent:        one green, near the brand's, on the pin, the order button
+                 at the thumb and the gauge.
+  Answers:       1. A failed order keeps the bag, charges nothing, says what
+                    failed, and gives a way out that does not need the app:
+                    "Order at the counter" shows the order large, to read to
+                    the barista.
+                 2. Stars: the balance is the headline, what it buys today
+                    sits next to it, the gauge shows the next reward, and the
+                    bag says how many stars this order earns, at your tier's
+                    rate, in plain words.
+                 3. Every cafe shows its wait, as an estimate; you choose
+                    "As soon as it's ready" or a time, and after ordering a
+                    three-step status says when it will be ready.
+                 4. A drink sheet asks only the four things most people
+                    change (size, milk, shots, sweetness); the rest folds
+                    under "More changes".
+  Motion:        what you add flies to the order; sheets rise on a spring
+                 and can be flicked away; tabs change instantly; a placed
+                 order gets the one moment of delight.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="../../app-style.css">
+<link rel="stylesheet" href="../../app-icons.css">
+<style>
+  body { margin: 0; background: #f6f3ed; }
+  .sb { --page: #f6f3ed; --accent: #00704a; --on-accent: #ffffff; --deep: #0f2a21; min-height: 100dvh; background: var(--page); }
+  .sb :focus-visible { outline-color: var(--ink); }
+  .sb-app { position: relative; }
+  .sb-screen[hidden], .sb-bag[hidden] { display: none; }
+  .sb-screen { position: relative; padding-bottom: 128px; }
+  .sb-col { position: relative; max-width: 640px; margin-inline: auto; padding-inline: var(--gutter); }
+  .sb-fine { margin-top: var(--space-sec); font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+  .sb-white { background: #ffffff; box-shadow: var(--shadow); }
+
+  /* ---- a drawn cup in a tinted tile: the drink's own colour -------------- */
+  .cup { display: grid; place-items: center; overflow: hidden; background: var(--tint, #efe9df); }
+  .cup svg { width: 74%; height: 74%; }
+
+  /* ---- Home: the cafe is the headline, and when it will be ready -------- */
+  .sb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-top: max(56px, env(safe-area-inset-top, 0px)); }
+  .sb-kicker { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink-3); }
+  .sb-kicker .ic { --ic: 16px; color: var(--accent); }
+  .sb-where-big { position: relative; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; max-width: 100%; text-align: left;
+    font-size: 29px; font-weight: 400; line-height: 34px; letter-spacing: -0.02em; }
+  .sb-where-big::after { content: ""; position: absolute; inset: -5px 0; }
+  .sb-where-big .ic { --ic: 22px; color: var(--ink-3); flex: none; }
+  .sb-me { font-size: 15px; font-weight: 600; }
+  .sb-when { margin-top: 20px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 12px; margin-bottom: -12px; }
+  .sb-when::-webkit-scrollbar { display: none; }
+  .sb-when span { background: #ffffff; box-shadow: var(--shadow); }
+  .sb-when .ic { --ic: 18px; }
+
+  /* ---- the usual -------------------------------------------------------- */
+  .sb-usual { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: var(--space-block); padding: 12px; }
+  .sb-usual .cup { width: 112px; height: 136px; border-radius: 20px; }
+  .sb-usual .lbl { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .sb-usual h2 { margin-top: 4px; font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; }
+  .sb-usual h2 .dim { display: block; font-size: 15px; line-height: 1.35; margin-top: 2px; }
+  .sb-usual .actions { grid-column: 1 / -1; }
+  .sb-usual .circle.lg { background: var(--fill); }
+
+  /* ---- stars on Home: numbers over labels, in the house green ------------ */
+  .sb-stars { display: grid; gap: 12px; margin-top: var(--space-block); padding: 16px; border-radius: var(--r-card); background: var(--deep); color: #fff;
+    transition: scale var(--t-press) var(--ease-out); }
+  .sb-stars:active { scale: .98; }
+  .sb-stars .stats { gap: 0; }
+  .sb-stars .stats > div { flex: 1; }
+  .sb-stars .stats b { font-size: 22px; font-weight: 400; }
+  .sb-stars .stats span { font-size: 13px; margin-top: 2px; color: #a9c2b7; }
+  .sb-stars p { font-size: 13px; color: #a9c2b7; }
+  .sb-gauge { position: relative; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
+  .sb-gauge i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: 2px; background: #d9b36c; }
+  .sb-gauge i::after { content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #d9b36c;
+    box-shadow: 0 0 0 2px rgba(15, 42, 33, .7); }
+
+  /* ---- drink cards, side by side --------------------------------------- */
+  .sb-cards { margin-inline: calc(-1 * var(--gutter)); padding-block: 4px 12px; margin-block: -4px -12px; gap: 8px; }
+  .sb-card { position: relative; display: block; width: 164px; border-radius: var(--r-card); overflow: hidden; text-align: left; background: #fff; box-shadow: var(--shadow);
+    transition: scale var(--t-press) var(--ease-out); }
+  .sb-card:active { scale: .97; }
+  .sb-card .cup { height: 132px; }
+  .sb-card .bd { display: block; padding: 12px; }
+  .sb-card .nm { display: block; font-size: 15px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; min-height: 38px; }
+  .sb-card .nums { display: flex; gap: 16px; margin-top: 8px; }
+  .sb-card .nums b { display: block; font-size: 17px; font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .sb-card .nums small { display: block; margin-top: 1px; font-size: 13px; color: var(--ink-3); }
+
+  /* ---- Menu ------------------------------------------------------------ */
+  .sb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: max(48px, env(safe-area-inset-top, 0px)); }
+  .sb-where { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); font-size: 15px; }
+  .sb-where span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-where b { font-weight: 500; }
+  .sb-where .ic { --ic: 18px; flex: none; }
+  .sb-where .ic-pin-fill { color: var(--accent); }
+  .sb-title { margin-top: 16px; font-size: 29px; font-weight: 400; line-height: 34px; letter-spacing: -0.02em; }
+  .sb-chips { margin: var(--space-block) calc(-1 * var(--gutter)) 0; padding-inline: var(--gutter); }
+  .sb-chips .chip { height: 40px; font-size: 15px; padding-inline: 16px; }
+  .sb-chips .chip:not([aria-pressed="true"]) { background: #fff; box-shadow: var(--shadow); }
+  .sb-group { margin-top: var(--space-sec); scroll-margin-top: 16px; }
+  .sb-group .sec-head { margin-bottom: 12px; }
+  .sb-rows { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .sb-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 20px; text-align: left; background: #fff; box-shadow: var(--shadow);
+    transition: scale var(--t-press) var(--ease-out); }
+  .sb-row:active { scale: .98; }
+  .sb-row .cup { width: 64px; height: 64px; border-radius: 16px; flex: none; }
+  .sb-row .txt { flex: 1; min-width: 0; }
+  .sb-row .nm { display: block; font-size: 17px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+  .sb-row .sb-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+  .sb-row .price { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---- a drink: four questions, the rest folded ------------------------ */
+  .sb-item-art { width: calc(100% + 2 * var(--gutter)); margin: -28px calc(-1 * var(--gutter)) 0; height: 208px; border-radius: 32px 32px 0 0; }
+  .sb-item-art svg { width: auto; height: 82%; }
+  .sheet:has(.sb-item-art) .sheet-grip { position: relative; z-index: 2; }
+  .sb-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 16px 0 4px; }
+  .sb-item-head h2 { font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; }
+  .sb-item-head b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sb-item-desc { margin-bottom: 16px; font-size: 15px; line-height: 22px; color: var(--ink-3); }
+  .sb-qty { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 16px; font-size: 15px; font-weight: 600; }
+  .sb-more { margin: 0 0 16px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px #e4e4e0; }
+  .sb-more summary { min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; font-size: 15px; font-weight: 500; }
+  .sb-more summary::-webkit-details-marker { display: none; }
+  .sb-more summary small { font-weight: 400; color: var(--ink-3); }
+  .sb-more summary .ic { --ic: 18px; transition: transform var(--t-quick) var(--ease-out); }
+  .sb-more[open] summary .ic { transform: rotate(180deg); }
+  .sb-more > div { padding: 0 16px 4px; }
+  .sheet .pill { width: 100%; }
+  .sheet .field { margin-bottom: 16px; }
+  .sb-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 16px; }
+  .sb-sheet-head h2 { font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
+
+  /* ---- the order ------------------------------------------------------- */
+  .sb-bag { padding-bottom: 152px; background: var(--page); }
+  .sb-bag .sb-col { max-width: 560px; }
+  .sb-bag-head { display: flex; align-items: center; gap: 12px; padding-top: max(48px, env(safe-area-inset-top, 0px)); min-height: 56px; }
+  .sb-bag-head h1 { font-size: 29px; font-weight: 400; line-height: 34px; letter-spacing: -0.02em; }
+  .sb-bag-head .circle { background: #fff; box-shadow: var(--shadow); }
+  .sb-block { margin-top: var(--space-block); }
+  .sb-block > h2 { margin-bottom: 8px; font-size: 17px; font-weight: 500; }
+  .sb-pickup { display: flex; align-items: center; gap: 12px; padding: 16px; }
+  .sb-pickup .txt { flex: 1; min-width: 0; }
+  .sb-pickup b { display: block; font-size: 17px; font-weight: 500; }
+  .sb-pickup p { margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+  .sb-pickup .circle { background: var(--fill); }
+  .sb-lines { padding: 4px 16px; }
+  .sb-line { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
+  .sb-line + .sb-line { border-top: 1px solid var(--hair); }
+  .sb-line .cup { width: 56px; height: 56px; border-radius: 12px; flex: none; }
+  .sb-line .stepper { margin-top: 8px; }
+  .sb-line .txt { flex: 1; min-width: 0; }
+  .sb-line h3 { font-size: 15px; font-weight: 500; }
+  .sb-line p { margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+  .sb-line .price { min-width: 56px; text-align: right; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sb-reward { display: flex; align-items: center; gap: 12px; padding: 16px; }
+  .sb-reward .txt { flex: 1; font-size: 15px; font-weight: 500; }
+  .sb-reward small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+  .sb-earn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; color: var(--ink-3); }
+  .sb-earn .ic { --ic: 18px; color: var(--accent); }
+  .sb-earn b { color: var(--ink); font-weight: 600; }
+  .sb-bag .sum { padding: 16px; border-radius: var(--r-card); background: #fff; box-shadow: var(--shadow); }
+  .sb-empty { padding: 32px 0 8px; }
+  .sb-empty b { display: block; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
+  .sb-empty p { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+  .sb-empty .pill { margin-top: 16px; width: 100%; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .sb-err { margin-top: 16px; padding: 16px; border-radius: 16px; background: #fff3ef; color: #8a2a12; font-size: 15px; line-height: 1.4; }
+  .sb-err .pill { margin-top: 12px; width: 100%; background: #fff; color: #8a2a12; box-shadow: inset 0 0 0 1.5px rgba(138, 42, 18, .3); }
+  .sb-bag .thumb-cta, .sb-bag .thumb-fade { position: fixed; }
+  .sb-bag .thumb-cta { max-width: 528px; margin-inline: auto; bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+  .sb-bag .thumb-cta .pill { background: var(--accent); color: var(--on-accent); }
+
+  /* ---- placed: one moment of delight, then when it will be ready ------- */
+  .sb-done { display: grid; justify-items: center; gap: 8px; padding: 40px 0 8px; text-align: center; }
+  .sb-done svg { width: 72px; height: 72px; }
+  .sb-done circle { fill: var(--accent); }
+  .sb-done path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 0; }
+  .sb-done.fresh path { animation: sb-draw 360ms var(--ease-out) 80ms both; }
+  @keyframes sb-draw { from { stroke-dashoffset: 30; } }
+  .sb-done b { margin-top: 8px; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
+  .sb-done p { max-width: 34ch; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+  .sb-done .pill { margin-top: 16px; width: 100%; }
+  .sb-steps { display: grid; gap: 0; margin: 24px 0 0; padding: 8px 16px; list-style: none; text-align: left; }
+  .sb-steps li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 15px; color: var(--ink-3); }
+  .sb-steps li + li::before { content: ""; position: absolute; left: 13px; top: -14px; height: 28px; width: 2px; background: var(--fill); }
+  .sb-steps .dot { position: relative; z-index: 1; width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--fill); }
+  .sb-steps .dot .ic { --ic: 16px; }
+  .sb-steps li.done { color: var(--ink); }
+  .sb-steps li.done .dot { background: var(--accent); color: #fff; }
+  .sb-steps li.now { color: var(--ink); font-weight: 500; }
+  .sb-steps li.now .dot { background: #fff; box-shadow: inset 0 0 0 2px var(--accent); }
+  .sb-steps li.now .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .sb-steps small { margin-left: auto; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .sb-status { margin-top: var(--space-block); padding: 16px; display: grid; gap: 4px; }
+  .sb-status b { font-size: 17px; font-weight: 500; }
+  .sb-status p { font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+
+  /* ---- the counter card: the order, large, to read out ---------------- */
+  .sb-counter { display: grid; gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .sb-counter li { padding: 16px; border-radius: 16px; background: var(--fill); }
+  .sb-counter b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+  .sb-counter span { display: block; margin-top: 4px; font-size: 17px; line-height: 1.4; }
+
+  /* ---- Rewards: dark, the balance is the headline ----------------------- */
+  .sb-rew { --page: var(--deep); background: var(--deep); color: #fff; min-height: 100dvh; }
+  .sb-rew .sb-title { color: #fff; }
+  .sb-rew .dim, .sb-rew .sb-fine { color: #a9c2b7; }
+  .sb-rew .tag { background: rgba(255, 255, 255, .12); color: #fff; }
+  .sb-pts { margin-top: var(--space-block); }
+  .sb-pts .have { font-size: 15px; color: #a9c2b7; }
+  .sb-pts .t-mega { margin-top: 4px; font-size: 128px; font-variant-numeric: tabular-nums; }
+  .sb-pts h2 { margin-top: 8px; font-size: 29px; font-weight: 400; line-height: 34px; letter-spacing: -0.02em; }
+  .sb-pts .sb-next { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 15px; font-weight: 500; color: #d6e2dc; }
+  .sb-pts .sb-gauge { width: 169px; flex: none; }
+  .sb-rew .sec-head h2 { color: #fff; }
+  .sb-redeem { display: grid; gap: 12px; width: 168px; padding-bottom: 12px; overflow: hidden; background: rgba(255, 255, 255, .07); border-radius: var(--r-card); }
+  .sb-redeem .cup { height: 120px; }
+  .sb-redeem .bd { display: grid; gap: 2px; padding-inline: 12px; }
+  .sb-redeem .cost { font-size: 22px; font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .sb-redeem h3 { font-size: 15px; font-weight: 500; line-height: 1.3; min-height: 40px; }
+  .sb-redeem p { font-size: 13px; color: #a9c2b7; }
+  .sb-redeem .pill { height: 44px; margin-inline: 12px; width: auto; font-size: 15px; background: #d9b36c; color: #1d1405; }
+  .sb-redeem .pill:disabled { background: rgba(255, 255, 255, .1); color: #a9c2b7; opacity: 1; }
+  .sb-tiers { display: grid; gap: 0; padding: 4px 16px; background: rgba(255, 255, 255, .07); border-radius: var(--r-card); }
+  .sb-tiers > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 0; }
+  .sb-tiers > div + div { border-top: 1px solid rgba(255, 255, 255, .08); }
+  .sb-tiers b { font-size: 17px; font-weight: 500; }
+  .sb-tiers span { font-size: 13px; color: #a9c2b7; }
+  .sb-tiers em { grid-row: span 2; font-style: normal; font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+  .sb-tiers em small { display: block; font-size: 13px; color: #a9c2b7; }
+  .sb-tiers .you b::after { content: "You"; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #d9b36c; color: #1d1405; font-size: 13px; font-weight: 600; vertical-align: 2px; }
+
+  /* ---- the dock and the order button ----------------------------------- */
+  .sb .dock { position: fixed; left: 16px; right: 16px; bottom: max(24px, env(safe-area-inset-bottom, 0px)); max-width: 568px; margin-inline: auto; gap: 12px; z-index: 30; }
+  .sb .dock-bar { height: 64px; padding: 6px; background: rgba(255, 255, 255, .88); }
+  .sb .dock-bar a { height: 52px; border-radius: 999px; font-size: 15px; }
+  .sb .dock-bar a:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sb .dock-fab { position: relative; width: 64px; height: 64px; background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px rgba(0, 112, 74, .28); }
+  .sb .dock-fab .ic { --ic: 26px; }
+
+  /* ---- wide: the menu, and the order beside it ------------------------- */
+  @media (min-width: 1024px) {
+    .sb-app { display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+    .sb-bag, .sb-bag[hidden] { display: block; position: sticky; top: 0; height: 100dvh; overflow-y: auto; border-left: 1px solid var(--hair); background: #ffffff; padding-bottom: 24px; }
+    .sb-bag .sb-back { display: none; }
+    .sb-bag .sb-bag-head { padding-top: 32px; }
+    .sb-bag-head h1 { font-size: 22px; line-height: 28px; }
+    .sb-bag .thumb-fade { display: none; }
+    .sb-bag .thumb-cta { position: sticky; left: auto; right: auto; bottom: 16px; margin: 24px 0 0; padding: 0; max-width: none; }
+    .sb .dock { position: sticky; left: auto; right: auto; bottom: 16px; margin: 0 auto; max-width: 480px; }
+    .sb .dock-fab { display: none; }
+    .sb-head { padding-top: 40px; }
+    .sb-top { padding-top: 32px; }
+    .sb-main:has(#s-rewards:not([hidden])) { background: var(--deep); }
+  }
+  @media (max-width: 1023px) { .sb-app:has(#bag:not([hidden])) .sb-main { display: none; } }
+</style>
+</head>
+<body>
+<div class="ui ui-light sb" id="app">
+  <noscript><p class="sb-col">This study needs JavaScript to show its menu.</p></noscript>
+  <div class="sb-app">
+    <div class="sb-main">
+
+      <section class="sb-screen" id="s-home" aria-labelledby="homeTitle">
+        <div class="sb-col">
+          <header class="sb-head">
+            <div>
+              <p class="sb-kicker"><i class="ic ic-pin-fill"></i><span>Picking up at · <span data-where-far></span></span></p>
+              <h1 id="homeTitle"><button class="sb-where-big" type="button" data-where aria-haspopup="dialog"><span data-where-two></span><i class="ic ic-chev-down"></i></button></h1>
+            </div>
+            <button class="circle sb-white sb-me" type="button" aria-label="Your account, Sam">S</button>
+          </header>
+          <div class="chip-radio sb-when" role="radiogroup" aria-label="When you want it" data-when-group="when-home"></div>
+
+          <article class="card sb-usual" aria-labelledby="usualName">
+            <span class="cup" id="usualArt"></span>
+            <div>
+              <p class="lbl">Your usual</p>
+              <h2 id="usualName"><span data-usual-name></span> <span class="dim" data-usual-note></span></h2>
+            </div>
+            <div class="actions">
+              <button class="pill" type="button" id="again"></button>
+              <button class="circle lg" type="button" id="editUsual" aria-label="Change your usual before adding it"><i class="ic ic-pencil"></i></button>
+            </div>
+          </article>
+          <div id="status"></div>
+
+          <a class="sb-stars" href="#/rewards" aria-label="Your stars">
+            <div class="stats">
+              <div><b data-stars></b><span>stars to spend</span></div>
+              <div><b data-afford></b><span>rewards you can take</span></div>
+              <div><b data-tier></b><span>your tier</span></div>
+            </div>
+            <div class="sb-gauge" data-gauge role="progressbar" aria-label="Stars towards your next reward" aria-valuemin="0"><i></i></div>
+            <p data-next-line></p>
+          </a>
+
+          <section class="sec" aria-labelledby="popTitle">
+            <div class="sec-head"><h2 id="popTitle">Popular <span class="dim">at <span data-where-name></span></span></h2><a class="go" href="#/menu" aria-label="The whole menu"><i class="ic ic-arrow-right"></i></a></div>
+            <div class="rail sb-cards" id="popular"></div>
+          </section>
+          <p class="sb-fine">An unofficial design study, not Starbucks' app. Prices, stars, waits and cafes here are samples, and the drinks are drawn.</p>
+        </div>
+      </section>
+
+      <section class="sb-screen" id="s-menu" aria-labelledby="menuTitle" hidden>
+        <div class="sb-col">
+          <header class="sb-top">
+            <button class="sb-where" type="button" data-where aria-haspopup="dialog"><i class="ic ic-pin-fill"></i><span><b data-where-name></b> · <span data-where-wait></span></span><i class="ic ic-chev-down"></i></button>
+          </header>
+          <h1 class="sb-title" id="menuTitle">Menu</h1>
+          <div class="chips sb-chips" id="menuChips" role="group" aria-label="Jump to"></div>
+          <div id="menuGroups"></div>
+          <p class="sb-fine">Prices vary by cafe. This is a design study: prices here are samples.</p>
+        </div>
+      </section>
+
+      <section class="sb-screen sb-rew" id="s-rewards" aria-labelledby="rewTitle" hidden>
+        <div class="sb-col">
+          <header class="sb-top"><h1 class="sb-title" id="rewTitle" style="margin:0">Rewards</h1><span class="tag lg"><span data-tier></span>&nbsp;tier</span></header>
+          <div class="sb-pts">
+            <p class="have">You have</p>
+            <p class="t-mega" data-stars></p>
+            <h2>Stars <span class="dim">ready to spend</span></h2>
+            <div class="sb-next"><span class="sb-gauge" data-gauge role="progressbar" aria-label="Stars towards your next reward" aria-valuemin="0"><i></i></span><span data-next-short></span></div>
+          </div>
+          <section class="sec" aria-labelledby="nowTitle">
+            <div class="sec-head"><h2 id="nowTitle">Spend them <span class="dim">on</span></h2></div>
+            <div class="rail sb-cards" id="redeemable"></div>
+          </section>
+          <section class="sec" aria-labelledby="earnTitle">
+            <div class="sec-head"><h2 id="earnTitle">How fast <span class="dim">you earn</span></h2></div>
+            <div class="sb-tiers" id="tiers"></div>
+            <p class="sb-fine" style="margin-top:12px" data-tier-line></p>
+          </section>
+          <p class="sb-fine">A design study: stars, tiers and rewards here are samples, not an account. The earning rates are the ones reported for 2026.</p>
+        </div>
+      </section>
+
+      <nav class="dock" id="dock" aria-label="Main">
+        <div class="dock-bar">
+          <a href="#/home" data-tab="home"><i class="ic ic-home"></i><span>Home</span></a>
+          <a href="#/menu" data-tab="menu"><i class="ic ic-cup"></i><span>Menu</span></a>
+          <a href="#/rewards" data-tab="rewards"><i class="ic ic-star"></i><span>Rewards</span></a>
+        </div>
+        <a class="dock-fab" href="#/bag" id="bagBtn" aria-label="Your order"><i class="ic ic-takeout"></i><span class="badge" id="bagCount"></span></a>
+      </nav>
+    </div>
+
+    <aside class="sb-bag" id="bag" aria-labelledby="bagTitle" hidden>
+      <div class="sb-col">
+        <header class="sb-bag-head">
+          <a class="circle sb-back" href="#/home" aria-label="Back"><i class="ic ic-chev-left"></i></a>
+          <h1 id="bagTitle">Your order <span class="dim" id="bagItems"></span></h1>
+        </header>
+        <div id="bagBody"></div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog class="sheet" id="itemSheet" aria-labelledby="itemName" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <form id="itemForm" novalidate></form>
+  </dialog>
+
+  <dialog class="sheet" id="whereSheet" aria-labelledby="whereTitle" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sb-sheet-head"><h2 id="whereTitle">Which cafe?</h2>
+      <button class="circle" type="button" data-close aria-label="Close"><i class="ic ic-close"></i></button></div>
+    <div class="choices" id="whereList" role="radiogroup" aria-labelledby="whereTitle"></div>
+    <p class="sb-fine" style="margin-top:16px">Distances and waits are estimates: a straight line adjusted for roads, and the orders each cafe has right now. These cafes are samples.</p>
+  </dialog>
+
+  <dialog class="sheet" id="counterSheet" aria-labelledby="counterTitle" closedby="any">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sb-sheet-head"><h2 id="counterTitle">Read this to the barista</h2>
+      <button class="circle" type="button" data-close aria-label="Close"><i class="ic ic-close"></i></button></div>
+    <ul class="sb-counter" id="counterList"></ul>
+    <p class="sb-fine" style="margin:0 0 16px">Nothing was charged in the app. Pay at the counter as usual; your stars still count if you scan your card there.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden><span></span><button type="button"></button></div>
+</div>
+
+<script type="application/json" id="motion-tour">
+[
+  { "click": "#again", "why": "your usual flies to the order" },
+  { "click": "#popular [data-item=\"shaken\"]", "why": "a drink's sheet rises over a blurred page" },
+  { "click": "#itemForm label:has(input[value=\"Venti\"])", "why": "a choice: instant" },
+  { "click": "#addBtn", "why": "added: it flies to the order" },
+  { "click": "#bagBtn", "phone": true, "why": "the order (a tab: instant)" },
+  { "click": "[data-change-where]", "why": "change the cafe: a sheet" },
+  { "key": "Escape", "why": "and it leaves" },
+  { "click": "#place", "why": "order placed: the one moment of delight" }
+]
+</script>
+<script src="../../app-motion.js"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (n) => '$' + n.toFixed(2);
+  const wide = matchMedia('(min-width: 1024px)');
+
+  // ---- samples (the brief says so; the screens say so too) ------------------
+  // c: the drink, f: foam or cream on top, t: the tile behind it.
+  const MENU = [
+    { id: 'latte', cat: 'Hot coffee', name: 'Caffè Latte', desc: 'Espresso with steamed milk and a thin layer of foam.', price: 4.95, art: { kind: 'hot', c: '#c9a27a', t: '#efe4d6' }, milk: true, shots: 2 },
+    { id: 'flat', cat: 'Hot coffee', name: 'Flat White', desc: 'Ristretto shots with whole milk, steamed thin and velvety.', price: 5.45, art: { kind: 'hot', c: '#b48a5e', t: '#ece1d2' }, milk: true, shots: 3 },
+    { id: 'americano', cat: 'Hot coffee', name: 'Caffè Americano', desc: 'Espresso topped up with hot water.', price: 3.95, art: { kind: 'hot', c: '#5a3a22', t: '#e9e0d5' }, shots: 3 },
+    { id: 'brewed', cat: 'Hot coffee', name: 'Brewed Coffee', desc: "Today's medium roast, poured to order.", price: 3.25, art: { kind: 'hot', c: '#3e2616', t: '#e8e1d8' } },
+    { id: 'shaken', cat: 'Cold coffee', name: 'Iced Brown Sugar Oatmilk Shaken Espresso', short: 'Brown Sugar Shaken Espresso', desc: 'Blonde espresso shaken with brown sugar and cinnamon, topped with oat milk.', price: 5.95, art: { kind: 'iced', c: '#a87850', f: '#eadbc6', t: '#efe3d3' }, milk: true, shots: 3, sweet: true },
+    { id: 'coldbrew', cat: 'Cold coffee', name: 'Cold Brew', desc: 'Steeped cold for 20 hours, smooth and less bitter.', price: 4.75, art: { kind: 'iced', c: '#3d2414', t: '#e6ded4' }, sweet: true },
+    { id: 'creamcb', cat: 'Cold coffee', name: 'Vanilla Sweet Cream Cold Brew', short: 'Sweet Cream Cold Brew', desc: 'Cold brew with a float of vanilla sweet cream.', price: 5.45, art: { kind: 'iced', c: '#4a2c19', f: '#f1e6d3', t: '#ebe2d6' }, sweet: true },
+    { id: 'matcha', cat: 'Tea and more', name: 'Iced Matcha Latte', desc: 'Matcha shaken with milk and ice.', price: 5.75, art: { kind: 'iced', c: '#9bbf6a', f: '#e8f0d8', t: '#e5ecd9' }, milk: true, sweet: true },
+    { id: 'refresher', cat: 'Tea and more', name: 'Strawberry Açaí Refresher', short: 'Strawberry Açaí Refresher', desc: 'Strawberry and açaí with green coffee extract, shaken with ice.', price: 4.95, art: { kind: 'iced', c: '#e0607a', t: '#f5dde1' }, sweet: true },
+    { id: 'croissant', cat: 'Bakery', name: 'Butter Croissant', desc: 'Flaky, buttery, warmed if you like.', price: 3.75, art: { kind: 'bake', c: '#d79a45', t: '#f3e6cf' }, food: true },
+    { id: 'banana', cat: 'Bakery', name: 'Banana Bread', desc: 'A slice of banana walnut bread.', price: 3.95, art: { kind: 'loaf', c: '#9a6534', t: '#efe2d0' }, food: true },
+  ];
+  const CATS = [...new Set(MENU.map((m) => m.cat))];
+  const SIZE = { Tall: 0, Grande: 0.7, Venti: 1.2 };
+  const MILKS = { '2%': 0, Whole: 0, Nonfat: 0, Oat: 0.7, Almond: 0.7 };
+  const SWEET = ['None', 'Less', 'Usual', 'Extra'];
+  const SYRUPS = ['Vanilla', 'Caramel', 'Hazelnut', 'Brown sugar'];
+  const PLACES = [
+    { id: 'pike', name: 'Pike Street', far: 'about 0.3 mi', wait: 6, how: ['In store', 'Drive-thru'] },
+    { id: 'union', name: 'Union Square', far: 'about 0.9 mi', wait: 14, how: ['In store', 'Curbside'] },
+    { id: 'westlake', name: 'Westlake Center', far: 'about 1.4 mi', wait: 4, how: ['In store'] },
+  ];
+  // Stars, as reported for 2026: what a reward costs, and how fast each tier earns.
+  const REWARDS = [
+    { stars: 60, name: 'A syrup, milk or extra shot', id: 'latte' },
+    { stars: 100, name: 'Brewed coffee or a bakery item', id: 'croissant' },
+    { stars: 200, name: 'Any handcrafted drink', id: 'shaken' },
+    { stars: 300, name: 'A sandwich or protein box', id: 'banana' },
+    { stars: 400, name: 'A mug or tumbler', id: 'brewed' },
+  ];
+  const TIERS = [['Green', 0, 1], ['Gold', 500, 1.2], ['Reserve', 2500, 1.7]];
+  const USUAL = [{ id: 'shaken', size: 'Grande', milk: 'Oat', shots: 3, sweet: 'Less', qty: 1 }];
+
+  const st = { place: PLACES[0], when: 'now', bag: [], stars: 142, year: 312, reward: 0, pay: 'apple', placed: null, tab: 'home' };
+  const byId = (id) => MENU.find((m) => m.id === id);
+  const shortName = (m) => m.short || m.name;
+  const linePrice = (l) => { const m = byId(l.id); return (m.price + (SIZE[l.size] || 0) + (MILKS[l.milk] || 0) + Math.max(0, (l.shots || 0) - (m.shots || 0)) * 0.9 + (l.syrup ? 0.6 : 0)) * l.qty; };
+  const lineName = (l) => (l.size ? l.size + ' ' : '') + shortName(byId(l.id));
+  const lineNote = (l) => { const m = byId(l.id); return [l.milk && l.milk + ' milk', m.shots && l.shots !== m.shots && l.shots + ' shots', l.sweet && l.sweet !== 'Usual' && (l.sweet === 'None' ? 'no sweetener' : l.sweet.toLowerCase() + ' sweet'), l.syrup, l.ice && l.ice !== 'Usual' && l.ice.toLowerCase() + ' ice', l.warm && 'warmed'].filter(Boolean).join(' · ') || m.cat; };
+  const subtotal = () => st.bag.reduce((s, l) => s + linePrice(l), 0);
+  const FITS = { 100: (l) => ['croissant', 'banana', 'brewed'].includes(l.id), 200: (l) => !byId(l.id).food };
+  // The reward this order could use: the dearest one the stars cover that fits something in it.
+  const offer = () => [200, 100].find((c) => st.stars >= c && st.bag.some(FITS[c])) || 0;
+  const rewardLine = (c = st.reward || offer()) => (c ? st.bag.find(FITS[c]) : null);
+  const rewardValue = () => (st.reward && rewardLine() ? linePrice({ ...rewardLine(), qty: 1 }) : 0);
+  const tax = () => Math.round((subtotal() - rewardValue()) * 0.101 * 100) / 100;
+  const total = () => subtotal() - rewardValue() + tax();
+  const count = () => st.bag.reduce((s, l) => s + l.qty, 0);
+  const tierOf = (y) => { let i = 0; TIERS.forEach((t, k) => { if (y >= t[1]) i = k; }); return i; };
+  const rate = () => TIERS[tierOf(st.year)][2];
+  const earns = () => Math.floor((subtotal() - rewardValue()) * rate());
+  const usualPrice = () => USUAL.reduce((s, l) => s + linePrice(l), 0);
+  const twoTone = (name) => { const [a, ...b] = name.split(' '); return esc(a) + (b.length ? ` <span class="dim">${esc(b.join(' '))}</span>` : ''); };
+  const clock = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const readyAt = () => (st.when === 'now' ? clock(new Date(Date.now() + st.place.wait * 6e4)) : st.when);
+  const slots = () => { const d = new Date(Date.now() + 20 * 6e4); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); return [0, 1, 2].map((k) => clock(new Date(d.getTime() + k * 15 * 6e4))); };
+  const whenChips = (name) => [['now', `Ready in about ${st.place.wait} min`, 'timer'], ...slots().map((t) => [t, t, 'clock'])]
+    .map(([v, label, ic]) => `<label><input type="radio" name="${name}" value="${esc(v)}" ${v === st.when ? 'checked' : ''}><span><i class="ic ic-${ic}"></i>${esc(label)}</span></label>`).join('');
+
+  // ---- the drawn cups ------------------------------------------------------
+  function art(a) {
+    if (a.kind === 'hot') return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 17h26l-3.6 39.2a2 2 0 0 1-2 1.8H24.6a2 2 0 0 1-2-1.8z" fill="#fbfaf7"/><path d="M20.3 29h23.4l-1.2 13H21.5z" fill="${a.c}"/><rect x="16.5" y="11" width="31" height="7" rx="2.5" fill="#efe9e0"/><rect x="19" y="8" width="26" height="4" rx="2" fill="#e4ddd2"/><path d="M19 17h26" stroke="rgba(0,0,0,.08)"/></svg>`;
+    if (a.kind === 'iced') return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 16h30l-3.8 40.2a2 2 0 0 1-2 1.8H22.8a2 2 0 0 1-2-1.8z" fill="rgba(255,255,255,.55)"/><path d="M18.6 ${a.f ? 27 : 24}h26.8l-3.1 29.4a2 2 0 0 1-2 1.8H23.7a2 2 0 0 1-2-1.8z" fill="${a.c}"/>${a.f ? `<path d="M18.1 21h27.8l-.6 6.5H18.7z" fill="${a.f}"/>` : ''}<rect x="24" y="30" width="7" height="7" rx="1.5" fill="rgba(255,255,255,.38)" transform="rotate(-12 27 33)"/><rect x="34" y="37" width="7" height="7" rx="1.5" fill="rgba(255,255,255,.3)" transform="rotate(14 37 40)"/><path d="M15 16.5Q32 4 49 16.5z" fill="rgba(255,255,255,.75)"/><rect x="15" y="15" width="34" height="3" rx="1.5" fill="rgba(255,255,255,.9)"/><path d="M36 2l-3 14" stroke="#2f6b52" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    if (a.kind === 'bake') return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40c4-12 14-20 24-20s20 8 24 20c-6 4-14 6-24 6S14 44 8 40z" fill="${a.c}"/><path d="M22 23c2 7 2 14 0 21M32 20v26M42 23c-2 7-2 14 0 21" stroke="rgba(120,64,10,.35)" stroke-width="2" fill="none"/><ellipse cx="32" cy="50" rx="20" ry="3" fill="rgba(0,0,0,.07)"/></svg>`;
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="22" width="40" height="24" rx="5" fill="${a.c}"/><path d="M12 28c6-8 34-8 40 0v-1c0-4-3-7-7-7H19c-4 0-7 3-7 7z" fill="#6f4522"/><circle cx="24" cy="34" r="2" fill="#5a3518"/><circle cx="34" cy="38" r="2" fill="#5a3518"/><circle cx="42" cy="32" r="2" fill="#5a3518"/><ellipse cx="32" cy="50" rx="22" ry="3" fill="rgba(0,0,0,.07)"/></svg>`;
+  }
+  const cup = (m, cls = '') => `<span class="cup ${cls}" style="--tint:${m.art.t}">${art(m.art)}</span>`;
+
+  // ---- render --------------------------------------------------------------
+  function renderShared() {
+    $$('[data-where-name]').forEach((e) => (e.textContent = st.place.name));
+    $$('[data-where-two]').forEach((e) => (e.innerHTML = twoTone(st.place.name)));
+    $$('[data-where-far]').forEach((e) => (e.textContent = st.place.far));
+    $$('[data-where-wait]').forEach((e) => (e.textContent = `about ${st.place.wait} min`));
+    $$('[data-where]').forEach((b) => b.setAttribute('aria-label', `Picking up at ${st.place.name}, ${st.place.far}, ready in about ${st.place.wait} minutes. Change`));
+    $$('[data-when-group]').forEach((g) => (g.innerHTML = whenChips(g.dataset.whenGroup)));
+    const t = tierOf(st.year), next = REWARDS.find((r) => r.stars > st.stars), prev = [...REWARDS].reverse().find((r) => r.stars <= st.stars);
+    $$('[data-stars]').forEach((e) => (e.textContent = st.stars.toLocaleString('en-US')));
+    $$('[data-tier]').forEach((e) => (e.textContent = TIERS[t][0]));
+    $$('[data-afford]').forEach((e) => (e.textContent = REWARDS.filter((r) => r.stars <= st.stars).length));
+    $$('[data-gauge]').forEach((g) => {
+      const lo = prev ? prev.stars : 0, p = next ? (st.stars - lo) / (next.stars - lo) : 1;
+      g.style.setProperty('--p', p.toFixed(3)); g.setAttribute('aria-valuemax', next ? next.stars : st.stars); g.setAttribute('aria-valuenow', st.stars);
+    });
+    $$('[data-next-line]').forEach((e) => (e.textContent = (prev ? `Enough now for ${prev.name.toLowerCase()}. ` : '') + (next ? `${next.stars - st.stars} more for ${next.name.toLowerCase()}.` : '')));
+    $$('[data-next-short]').forEach((e) => (e.textContent = next ? `${next.stars - st.stars} Stars to your next reward` : 'Every reward is open to you'));
+    const nt = TIERS[t + 1];
+    $$('[data-tier-line]').forEach((e) => (e.textContent = `You have ${st.year} Stars this year. ${nt ? `${nt[1] - st.year} more and you are ${nt[0]}, earning ${nt[2]} Stars for every $1.` : ''}`));
+    $('#tiers').innerHTML = TIERS.map(([name, at, r], i) => `<div class="${i === t ? 'you' : ''}"><b>${name}</b><em>${r}<small>Stars per $1</small></em><span>${at ? `From ${at.toLocaleString('en-US')} Stars in a year` : 'Where everyone starts'}</span></div>`).join('');
+    const n = count();
+    $('#bagCount').textContent = n || '';
+    $('#bagBtn').setAttribute('aria-label', n ? `Your order, ${n} ${n === 1 ? 'item' : 'items'}, ${money(total())}` : 'Your order, empty');
+    const u = USUAL[0];
+    $('[data-usual-name]').textContent = lineName(u);
+    $('[data-usual-note]').textContent = lineNote(u);
+    $('#usualArt').outerHTML = cup(byId(u.id)).replace('class="cup ', 'id="usualArt" class="cup ');
+    $('#again').innerHTML = `Order again <span class="sub">${money(usualPrice())}</span>`;
+    $('#status').innerHTML = st.placed ? `<div class="card sb-status"><b>Order ${esc(st.placed.no)}: being made</b><p>At ${esc(st.placed.place)}, ready about ${esc(st.placed.ready)}. That is an estimate from the orders ahead of yours.</p></div>` : '';
+  }
+
+  const card = (m) => `<button class="sb-card" type="button" data-item="${m.id}">${cup(m)}
+    <span class="bd"><span class="nm">${esc(shortName(m))}</span><span class="nums"><span><b>${money(m.price)}</b><small>${m.food ? 'each' : 'Tall'}</small></span>${m.food ? '' : `<span><b>${money(m.price + SIZE.Grande)}</b><small>Grande</small></span>`}</span></span></button>`;
+  const row = (m) => `<li><button class="sb-row" type="button" data-item="${m.id}">${cup(m)}
+    <span class="txt"><span class="nm">${esc(m.name)}</span><span class="sb-desc">${esc(m.desc)}</span></span><span class="price">${money(m.price)}</span></button></li>`;
+
+  function renderHome() { $('#popular').innerHTML = ['shaken', 'latte', 'creamcb', 'refresher', 'croissant'].map((id) => card(byId(id))).join(''); }
+  function renderMenu() {
+    $('#menuChips').innerHTML = CATS.map((c, i) => `<button class="chip" type="button" data-jump="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('');
+    $('#menuGroups').innerHTML = CATS.map((c) => `<section class="sb-group" id="g-${c.replace(/\W+/g, '-')}" aria-label="${esc(c)}"><div class="sec-head"><h2>${esc(c)}</h2></div>
+      <ol class="sb-rows">${MENU.filter((m) => m.cat === c).map(row).join('')}</ol></section>`).join('');
+  }
+  function renderRewards() {
+    $('#redeemable').innerHTML = REWARDS.map((r) => {
+      const m = byId(r.id), can = r.stars <= st.stars, drink = r.stars === 200 || r.stars === 100;
+      return `<div class="sb-redeem">${cup(m)}<div class="bd"><span class="cost">${r.stars}★</span><h3>${esc(r.name)}</h3><p>${can ? 'Yours to take' : `${r.stars - st.stars} Stars to go`}</p></div>
+        <button class="pill" type="button" ${drink && can ? `data-redeem="${r.stars}"` : ''} ${can && drink ? '' : 'disabled aria-disabled="true"'}>${can ? (drink ? 'Add free' : 'At the counter') : 'Not yet'}</button></div>`;
+    }).join('');
+  }
+  function renderBag() {
+    const n = count();
+    $('#bagItems').textContent = n ? `${n} ${n === 1 ? 'item' : 'items'}` : '';
+    const B = $('#bagBody');
+    if (st.placed && !n) {
+      const p = st.placed;
+      B.innerHTML = `<div class="sb-done ${p.fresh ? 'fresh' : ''}" role="status"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36"/><path d="M24 37l8 8 16-17"/></svg>
+        <b>Order ${esc(p.no)} is in</b><p>${esc(p.place)}, ${p.scheduled ? `made fresh for ${esc(p.ready)}` : `ready about ${esc(p.ready)}`}. You earned ${p.earned} Stars.</p></div>
+        <ol class="card sb-steps" aria-label="Your order's progress">
+          <li class="done"><span class="dot"><i class="ic ic-check"></i></span>Received<small>${esc(p.at)}</small></li>
+          <li class="now"><span class="dot"></span>${p.scheduled ? 'Waiting to start' : 'Being made'}<small>${p.scheduled ? 'starts ' + esc(p.starts) : 'now'}</small></li>
+          <li><span class="dot"></span>Ready at the hand-off counter<small>about ${esc(p.ready)}</small></li>
+        </ol>
+        <p class="sb-fine" style="margin-top:12px">Ready times are estimates from the orders ahead of yours.</p>
+        <a class="pill" href="#/home" style="margin-top:16px;width:100%">Done</a>`;
+      p.fresh = false;
+      return;
+    }
+    if (!n) {
+      B.innerHTML = `<div class="sb-empty"><b>Nothing in your order yet</b><p>Your usual is one tap: ${esc(lineName(USUAL[0]))}, ${esc(lineNote(USUAL[0]))}, ${money(usualPrice())}.</p><button class="pill" type="button" data-again>Add your usual</button></div>`;
+      return;
+    }
+    const can = offer();
+    B.innerHTML = `
+      <section class="sb-block" aria-labelledby="pickTitle"><h2 id="pickTitle">Picking up at</h2>
+        <div class="card sb-pickup"><i class="ic ic-pin-fill" style="--ic:24px;color:var(--accent)"></i><div class="txt"><b>${esc(st.place.name)}</b><p>${esc(st.place.far)} · ${esc(st.place.how.join(', '))}</p></div>
+          <button class="circle" type="button" data-change-where aria-label="Change the cafe"><i class="ic ic-pencil"></i></button></div></section>
+      <section class="sb-block" aria-labelledby="whenTitle2"><h2 id="whenTitle2">When</h2>
+        <div class="chip-radio sb-when" role="radiogroup" aria-labelledby="whenTitle2" style="margin-top:0" data-when-group="when-bag">${whenChips('when-bag')}</div></section>
+      <section class="sb-block" aria-labelledby="itemsTitle"><h2 id="itemsTitle">In the order</h2>
+        <div class="card sb-lines">${st.bag.map((l, i) => `<div class="sb-line">${cup(byId(l.id))}
+          <div class="txt"><h3>${esc(lineName(l))}</h3><p>${esc(lineNote(l))}</p>
+          <div class="stepper" role="group" aria-label="How many ${esc(lineName(l))}"><button type="button" data-less="${i}" aria-label="${l.qty > 1 ? 'One less' : 'Take it out'}"><i class="ic ic-${l.qty > 1 ? 'minus' : 'close'}"></i></button><output aria-live="polite">${l.qty}</output><button type="button" data-more="${i}" aria-label="One more"><i class="ic ic-plus"></i></button></div></div>
+          <span class="price">${money(linePrice(l))}</span></div>`).join('')}</div></section>
+      ${can ? `<section class="sb-block"><label class="card sb-reward"><i class="ic ic-star" style="--ic:24px;color:var(--accent)"></i><span class="txt">Use ${can} Stars<small>${esc(lineName(rewardLine(can)))}, free · you have ${st.stars}</small></span><input class="switch" type="checkbox" id="useReward" ${st.reward ? 'checked' : ''}></label></section>` : ''}
+      <section class="sb-block" aria-labelledby="payTitle"><h2 id="payTitle">Pay with</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="payTitle">
+          <label class="choice"><input type="radio" name="pay" value="apple" ${st.pay === 'apple' ? 'checked' : ''}><i class="ic ic-apple"></i><span class="txt">Apple Pay</span></label>
+          <label class="choice"><input type="radio" name="pay" value="card" ${st.pay === 'card' ? 'checked' : ''}><i class="ic ic-card"></i><span class="txt">Visa ending 4242<small>No balance to load first</small></span></label>
+        </div></section>
+      <section class="sb-block"><div class="sum" id="bagSum">${sumHtml()}</div>
+        <p class="sb-earn" id="bagEarn">${earnHtml()}</p></section>
+      <div id="bagErr"></div>
+      <div class="thumb-fade"></div>
+      <div class="thumb-cta"><button class="pill" type="button" id="place">Order for ${esc(readyAt())} <span class="sub" id="placeTotal">${money(total())}</span></button></div>`;
+  }
+  const sumHtml = () => `<div><span>Subtotal</span><b>${money(subtotal())}</b></div>
+      ${st.reward ? `<div><span>${st.reward} Stars</span><b>−${money(rewardValue())}</b></div>` : ''}
+      <div><span>Tax, estimated</span><b>${money(tax())}</b></div>
+      <div class="total"><span>Total</span><b>${money(total())}</b></div>`;
+  const earnHtml = () => `<i class="ic ic-star"></i><span>This order earns <b>${earns()} Stars</b>: ${rate()} for every $1, at ${TIERS[tierOf(st.year)][0]}.</span>`;
+  function renderAll() { renderShared(); renderBag(); renderRewards(); }
+
+  // ---- the order -----------------------------------------------------------
+  function add(lines, from) {
+    for (const l of lines) {
+      const same = st.bag.find((b) => JSON.stringify({ ...b, qty: 0 }) === JSON.stringify({ ...l, qty: 0 }));
+      same ? (same.qty += l.qty) : st.bag.push({ ...l });
+    }
+    st.placed = null;
+    renderAll();
+    AppMotion.flyTo(from, wide.matches ? $('#bagTitle') : $('#bagBtn'));
+    const n = lines.reduce((s, l) => s + l.qty, 0);
+    AppMotion.toast($('#toast'), `Added ${lines.length === 1 ? lineName(lines[0]) : n + ' items'}`, wide.matches ? '' : 'View order', () => go('#/bag'));
+  }
+
+  // ---- a drink: size, milk, shots, sweetness; the rest folded -------------
+  const itemSheet = AppMotion.sheet($('#itemSheet'));
+  let editing = null;
+  const seg = (name, opts, on, label) => `<fieldset class="field"><legend>${label}</legend><div class="seg-radio">${opts.map((o) => `<label><input type="radio" name="${name}" value="${esc(o)}" ${o === on ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
+  const chipsF = (name, opts, on, label, extra = () => '') => `<fieldset class="field"><legend>${label}</legend><div class="chip-radio">${opts.map((o) => `<label><input type="radio" name="${name}" value="${esc(o)}" ${o === on ? 'checked' : ''}><span>${esc(o)}${extra(o)}</span></label>`).join('')}</div></fieldset>`;
+  function openItem(id, preset) {
+    const m = byId(id); editing = m;
+    const p = preset || {};
+    const f = $('#itemForm');
+    f.innerHTML = `
+      <div class="sb-item-art cup" style="--tint:${m.art.t}" id="itemArt">${art(m.art)}</div>
+      <div class="sb-item-head"><h2 id="itemName">${esc(m.name)}</h2><b id="itemPrice"></b></div>
+      <p class="sb-item-desc">${esc(m.desc)}</p>
+      ${m.food ? `<fieldset class="field"><legend>Warmed</legend><div class="seg-radio"><label><input type="radio" name="warm" value="no" checked><span>As it is</span></label><label><input type="radio" name="warm" value="yes"><span>Warmed</span></label></div></fieldset>` : `
+        ${seg('size', Object.keys(SIZE), p.size || 'Grande', 'Size')}
+        ${m.milk ? chipsF('milk', Object.keys(MILKS), p.milk || (m.id === 'shaken' ? 'Oat' : '2%'), 'Milk', (o) => (MILKS[o] ? ` +${money(MILKS[o])}` : '')) : ''}
+        ${m.shots ? `<div class="sb-qty"><span id="shotLabel">Espresso shots <small style="font-weight:400;color:var(--ink-3)">· ${m.shots} usual</small></span><div class="stepper" role="group" aria-labelledby="shotLabel"><button type="button" data-shot="-1" aria-label="One shot less"><i class="ic ic-minus"></i></button><output id="shots" aria-live="polite">${p.shots || m.shots}</output><button type="button" data-shot="1" aria-label="One shot more"><i class="ic ic-plus"></i></button></div></div>` : ''}
+        ${m.sweet ? seg('sweet', SWEET, p.sweet || 'Usual', 'Sweetness') : ''}
+        <details class="sb-more"><summary><span>More changes <small>syrup${m.art.kind === 'iced' ? ', ice' : ''}</small></span><i class="ic ic-chev-down"></i></summary><div>
+          ${chipsF('syrup', ['None', ...SYRUPS], 'None', 'Add a syrup, +$0.60')}
+          ${m.art.kind === 'iced' ? seg('ice', ['Light', 'Usual', 'Extra'], 'Usual', 'Ice') : ''}
+        </div></details>`}
+      <div class="sb-qty"><span id="qtyLabel">How many</span><div class="stepper" role="group" aria-labelledby="qtyLabel"><button type="button" data-q="-1" aria-label="One less"><i class="ic ic-minus"></i></button><output id="qty" aria-live="polite">1</output><button type="button" data-q="1" aria-label="One more"><i class="ic ic-plus"></i></button></div></div>
+      <button class="pill" type="submit" id="addBtn"></button>`;
+    const sync = () => {
+      const l = current();
+      $('#itemPrice', f).textContent = money(linePrice({ ...l, qty: 1 }));
+      $('#addBtn', f).innerHTML = `Add to order <span class="sub">${money(linePrice(l))}</span>`;
+    };
+    f.onchange = sync;
+    f.onclick = (e) => {
+      const q = e.target.closest('[data-q]'), s = e.target.closest('[data-shot]');
+      if (q) { const o = $('#qty', f); o.textContent = Math.max(1, Math.min(20, +o.textContent + +q.dataset.q)); sync(); }
+      if (s) { const o = $('#shots', f); o.textContent = Math.max(0, Math.min(6, +o.textContent + +s.dataset.shot)); sync(); }
+    };
+    sync();
+    itemSheet.showModal();
+  }
+  function current() {
+    const f = $('#itemForm'), d = new FormData(f), m = editing;
+    const l = { id: m.id };
+    if (d.get('size')) l.size = d.get('size');
+    if (d.get('milk')) l.milk = d.get('milk');
+    if ($('#shots', f)) l.shots = +$('#shots', f).textContent;
+    if (d.get('sweet')) l.sweet = d.get('sweet');
+    if (d.get('syrup') && d.get('syrup') !== 'None') l.syrup = d.get('syrup');
+    if (d.get('ice')) l.ice = d.get('ice');
+    if (d.get('warm') === 'yes') l.warm = true;
+    l.qty = +$('#qty', f).textContent;
+    return l;
+  }
+  $('#itemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const l = current(), a = $('#itemArt');
+    const r = a.getBoundingClientRect(), stand = document.createElement('div');
+    stand.innerHTML = a.innerHTML;
+    Object.assign(stand.style, { position: 'fixed', left: r.left + r.width / 2 - 60 + 'px', top: r.top + r.height / 2 - 60 + 'px', width: '120px', height: '120px', opacity: 0, pointerEvents: 'none' });
+    document.body.appendChild(stand);
+    itemSheet.close();
+    add([l], stand);
+    setTimeout(() => stand.remove(), 600);
+  });
+
+  // ---- which cafe ---------------------------------------------------------
+  const whereSheet = AppMotion.sheet($('#whereSheet'));
+  function openWhere() {
+    $('#whereList').innerHTML = PLACES.map((p) => `<label class="choice"><input type="radio" name="where" value="${p.id}" ${p.id === st.place.id ? 'checked' : ''}><i class="ic ic-pin"></i><span class="txt">${esc(p.name)}<small>${esc(p.far)} · ready in about ${p.wait} min · ${esc(p.how.join(', '))}</small></span></label>`).join('');
+    whereSheet.showModal();
+  }
+  $('#whereList').addEventListener('change', (e) => {
+    st.place = PLACES.find((p) => p.id === e.target.value);
+    whereSheet.close(); renderAll();
+    AppMotion.toast($('#toast'), `Picking up at ${st.place.name}, about ${st.place.wait} min`);
+  });
+
+  // ---- when the app cannot take the order: the counter card ------------------
+  const counterSheet = AppMotion.sheet($('#counterSheet'));
+  function openCounter() {
+    $('#counterList').innerHTML = st.bag.map((l) => `<li><b>${l.qty > 1 ? l.qty + ' × ' : ''}${esc(lineName(l))}</b><span>${esc(lineNote(l))}</span></li>`).join('');
+    counterSheet.showModal();
+  }
+  $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  // ---- presses -------------------------------------------------------------
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-where], [data-change-where]')) return openWhere();
+    const item = t.closest('[data-item]'); if (item) return openItem(item.dataset.item);
+    if (t.closest('#again, [data-again]')) return add(USUAL.map((l) => ({ ...l })), $('#usualArt'));
+    if (t.closest('#editUsual')) return openItem(USUAL[0].id, USUAL[0]);
+    const red = t.closest('[data-redeem]');
+    if (red && !red.disabled) {
+      const r = REWARDS.find((x) => String(x.stars) === red.dataset.redeem);
+      if (!st.bag.some(FITS[r.stars])) add([{ id: r.id, ...(byId(r.id).food ? {} : { size: 'Grande' }), qty: 1 }], red.closest('.sb-redeem').querySelector('.cup'));
+      st.reward = r.stars; renderAll();
+      AppMotion.toast($('#toast'), `${r.stars} Stars will make it free`, wide.matches ? '' : 'View order', () => go('#/bag')); return;
+    }
+    const less = t.closest('[data-less]'), more = t.closest('[data-more]');
+    if (less || more) {
+      const l = st.bag[+(less || more).dataset[less ? 'less' : 'more']];
+      l.qty += more ? 1 : -1; if (l.qty < 1) st.bag.splice(st.bag.indexOf(l), 1);
+      if (st.reward && !rewardLine()) st.reward = 0;
+      renderAll(); if (more) AppMotion.bump($('#bagBtn'));
+      return;
+    }
+    if (t.closest('#place')) return place();
+    if (t.closest('#counter')) return openCounter();
+    const jump = t.closest('[data-jump]');
+    if (jump) { $$('#menuChips .chip').forEach((c) => c.setAttribute('aria-pressed', c === jump)); document.getElementById('g-' + jump.dataset.jump.replace(/\W+/g, '-')).scrollIntoView({ behavior: AppMotion.still() ? 'auto' : 'smooth', block: 'start' }); }
+  });
+  // When you want it lives in two places (Home, and the order); a choice in
+  // one sets the other without redrawing the one pressed.
+  document.addEventListener('change', (e) => {
+    if (e.target.name?.startsWith('when-')) {
+      st.when = e.target.value; $$('[data-when-group] input').forEach((i) => (i.checked = i.value === st.when));
+      const b = $('#place'); if (b) b.innerHTML = `Order for ${esc(readyAt())} <span class="sub" id="placeTotal">${money(total())}</span>`;
+    }
+    if (e.target.name === 'pay') st.pay = e.target.value;
+    if (e.target.id === 'useReward') { st.reward = e.target.checked ? offer() : 0; renderShared(); $('#bagSum').innerHTML = sumHtml(); $('#bagEarn').innerHTML = earnHtml(); $('#placeTotal').textContent = money(total()); }
+  });
+  // An order that fails keeps everything, charges nothing, and has a way out
+  // that does not need the app at all.
+  function place() {
+    const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending your order…';
+    setTimeout(() => {
+      if (location.search.includes('fail')) {
+        btn.disabled = false; renderBag();
+        $('#bagErr').innerHTML = `<div class="sb-err" role="alert">Mobile ordering is down right now, so nothing was charged. Your order is kept here: try again in a minute, or order it at the counter.<button class="pill" type="button" id="counter">Order at the counter instead</button></div>`;
+        return;
+      }
+      const sched = st.when !== 'now', ready = readyAt(), earned = earns();
+      if (st.reward) st.stars -= st.reward;
+      st.stars += earned; st.year += earned;
+      st.placed = { no: '#' + (2100 + Math.floor(total() * 7)), place: st.place.name, ready, scheduled: sched, earned, at: clock(new Date()),
+        starts: sched ? clock(new Date(new Date().toDateString() + ' ' + ready).getTime() - 5 * 6e4) : '', fresh: true };
+      st.bag = []; st.reward = 0;
+      renderAll(); renderHome();
+    }, 450);
+  }
+
+  // ---- screens: tabs change instantly, they are pressed all day ----------------
+  function route() {
+    const tab = (location.hash.match(/^#\/(home|menu|rewards|bag)/) || [])[1] || 'home';
+    const bag = tab === 'bag' && !wide.matches;
+    if (tab !== 'bag') st.tab = tab;
+    for (const s of ['home', 'menu', 'rewards']) $('#s-' + s).hidden = st.tab !== s;
+    $('#bag').hidden = !bag && !wide.matches;
+    $$('.dock-bar a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.tab === st.tab));
+    $('.sb-back').setAttribute('href', '#/' + st.tab);
+    document.querySelector('meta[name=theme-color]').content = st.tab === 'rewards' && !bag ? '#0f2a21' : '#f6f3ed';
+    if (!wide.matches) scrollTo(0, 0);
+  }
+  function go(h) { location.hash = h; }
+  addEventListener('hashchange', route);
+  wide.addEventListener('change', route);
+
+  renderHome(); renderMenu(); renderAll(); route();
+})();
+</script>
+</body>
+</html>

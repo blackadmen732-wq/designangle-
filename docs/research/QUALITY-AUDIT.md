@@ -128,3 +128,21 @@ with screenshots at 1440 x 900 and 400 x 860:
 - **Not done:** tickets, dokuwiki, kanboard and chick-fil-a keep their
   existing wide layouts (each has one and passes at 1280); they were not
   redesigned for the desktop. The website template's sameness is stage 2.
+
+## Stage 2, 30 November 2026: three page structures and two tool screens
+
+Not re-rated, for the same reason as stage 1. What changed:
+
+- **The website template is no longer one page.** `layout: 'editorial'`,
+  `'product'` and `'booking'` (`template/layouts/`) share none of the
+  showcase's furniture; each has its own sections, built from the type roles
+  and one brand colour. Demos: `sites/wellmere`, `sites/tilde` (original
+  renders), `sites/sudworth`. The seven existing sites build byte for byte as
+  before. A misspelled `layout` now stops the build instead of quietly
+  building the default.
+- **Two app coverage holes filled** on `app-style/tool.css`: a light, dense
+  dashboard (`examples/dashboard`) and a list with its detail from 1440 down
+  to a phone (`examples/requests`).
+- **Still true:** none of the five has been seen by a blind reviewer; the
+  renders are renders; the demos are invented; the template's own sizes
+  (DESIGN.md 3) are unchanged for the old layouts.

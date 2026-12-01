@@ -86,10 +86,10 @@ async function audit(target, opts) {
        `found` records whether one was really there: when the walk falls all the
        way through to the page default, the answer is a guess, and that is the
        only case where the pixels need photographing. */
-    var groundFound = false;
+    var groundFound = false, groundEl = null;
     function groundOf(el) {
       var n = el;
-      groundFound = false;
+      groundFound = false; groundEl = null;
       while (n && n !== document.documentElement) {
         var bg = getComputedStyle(n).backgroundColor;
         var m = bg.match(/rgba?\(([^)]+)\)/);
@@ -98,7 +98,7 @@ async function audit(target, opts) {
           var a = p.length > 3 ? p[3] : 1;
           /* body does not count as "found": it is the page default, which is
              exactly the fall-through case that needs its pixels read. */
-          if (a > 0.92) { groundFound = (n !== document.body); return bg; }
+          if (a > 0.92) { groundFound = (n !== document.body); groundEl = n; return bg; }
         }
         n = n.parentElement;
       }
@@ -110,23 +110,41 @@ async function audit(target, opts) {
        sibling, so groundOf() walks straight past it and returns the page
        colour. elementsFromPoint sees what the screen sees. */
     var stamp = 0;
-    function paintedOver(el) {
+    /* `upTo` is the element the walk took its ground from. A photograph
+       painted between the text and that element hides it: a frame with a
+       black fallback colour under a full-bleed photo reported dark text on
+       glass over a bright room as dark on black. So look only between the
+       text and that ground; past it, the walk was right. */
+    function paintedOver(el, upTo) {
       var r = el.getBoundingClientRect();
       if (!r.width || !r.height) return false;
-      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
-      var pts = [[r.left + r.width * .5, r.top + r.height * .5],
-                 [r.left + 4, r.top + 4], [r.right - 4, r.bottom - 4]];
-      for (var i = 0; i < pts.length; i++) {
-        var stack = document.elementsFromPoint(pts[i][0], pts[i][1]);
-        var at = stack.indexOf(el);
-        if (at < 0) continue;
-        for (var k = at + 1; k < stack.length; k++) {
-          var n = stack[k], ns = getComputedStyle(n);
-          if (n.tagName === 'IMG' || n.tagName === 'VIDEO' || n.tagName === 'CANVAS') return true;
-          if (ns.backgroundImage && ns.backgroundImage !== 'none') return true;
+      /* Below the fold is still on the page. A phone shows one screen of a
+         long page at a time, so text over a photograph further down was never
+         read at all. Scroll it to the middle, look, and scroll back. */
+      var sy = window.scrollY, moved = false;
+      if (r.bottom < 0 || r.top > innerHeight) {
+        window.scrollTo({ top: Math.max(0, sy + r.top + r.height / 2 - innerHeight / 2), behavior: 'instant' });
+        r = el.getBoundingClientRect(); moved = true;
+      }
+      var hit = false;
+      if (!(r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth)) {
+        var pts = [[r.left + r.width * .5, r.top + r.height * .5],
+                   [r.left + 4, r.top + 4], [r.right - 4, r.bottom - 4]];
+        for (var i = 0; i < pts.length && !hit; i++) {
+          var stack = document.elementsFromPoint(pts[i][0], pts[i][1]);
+          var at = stack.indexOf(el);
+          if (at < 0) continue;
+          var gi = upTo ? stack.indexOf(upTo) : -1;
+          var limit = !upTo ? stack.length : gi < 0 ? stack.length : Math.max(at + 1, gi);
+          for (var k = at + 1; k < limit; k++) {
+            var n = stack[k], ns = getComputedStyle(n);
+            if (n.tagName === 'IMG' || n.tagName === 'VIDEO' || n.tagName === 'CANVAS') { hit = true; break; }
+            if (ns.backgroundImage && ns.backgroundImage !== 'none') { hit = true; break; }
+          }
         }
       }
-      return false;
+      if (moved) window.scrollTo({ top: sy, behavior: 'instant' });
+      return hit;
     }
 
     /* --- text nodes with real content --- */
@@ -172,7 +190,7 @@ async function audit(target, opts) {
          that sits on a real opaque background (a white pill button over a
          photograph) needs no sampling — the walk already had it right. */
       var ground = groundOf(el);
-      var over = groundFound ? false : paintedOver(el);
+      var over = paintedOver(el, groundFound ? groundEl : null);
       var mark = null, rect = null;
       if (over) {
         mark = 'da' + (++stamp);
@@ -394,7 +412,39 @@ async function audit(target, opts) {
           c.style.visibility = 'hidden';
         });
       });
-      var shot = await page.screenshot({ clip: tr.rect });
+      /* Bring it on screen first: it may be below the fold. Anything that
+         animates in as it scrolls into view is given time to finish. */
+      /* Measure behind the words, not the element's box. A pill's box has
+         corners outside its curve, and through them the photograph behind
+         the bar showed: a dark corner pixel was reported as the ground of
+         dark text on a white pill. The text's own line boxes are where the
+         letters are. */
+      var box = function (e) {
+        var rs = [];
+        Array.prototype.forEach.call(e.childNodes, function (n) {
+          if (n.nodeType !== 3 || !n.textContent.trim()) return;
+          var rg = document.createRange(); rg.selectNodeContents(n);
+          Array.prototype.forEach.call(rg.getClientRects(), function (r) { if (r.width && r.height) rs.push(r); });
+        });
+        var eb = e.getBoundingClientRect();
+        if (!rs.length) rs = [eb];
+        /* ...and inside the element's own box: with a line height under 1, a
+           line's text box reaches into the line below, and the salon's white
+           headline was measured against the pink letters under it. */
+        var l = Math.max(eb.left, Math.min.apply(null, rs.map(function (r) { return r.left; })));
+        var t = Math.max(eb.top, Math.min.apply(null, rs.map(function (r) { return r.top; })));
+        var R = Math.min(eb.right, Math.max.apply(null, rs.map(function (r) { return r.right; })));
+        var B = Math.min(eb.bottom, Math.max.apply(null, rs.map(function (r) { return r.bottom; })));
+        var x = Math.max(0, Math.floor(l)), y = Math.max(0, Math.floor(t));
+        return { x: x, y: y, width: Math.max(1, Math.ceil(Math.min(R, innerWidth) - x)), height: Math.max(1, Math.ceil(Math.min(B, innerHeight) - y)) };
+      };
+      /* Bring it on screen first: it may be below the fold. Anything that
+         animates in as it scrolls into view is given time to finish. */
+      var y0 = await page.evaluate(function () { return window.scrollY; });
+      await page.$eval(sel, function (e) { e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); });
+      if (await page.evaluate(function () { return window.scrollY; }) !== y0) await page.waitForTimeout(1600);
+      var vr = await page.$eval(sel, box);
+      var shot = await page.screenshot({ clip: { x: vr.x, y: vr.y, width: vr.width, height: vr.height } });
       await page.$eval(sel, function (e) {
         e.style.color = e.getAttribute('data-da-colour') || '';
         e.style.textShadow = ''; e.removeAttribute('data-da-colour');

@@ -43,6 +43,8 @@ short questions, each with a suggested answer); do not guess. Why:
 | A desktop app screen: an editor, a studio, a launcher, a dashboard, a business tool | Choose the look from the brief. `app-style/desktop/` (dark glass) is one preset, only for briefs that ask for dark, cinematic or glass, or give a reference like it. Benchmarks: `rules/BENCHMARKS.md` | `.claude/skills/design/SKILL.md` for the method |
 | A logo in a reference picture | `.claude/skills/logo-recreate/SKILL.md` | `tools/trace-logo.py` |
 | A background, or making one move | `.claude/skills/animated-backgrounds/SKILL.md` | `app-style/desktop/art.js` |
+| Glass: a bar, tab bar, button or menu floating over a photo or video | `app-style/materials/liquid-glass.css` (its header holds Apple's rules) | `app-style/materials/index.html`, the proof |
+| Choosing fonts for a site | `tokens/fonts.json`: twelve pairings by mood, picked with `theme.fonts` | `sites/CLAUDE.md` |
 | A phone app screen | `.claude/skills/app-style/SKILL.md` | `app-style/styles/` when the brief wants a tool, not a brand |
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |
 | The owner panel, the database, the edge functions | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
@@ -122,6 +124,7 @@ DESIGN.md             the shared values and the websites' rules, in the design.m
 OFFER.md              packages, and the rules that protect the business
 tokens/tokens.css     the shared scales and motion
 tokens/motion.json    the same motion as numbers, for JavaScript (Motion, GSAP)
+tokens/fonts.json     font pairings by mood, and Apple's text sizes
 build.js              sites/<name>/content.js into static files in dist/
 template/             the websites' shared design, motion and tracking; vendor/ holds GSAP and Lenis
 sites/                one folder per site (sites/CLAUDE.md)

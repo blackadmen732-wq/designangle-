@@ -20,6 +20,13 @@ fix there improves every site; a client's own look is the `theme` in
 - `layout`: the default; `atelier`, one photo at full bleed, then the work,
   then a price ledger (the salon, the barber); or `still` (the meditation
   centre).
+- `theme.fonts`: a font pairing by name from `tokens/fonts.json`, chosen by
+  the client's mood rather than their trade alone: `warm-grotesk` (the
+  default), `editorial`, `workshop`, `soft-serif`, `atelier-didone`,
+  `clinic`, `civic`, `engineer`, `heritage-slab`, `quiet-mincho`, `playful`,
+  or `system` (the device's own font, nothing to download). `display`, `body`
+  and `fontsUrl` set in the theme still win. A misspelt name stops the build
+  with a suggestion; `node tools/test-fonts.js` checks it.
 
 ## Never launch a client fact they did not give you
 

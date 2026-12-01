@@ -8,13 +8,16 @@
  * still the only place those values are set:
  *
  *   - the owner panel's copy (it ships as one file) matches the source
+ *   - DESIGN.md's generated colour, spacing, corner and motion blocks match
+ *     the source and build.js's default theme, and its fonts are the defaults
  *   - no stylesheet sets a shared value itself, so two values cannot drift
  *   - the app style imports the file, and every built site starts with it
  *   - every system still gives the colour roles: --ground, --surface,
  *     --ink, --ink-quiet, --line
  *
  *   node tools/tokens.js           exit 1 if anything has drifted
- *   node tools/tokens.js --sync    rewrite the panel's copy, then check
+ *   node tools/tokens.js --sync    rewrite the panel's copy and DESIGN.md's
+ *                                  generated blocks, then check
  */
 'use strict';
 const fs = require('fs');
@@ -40,7 +43,64 @@ const start = source.indexOf(':root {');
 const rule = source.slice(start, source.lastIndexOf('}') + 1);
 const copy = `${BEGIN}\n${rule}\n${END}`;
 
+/* DESIGN.md carries the same values as YAML, in the format any AI coding tool
+   reads (github.com/google-labs-code/design.md). Four of its blocks are
+   written from the sources below and never by hand; each opens with GEN. */
+const DESIGN = 'DESIGN.md';
+const GEN = '# Written by `node tools/tokens.js --sync`. Change tokens/tokens.css or build.js, not this block.';
+const { DEFAULT_THEME } = require('../build.js');
+
+function designBlocks() {
+  const value = {};
+  for (const m of noComments(rule).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) value[m[1]] = m[2].trim();
+  const resolve = (v) => { const r = /^var\((--[a-z0-9-]+)\)$/.exec(v); return r ? resolve(value[r[1]]) : v; };
+  const q = JSON.stringify;
+  const t = DEFAULT_THEME;
+  const colors = {
+    primary: t.accent,     // --accent: the one colour that means "act here"
+    ground: t.bg, surface: t.soft, ink: t.ink, 'ink-quiet': t.muted, line: t.line,
+    tint: t.tint, tag: t.tag, 'on-primary': '#ffffff'
+  };
+  const spacing = {};
+  for (const k of Object.keys(value)) { const m = /^--space-(\d+)$/.exec(k); if (m) spacing[m[1]] = value[k]; }
+  for (const k of ['gutter', 'tap', 'control']) spacing[k] = value[`--${k}`];
+  const rounded = {};
+  for (const k of Object.keys(value)) { const m = /^--radius-(.+)$/.exec(k); if (m) rounded[m[1]] = value[k]; }
+  /* Each motion token is a duration from tokens.css paired with the curve
+     that file's comments give it: productive on --ease-out, expressive and
+     travelling on a spring. */
+  const pairs = {
+    press: ['--t-press', '--ease-out'], quick: ['--t-quick', '--ease-out'], enter: ['--t-enter', '--ease-out'],
+    button: ['--t-button', '--ease-productive'], tooltip: ['--t-tooltip', '--ease-productive'],
+    dropdown: ['--t-dropdown', '--ease-productive'], toast: ['--t-toast', '--ease-productive'],
+    modal: ['--t-modal', '--ease-productive'], page: ['--t-page', '--ease-productive']
+  };
+  /* The springs (--spring, --spring-sheet, and --ease-expressive, which is
+     --spring) are CSS linear() curves. The design.md format accepts only
+     keywords, steps() and cubic-bezier() as a timingFunction, and its linter
+     rejects linear(...), so DESIGN.md names the springs in prose instead. */
+  const missing = [...Object.values(pairs).flat(), '--spring', '--spring-sheet', '--t-spring', '--t-sheet',
+    '--t-expand', '--t-reveal', '--ease-expressive'].filter((n) => !(n in value));
+  if (missing.length) throw new Error(`${TOKENS} no longer sets ${missing.join(', ')}; update the pairs in tools/tokens.js`);
+  const easing = /^(linear|ease|ease-in|ease-out|ease-in-out|steps\(.+\)|cubic-bezier\(.+\))$/;
+  const odd = Object.entries(pairs).filter(([, [, e]]) => !easing.test(resolve(value[e])));
+  if (odd.length) throw new Error(`motion ${odd.map(([k]) => k).join(', ')} resolve to a curve the design.md format rejects; move them to the springs in DESIGN.md's prose`);
+  const flat = (key, obj) => `${key}:\n` + Object.entries(obj).map(([k, v]) => `  ${q(k)}: ${q(v)}`).join('\n');
+  return {
+    colors: flat('colors', colors),
+    spacing: flat('spacing', spacing),
+    rounded: flat('rounded', rounded),
+    motion: 'motion:\n' + Object.entries(pairs).map(([k, [d, e]]) =>
+      `  ${q(k)}:\n    duration: ${q(resolve(value[d]))}\n    timingFunction: ${q(resolve(value[e]))}`).join('\n')
+  };
+}
+const BLOCK = /```yaml\n# Written by `node tools\/tokens\.js --sync`[^\n]*\n([a-z]+):[\s\S]*?```/g;
+const writeBlocks = (md, blocks) => md.replace(BLOCK, (all, key) => blocks[key] ? '```yaml\n' + GEN + '\n' + blocks[key] + '\n```' : all);
+
 if (process.argv.includes('--sync')) {
+  const md = read(DESIGN);
+  fs.writeFileSync(path.join(ROOT, DESIGN), writeBlocks(md, designBlocks()));
+  console.log(`  wrote the generated blocks in ${DESIGN}`);
   let panel = read(PANEL);
   const a = panel.indexOf(BEGIN), b = panel.indexOf(END);
   if (a >= 0 && b > a) panel = panel.slice(0, a) + copy + panel.slice(b + END.length);
@@ -71,6 +131,21 @@ const panelCopy = a >= 0 && b > a ? panel.slice(a, b + END.length) : null;
 check(`the owner panel carries an exact copy`,
   panelCopy === null ? [`${PANEL} has no tokens block. Run: node tools/tokens.js --sync`]
     : panelCopy !== copy ? [`${PANEL}'s copy differs from ${TOKENS}. Run: node tools/tokens.js --sync`] : []);
+
+const md = read(DESIGN);
+const blocks = designBlocks();
+const found = [...md.matchAll(BLOCK)].map((m) => m[1]);
+check(`${DESIGN} carries the same values, in the design.md format`, [
+  ...Object.keys(blocks).filter((k) => !found.includes(k)).map((k) => `no generated \`${k}\` block. Add one opening with the GEN line, then: node tools/tokens.js --sync`),
+  ...(writeBlocks(md, blocks) !== md ? [`its generated blocks differ from ${TOKENS} and build.js. Run: node tools/tokens.js --sync`] : [])
+]);
+const family = (stack) => stack.split(',')[0].trim().replace(/^["']|["']$/g, '');
+const typeFamilies = [...md.matchAll(/^\s+fontFamily:\s*"?([^"\n]+)"?\s*$/gm)].map((m) => m[1].trim());
+const themeFamilies = [family(DEFAULT_THEME.display), family(DEFAULT_THEME.body)];
+check(`${DESIGN}'s typography names the default fonts in build.js`,
+  !typeFamilies.length ? ['no fontFamily in the typography block']
+    : typeFamilies.filter((f) => !themeFamilies.includes(f))
+      .map((f) => `fontFamily "${f}" is not ${themeFamilies.join(' or ')}, the defaults in build.js`));
 
 const panelOwn = (panel.match(/<style>([\s\S]*?)<\/style>/g) || []).join('\n')
   .split(panelCopy || '\u0000').join('');

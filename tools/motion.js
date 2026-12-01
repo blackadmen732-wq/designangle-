@@ -178,7 +178,10 @@ function staticRules() {
       if (!r.style) continue;
       const tp = r.style.transitionProperty || '', tr = r.style.transition || '';
       if (/(^|,\s*)all(\s|,|$)/.test(tp) || /(^|,\s*)all\s/.test(tr)) found.all.push(r.selectorText);
-      if (/:hover/.test(r.selectorText || '') && (r.style.transform || r.style.translate || r.style.scale || r.style.rotate) && !/hover:\s*hover/.test(media || '')) found.hover.push(r.selectorText);
+      // transform: none moves nothing: it is how a ghost button or a
+      // reduced-motion rule takes a hover's movement away.
+      const moves = ['transform', 'translate', 'scale', 'rotate'].some((k) => r.style[k] && r.style[k] !== 'none');
+      if (/:hover/.test(r.selectorText || '') && moves && !/hover:\s*hover/.test(media || '')) found.hover.push(r.selectorText);
       if (/scale\(\s*0\s*\)|scale:\s*0\s*(;|$|!)/.test(r.cssText)) found.zero.push(r.selectorText || r.name);   // uniform 0; 'scale: 0 1' is a bar filling
       if (r.cssRules) walk(r.cssRules, media);
     }

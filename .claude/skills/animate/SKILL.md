@@ -15,8 +15,31 @@ Here the tokens already exist: use them, do not fork them (his rule 3).
 - Curves and times: `--ease-out` (his strong ease-out), `--ease-in-out`,
   `--t-press` 120ms, `--t-quick` 180ms, `--t-enter` 280ms, and two springs as
   CSS `linear()` curves, `--spring` with `--t-spring` (moves) and
-  `--spring-sheet` with `--t-sheet` (sheets), in `app-style/app-style.css`.
+  `--spring-sheet` with `--t-sheet` (sheets), in `tokens/tokens.css` (the
+  websites, `app-style/app-style.css` and the owner panel all read it).
   `app-style/tools/spring.js` makes another spring.
+- In JavaScript, take the same values from `tokens/motion.json` (written by
+  `node tools/tokens.js --sync`, never by hand):
+  - Motion (his tool for springs and layout): spread a spring in as it is,
+    `transition={motion.springs.spring.motion}`. It is the same physics
+    (stiffness, damping, mass 1): Motion's own output matches the spring the
+    CSS curve is sampled from to within 0.05%. Prefer it to `{ duration, bounce }`, which Motion maps
+    differently.
+  - GSAP: `CustomEase.create('ease-out', motion.easings['ease-out'].join(','))`,
+    durations from `motion.durations` divided by 1000.
+  - `element.animate()`: `easing: 'cubic-bezier(' + motion.easings['ease-out'] + ')'`,
+    or the spring's `css` with its `durationMs`.
+- The websites run GSAP 3.13 (ScrollTrigger, SplitText) and Lenis from
+  `template/vendor/`, copies that ship with every site, so no CDN can switch
+  the motion off. Every GSAP plugin is free now, Flip and MorphSVG included.
+  To use another on a site, copy its unmodified `.min.js` from the npm
+  package `gsap@3.13.0` into `template/vendor/`, add its `<script>` in
+  `build.js`, and list it in `tools/test-vendor.js`. The site's rule still
+  holds: one signature moment (`DESIGN.md`).
+- Hover is for a mouse: put any hover that moves something inside
+  `@media (hover: hover) and (pointer: fine)`, as `template/site.css` does,
+  or a tap on a phone leaves it stuck on. With reduced motion on, keep the
+  fade and set the movement to `transform: none`.
 - Parts that already move right: `.sheet` on a `<dialog>`, `.toast`,
   `.meter`, `.switch`, press feedback, view transitions (`data-nav` push,
   pop, morph, morph-back), `.read-bar`. In JS, `app-style/app-motion.js`:

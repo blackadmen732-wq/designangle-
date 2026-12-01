@@ -10,14 +10,17 @@
  *   - the owner panel's copy (it ships as one file) matches the source
  *   - DESIGN.md's generated colour, spacing, corner and motion blocks match
  *     the source and build.js's default theme, and its fonts are the defaults
+ *   - tokens/motion.json matches the source, and each spring is still the
+ *     curve its damping and response make (app-style/tools/spring.js)
  *   - no stylesheet sets a shared value itself, so two values cannot drift
  *   - the app style imports the file, and every built site starts with it
  *   - every system still gives the colour roles: --ground, --surface,
  *     --ink, --ink-quiet, --line
  *
  *   node tools/tokens.js           exit 1 if anything has drifted
- *   node tools/tokens.js --sync    rewrite the panel's copy and DESIGN.md's
- *                                  generated blocks, then check
+ *   node tools/tokens.js --sync    rewrite the panel's copy, DESIGN.md's
+ *                                  generated blocks and tokens/motion.json,
+ *                                  then check
  */
 'use strict';
 const fs = require('fs');
@@ -97,7 +100,46 @@ function designBlocks() {
 const BLOCK = /```yaml\n# Written by `node tools\/tokens\.js --sync`[^\n]*\n([a-z]+):[\s\S]*?```/g;
 const writeBlocks = (md, blocks) => md.replace(BLOCK, (all, key) => blocks[key] ? '```yaml\n' + GEN + '\n' + blocks[key] + '\n```' : all);
 
+/* tokens/motion.json: the motion as numbers, for code that animates in
+   JavaScript (Motion for React, GSAP, element.animate()), so it moves with
+   the same timing and the same springs as the CSS. The springs are given by
+   Apple's two numbers; the check below remakes each one with
+   app-style/tools/spring.js and fails if tokens.css no longer holds that
+   curve and duration. */
+const MOTION = 'tokens/motion.json';
+const SPRINGS = {
+  spring: { damping: 1, response: 0.3, duration: '--t-spring', use: 'moves: a screen pushed in, a shared element, a bar filling' },
+  'spring-sheet': { damping: 0.8, response: 0.3, duration: '--t-sheet', use: 'sheets: a little overshoot, as a thrown sheet has' }
+};
+const { spring: makeSpring } = require('../app-style/tools/spring.js');
+const tokenValues = () => Object.fromEntries([...noComments(rule).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)].map((m) => [m[1], m[2].trim()]));
+function motionJson() {
+  const value = tokenValues();
+  const resolve = (v) => { const r = /^var\((--[a-z0-9-]+)\)$/.exec(v); return r ? resolve(value[r[1]]) : v; };
+  const durations = {}, easings = {}, springs = {};
+  for (const [k, v] of Object.entries(value)) {
+    const t = /^--t-(.+)$/.exec(k); if (t) durations[t[1]] = parseFloat(v);
+    const e = /^--(ease-.+)$/.exec(k), bez = /^cubic-bezier\(([^)]+)\)$/.exec(resolve(v));
+    if (e && bez) easings[e[1]] = bez[1].split(',').map(Number);
+  }
+  for (const [name, sp] of Object.entries(SPRINGS)) {
+    const w = (2 * Math.PI) / sp.response, round = (n) => +n.toFixed(2);
+    springs[name] = {
+      use: sp.use, damping: sp.damping, response: sp.response, durationMs: parseFloat(value[sp.duration]),
+      css: value[`--${name}`],
+      motion: { type: 'spring', stiffness: round(w * w), damping: round(2 * sp.damping * w), mass: 1 },
+      swiftui: `.spring(response: ${sp.response}, dampingFraction: ${sp.damping})`
+    };
+  }
+  return JSON.stringify({
+    about: 'Written by `node tools/tokens.js --sync` from tokens/tokens.css. Do not edit. Durations are ms; easings are cubic-bezier control points; each spring gives Apple\'s damping and response, the CSS linear() curve with its duration, the same spring for Motion (motion.dev) as stiffness, damping and mass, and for SwiftUI.',
+    durations, easings, springs
+  }, null, 2) + '\n';
+}
+
 if (process.argv.includes('--sync')) {
+  fs.writeFileSync(path.join(ROOT, MOTION), motionJson());
+  console.log(`  wrote ${MOTION}`);
   const md = read(DESIGN);
   fs.writeFileSync(path.join(ROOT, DESIGN), writeBlocks(md, designBlocks()));
   console.log(`  wrote the generated blocks in ${DESIGN}`);
@@ -131,6 +173,19 @@ const panelCopy = a >= 0 && b > a ? panel.slice(a, b + END.length) : null;
 check(`the owner panel carries an exact copy`,
   panelCopy === null ? [`${PANEL} has no tokens block. Run: node tools/tokens.js --sync`]
     : panelCopy !== copy ? [`${PANEL}'s copy differs from ${TOKENS}. Run: node tools/tokens.js --sync`] : []);
+
+const springProblems = [];
+const tv = tokenValues();
+for (const [name, sp] of Object.entries(SPRINGS)) {
+  const made = makeSpring(sp.damping, sp.response);
+  if (tv[`--${name}`] !== made.css) springProblems.push(`--${name} is not the curve of damping ${sp.damping}, response ${sp.response}. Remake it: node app-style/tools/spring.js ${sp.damping} ${sp.response}`);
+  if (parseFloat(tv[sp.duration]) !== made.ms) springProblems.push(`${sp.duration} is ${tv[sp.duration]}; that spring takes ${made.ms}ms`);
+}
+check(`the springs in ${TOKENS} are the ones their damping and response make`, springProblems);
+const motionFile = fs.existsSync(path.join(ROOT, MOTION)) ? read(MOTION) : null;
+check(`${MOTION} carries the same motion, for JavaScript`,
+  motionFile === null ? [`no ${MOTION}. Run: node tools/tokens.js --sync`]
+    : motionFile !== motionJson() ? [`${MOTION} differs from ${TOKENS}. Run: node tools/tokens.js --sync`] : []);
 
 const md = read(DESIGN);
 const blocks = designBlocks();

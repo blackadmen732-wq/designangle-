@@ -362,8 +362,9 @@ counted as a tap, never as a completed call, and the page says so.
 ## Repository layout
 
 ```
+AGENTS.md                instructions for any AI coding agent (CLAUDE.md imports it)
 build.js                 the build script
-DESIGN.md                the rules that keep quality consistent
+DESIGN.md                the shared values and rules, in the design.md format any AI tool reads
 template/
   site.css               shared design
   site.js                shared behaviour and animation

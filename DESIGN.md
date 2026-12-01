@@ -324,21 +324,30 @@ They are Apple's "Designing Fluid Interfaces" values (damping 1 and response
 `app-style/tools/spring.js`. Sources: `docs/research/motion-sources.md`.
 Tested interaction recipes that use them: `@app-style/recipes/README.md`.
 
+**In JavaScript**, take every value here from `@tokens/motion.json`, written
+by `node tools/tokens.js --sync`: durations, the cubic-bezier curves, and each
+spring as Apple's damping and response, as the CSS curve, as a Motion
+(motion.dev) spring and as a SwiftUI spring. So a React page animated with
+Motion, a GSAP timeline and the CSS all move the same way. How to use it with
+each library: the animate method, `.claude/skills/animate/SKILL.md`.
+
 **What the websites run**, measured rather than intended:
 
 | Thing | Duration | Ease |
 |---|---|---|
-| Interface feedback (buttons, hovers, tabs) | under 200ms | ease-out |
+| Interface feedback (buttons, hovers, tabs) | 180ms (`--t-quick`) | `--ease-out` |
 | Text reveals | 0.9s, 0.08s stagger | GSAP `expo.out` |
 | Full-screen wipes, photo slides, the showcase | 1.1 to 1.4s | GSAP `expo.inOut` |
-| Every CSS transition | as set | `cubic-bezier(.65, 0, .2, 1)`, from `--ease` |
+| Every other CSS transition | as set | `cubic-bezier(.65, 0, .2, 1)`, from `--ease` |
 | The one spring, on the locate button | | GSAP `back.out(1.6)` |
 | Anything scroll-linked or looping | n/a | `none` (linear), as Uber ships `easeLinear` |
 
-The code does not fully keep to the first row: `template/site.css` has .25s to
-.4s hovers on `.top`, `.nav a::after`, `.btn`, `.round`, `.thumb` and
-`.tabs button`. Known and unfixed, listed here rather than left to be
-discovered.
+The feedback row was .25s to .4s until December 2026; it now keeps to the
+rule. Every hover that moves something is behind
+`@media (hover: hover) and (pointer: fine)`, so a tap on a phone does not
+leave it stuck on. Still slower than the rule: the thumbnail's photo zoom
+(.4s), which is atmosphere rather than an answer to a press, and the
+header's border as the page scrolls (.3s).
 
 The open question, not decided here because it changes how live sites feel:
 on the websites, one ease-in-out is doing entering, exiting and moving. Every
@@ -352,11 +361,17 @@ Rules:
   Frequent actions must feel instant. Spend motion on the load, the hero and
   the scroll moment.
 - Every animation respects `prefers-reduced-motion`. The kit handles this
-  centrally: with reduced motion on, the page is complete and static.
+  centrally: with reduced motion on, the page is complete and static. Keep
+  the fade, drop the movement: until December 2026 the hero's text still rose
+  and fell and the buttons still lifted, which `tools/motion.js` caught.
+- **Hover is for a mouse.** A hover that moves something goes inside
+  `@media (hover: hover) and (pointer: fine)`.
 - **The page must be readable if the scripts never load.** All content is in
   the HTML. Never hide content behind an animation that may not run.
 - The websites use GSAP 3.13 (ScrollTrigger, SplitText) and Lenis for smooth
-  scroll. Check any motion with `node tools/motion.js <page>`.
+  scroll, shipped with each site from `template/vendor/` so that no CDN can
+  switch the motion off (`node tools/test-vendor.js`). Check any motion with
+  `node tools/motion.js <page>`.
 
 ## Photography
 

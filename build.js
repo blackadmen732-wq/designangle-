@@ -561,10 +561,10 @@ ${body}
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 ${site.track ? `<script>window.DA_TRACK={endpoint:"${esc(site.track.endpoint)}",siteId:"${esc(site.track.siteId)}"};</script>
 <script src="track.js" defer></script>` : ''}
 <script src="site.js"></script>
@@ -607,6 +607,11 @@ function build(name) {
     fs.readFileSync(path.join(ROOT, 'tokens', 'tokens.css'), 'utf8') + '\n'
     + fs.readFileSync(path.join(TEMPLATE, 'site.css'), 'utf8'));
   fs.copyFileSync(path.join(TEMPLATE, 'site.js'), path.join(out, 'site.js'));
+  /* GSAP and Lenis ship with the site rather than load from a CDN: a CDN that
+     is down, slow or blocked used to switch the motion off without a word,
+     and every site now makes its requests to one host. Unmodified copies,
+     licences beside them (template/vendor/licenses). */
+  fs.cpSync(path.join(TEMPLATE, 'vendor'), path.join(out, 'vendor'), { recursive: true });
   if (site.track) fs.copyFileSync(path.join(TEMPLATE, 'track.js'), path.join(out, 'track.js'));
   fs.cpSync(path.join(SITES, name, 'img'), path.join(out, 'img'), { recursive: true });
   // The first hero photo again, at a path that never changes. The owner

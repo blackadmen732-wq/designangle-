@@ -80,26 +80,35 @@ img { display: block; }
 .nav a { text-decoration: none; font-weight: 600; font-size: 15px; position: relative; padding-block: 4px; }
 .nav a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent);
-  transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--t-quick) var(--ease-out);
 }
-.nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); }
+.nav a:focus-visible::after { transform: scaleX(1); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   background: var(--ink); color: var(--bg); border: 0; border-radius: 999px;
   padding: 12px 24px; font-weight: 600; font-size: 15px; text-decoration: none;
   min-height: 44px;
-  transition: background .25s, transform .25s var(--ease);
+  transition: background var(--t-quick), transform var(--t-quick) var(--ease-out);
 }
-.btn:hover { background: var(--accent); transform: translateY(-2px); }
 .btn:active { transform: scale(.97); }
-.btn svg { transition: transform .25s var(--ease); }
-.btn:hover svg { transform: translateX(4px); }
+.btn svg { transition: transform var(--t-quick) var(--ease-out); }
 .btn.small { padding: 8px 20px; }
 /* One filled button per screen: the header's waits outlined while the hero's
    own button is in view, and fills once that has scrolled away (site.js). */
-.top .btn.small { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); transition: background .25s, color .25s, box-shadow .25s, transform .25s var(--ease); }
+.top .btn.small { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); transition: background var(--t-quick), color var(--t-quick), box-shadow var(--t-quick), transform var(--t-quick) var(--ease-out); }
 .top.cta-on .btn.small { background: var(--ink); color: var(--bg); box-shadow: none; }
-.top .btn.small:hover { background: var(--accent); color: var(--bg); box-shadow: none; }
+/* Hover is for a mouse. On a phone a tap fires :hover too and leaves it stuck
+   on, so every hover that moves something sits behind this query, as the
+   thumbnails' already did. Feedback is var(--t-quick), under the 200ms
+   DESIGN.md sets, on the strong ease-out. */
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover::after { transform: scaleX(1); }
+  .btn:hover { background: var(--accent); transform: translateY(-2px); }
+  .btn:hover svg { transform: translateX(4px); }
+  .top .btn.small:hover { background: var(--accent); color: var(--bg); box-shadow: none; }
+  .round:hover { background: var(--ink); color: var(--bg); transform: scale(1.06); }
+  .tabs button:hover { border-color: var(--ink); }
+}
 
 /* Hero */
 .gs-wait .hero-text > *, .gs-wait .stage { opacity: 0; }
@@ -126,9 +135,8 @@ img { display: block; }
 .ctrl { display: flex; align-items: center; gap: 8px; }
 .round {
   width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--bg);
-  display: grid; place-items: center; transition: background .25s, color .25s, transform .25s var(--ease);
+  display: grid; place-items: center; transition: background var(--t-quick), color var(--t-quick), transform var(--t-quick) var(--ease-out);
 }
-.round:hover { background: var(--ink); color: var(--bg); transform: scale(1.06); }
 .round:active { transform: scale(.97); }
 /* The bar you see is 26 x 4; the button you press is 44 x 44. */
 .dots { display: flex; gap: 0; }
@@ -226,9 +234,8 @@ section { scroll-margin-top: 80px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
 .tabs button {
   border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 20px; min-height: 44px;
-  font-weight: 600; font-size: 15px; transition: background .25s, color .25s, border-color .25s;
+  font-weight: 600; font-size: 15px; transition: background var(--t-quick), color var(--t-quick), border-color var(--t-quick);
 }
-.tabs button:hover { border-color: var(--ink); }
 .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .menu-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; overflow-x: clip; }
 .menu-list li {
@@ -315,6 +322,11 @@ footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 24p
 @media (prefers-reduced-motion: reduce) {
   .belt-track, .blob, .menu-list li { animation: none; }
   .dish-info > div, .thumb img { transition-duration: .01s; }
+  /* Keep the fade, drop the movement: the slide text used to rise and fall,
+     and buttons lifted, grew and pressed, with reduced motion on. */
+  .dish-info > div, .dish-info > div.out,
+  .btn:hover, .btn:active, .btn:hover svg, .round:hover, .round:active { transform: none; }
+  .nav a::after { transition: none; }
 }
 
 /* Phone and email in the contact block are real links, so taps can be counted. */

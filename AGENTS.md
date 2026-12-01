@@ -87,7 +87,8 @@ non-zero, so they can gate a build. Then open the screenshots. Then judge.
 ```bash
 node build.js                            # every site into dist/; node build.js hvac for one
 node tools/test-sections.js              # a wrong section list or kind cannot reach a built page
-node tools/tokens.js                     # one set of tokens, DESIGN.md included
+node tools/tokens.js                     # one set of tokens: DESIGN.md and tokens/motion.json included
+node tools/test-vendor.js                # no website needs a CDN for its motion
 npm run design:lint                      # DESIGN.md against the design.md format
 node tools/check.js [page]               # 400x860 and 1280x900: contrast, tap size, sideways scroll; shots in .check/
 node tools/audit.js <page> --width 400   # one page in depth: contrast against the painted ground, with the fix
@@ -107,9 +108,10 @@ reviewer's notes.
 
 Never ask a model whether a ratio passes. Do open the screenshots, and for
 anything that moves, the filmstrips: a recording once caught a tab hidden
-under a floating button that every audit had passed. Where cdnjs or jsDelivr
-are blocked, the checks load the same GSAP and Lenis versions from npm
-(`tools/cdn.js`), so they test the page visitors get.
+under a floating button that every audit had passed. The websites carry
+their own GSAP and Lenis (`template/vendor/`), so they need no CDN. For any
+other page that loads from cdnjs, jsDelivr or unpkg where those are blocked,
+the checks serve the same version from npm (`tools/cdn.js`).
 
 ## Layout
 
@@ -119,8 +121,9 @@ CLAUDE.md             points Claude Code at this file
 DESIGN.md             the shared values and the websites' rules, in the design.md format
 OFFER.md              packages, and the rules that protect the business
 tokens/tokens.css     the shared scales and motion
+tokens/motion.json    the same motion as numbers, for JavaScript (Motion, GSAP)
 build.js              sites/<name>/content.js into static files in dist/
-template/             the websites' shared design, motion and tracking
+template/             the websites' shared design, motion and tracking; vendor/ holds GSAP and Lenis
 sites/                one folder per site (sites/CLAUDE.md)
 portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
 app-style/            the app style: parts, icons, styles/, recreations, examples

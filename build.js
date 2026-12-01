@@ -498,8 +498,55 @@ function resolveSections(site, name) {
   return site.sections.slice();
 }
 
-function render(site, sections) {
-  const t = Object.assign({}, DEFAULT_THEME, site.theme || {});
+/* Font pairings by mood, in tokens/fonts.json. A site names one with
+   theme.fonts; anything the site sets itself (display, body, fontsUrl)
+   still wins, so a pairing is a starting point, not a cage. */
+const FONT_PAIRINGS = require('./tokens/fonts.json').pairings;
+
+function fontStack(face) {
+  return face.family === 'system-ui' ? `system-ui, ${face.fallback}` : `"${face.family}", ${face.fallback}`;
+}
+
+/* One Google Fonts request for both faces. A pairing that uses one family
+   twice asks for it once, with the weights of both. A face with no query is
+   the device's own font and downloads nothing. */
+function pairingUrl(p, label) {
+  const fams = new Map();
+  for (const f of [p.display, p.body].filter((x) => x.query)) {
+    if (!fams.has(f.family)) { fams.set(f.family, f.query); continue; }
+    const w = (q) => /^wght@([\d;]+)$/.exec(q);
+    const a = w(fams.get(f.family)), b = w(f.query);
+    if (!a || !b) throw new Error(`tokens/fonts.json: ${label} uses ${f.family} twice; both queries must be plain "wght@..." lists to be merged`);
+    const all = [...new Set([...a[1].split(';'), ...b[1].split(';')].map(Number))].sort((x, y) => x - y);
+    fams.set(f.family, 'wght@' + all.join(';'));
+  }
+  if (!fams.size) return '';
+  return 'https://fonts.googleapis.com/css2?'
+    + [...fams].map(([n, q]) => `family=${n.replace(/ /g, '+')}:${q}`).join('&') + '&display=swap';
+}
+
+function fontsFor(name) {
+  const p = FONT_PAIRINGS[name];
+  return { display: fontStack(p.display), body: fontStack(p.body), fontsUrl: pairingUrl(p, name) };
+}
+
+function themeOf(site, where) {
+  const own = site.theme || {};
+  let pairing = {};
+  if (own.fonts !== undefined) {
+    const names = Object.keys(FONT_PAIRINGS);
+    if (!names.includes(own.fonts)) {
+      const guess = nearest(String(own.fonts), names);
+      throw new Error(`${where}: \`theme.fonts\` is "${own.fonts}", which is not a pairing in tokens/fonts.json.\n`
+        + `  Pairings: ${names.join(', ')}` + (guess ? `\n  Did you mean "${guess}"?` : ''));
+    }
+    pairing = fontsFor(own.fonts);
+  }
+  return Object.assign({}, DEFAULT_THEME, pairing, own);
+}
+
+function render(site, sections, name) {
+  const t = themeOf(site, name ? `sites/${name}/content.js` : 'content.js');
   const seo = site.seo || {};
   const hero = site.hero, contact = site.contact;
 
@@ -528,10 +575,10 @@ function render(site, sections) {
 <meta property="og:image" content="img/${esc(hero.slides[0].img)}">
 <meta name="theme-color" content="${esc(t.bg)}">
 <script>document.documentElement.classList.add('gs-wait');setTimeout(function(){document.documentElement.classList.remove('gs-wait');},3000);</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${t.fontsUrl ? `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(t.fontsUrl)}">
-<link rel="stylesheet" href="site.css">
+` : ''}<link rel="stylesheet" href="site.css">
 <style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body}}</style>
 ${jsonLd(site)}
 </head>
@@ -600,7 +647,7 @@ function build(name) {
   const out = path.join(DIST, name);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, 'index.html'), render(site, sections));
+  fs.writeFileSync(path.join(out, 'index.html'), render(site, sections, name));
   /* The shared tokens go at the top of the site's one stylesheet, so a
      website still makes a single request for its styles. */
   fs.writeFileSync(path.join(out, 'site.css'),
@@ -631,4 +678,4 @@ if (require.main === module) {
   try { names.forEach(build); } catch (e) { console.error('\nBuild failed.\n  ' + e.message + '\n'); process.exit(1); }
 }
 
-module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, build, render };
+module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, FONT_PAIRINGS, fontsFor, themeOf, build, render };

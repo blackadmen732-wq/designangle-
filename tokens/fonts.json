@@ -1,0 +1,115 @@
+{
+  "about": "Font pairings for the websites, by mood. A site picks one by name in content.js (theme: { fonts: 'editorial' }), and build.js fills in theme.display, theme.body and theme.fontsUrl, unless the site sets those itself. Every family is on Google Fonts under the SIL Open Font License, checked on 1 December 2026 (node tools/test-fonts.js --online). The weights are the ones template/site.css asks for: display 300 (the atelier accent), 700 and 800; body 400 and 600. Where a family stops short, the nearest it has. 'For' is a starting point, not a rule: choose from the client's brief.",
+  "pairings": {
+    "warm-grotesk": {
+      "mood": "Friendly and confident, with a little character in the curves.",
+      "for": "restaurants, cafes, trades, anything local and welcoming",
+      "avoid": "law, finance, luxury",
+      "display": { "family": "Bricolage Grotesque", "fallback": "\"Avenir Next\", \"Segoe UI\", system-ui, sans-serif", "query": "opsz,wght@12..96,500;12..96,700;12..96,800" },
+      "body": { "family": "Instrument Sans", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;500;600" },
+      "note": "The kit's default, exactly as build.js loads it."
+    },
+    "editorial": {
+      "mood": "Calm and considered, like a well-set magazine.",
+      "for": "therapists, architects, galleries, wine bars, studios",
+      "avoid": "emergency trades, discount retail",
+      "display": { "family": "Newsreader", "fallback": "\"Iowan Old Style\", Georgia, serif", "query": "opsz,wght@6..72,300;6..72,500;6..72,700" },
+      "body": { "family": "Instrument Sans", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Set headings at 500 to 700, not 800: a serif this fine looks shouted when heavy. The Ninefold example uses it."
+    },
+    "workshop": {
+      "mood": "Tall, industrial and plain-spoken.",
+      "for": "barbers, gyms, garages, breweries, workshops",
+      "avoid": "anything gentle: therapy, childcare",
+      "display": { "family": "Big Shoulders Display", "fallback": "\"Arial Narrow\", \"Roboto Condensed\", system-ui, sans-serif", "query": "wght@300;700;800" },
+      "body": { "family": "Instrument Sans", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Condensed: headings can be larger than usual before they wrap. The barber example uses it."
+    },
+    "soft-serif": {
+      "mood": "Warm, homemade, a little old-fashioned.",
+      "for": "bakeries, florists, delis, bookshops, farm shops",
+      "avoid": "tech, clinics",
+      "display": { "family": "Fraunces", "fallback": "Georgia, \"Times New Roman\", serif", "query": "opsz,wght@9..144,300;9..144,700;9..144,800" },
+      "body": { "family": "Figtree", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Fraunces is popular: pair it with a photograph-led page, not another cream-and-terracotta one (DESIGN.md lists that as an AI default)."
+    },
+    "atelier-didone": {
+      "mood": "High contrast and fashionable, all hairlines and thick strokes.",
+      "for": "salons, jewellers, boutiques, bridal",
+      "avoid": "small sizes, dense information, trades",
+      "display": { "family": "Bodoni Moda", "fallback": "Didot, \"Bodoni 72\", Georgia, serif", "query": "opsz,wght@6..96,400;6..96,700;6..96,800" },
+      "body": { "family": "Jost", "fallback": "\"Futura\", \"Century Gothic\", system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "The hairlines vanish below about 28px: keep Bodoni for large headings only. It has no 300, so the atelier accent falls back to 400."
+    },
+    "clinic": {
+      "mood": "Clean, open and reassuring.",
+      "for": "dentists, clinics, physiotherapists, vets, opticians",
+      "avoid": "anything that should feel crafted or old",
+      "display": { "family": "Figtree", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@300;700;800" },
+      "body": { "family": "Figtree", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "One family: hierarchy comes from weight and size alone, which suits a page whose job is to be easy."
+    },
+    "civic": {
+      "mood": "Plain and built to be read by anyone.",
+      "for": "healthcare, public services, charities, older or low-vision audiences",
+      "avoid": "brands that need a strong personality",
+      "display": { "family": "Atkinson Hyperlegible Next", "fallback": "Verdana, system-ui, sans-serif", "query": "wght@300;700;800" },
+      "body": { "family": "Atkinson Hyperlegible Next", "fallback": "Verdana, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Made by the Braille Institute so that similar letters (I l 1, O 0) never look alike."
+    },
+    "engineer": {
+      "mood": "Precise, technical, matter-of-fact.",
+      "for": "HVAC, electricians, IT support, engineering, labs",
+      "avoid": "hospitality, beauty",
+      "display": { "family": "IBM Plex Sans Condensed", "fallback": "\"Arial Narrow\", \"Roboto Condensed\", system-ui, sans-serif", "query": "wght@300;600;700" },
+      "body": { "family": "IBM Plex Sans", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Stops at 700, so the 800 headings render at 700."
+    },
+    "heritage-slab": {
+      "mood": "Sturdy and established, like a painted shop sign.",
+      "for": "builders, hardware stores, butchers, family firms",
+      "avoid": "luxury, wellness",
+      "display": { "family": "Zilla Slab", "fallback": "Rockwell, \"Roboto Slab\", Georgia, serif", "query": "wght@300;600;700" },
+      "body": { "family": "Source Sans 3", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Stops at 700."
+    },
+    "quiet-mincho": {
+      "mood": "Still and spare, with a Japanese serif.",
+      "for": "meditation, tea houses, ramen and sushi bars, ceramics",
+      "avoid": "busy pages, long price lists",
+      "display": { "family": "Shippori Mincho", "fallback": "\"Hiragino Mincho ProN\", \"Yu Mincho\", Georgia, serif", "query": "wght@400;700;800" },
+      "body": { "family": "Zen Kaku Gothic New", "fallback": "\"Hiragino Sans\", \"Yu Gothic\", system-ui, sans-serif", "query": "wght@400;500;700" },
+      "note": "Both cover Japanese as well as Latin; Google Fonts serves only the characters a page uses. The body has no 600, so labels render at 700."
+    },
+    "playful": {
+      "mood": "Round, bright and cheerful.",
+      "for": "ice cream, toy shops, children's parties, play centres",
+      "avoid": "anything serious",
+      "display": { "family": "Fredoka", "fallback": "\"Arial Rounded MT Bold\", system-ui, sans-serif", "query": "wght@300;600;700" },
+      "body": { "family": "Nunito", "fallback": "\"Helvetica Neue\", Arial, system-ui, sans-serif", "query": "wght@400;600" },
+      "note": "Stops at 700."
+    },
+    "system": {
+      "mood": "Native: the device's own typeface, nothing to download.",
+      "for": "app screens, dashboards, the owner panel, anything that should feel like part of the phone",
+      "avoid": "a marketing site that needs a brand voice",
+      "display": { "family": "system-ui", "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif", "query": null },
+      "body": { "family": "system-ui", "fallback": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif", "query": null },
+      "note": "On Apple devices this is San Francisco, served by the device itself. Never load SF Pro as a web font: Apple's licence limits its fonts to Apple platforms (docs/research/design-system-licences.md). For Apple's text sizes, see appleTextStyles.",
+      "appleTextStyles": {
+        "about": "iOS Dynamic Type at the default (Large) setting, in points; size / leading. From Apple's typography page (docs/research/apple-hig-values.md section 1.1). Headline and Body are the same size and differ by weight.",
+        "largeTitle": { "size": 34, "leading": 41, "weight": 400 },
+        "title1": { "size": 28, "leading": 34, "weight": 400 },
+        "title2": { "size": 22, "leading": 28, "weight": 400 },
+        "title3": { "size": 20, "leading": 25, "weight": 400 },
+        "headline": { "size": 17, "leading": 22, "weight": 600 },
+        "body": { "size": 17, "leading": 22, "weight": 400 },
+        "callout": { "size": 16, "leading": 21, "weight": 400 },
+        "subhead": { "size": 15, "leading": 20, "weight": 400 },
+        "footnote": { "size": 13, "leading": 18, "weight": 400 },
+        "caption1": { "size": 12, "leading": 16, "weight": 400 },
+        "caption2": { "size": 11, "leading": 13, "weight": 400 }
+      }
+    }
+  }
+}

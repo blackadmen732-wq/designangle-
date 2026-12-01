@@ -71,7 +71,25 @@ async function readPhotoText(page, list) {
       const now = await page.$eval(sel, (e) => { const c = getComputedStyle(e).color; e.dataset.ckTr = e.style.transition || ''; e.style.transition = 'none'; e.dataset.ckColour = e.style.color || ''; e.style.color = 'transparent'; e.style.textShadow = 'none';
         for (const k of e.children) { k.dataset.ckVis = k.style.visibility || ''; k.style.visibility = 'hidden'; } return c; });
       if (now) t.color = now;
-      const shot = await page.screenshot({ clip: t.rect });
+      // Bring it on screen (it may be below the fold), give anything that
+      // animates in on scroll time to land, then box the letters themselves,
+      // inside the element, as they sit now.
+      const y0 = await page.evaluate(() => scrollY);
+      await page.$eval(sel, (e) => e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+      if (await page.evaluate(() => scrollY) !== y0) await page.waitForTimeout(1600);
+      const rect = await page.$eval(sel, (e) => {
+        const eb = e.getBoundingClientRect();
+        let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
+        for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) {
+          const rg = document.createRange(); rg.selectNodeContents(n);
+          for (const q of rg.getClientRects()) { L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
+        }
+        if (!(L < R && T < B)) { L = eb.left; T = eb.top; R = eb.right; B = eb.bottom; }
+        L = Math.max(L, eb.left, 0); T = Math.max(T, eb.top, 0); R = Math.min(R, eb.right, innerWidth); B = Math.min(B, eb.bottom, innerHeight);
+        return { x: L, y: T, width: R - L, height: B - T };
+      });
+      if (rect.width < 2 || rect.height < 2) throw new Error('off screen');
+      const shot = await page.screenshot({ clip: rect });
       await page.$eval(sel, (e) => { e.style.color = e.dataset.ckColour; e.style.textShadow = ''; e.style.transition = e.dataset.ckTr || '';
         for (const c of e.children) c.style.visibility = c.dataset.ckVis || ''; });
       const px = PNG.pixels(PNG.decode(shot));
@@ -172,9 +190,21 @@ function audit({ phone }) {
   // Is a picture (an image, a video, a canvas, a background image or
   // gradient) painted under this text, before any solid ground? Only on the
   // screen: elementsFromPoint sees what the screen sees.
+  // Below the fold is still on the page: scroll it to the middle, look, and
+  // scroll back. Without this, text over a photo further down a phone page
+  // was measured against whatever solid colour sat behind the photo.
   const overPicture = (el) => {
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+    let r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const sy = scrollY;
+    if (r.bottom < 0 || r.top > innerHeight) {
+      window.scrollTo({ top: Math.max(0, sy + r.top + r.height / 2 - innerHeight / 2), behavior: 'instant' });
+      r = el.getBoundingClientRect();
+    }
+    try { return overPictureHere(el, r); } finally { if (scrollY !== sy) window.scrollTo({ top: sy, behavior: 'instant' }); }
+  };
+  const overPictureHere = (el, r) => {
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
     // Text that ignores presses (a status bar, a caption laid over a photo)
     // is not hit-tested, so it is missing from the stack and everything
     // under it went unseen: a dark clock over a dark photo passed against
@@ -264,6 +294,9 @@ function audit({ phone }) {
         const glyphPaint = cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text';
         if (glyphPaint) {
           // nothing measurable here
+        } else if (/^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]+$/u.test(el.textContent)) {
+          // Emoji draw in their own colours, so the text colour says nothing
+          // about how they read: not measured.
         } else if (fg && pic) {
           // Where the letters are, not the element's box: a pill's rounded
           // corners show the photograph, but no letter sits on them.
@@ -274,8 +307,10 @@ function audit({ phone }) {
           }
           const mark = String(photo.length);
           el.setAttribute('data-ck-photo', mark);
+          // The box is found again when it is photographed, on screen; this
+          // only says there is one.
           if (L < R && T < B) photo.push({ mark, color: cs.color, need: (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3 : 4.5, name: name(el),
-            rect: { x: Math.max(0, L), y: Math.max(0, T), width: Math.min(innerWidth, R) - Math.max(0, L), height: Math.min(innerHeight, B) - Math.max(0, T) } });
+            rect: { x: 0, y: 0, width: R - L, height: B - T } });
         } else if (fg && bg) {
           if (fg.a < 1) fg = { r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a) };
           const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);

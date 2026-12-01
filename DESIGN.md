@@ -172,6 +172,15 @@ Sans (text). Change them per client, but keep the pairing shape: one
 characterful, one neutral. `node tools/tokens.js` checks the families above
 still match the defaults in `build.js`.
 
+**Pairings by mood.** `@tokens/fonts.json` holds twelve tested pairings, each
+with the mood it gives, who it suits and who it does not. A site picks one by
+name, `theme: { fonts: 'editorial' }`, and still overrides any part of it. Pick
+from the client's brief, not their trade: a quiet law firm and a quiet tea
+house might both want `editorial`. `system` is the device's own font: on an
+iPhone that is San Francisco, served by the phone. Never load SF Pro as a web
+font; Apple's licence limits it to Apple platforms. For Apple's own text sizes
+(Dynamic Type at the default setting), see `appleTextStyles` in the same file.
+
 The large sizes are maximums. On the page they are fluid:
 `display` is `clamp(42px, 6vw, 88px)` and `headline` is
 `clamp(36px, 5vw, 64px)` in `@template/site.css`.

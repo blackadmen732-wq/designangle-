@@ -58,11 +58,22 @@ MIT — <https://github.com/darkroomengineering/lenis>. The minified file has no
 licence header, so the MIT text ships beside it as
 `template/vendor/licenses/lenis.txt`, as the licence requires.
 
-### Google Fonts: Bricolage Grotesque, Instrument Sans
+### Google Fonts
 
-SIL Open Font License 1.1. Served from `fonts.googleapis.com`; neither font
-file is copied into this repository. Embedding in a webpage is the OFL's
-intended use.
+The defaults, Bricolage Grotesque and Instrument Sans, and the families of the
+pairings in `tokens/fonts.json`: Newsreader, Big Shoulders Display, Fraunces,
+Figtree, Bodoni Moda, Jost, Atkinson Hyperlegible Next, IBM Plex Sans,
+IBM Plex Sans Condensed, Zilla Slab, Source Sans 3, Shippori Mincho,
+Zen Kaku Gothic New, Fredoka and Nunito.
+
+SIL Open Font License 1.1, every one (Google Fonts lists the licence on each
+family's page; checked 1 December 2026). Served from `fonts.googleapis.com`;
+no font file is copied into this repository. Embedding in a webpage is the
+OFL's intended use.
+
+Apple's San Francisco fonts are never loaded as web fonts. The `system`
+pairing names `system-ui`, which an Apple device fills with its own copy;
+Apple's licence limits SF Pro to Apple platforms.
 
 **Note for the owner panel and client sites:** the OFL permits bundling and
 self-hosting too, which is worth doing later for speed and for not telling

@@ -58,6 +58,16 @@ MIT — <https://github.com/darkroomengineering/lenis>. The minified file has no
 licence header, so the MIT text ships beside it as
 `template/vendor/licenses/lenis.txt`, as the licence requires.
 
+### shadcn/ui and daisyUI 5
+
+MIT. Neither is copied into this repository or loaded by any site.
+`tools/export-theme.js` writes themes for them, using the variable names from
+their source (shadcn/ui `apps/v4/registry/themes.ts` and `globals.css` at
+commit c1ead5c; daisyUI 5.8.3 `theme/light.css`), read on 2 December 2026.
+Six colour values are taken from daisyUI's light theme unchanged (info,
+success and warning, with their content colours), as a starting point:
+Copyright (c) 2020 Pouya Saadeghi, MIT.
+
 ### Google Fonts
 
 The defaults, Bricolage Grotesque and Instrument Sans, and the families of the

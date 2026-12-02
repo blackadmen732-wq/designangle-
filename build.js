@@ -678,4 +678,4 @@ if (require.main === module) {
   try { names.forEach(build); } catch (e) { console.error('\nBuild failed.\n  ' + e.message + '\n'); process.exit(1); }
 }
 
-module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, FONT_PAIRINGS, fontsFor, themeOf, build, render };
+module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, FONT_PAIRINGS, fontsFor, themeOf, ratio, textSafe, build, render };

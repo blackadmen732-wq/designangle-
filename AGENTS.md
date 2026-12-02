@@ -45,6 +45,7 @@ short questions, each with a suggested answer); do not guess. Why:
 | A background, or making one move | `.claude/skills/animated-backgrounds/SKILL.md` | `app-style/desktop/art.js` |
 | Glass: a bar, tab bar, button or menu floating over a photo or video | `app-style/materials/liquid-glass.css` (its header holds Apple's rules) | `app-style/materials/index.html`, the proof |
 | Choosing fonts for a site | `tokens/fonts.json`: twelve pairings by mood, picked with `theme.fonts` | `sites/CLAUDE.md` |
+| A React app or HTML page on a component library, in a client's look | `node tools/export-theme.js shadcn\|daisyui <site>` writes the library's own theme | `DESIGN.md`, "With a component library" |
 | A phone app screen | `.claude/skills/app-style/SKILL.md` | `app-style/styles/` when the brief wants a tool, not a brand |
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |
 | The owner panel, the database, the edge functions | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
@@ -91,6 +92,8 @@ node build.js                            # every site into dist/; node build.js 
 node tools/test-sections.js              # a wrong section list or kind cannot reach a built page
 node tools/tokens.js                     # one set of tokens: DESIGN.md and tokens/motion.json included
 node tools/test-vendor.js                # no website needs a CDN for its motion
+node tools/test-fonts.js                 # font pairings complete and picked by name (--online fetches them)
+node tools/test-export.js                # shadcn/ui and daisyUI themes: every variable set, every text readable
 npm run design:lint                      # DESIGN.md against the design.md format
 node tools/check.js [page]               # 400x860 and 1280x900: contrast, tap size, sideways scroll; shots in .check/
 node tools/audit.js <page> --width 400   # one page in depth: contrast against the painted ground, with the fix
@@ -131,6 +134,7 @@ sites/                one folder per site (sites/CLAUDE.md)
 portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
 app-style/            the app style: parts, icons, styles/, recreations, examples
 tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check
+                      export-theme: a site's look as a shadcn/ui or daisyUI theme
                       makers: preview, photos.py, reel, watch.py, compare, critique.py
 docs/research/        the research the design decisions came from
 .claude/skills/       design, app-style, app-redesign, redesign-eye, animate, review-animations,

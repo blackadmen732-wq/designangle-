@@ -515,6 +515,37 @@ Every site has the same parts, in an order the client's `sections` list sets:
 the build refuses one. `node tools/test-sections.js` proves a wrong section
 list cannot reach a page.
 
+### With a component library
+
+The websites need none: `template/` draws them. When the job is something
+else in the client's look, an app or a booking screen built on a component
+library, export the site's theme into that library's own format instead of
+restyling its components by hand:
+
+```bash
+node tools/export-theme.js shadcn <site>     # shadcn/ui: React, Tailwind v4
+node tools/export-theme.js daisyui <site>    # daisyUI 5: any HTML, Tailwind v4
+```
+
+It maps the site's colours and fonts and the shared corners and touch size
+onto the library's variables, darkens any colour that has to carry small
+text, and refuses to write a theme with a text colour under 4.5:1
+(`node tools/test-export.js`).
+
+- **React: shadcn/ui.** Its components sit on Radix, so keyboard and screen
+  reader behaviour is already right, and they are copied into the project, so
+  they can be changed. Its buttons and inputs are 36px tall by default, under
+  the 44px `tap` this file sets: give them `className="h-11"`. A colour theme
+  cannot change a height.
+- **Plain HTML: daisyUI.** Class names only, no JavaScript. Its buttons and
+  inputs come out 44px from the theme. It wants the page on `bg-base-200`
+  and cards on `bg-base-100`: its plain button is base-200, so it vanishes on
+  a base-200 card.
+- **One library per project.** MUI, Ant Design, Mantine, Chakra, Fluent and
+  HeroUI each bring their own styling system, and two of them in one project
+  fight. Choose one from the brief; they are not themed from here. Meta's
+  Astryx is under a year old: wait.
+
 ### What a request form must ask for
 
 A lead the owner cannot act on is worth nothing, so every form asks for these

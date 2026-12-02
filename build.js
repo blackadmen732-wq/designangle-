@@ -140,6 +140,50 @@ function heroSection(site, t) {
     <div class="hero-foot" aria-hidden="true"><span>${esc(hero.footNote || '')}</span><i></i></div>
   </section>`;
 
+  /* counter: for a visitor who needs someone now (a heating engineer, a
+     plumber, a locksmith). The phone number is the first button, the hours
+     and the services with their prices are on the first screen, and on a
+     phone a call bar stays at the bottom. Every word comes from content.js:
+     the number from seo.telephone, the hours from contact.hours, the
+     services from hero.slides. */
+  if (site.layout === 'counter') {
+    const telRaw = seo.telephone ? String(seo.telephone) : '';
+    const tel = telRaw.replace(/[^0-9+]/g, '');
+    const hours = (site.contact && site.contact.hours) || [];
+    const phoneIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+    return `
+  <section class="hero hero-counter" aria-label="${esc(hero.label || 'Featured')}">
+    <div class="wrap counter-top">
+      <div class="counter-text">
+        <p class="eyebrow">${esc(hero.eyebrow)}</p>
+        <h1 id="headline">${esc(hero.headline)} <em>${esc(hero.headlineAccent || '')}</em></h1>
+        ${hero.lead ? `<p class="counter-lead">${esc(hero.lead)}</p>` : ''}
+        <div class="hero-cta counter-actions">
+          ${tel ? `<a class="btn btn-call" href="tel:${esc(tel)}">${phoneIcon} Call ${esc(telRaw)}</a>
+          <a class="btn ghost" href="${esc(hero.primary.href)}"${ext(hero.primary.href)}>${esc(hero.primary.label)}</a>`
+          /* A preview's number is a marker such as [phone number]: shown where
+             the button will be, dialling nothing. tools/launch-check.js
+             refuses to ship a page that still has it. */
+          : telRaw ? `<span class="btn btn-call" aria-disabled="true">${phoneIcon} Call ${esc(telRaw)}</span>
+          <a class="btn ghost" href="${esc(hero.primary.href)}"${ext(hero.primary.href)}>${esc(hero.primary.label)}</a>`
+          : `<a class="btn" href="${esc(hero.primary.href)}"${ext(hero.primary.href)}>${esc(hero.primary.label)} ${arrow}</a>`}
+        </div>
+        ${hours.length ? `<dl class="counter-hours">${hours.map(([d, h]) => `<div><dt>${esc(d)}</dt><dd>${esc(h)}</dd></div>`).join('')}</dl>` : ''}
+      </div>
+      <figure class="counter-shot">${photo(hero.slides[0].img, hero.slides[0].alt, { eager: true })}</figure>
+    </div>
+    <div class="wrap">
+      <ul class="counter-services" aria-label="${esc(hero.label || 'Services')}">
+        ${hero.slides.filter((sl) => sl.title).map((sl) => `<li><b>${esc(sl.title)}</b>${sl.meta ? `<span>${esc(sl.meta)}</span>` : ''}</li>`).join('\n        ')}
+      </ul>
+    </div>
+  </section>
+  ${tel ? `<nav class="call-bar" aria-label="Call or book">
+    <a class="btn btn-call" href="tel:${esc(tel)}">${phoneIcon} Call</a>
+    <a class="btn ghost" href="${esc(hero.primary.href)}"${ext(hero.primary.href)}>${esc(hero.primary.label)}</a>
+  </nav>` : ''}`;
+  }
+
   if (site.layout === 'still') return `
   <section class="hero hero-still" aria-label="${esc(hero.label || 'Featured')}">
     <div class="wrap">
@@ -545,8 +589,23 @@ function themeOf(site, where) {
   return Object.assign({}, DEFAULT_THEME, pairing, own);
 }
 
+/* The layouts a site can pick. A misspelt one used to fall through to studio
+   without a word, which is the kind of quiet wrong this build refuses. */
+const LAYOUTS = ['studio', 'still', 'atelier', 'counter'];
+function layoutOf(site, where) {
+  const l = site.layout === undefined ? 'studio' : site.layout;
+  if (!LAYOUTS.includes(l)) {
+    const guess = nearest(String(l), LAYOUTS);
+    throw new Error(`${where}: \`layout\` is "${l}", which is not a layout.\n`
+      + `  Layouts: ${LAYOUTS.join(', ')}` + (guess ? `\n  Did you mean "${guess}"?` : ''));
+  }
+  return l;
+}
+
 function render(site, sections, name) {
-  const t = themeOf(site, name ? `sites/${name}/content.js` : 'content.js');
+  const where = name ? `sites/${name}/content.js` : 'content.js';
+  layoutOf(site, where);
+  const t = themeOf(site, where);
   const seo = site.seo || {};
   const hero = site.hero, contact = site.contact;
 
@@ -678,4 +737,4 @@ if (require.main === module) {
   try { names.forEach(build); } catch (e) { console.error('\nBuild failed.\n  ' + e.message + '\n'); process.exit(1); }
 }
 
-module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, FONT_PAIRINGS, fontsFor, themeOf, ratio, textSafe, build, render };
+module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, FONT_PAIRINGS, fontsFor, themeOf, ratio, textSafe, LAYOUTS, layoutOf, build, render };

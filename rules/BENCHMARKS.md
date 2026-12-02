@@ -127,3 +127,46 @@ not the design work. Reading Design Angel added about 10k per build. So:
 Cheapest shape: build, check, look and repair in one call; review screens
 in batches. Outside this environment the fixed part may be smaller; it was
 not measured.
+
+## Layouts: counter against studio, 2 December 2026
+
+The question: does a new layout earn its place? `counter` (the phone number
+as the first button, the hours and the services with prices on the first
+screen, a call bar on phones) against `studio` (the carousel), on the same
+HVAC content, the same theme and the same photographs. Only the layout
+differed.
+
+Two blind reviewers (Sonnet, fresh, images only: desktop and phone, first
+screen and scrolled), with this repo's critic prompt and weights
+(`tools/critic.md`, `tools/critic.json`) and the brief "a homeowner whose
+heating has just stopped, deciding whether to call". Neither was told which
+version was new. The second saw them in the opposite order, so a preference
+for whichever came first would cancel out.
+
+| Reviewer | Order | studio | counter | Would ship |
+|---|---|---|---|---|
+| 1 | studio first | 5.6 | 6.9 | counter |
+| 2 | counter first | 5.7 | 6.2 | counter |
+| Mean | | 5.65 | 6.55 | |
+
+Usability drove it: 3 and 5 for studio, 9 and 8 for counter ("A shows no
+phone number at all, only Book a visit and Get a quote"). On craft studio did
+better: reviewer 1 gave studio the higher identity score (6 to 5), and both
+named its arched photograph and circular details as more crafted than
+counter's plain rounded photo.
+
+Decision: keep `counter`, for trades a visitor calls in a hurry; the HVAC
+example now uses it. It is not a new default. One brief, two reviewers and
+one model family is a small sample, and this file has seen reviewers move
+half a point between rounds. A gain of about 0.9, in the same direction in
+both orders, is enough to keep a layout, but not enough to say it is better
+for a restaurant or a salon. That would need its own test.
+
+Fixed from the reviews before keeping it: a two-line service name pushed its
+price out of line with the others (prices now sit at the bottom of each
+cell). Noted and not fixed: both reviewers said a smart-thermostat photo
+says little about repair work. That is a photography choice for each client
+(`DESIGN.md`, Photography), not a layout. Reviewer 2 also saw a large empty
+block in the phone screenshot of the sideways "Six ways" section, in both
+versions. It is the pinned section caught part-way through its scroll, and
+it needs a look of its own.

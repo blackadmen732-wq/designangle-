@@ -90,6 +90,7 @@ non-zero, so they can gate a build. Then open the screenshots. Then judge.
 ```bash
 node build.js                            # every site into dist/; node build.js hvac for one
 node tools/test-sections.js              # a wrong section list or kind cannot reach a built page
+node tools/test-layouts.js               # every layout renders; counter invents no number, hours or service
 node tools/tokens.js                     # one set of tokens: DESIGN.md and tokens/motion.json included
 node tools/test-vendor.js                # no website needs a CDN for its motion
 node tools/test-fonts.js                 # font pairings complete and picked by name (--online fetches them)

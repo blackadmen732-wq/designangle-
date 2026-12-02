@@ -155,6 +155,13 @@
           .from('.hero-scrim', { opacity: 0, duration: 1.4 }, 0)
           .from('.hero-cta > *', { y: 24, opacity: 0, duration: .9, stagger: .08 }, .75)
           .from('.hero-foot', { opacity: 0, duration: .9 }, .95);
+      } else if (document.body.classList.contains('layout-counter')) {
+        /* The photo wipes up, then what a caller needs arrives in the order
+           they need it: the number, the hours, the services. */
+        tl.from('.counter-shot', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut' }, .1)
+          .from('.counter-shot img', { scale: 1.2, duration: 1.8 }, .1)
+          .from(['.counter-lead', '.counter-actions', '.counter-hours'], { y: 24, opacity: 0, duration: .9, stagger: .1 }, .55)
+          .from('.counter-services li', { y: 16, opacity: 0, duration: .7, stagger: .05 }, .8);
       } else {
         tl.from('.still-shot', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' }, .1)
           .from('.still-shot img', { scale: 1.25, duration: 1.9 }, .1)
@@ -588,4 +595,13 @@
       failed();
     }
   });
+
+  /* counter layout: on a phone the call bar waits until the hero's own
+     buttons have scrolled away, so the same two buttons are never on screen
+     twice. With no observer, or no script at all, the bar simply stays. */
+  (function () {
+    var bar = document.querySelector('.call-bar'), own = document.querySelector('.counter-actions');
+    if (!bar || !own || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) { bar.classList.toggle('away', es[0].isIntersecting); }).observe(own);
+  })();
 })();

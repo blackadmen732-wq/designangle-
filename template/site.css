@@ -714,3 +714,64 @@ main a:not(.btn):not(.sel):not(.logo)::after {
 /* Generous, but not a dead zone: at 128px top and bottom the gap between the
    last photograph and the next heading read as a missing section. */
 .layout-atelier section { padding-block: clamp(56px, 8vh, 96px); }
+
+/* ---------------------------------------------------------------------------
+   Layout: counter. For a visitor who needs someone now. The first screen
+   answers the three things they came for, in order: can I call you (the
+   number is the first button), are you open (the hours), and do you do
+   what I need (the services, with prices). On a phone a call bar stays at
+   the bottom of the screen. No carousel, no blob: nothing moves that the
+   visitor has to wait for.
+   --------------------------------------------------------------------------- */
+.gs-wait .counter-text > *:not(.eyebrow):not(h1), .gs-wait .counter-shot, .gs-wait .counter-services { opacity: 0; }
+.hero-counter { padding-block: clamp(16px, 3vh, 40px) var(--space-8); }
+/* .hero .wrap is the studio's two-column grid; the counter sets its own. */
+.hero-counter .wrap { display: block; padding-block: 0; }
+.hero-counter .counter-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.counter-text { display: grid; gap: var(--space-5); justify-items: start; }
+.counter-text h1 { font-size: clamp(40px, 5.6vw, 80px); font-weight: 800; }
+.counter-text h1 em { font-style: normal; color: var(--accent); }
+.counter-lead { color: var(--muted); max-width: 46ch; }
+.counter-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.btn-call { background: var(--accent-text, var(--accent)); color: #fff; padding-inline: 24px 28px; }
+.btn-call svg { transition: none; }
+.hero-counter .btn.ghost, .call-bar .btn.ghost { color: var(--ink); border-color: var(--ink); }
+.counter-hours { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: var(--space-1) var(--space-8); font-size: 15px; }
+.counter-hours div { display: grid; gap: 2px; }
+.counter-hours dt { color: var(--muted); }
+.counter-hours dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.counter-shot { margin: 0; aspect-ratio: 4 / 5; max-height: min(58vh, 620px); border-radius: var(--radius-xl); overflow: hidden; background: var(--soft); justify-self: end; width: 100%; }
+.counter-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.counter-services {
+  list-style: none; margin: clamp(32px, 6vh, 56px) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  border-top: 1px solid var(--line);
+}
+/* Items in a row share a height; the price sits at the bottom of each, so a
+   name that wraps to two lines does not knock its price out of line. */
+.counter-services li { display: grid; gap: var(--space-1); align-content: space-between; padding: var(--space-4) var(--space-4) var(--space-4) 0; border-bottom: 1px solid var(--line); }
+.counter-services b { font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.counter-services span { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.call-bar { display: none; }
+@media (max-width: 860px) {
+  .hero-counter .counter-top { grid-template-columns: minmax(0, 1fr); }
+  .counter-shot { aspect-ratio: 16 / 10; max-height: none; justify-self: stretch; }
+  .counter-hours { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* The call bar: two buttons a thumb can reach, above the home indicator.
+     The page keeps room for it at the bottom so it never covers the form. */
+  .call-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right, 0px)) max(var(--space-2), env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  .call-bar .btn { min-height: var(--tap); }
+  /* Out of the way while the hero's own buttons are on screen (site.js), so
+     the same two buttons are never shown twice. Without scripts it stays. */
+  .call-bar { transition: transform var(--t-enter) var(--ease-out); }
+  .call-bar.away { transform: translateY(110%); }
+  .layout-counter { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .call-bar { transition: none; } }

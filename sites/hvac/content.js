@@ -7,6 +7,12 @@
 module.exports = {
   lang: 'en',
 
+  // counter: the phone number first, the hours and the services with prices
+  // on the first screen, and a call bar on phones. For a visitor whose
+  // heating has stopped. Chosen by a blind review (rules/BENCHMARKS.md,
+  // "Layouts: counter against studio"), where both reviewers shipped it.
+  layout: 'counter',
+
   // The sections this page has, in order. One name per line. Each name is also
   // the key its content lives under below, so 'story' renders `story:`.
   sections: [

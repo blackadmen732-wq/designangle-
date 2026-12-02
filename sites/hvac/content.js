@@ -16,7 +16,6 @@ module.exports = {
   // The sections this page has, in order. One name per line. Each name is also
   // the key its content lives under below, so 'story' renders `story:`.
   sections: [
-    'belt',
     'showcase',
     'list',
     'story',
@@ -35,9 +34,13 @@ module.exports = {
     areaServed: 'Your City',
     address: { streetAddress: '18 Foundry Lane', addressLocality: 'Your City' }
   },
+  // Engineered and calm: a cool paper ground, a near-black with blue in it,
+  // the brand blue spent on the call button and little else, and Geist with
+  // its mono cut for prices and hours (tokens/fonts.json, 'precision').
   theme: {
-    accent: '#0b63ce', soft: '#f1f6fc', tint: '#dcebfb', tag: '#0b63ce',
-    ink: '#101820', muted: '#5b6672', line: '#e4e9ef'
+    fonts: 'precision',
+    bg: '#f4f6f7', soft: '#e9eef1', tint: '#dcebfb', accent: '#0b63ce', tag: '#0b63ce',
+    ink: '#0d1418', muted: '#53606a', line: '#d9e0e4'
   },
   cta: { label: 'Get a quote', href: '#book' },
   // Owner panel reporting. Remove this block and the site reports nothing.
@@ -52,6 +55,7 @@ module.exports = {
     eyebrow: 'Heating, cooling & air quality',
     headline: 'The right temperature,',
     headlineAccent: 'every room.',
+    lead: 'Repairs, new systems and servicing for homes in Your City, with the price in writing before any work starts.',
     primary: { label: 'Book a visit', href: '#book' },
     slides: [
       { img: 'thermostat.webp', alt: 'A round smart thermostat on a white wall showing 63 degrees', title: 'Smart thermostat install', text: 'Fitted, wired and set up on your phone in one visit, with a schedule that matches your week.', meta: 'From $249', tint: '#dcebfb' },
@@ -73,7 +77,7 @@ module.exports = {
   showcase: {
     id: 'services', navLabel: 'Services', eyebrow: 'What we fit',
     title: 'Six ways to a comfortable home.',
-    text: 'Keep going. There is a fix for every room.',
+    text: 'Starting prices for a standard home. Your written quote is the price you pay.',
     cards: [
       { img: 'room-light.webp', alt: 'A bright living room with a sofa, plant and floor lamp', title: 'Ductless mini-splits', meta: 'From $2,900', text: 'Heating and cooling for one room or an extension, with no ductwork.' },
       { img: 'room-open.webp', alt: 'A large open-plan living room with wide windows', title: 'Central air', meta: 'From $5,400', text: 'One quiet system for the whole house, sized room by room.' },

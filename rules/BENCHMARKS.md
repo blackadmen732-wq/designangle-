@@ -170,3 +170,73 @@ says little about repair work. That is a photography choice for each client
 block in the phone screenshot of the sideways "Six ways" section, in both
 versions. It is the pinned section caught part-way through its scroll, and
 it needs a look of its own.
+
+## Making counter look paid for, 2 December 2026
+
+The owner's verdict on counter as shipped above: it works, but "nobody will
+pay for that, it's just an average AI website". The reviewers had put it at
+6.2 to 6.9, under the "solid professional" 7. The redesign kept every word
+and the job, and changed the art direction: Geist with its mono cut (the
+`precision` pairing), a cool paper ground, the brand blue spent on the call
+button, a glass card on the photograph with a live "Open now" status and a
+24-hour "today" bar worked out from `contact.hours`, the services as a
+numbered row, and the sideways showcase replaced by a full-width catalogue.
+Each round: two fresh Sonnet reviewers, images only, opposite orders, against
+the same "before" (counter as shipped), with a new question: would a local
+business pay a studio for it.
+
+| Round | What changed before it | Before | After | Ship | Would pay (after) |
+|---|---|---|---|---|---|
+| 1 | the redesign, a living-room photo | 6.6, 6.5 | 7.2, 6.5 | split | yes, maybe |
+| 2 | thermostat photo back; the client's own three numbers by the button; "Open now" by the button on phones; less mono; a full-width catalogue | 6.4, 5.9 | 7.4, 6.9 | after, after | yes, yes |
+
+Round 1 was not a win: a mean gain of 0.3 is inside the half point reviewers
+drift. Both reviewers named the same faults, and round 2 fixed those: a
+living room "says interior design, not HVAC"; no proof by the call button;
+the status below the fold on a phone; a catalogue with an empty column; mono
+type that read "techy" to a homeowner. Round 2 gained a full point (6.15 to
+7.15) in both orders, and both reviewers would ship it and said a business
+would pay for it.
+
+Not done, because only the client can: reviews, a licence number and years in
+business (both reviewers asked; inventing them breaks rule 3), a photograph of
+their own technician or van, and a real town in place of "Your City". Those
+are content, and they are what would take it from 7 toward 8.
+
+## Hallmark against this kit, 2 December 2026
+
+Hallmark (github.com/nutlope/hallmark, v2.0.0, MIT) is a design skill with
+the same aims as this kit: a hard floor (contrast, reduced motion, invented
+facts), pages built from the visitor's job, fifty themes. Tested as the
+owner asked: a fresh agent built the Northwind page with Hallmark alone, from
+a neutral brief of the same facts, the same photographs and the same mood
+("engineered and calm"), with no sight of this repository. It dealt the Ink
+theme (white paper, black, one teal for "open"), cut copy to Hallmark's word
+budget rather than reword it, and invented nothing. Against it, counter as it
+stands after the rounds above. Two fresh blind reviewers, opposite orders.
+
+| Reviewer | Order | this kit | Hallmark | Ship | Would pay |
+|---|---|---|---|---|---|
+| 1 | kit first | 6.9 | 5.0 | kit | kit yes, Hallmark maybe |
+| 2 | Hallmark first | 7.0 | 5.0 | kit | kit yes, Hallmark maybe |
+
+Both: Hallmark's page is "tidy but reads as a template", monochrome, with no
+proof and no service and price strip on the first screen. What they credited
+it with: the open/closed status pill and the phone number in the header, so
+the way to call is always in view. That is worth taking.
+
+Not a fair fight in two ways, and the result should be read with them: this
+kit's page had three rounds of reviewer notes on this brief, Hallmark's was
+its first build; and Hallmark could not use its photo library
+(upload.wikimedia.org is blocked here) or its fresh-context review (the
+building agent had no subagent tool). What it shows: Hallmark adds nothing a
+tuned counter page lacks, so it is not adopted. Its photo library (755
+Wikimedia photos, CC0 to CC BY-SA, credited) was not tested and still could be.
+
+Also from Hallmark: it refuses Unsplash, Pexels and Pixabay because their
+terms bar AI-driven selection. Unsplash's own pages restrict use "in
+connection with machine learning and/or artificial intelligence purposes"
+without saying whether an agent picking a photo counts. The example sites'
+photos come from Unsplash (`tools/photos.py`), so check the terms before a
+client launch; the client's own photographs avoid the question.
+

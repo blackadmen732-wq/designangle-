@@ -28,6 +28,7 @@ fix there improves every site; a client's own look is the `theme` in
   the client's mood rather than their trade alone: `warm-grotesk` (the
   default), `editorial`, `workshop`, `soft-serif`, `atelier-didone`,
   `clinic`, `civic`, `engineer`, `heritage-slab`, `quiet-mincho`, `playful`,
+  `precision` (Geist, with Geist Mono for prices and hours: the HVAC example),
   or `system` (the device's own font, nothing to download). `display`, `body`
   and `fontsUrl` set in the theme still win. A misspelt name stops the build
   with a suggestion; `node tools/test-fonts.js` checks it.

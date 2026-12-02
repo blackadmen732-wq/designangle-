@@ -170,3 +170,36 @@ says little about repair work. That is a photography choice for each client
 block in the phone screenshot of the sideways "Six ways" section, in both
 versions. It is the pinned section caught part-way through its scroll, and
 it needs a look of its own.
+
+## Making counter look paid for, 2 December 2026
+
+The owner's verdict on counter as shipped above: it works, but "nobody will
+pay for that, it's just an average AI website". The reviewers had put it at
+6.2 to 6.9, under the "solid professional" 7. The redesign kept every word
+and the job, and changed the art direction: Geist with its mono cut (the
+`precision` pairing), a cool paper ground, the brand blue spent on the call
+button, a glass card on the photograph with a live "Open now" status and a
+24-hour "today" bar worked out from `contact.hours`, the services as a
+numbered row, and the sideways showcase replaced by a full-width catalogue.
+Each round: two fresh Sonnet reviewers, images only, opposite orders, against
+the same "before" (counter as shipped), with a new question: would a local
+business pay a studio for it.
+
+| Round | What changed before it | Before | After | Ship | Would pay (after) |
+|---|---|---|---|---|---|
+| 1 | the redesign, a living-room photo | 6.6, 6.5 | 7.2, 6.5 | split | yes, maybe |
+| 2 | thermostat photo back; the client's own three numbers by the button; "Open now" by the button on phones; less mono; a full-width catalogue | 6.4, 5.9 | 7.4, 6.9 | after, after | yes, yes |
+
+Round 1 was not a win: a mean gain of 0.3 is inside the half point reviewers
+drift. Both reviewers named the same faults, and round 2 fixed those: a
+living room "says interior design, not HVAC"; no proof by the call button;
+the status below the fold on a phone; a catalogue with an empty column; mono
+type that read "techy" to a homeowner. Round 2 gained a full point (6.15 to
+7.15) in both orders, and both reviewers would ship it and said a business
+would pay for it.
+
+Not done, because only the client can: reviews, a licence number and years in
+business (both reviewers asked; inventing them breaks rule 3), a photograph of
+their own technician or van, and a real town in place of "Your City". Those
+are content, and they are what would take it from 7 toward 8.
+

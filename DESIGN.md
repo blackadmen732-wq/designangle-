@@ -172,7 +172,7 @@ Sans (text). Change them per client, but keep the pairing shape: one
 characterful, one neutral. `node tools/tokens.js` checks the families above
 still match the defaults in `build.js`.
 
-**Pairings by mood.** `@tokens/fonts.json` holds twelve tested pairings, each
+**Pairings by mood.** `@tokens/fonts.json` holds thirteen tested pairings, each
 with the mood it gives, who it suits and who it does not. A site picks one by
 name, `theme: { fonts: 'editorial' }`, and still overrides any part of it. Pick
 from the client's brief, not their trade: a quiet law firm and a quiet tea

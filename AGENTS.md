@@ -44,7 +44,7 @@ short questions, each with a suggested answer); do not guess. Why:
 | A logo in a reference picture | `.claude/skills/logo-recreate/SKILL.md` | `tools/trace-logo.py` |
 | A background, or making one move | `.claude/skills/animated-backgrounds/SKILL.md` | `app-style/desktop/art.js` |
 | Glass: a bar, tab bar, button or menu floating over a photo or video | `app-style/materials/liquid-glass.css` (its header holds Apple's rules) | `app-style/materials/index.html`, the proof |
-| Choosing fonts for a site | `tokens/fonts.json`: twelve pairings by mood, picked with `theme.fonts` | `sites/CLAUDE.md` |
+| Choosing fonts for a site | `tokens/fonts.json`: thirteen pairings by mood, picked with `theme.fonts` | `sites/CLAUDE.md` |
 | A React app or HTML page on a component library, in a client's look | `node tools/export-theme.js shadcn\|daisyui <site>` writes the library's own theme | `DESIGN.md`, "With a component library" |
 | A phone app screen | `.claude/skills/app-style/SKILL.md` | `app-style/styles/` when the brief wants a tool, not a brand |
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |

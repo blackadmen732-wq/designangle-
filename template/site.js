@@ -159,7 +159,8 @@
         /* The photo wipes up, then what a caller needs arrives in the order
            they need it: the number, the hours, the services. */
         tl.from('.counter-shot', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut' }, .1)
-          .from('.counter-shot img', { scale: 1.2, duration: 1.8 }, .1)
+          .from('.counter-shot > img', { scale: 1.2, duration: 1.8 }, .1)
+          .from('.counter-card', { y: 20, opacity: 0, duration: .9 }, .7)
           .from(['.counter-lead', '.counter-actions', '.counter-hours'], { y: 24, opacity: 0, duration: .9, stagger: .1 }, .55)
           .from('.counter-services li', { y: 16, opacity: 0, duration: .7, stagger: .05 }, .8);
       } else {
@@ -595,6 +596,69 @@
       failed();
     }
   });
+
+  /* counter layout: the hours card works out "open now" and the today bar
+     from the hours the page already lists (contact.hours). It reads only
+     what it can be sure of: "Monday to Friday" or "Saturday", and
+     "07:00 – 19:00" or anything else as closed. If any day of the week is
+     not covered, it changes nothing, and the list stays as written. A row
+     that is not a day and says "24 hours" (an emergency line) is added to
+     the status when the business is shut. Times are the visitor's clock,
+     which for a local business is the business's own. */
+  (function () {
+    var card = document.getElementById('hoursCard'); if (!card) return;
+    var DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    var week = {}, extra = null;
+    function daysOf(label) {
+      var l = label.toLowerCase().trim(), m = l.match(/^([a-z]+day)\s+(?:to|through|–|-)\s+([a-z]+day)$/);
+      if (m) {
+        var a = DAYS.indexOf(m[1]), b = DAYS.indexOf(m[2]), out = [];
+        if (a < 0 || b < 0) return null;
+        for (var i = a; ; i = (i + 1) % 7) { out.push(i); if (i === b) break; }
+        return out;
+      }
+      return DAYS.indexOf(l) >= 0 ? [DAYS.indexOf(l)] : null;
+    }
+    all('.counter-hours > div', card).forEach(function (el) {
+      var label = el.querySelector('dt').textContent, value = el.querySelector('dd').textContent.trim();
+      var days = daysOf(label);
+      if (!days) { if (/24\s*hours?/i.test(value)) extra = label.trim().toLowerCase() + ' ' + value; return; }
+      var t = value.match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/);
+      days.forEach(function (d) { week[d] = t ? { open: +t[1] * 60 + +t[2], close: +t[3] * 60 + +t[4], el: el } : { closed: true, el: el }; });
+    });
+    for (var d = 0; d < 7; d++) if (!week[d]) return;
+    var now = new Date(), today = now.getDay(), mins = now.getHours() * 60 + now.getMinutes(), t = week[today];
+    var hhmm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    var status = card.querySelector('.counter-status b'), detail = card.querySelector('.counter-status span');
+    t.el.classList.add('today');
+    if (!t.closed && mins >= t.open && mins < t.close) {
+      card.classList.add('open'); status.textContent = 'Open now'; detail.textContent = 'until ' + hhmm(t.close);
+    } else if (!t.closed && mins < t.open) {
+      status.textContent = 'Opens at ' + hhmm(t.open); detail.textContent = extra ? extra : '';
+    } else {
+      for (var k = 1; k <= 7; k++) {
+        var n = week[(today + k) % 7];
+        if (n.closed) continue;
+        var day = k === 1 ? 'tomorrow' : DAYS[(today + k) % 7].charAt(0).toUpperCase() + DAYS[(today + k) % 7].slice(1);
+        status.textContent = 'Closed now'; detail.textContent = 'opens ' + day + ' ' + hhmm(n.open) + (extra ? ' · ' + extra : '');
+        break;
+      }
+    }
+    /* On a phone the card is below the fold: the same status sits by the
+       call button. */
+    var near = document.querySelector('.counter-now');
+    if (near) {
+      near.querySelector('b').textContent = status.textContent;
+      near.querySelector('span').textContent = detail.textContent;
+      near.classList.toggle('open', card.classList.contains('open'));
+      near.hidden = false;
+    }
+    var band = card.querySelector('.thermal .span'), mark = card.querySelector('.thermal .now');
+    if (!t.closed) { band.style.left = (t.open / 14.4) + '%'; band.style.width = ((t.close - t.open) / 14.4) + '%'; }
+    else band.style.display = 'none';
+    mark.style.left = (mins / 14.4) + '%';
+    card.classList.add('read');
+  })();
 
   /* counter layout: on a phone the call bar waits until the hero's own
      buttons have scrolled away, so the same two buttons are never on screen

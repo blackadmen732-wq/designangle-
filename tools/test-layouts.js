@@ -64,12 +64,16 @@ check('counter without a phone number: no call button, no call bar, the booking 
 const marker = page(Object.assign({}, counter, { seo: Object.assign({}, hvac.seo, { telephone: '[phone number]' }) }));
 const mh = marker.slice(marker.indexOf('hero-counter'), marker.indexOf('</section>', marker.indexOf('hero-counter')));
 check('counter in a preview: the [phone number] marker shows where the button goes, and dials nothing',
-  [...(!/<span class="btn btn-call" aria-disabled="true">[\s\S]*?Call \[phone number\]<\/span>/.test(mh) ? ['no marker button'] : []),
+  [...(!/<span class="btn btn-call" aria-disabled="true">[\s\S]*?Call (<span class="num">)?\[phone number\]/.test(mh) ? ['no marker button'] : []),
    ...(/tel:/.test(mh) || marker.includes('class="call-bar"') ? ['a tel: link or call bar for a marker'] : [])]);
 
 const blank = page(Object.assign({}, counter, { hero: Object.assign({}, hvac.hero, { slides: hvac.hero.slides.map((x, i) => i === 1 ? Object.assign({}, x, { title: '' }) : x) }) }));
 check('counter: a service with no name (a preview drops unconfirmed claims) leaves no empty cell',
   /<li><b><\/b>/.test(blank) ? ['an empty service cell'] : []);
+
+check('counter: the proof by the button is story.facts, and nothing when there are none',
+  [...hvac.story.facts.filter((f) => !hero.includes(`<b>${esc(f.value)}${esc(f.suffix || '')}</b>${esc(f.label)}`)).map((f) => `missing "${f.label}"`),
+   ...(page(Object.assign({}, counter, { story: Object.assign({}, hvac.story, { facts: [] }) })).includes('counter-proof') ? ['a proof row with no facts'] : [])]);
 
 const noHours = Object.assign({}, counter, { contact: Object.assign({}, hvac.contact, { hours: [] }) });
 check('counter without hours: no hours block',

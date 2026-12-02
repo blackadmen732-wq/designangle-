@@ -716,47 +716,152 @@ main a:not(.btn):not(.sel):not(.logo)::after {
 .layout-atelier section { padding-block: clamp(56px, 8vh, 96px); }
 
 /* ---------------------------------------------------------------------------
-   Layout: counter. For a visitor who needs someone now. The first screen
-   answers the three things they came for, in order: can I call you (the
-   number is the first button), are you open (the hours), and do you do
-   what I need (the services, with prices). On a phone a call bar stays at
-   the bottom of the screen. No carousel, no blob: nothing moves that the
-   visitor has to wait for.
+   Layout: counter. For a visitor who needs someone now, made to look like a
+   company that does things properly: an appliance maker's calm rather than a
+   tradesman's flyer.
+
+   The first screen answers what that visitor came for, in order: can I call
+   (the number is the first button), are you open (a live status and a
+   "today" bar worked out from contact.hours), and do you do what I need (the
+   services, numbered, with prices, set like a specification). On a phone a
+   call bar takes over once the hero's own buttons scroll away.
+
+   The one signature: the today bar. A 24-hour track with the opening hours
+   as a band running warm to cool, because heating and cooling is what is
+   sold, and a mark for now. It appears once.
+
+   Figures (prices, hours, numbers) use --mono when the pairing has one.
    --------------------------------------------------------------------------- */
+.layout-counter { --thermal: linear-gradient(90deg, #e8743b, #e9a23b 30%, #8fb9e6 70%, var(--accent)); }
 .gs-wait .counter-text > *:not(.eyebrow):not(h1), .gs-wait .counter-shot, .gs-wait .counter-services { opacity: 0; }
-.hero-counter { padding-block: clamp(16px, 3vh, 40px) var(--space-8); }
+
 /* .hero .wrap is the studio's two-column grid; the counter sets its own. */
 .hero-counter .wrap { display: block; padding-block: 0; }
-.hero-counter .counter-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.counter-text { display: grid; gap: var(--space-5); justify-items: start; }
-.counter-text h1 { font-size: clamp(40px, 5.6vw, 80px); font-weight: 800; }
-.counter-text h1 em { font-style: normal; color: var(--accent); }
-.counter-lead { color: var(--muted); max-width: 46ch; }
-.counter-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.btn-call { background: var(--accent-text, var(--accent)); color: #fff; padding-inline: 24px 28px; }
+.hero-counter { padding-block: clamp(16px, 3vh, 40px) 0; }
+.hero-counter .counter-top {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 80px); align-items: center;
+}
+.counter-text { display: grid; gap: var(--space-6); justify-items: start; }
+.layout-counter .eyebrow { font-weight: 600; letter-spacing: .12em; font-size: 12px; color: var(--muted); }
+.counter-text h1 {
+  font-size: clamp(44px, 5.4vw, 84px); font-weight: 600; letter-spacing: -0.045em; line-height: .98;
+}
+.counter-text h1 em { font-style: normal; color: var(--accent-text, var(--accent)); }
+.counter-lead { color: var(--muted); max-width: 40ch; font-size: 18px; line-height: 1.5; }
+.counter-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.layout-counter .btn { font-weight: 600; }
+.btn-call {
+  background: var(--accent-text, var(--accent)); color: #fff;
+  min-height: var(--control); padding-inline: 22px 26px; font-size: 16px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 10px 24px -12px var(--accent);
+}
+.btn-call .num { font-variant-numeric: tabular-nums; }
 .btn-call svg { transition: none; }
-.hero-counter .btn.ghost, .call-bar .btn.ghost { color: var(--ink); border-color: var(--ink); }
-.counter-hours { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: var(--space-1) var(--space-8); font-size: 15px; }
-.counter-hours div { display: grid; gap: 2px; }
-.counter-hours dt { color: var(--muted); }
-.counter-hours dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.counter-shot { margin: 0; aspect-ratio: 4 / 5; max-height: min(58vh, 620px); border-radius: var(--radius-xl); overflow: hidden; background: var(--soft); justify-self: end; width: 100%; }
-.counter-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-counter .btn.ghost { min-height: var(--control); padding-inline: 24px; }
+.hero-counter .btn.ghost, .call-bar .btn.ghost { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 55%, transparent); background: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-counter .btn.ghost:hover, .call-bar .btn.ghost:hover { border-color: var(--ink); }
+  .btn-call:hover { background: var(--ink); }
+}
+
+/* Proof by the button: the client's own three numbers, quiet, on one line. */
+.counter-proof { list-style: none; margin: var(--space-2) 0 0; padding: var(--space-5) 0 0; border-top: 1px solid var(--line); width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); font-size: 15px; line-height: 1.35; color: var(--muted); }
+.counter-proof li { display: grid; gap: 2px; align-content: start; }
+.counter-proof b { font-size: 20px; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* The live status again, by the button, for a phone where the card is below
+   the fold. Filled by site.js; hidden without it. */
+.counter-now { display: none; margin: 0; align-items: baseline; gap: var(--space-2); font-size: 15px; }
+.counter-now i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); align-self: center; }
+.counter-now.open i { background: #16a34a; box-shadow: 0 0 0 4px rgb(22 163 74 / .15); }
+.counter-now span { color: var(--muted); }
+
+/* The photograph, and the hours card floating on it. */
+.counter-shot { position: relative; margin: 0; height: min(68vh, 640px); min-height: 420px; border-radius: 28px; overflow: hidden; background: var(--ink); }
+.counter-shot > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.counter-card {
+  position: absolute; left: var(--space-4); bottom: var(--space-4); width: min(372px, calc(100% - 32px));
+  padding: var(--space-4) var(--space-5) var(--space-5); border-radius: 20px; color: #fff;
+  background: rgb(14 18 22 / .74);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 255 255 / .08), 0 20px 40px -20px rgb(0 0 0 / .6);
+  display: grid; gap: var(--space-3);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .counter-card { background: rgb(14 18 22 / .92); } }
+@media (prefers-reduced-transparency: reduce) { .counter-card { background: rgb(14 18 22 / .95); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.counter-status { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; font-size: 15px; }
+.counter-status i { width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / .5); align-self: center; flex: none; }
+.counter-status b { font-weight: 600; }
+.counter-status span { color: rgb(255 255 255 / .86); font-family: var(--mono); font-size: 14px; }
+.counter-card.open .counter-status i { background: #4ade80; box-shadow: 0 0 0 4px rgb(74 222 128 / .18); }
+/* The today bar: hidden until site.js has read the hours, so a page whose
+   hours it cannot read shows only the list, never a guess. */
+.thermal { display: none; position: relative; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .12); margin-block: 2px 4px; }
+.counter-card.read .thermal { display: block; }
+.thermal .span { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--thermal); }
+.thermal .now { position: absolute; top: -5px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 3px rgb(14 18 22 / .5); }
+.counter-hours { margin: 0; display: grid; gap: 6px; font-size: 15px; }
+.counter-hours div { display: flex; justify-content: space-between; gap: var(--space-4); }
+.counter-hours dt { color: rgb(255 255 255 / .8); }
+.counter-hours dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.counter-hours div.today dt { color: #fff; font-weight: 600; }
+.counter-hours div.today dd { color: #fff; font-weight: 500; }
+
+/* The services, set like a specification: number, name, price. */
 .counter-services {
-  list-style: none; margin: clamp(32px, 6vh, 56px) 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  list-style: none; margin: clamp(32px, 5vh, 56px) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   border-top: 1px solid var(--line);
 }
 /* Items in a row share a height; the price sits at the bottom of each, so a
    name that wraps to two lines does not knock its price out of line. */
-.counter-services li { display: grid; gap: var(--space-1); align-content: space-between; padding: var(--space-4) var(--space-4) var(--space-4) 0; border-bottom: 1px solid var(--line); }
-.counter-services b { font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.counter-services span { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.counter-services li {
+  display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-2); align-content: start;
+  padding: var(--space-5) var(--space-6) var(--space-6) 0; border-bottom: 1px solid var(--line);
+}
+.counter-services li + li { padding-left: var(--space-6); border-left: 1px solid var(--line); }
+.counter-services .n, .catalogue-list .n { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.counter-services b { font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.counter-services .p, .catalogue-list .p { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* The rest of the page in the same voice. */
+.layout-counter .sec-head h2, .layout-counter .story-text h2, .layout-counter .band h2 { font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.layout-counter .menu-list .p, .layout-counter .facts b { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.layout-counter .menu-list h3 { font-weight: 600; }
+.layout-counter .mark { font-weight: 600; letter-spacing: -0.06em; }
+.layout-counter .logo { font-weight: 600; letter-spacing: -0.04em; }
+/* Two weights of the face, 400 and 600: the template's 700 and 800 headings
+   come down to 600 here, where the size and the tracking carry the weight. */
+.layout-counter :is(h1, h2, h3, h4, b, strong, .p) { font-weight: 600; }
+
+/* The catalogue: a numbered list a worried person can scan, not a ride. */
+.catalogue { padding-block: clamp(56px, 9vh, 96px) clamp(72px, 12vh, 128px); }
+/* The heading over the full width, then rows that run the full width too:
+   picture, what it is, and the price set right like a quote. */
+.catalogue-grid { display: grid; gap: clamp(32px, 5vh, 56px); }
+.catalogue-head { display: grid; gap: var(--space-4); max-width: 760px; }
+.catalogue-head h2 { font-size: clamp(36px, 4.4vw, 64px); }
+.catalogue-head p:not(.eyebrow) { color: var(--muted); max-width: 34ch; }
+.catalogue-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.catalogue-list li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr); gap: clamp(20px, 3vw, 48px); padding-block: var(--space-6); border-bottom: 1px solid var(--line); align-items: center; }
+.catalogue-list li > .p { justify-self: end; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.catalogue-list figure { margin: 0; aspect-ratio: 3 / 2; border-radius: var(--radius-l); overflow: hidden; background: var(--soft); }
+.catalogue-list img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.catalogue-list li > div { display: grid; gap: var(--space-2); }
+.catalogue-list h3 { font-size: clamp(22px, 2.2vw, 28px); font-weight: 600; letter-spacing: -0.03em; }
+.catalogue-list p { color: var(--muted); max-width: 42ch; }
+
 .call-bar { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .hero-counter .counter-top { grid-template-columns: minmax(0, 1fr); }
-  .counter-shot { aspect-ratio: 16 / 10; max-height: none; justify-self: stretch; }
-  .counter-hours { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .counter-shot { height: auto; min-height: 0; aspect-ratio: 4 / 5; max-height: 560px; }
+  .counter-now { display: flex; }
+}
+@media (max-width: 860px) {
+  .counter-services li + li { padding-left: 0; border-left: 0; }
+  .counter-services li { padding-right: 0; grid-template-columns: 2.5em 1fr auto; grid-template-rows: none; align-items: baseline; }
+  .catalogue-list li { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .catalogue-list li > .p { justify-self: start; }
   /* The call bar: two buttons a thumb can reach, above the home indicator.
      The page keeps room for it at the bottom so it never covers the form. */
   .call-bar {

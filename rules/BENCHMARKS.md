@@ -203,3 +203,40 @@ business (both reviewers asked; inventing them breaks rule 3), a photograph of
 their own technician or van, and a real town in place of "Your City". Those
 are content, and they are what would take it from 7 toward 8.
 
+## Hallmark against this kit, 2 December 2026
+
+Hallmark (github.com/nutlope/hallmark, v2.0.0, MIT) is a design skill with
+the same aims as this kit: a hard floor (contrast, reduced motion, invented
+facts), pages built from the visitor's job, fifty themes. Tested as the
+owner asked: a fresh agent built the Northwind page with Hallmark alone, from
+a neutral brief of the same facts, the same photographs and the same mood
+("engineered and calm"), with no sight of this repository. It dealt the Ink
+theme (white paper, black, one teal for "open"), cut copy to Hallmark's word
+budget rather than reword it, and invented nothing. Against it, counter as it
+stands after the rounds above. Two fresh blind reviewers, opposite orders.
+
+| Reviewer | Order | this kit | Hallmark | Ship | Would pay |
+|---|---|---|---|---|---|
+| 1 | kit first | 6.9 | 5.0 | kit | kit yes, Hallmark maybe |
+| 2 | Hallmark first | 7.0 | 5.0 | kit | kit yes, Hallmark maybe |
+
+Both: Hallmark's page is "tidy but reads as a template", monochrome, with no
+proof and no service and price strip on the first screen. What they credited
+it with: the open/closed status pill and the phone number in the header, so
+the way to call is always in view. That is worth taking.
+
+Not a fair fight in two ways, and the result should be read with them: this
+kit's page had three rounds of reviewer notes on this brief, Hallmark's was
+its first build; and Hallmark could not use its photo library
+(upload.wikimedia.org is blocked here) or its fresh-context review (the
+building agent had no subagent tool). What it shows: Hallmark adds nothing a
+tuned counter page lacks, so it is not adopted. Its photo library (755
+Wikimedia photos, CC0 to CC BY-SA, credited) was not tested and still could be.
+
+Also from Hallmark: it refuses Unsplash, Pexels and Pixabay because their
+terms bar AI-driven selection. Unsplash's own pages restrict use "in
+connection with machine learning and/or artificial intelligence purposes"
+without saying whether an agent picking a photo counts. The example sites'
+photos come from Unsplash (`tools/photos.py`), so check the terms before a
+client launch; the client's own photographs avoid the question.
+

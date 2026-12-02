@@ -77,7 +77,7 @@ module.exports = {
   showcase: {
     id: 'services', navLabel: 'Services', eyebrow: 'What we fit',
     title: 'Six ways to a comfortable home.',
-    text: 'Keep going. There is a fix for every room.',
+    text: 'Starting prices for a standard home. Your written quote is the price you pay.',
     cards: [
       { img: 'room-light.webp', alt: 'A bright living room with a sofa, plant and floor lamp', title: 'Ductless mini-splits', meta: 'From $2,900', text: 'Heating and cooling for one room or an extension, with no ductwork.' },
       { img: 'room-open.webp', alt: 'A large open-plan living room with wide windows', title: 'Central air', meta: 'From $5,400', text: 'One quiet system for the whole house, sized room by room.' },

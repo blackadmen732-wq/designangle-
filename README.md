@@ -150,6 +150,7 @@ module.exports = { layout: 'still', /* ... */ };
 | `studio` *(default)* | restaurants, trades | Text left, photo carousel right: arrows, dots, two thumbnails, a tint blob, and a moving belt under the fold. Suits a business whose visitor is **comparing** — a menu, a price list, a service range. |
 | `still` | meditation, therapy, anything calm | One centred column, one photograph, and none of the carousel furniture. Suits a business where nobody compares five options and picks the best value, and where the controls are noise. |
 | `atelier` | salons, studios, anywhere the work is what sells | One photograph at full bleed with the name over it, then an asymmetric gallery and a price ledger. Suits a business whose visitor is **not reading a feature list** — they are deciding whether the place looks like somewhere they want to spend an hour. |
+| `counter` | heating, plumbing, electricians, locksmiths: anyone called in a hurry | The phone number is the first button, the opening hours and the services with prices are on the first screen, and on a phone a call bar stays at the bottom once the hero's buttons scroll away. Suits a visitor who is **not browsing** — something is broken and they want to know whether to call. Kept after a blind review against `studio` (`rules/BENCHMARKS.md`). |
 
 The difference is structural. `studio` renders a carousel, thumbnails, a blob,
 an arch mask and a marquee; `still` and `atelier` render none of them.

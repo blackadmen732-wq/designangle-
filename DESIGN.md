@@ -245,7 +245,7 @@ Spacing token `N` is the CSS variable `--space-N`, and is N × 4px. `gutter`,
 
 ### Layouts
 
-A site picks one of three layouts in `content.js` (`layout:`). They differ in
+A site picks one of four layouts in `content.js` (`layout:`). They differ in
 structure, not only in colour, so two demos never look like the same page.
 
 | `layout` | For | What it does |
@@ -253,6 +253,7 @@ structure, not only in colour, so two demos never look like the same page.
 | `studio` (default) | restaurants, trades: a visitor who is comparing | Text left, photo carousel right, thumbnails, a tint blob, a moving belt |
 | `still` | meditation, therapy, anything calm | One centred column, one photograph, no carousel furniture |
 | `atelier` | salons, studios: where the work is what sells | A full-bleed photograph with the name over it, an asymmetric gallery, a price ledger |
+| `counter` | trades called in a hurry: heating, plumbing, electricians | The phone number as the first button, the hours and the services with prices on the first screen, a call bar on phones. Kept after a blind review (`rules/BENCHMARKS.md`) |
 
 ## Shapes
 

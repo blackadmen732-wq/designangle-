@@ -54,7 +54,7 @@
       </figure>
     </div>
 
-    <form class="form" id="join-form" novalidate data-endpoint="">
+    <form class="form" id="join-form" novalidate>
       <div class="field">
         <label for="f-name">Artist name</label>
         <input id="f-name" name="artist_name" autocomplete="nickname" required maxlength="80" data-in="name">
@@ -75,9 +75,14 @@
         <input type="checkbox" name="original" required>
         <span>I write or own the rights to the music I would submit.</span>
       </label>
+      <label class="check">
+        <input type="checkbox" name="consent" required>
+        <span>SONVORA may keep these details to contact me about early access. <a href="privacy.html">Privacy notice</a></span>
+      </label>
+      <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn btn-wide" type="submit">Request early access</button>
       <p class="form-status" role="status"></p>
-      <p class="fine">We only use your email to tell you about your SONVORA invitation. Nothing you send here is published.</p>
+      <p class="fine">Nothing you send here is published.</p>
     </form>
   </section>
 
@@ -137,6 +142,11 @@
       <form class="mini" id="creator-form" novalidate>
         <label class="sr" for="c-email">Email</label>
         <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your email">
+        <label class="check check-dark">
+          <input type="checkbox" name="consent" required>
+          <span>SONVORA may email me when the library opens. <a href="privacy.html">Privacy notice</a></span>
+        </label>
+        <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn btn-light" type="submit">Tell me when it opens</button>
         <p class="form-status" role="status"></p>
       </form>
@@ -148,8 +158,10 @@
 <footer class="foot">
   <img src="brand/mark.svg" alt="" width="28" height="24">
   <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
+  <a class="foot-link" href="privacy.html">Privacy</a>
 </footer>
 
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

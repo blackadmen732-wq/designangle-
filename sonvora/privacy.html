@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy · SONVORA</title>
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -18,25 +16,99 @@
 <main class="doc">
   <h1>Privacy notice</h1>
   <p class="doc-date">Version of 7 December 2026</p>
+  <p>SONVORA is a place where independent artists share music they made, and where creators can use it for free with credit. This notice says, in plain words, what we keep about you, why, who else touches it, how long we keep it and what you can do about it. It covers this website, the artist studio and the early-access forms.</p>
 
-  <h2 id="early-access">What we keep when you join early access</h2>
-  <p>Your email address and, if you are an artist, your artist name, the social handle and song title you chose to give, and that you confirmed the music is yours to share. We also record when you agreed to this notice and which version you agreed to.</p>
+  <nav class="doc-toc" aria-label="On this page">
+    <ol>
+      <li><a href="#short">The short version</a></li>
+      <li><a href="#early-access">Joining early access</a></li>
+      <li><a href="#studio">Artist accounts</a></li>
+      <li><a href="#recordings">Your recordings and screening</a></li>
+      <li><a href="#public">When a song goes live</a></li>
+      <li><a href="#downloads">Listening and downloading</a></li>
+      <li><a href="#pulse">PULSE, the artist's numbers</a></li>
+      <li><a href="#browser">What we keep in your browser</a></li>
+      <li><a href="#others">Who else handles your data</a></li>
+      <li><a href="#keep">How long we keep things</a></li>
+      <li><a href="#choices">Your rights and choices</a></li>
+      <li><a href="#security">How we protect it</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#changes">Changes and contact</a></li>
+    </ol>
+  </nav>
 
-  <h2>What we use it for</h2>
-  <p>Only to contact you about your SONVORA invitation, or about the creator library opening. We do not sell it, and nothing you send through these forms is published.</p>
+  <h2 id="short">The short version</h2>
+  <ul>
+    <li>We keep only what we need to run SONVORA, and we never sell it or use it for advertising.</li>
+    <li>Recordings you upload stay private until you choose to make a song live.</li>
+    <li>Listening and downloading need no account. We do not build a profile of listeners.</li>
+    <li>Artists see counts of how their music is used, never who the listeners are.</li>
+    <li>You can delete your account and every recording yourself, from the studio.</li>
+  </ul>
 
-  <h2>Where it is kept</h2>
-  <p>In SONVORA's database, hosted by Supabase in the United States. Access is restricted to the SONVORA team. To stop the forms being abused, we briefly keep a scrambled code made from your connection's address, which cannot be turned back into the address.</p>
+  <h2 id="early-access">Joining early access</h2>
+  <p>We keep your email address and, if you are an artist, the artist name, social handle and song title you chose to give, and that you confirmed the music is yours to share. We also record when you agreed to this notice and which version you agreed to.</p>
+  <p>We use it only to contact you about your invitation, or about the creator library opening. Nothing you send through these forms is published.</p>
 
-  <h2 id="studio">When you create an account</h2>
-  <p>If you sign in with Google, we receive your name, email address and profile picture from Google, and use them to fill in your artist profile. You can change any of them. Recordings you upload stay private: nobody else can listen to or download them while they are reviewed.</p>
-  <p>When you choose to make a song live, anyone can listen to it and download it for the uses you ticked. Your song's page and your artist page then show your artist name, your picture, the song's details and the social links you gave. Your email address is never shown. Taking a song down removes it from those pages straight away; licences already issued keep the terms they were given.</p>
+  <h2 id="studio">Artist accounts</h2>
+  <p>You sign in with Google or with a link we email to you. With Google, we receive your name, email address and profile picture, and use them to fill in your artist profile; you can change any of them. With an email link, we receive only your email address. We do not receive your Google password or anything else from your Google account.</p>
+  <p>Your profile holds what you type into it: artist name, handle, genre, location, a short bio and the links you add. Your email address is never shown to anyone.</p>
 
-  <h2 id="downloads">When you listen or download</h2>
-  <p>You need no account. Each download issues a licence with its own number, and records the song, the uses you asked for and the time, so the artist can see how their music is used. To tell repeat downloads from new creators, your browser keeps a random code; we store only a scrambled version of it, which does not identify you and cannot be turned back. To stop abuse, we briefly keep a scrambled code made from your connection's address, the same way as for the forms.</p>
+  <h2 id="recordings">Your recordings and screening</h2>
+  <p>When you choose a file, your browser reads it first, on your own device: its length, sample rate, channels, tempo, the tags inside it and a fingerprint of the file (a SHA-256 hash) so you are warned before uploading the same song twice. The file and these details are then uploaded to private storage that only you and the SONVORA team can reach. Nobody else can listen to or download a recording while it is private.</p>
+  <p>Every song is screened before it can go live, to check it is human-made and yours to share. Screening is run by VERISOUND, SONVORA's own tool, on a computer the SONVORA team controls; your recording is not sent to any outside artificial-intelligence service for this. The result is evidence for a person to weigh, never an automatic verdict. A person reviews every song before it goes live, tells you the reason if changes are needed or the song is declined, and you can always appeal.</p>
+  <p>We do not use your recordings, or anything screening learns from them, to train models or for research unless you agree to that separately.</p>
 
-  <h2 id="choices">Your choices</h2>
-  <p>Artists can change their profile, take songs down, and delete their account and every recording from the Account page of the studio. You can also ask us to show you, correct or delete what we hold about you at any time.</p>
+  <h2 id="public">When a song goes live</h2>
+  <p>Only you can make a song live. When you do, anyone can listen to it and download it for the uses you ticked. The song's page and your artist page then show your artist name, picture, the song's details and the links you gave. If your picture came from Google, visitors' browsers load it from Google's servers.</p>
+  <p>Taking a song down removes it from those pages straight away. Licences already issued keep the terms they were given, because creators relied on them.</p>
+
+  <h2 id="downloads">Listening and downloading</h2>
+  <p>You need no account. We do not record who plays a song. Each download issues a licence with its own number and records the song, the uses you asked for and the time, so the artist can see how their music is used and you have proof of your licence.</p>
+  <p>To tell repeat downloads from new creators, your browser keeps a random code. We store only a scrambled (keyed hash) version of it, which does not identify you and cannot be turned back into the code. Clearing your browser's storage makes a new code.</p>
+
+  <h2 id="pulse">PULSE, the artist's numbers</h2>
+  <p>PULSE shows each artist how their own music is doing: downloads, the uses asked for, and how many different creators downloaded. It shows counts, never names, email addresses or connection addresses of listeners. Each artist sees only their own numbers. When PULSE adds more measures, such as visits to an artist's page or clicks on their links, they will be counted the same way, without identifying anyone, and this notice will say so before they start.</p>
+
+  <h2 id="browser">What we keep in your browser</h2>
+  <p>We use no advertising or tracking cookies and no third-party analytics. We use your browser's own storage for three things, all needed for the site to work:</p>
+  <ul>
+    <li>your sign-in session, if you are an artist, so you stay signed in;</li>
+    <li>the random download code described above;</li>
+    <li>an unfinished upload's details, kept only until you close the tab, so a reload does not lose your typing.</li>
+  </ul>
+  <p>Fonts and every other file are served by SONVORA itself, so loading a page does not tell a font or analytics company that you visited.</p>
+
+  <h2 id="others">Who else handles your data</h2>
+  <p>We use a small number of service providers, each only to run SONVORA and under their own data-protection terms:</p>
+  <ul>
+    <li><strong>Supabase</strong> stores the database, the private recordings and the sign-in system, in the United States.</li>
+    <li><strong>Vercel</strong> serves the website; like any web host, it sees your connection's address when you load a page.</li>
+    <li><strong>Google</strong>, only if you choose to sign in with Google.</li>
+    <li>An email service sends sign-in links and messages about your invitation.</li>
+  </ul>
+  <p>Because these providers are in the United States, your data may be handled there. We will share data with others only if the law requires it, or to protect artists and creators from fraud or abuse.</p>
+
+  <h2 id="keep">How long we keep things</h2>
+  <ul>
+    <li><strong>Early-access details:</strong> until you are invited or the creator library opens, and then for as long as you stay interested; ask us and we delete them.</li>
+    <li><strong>Your account, profile and recordings:</strong> until you delete them. Deleting your account removes your profile, every recording and its screening report.</li>
+    <li><strong>Download records:</strong> while the artist's account exists, so licences can be checked. A licence a creator already holds stays valid after that.</li>
+    <li><strong>Abuse protection:</strong> to stop the forms and downloads being flooded, we keep a scrambled code made from your connection's address for no more than 24 hours.</li>
+    <li><strong>Backups</strong> made by our database provider are overwritten on their own schedule.</li>
+  </ul>
+
+  <h2 id="choices">Your rights and choices</h2>
+  <p>Artists can change their profile, take songs down, and delete their account and every recording from the Account page of the studio, at any time and without asking us. Anyone can ask us to show them what we hold about them, to correct it, to delete it, to send it to them in a usable format, or to stop using it. Depending on where you live, you may also have the right to complain to your data-protection authority.</p>
+
+  <h2 id="security">How we protect it</h2>
+  <p>Every table in our database is locked so that each artist can reach only their own records. Recordings are never on a public address; a song that is live is played and downloaded through short-lived links that expire within 15 minutes. The keys that can see everything stay on our servers and are never sent to browsers. No system is perfect: if something goes wrong that affects your data, we will tell you.</p>
+
+  <h2 id="children">Children</h2>
+  <p>Artist accounts are for people aged 16 or over. Listening and downloading need no account and collect nothing that identifies you. If you think a child has given us their details, tell us and we will delete them.</p>
+
+  <h2 id="changes">Changes and contact</h2>
+  <p>If we change what we do with your data, we will update this notice, change its date, and tell artists in the studio before the change applies. For any question or request about your data, write to <span data-contact>the SONVORA team</span>.</p>
 </main>
 <footer class="foot">
   <div class="foot-in">

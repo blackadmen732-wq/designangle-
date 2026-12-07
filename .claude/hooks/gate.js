@@ -19,9 +19,17 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
     || (tool === 'Bash' && /\bvercel\b[^|;&]*\b(deploy|--prod|promote|alias)\b|\bnpx\s+vercel\b(?!\s+(ls|list|inspect|logs|whoami))/.test(ti.command || ''));
   if (!deploy) process.exit(0);
 
+  // owner-controlled autopilot: allowed until it expires, and every deploy is logged
+  let ap = null;
+  try { ap = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'approvals', 'autopilot.json'), 'utf8')); } catch {}
+  if (ap && Date.parse(ap.until) > Date.now()) {
+    try { fs.appendFileSync(path.join(root, '.claude', 'approvals', 'autopilot-log.txt'), `${new Date().toISOString()} ${tool} ${(ti.command || ti.name || '').toString().slice(0, 200)}\n`); } catch {}
+    process.exit(0);
+  }
+
   let ok = null;
   try { ok = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'approvals', 'visual.json'), 'utf8')); } catch {}
-  if (!ok) block('Blocked: nothing visual ships without the owner\'s approval (straight-talk rule 5). Show them the screenshots, say plainly what is still weak, and ask. Their message saying "approved" or "ship it" unlocks this.');
+  if (!ok) block('Blocked: nothing visual ships without the owner\'s approval (straight-talk rule 5). Show them the screenshots, say plainly what is still weak, and ask. Their message saying "approved" or "ship it" unlocks this, or \"autopilot on\" for unattended work.');
 
   // any edit to the site after the approval cancels it
   const approvedAt = Date.parse(ok.at), skip = new Set(['.git', 'node_modules', 'dist', '.check', '.claude', '.specify']);

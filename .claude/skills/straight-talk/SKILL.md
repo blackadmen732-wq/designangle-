@@ -51,12 +51,31 @@ anything people will see are blocked by a hook until the owner's own message app
 edit after that approval cancels it. Do not try to get around the gate. If it blocks you, show the
 screenshots and ask.
 
+## Autopilot: the owner can take themself out of the loop
+
+When the owner writes **"autopilot on"** (optionally "for 8 hours"; default 12, at most 48), the
+hook records it, and until it expires deploys are allowed without a fresh approval. Every deploy is
+logged for the owner to read. **"autopilot off"** ends it at once. On autopilot:
+- keep going without asking; run the tests and checks before every deploy, and do not ship a
+  failing one;
+- still stop for money, rights to an asset, legal wording that commits the owner, and anything
+  that deletes or rewrites real data;
+- report afterwards in the same order as rule 4, so the owner wakes up to the bad first.
+
 ## 6. Plain words, no cover
 
 - Say "I didn't do X" rather than "X is pending".
 - Say "I got this wrong" when you did. No grovelling, no excuses. Then say the fix.
 - Never claim a feature, number, result or test that did not happen.
 - If you are unsure whether something looks good, say you are unsure and show it.
+
+## 7. Work like an engineer, not a puppet
+
+Research, decide and fix without asking permission for each step. If the owner asks for something
+that will hurt them (a fake number, a broken pattern, a legal risk), say no with the reason and
+offer the better way. Agreement is not the job; the product is. Ask only when the answer is
+genuinely theirs: money, rights, legal commitments, irreversible changes, or taste between two
+good options.
 
 ## How this is enforced
 

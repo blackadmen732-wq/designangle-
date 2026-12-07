@@ -88,8 +88,34 @@
     return dock;
   }
   function say(t) { if (dock) dock.querySelector('.dock-msg').textContent = t || ''; }
+  /* ---------- the page moves with the song: the background art breathes on the beat while music plays.
+     The beat comes from the song's own tempo (BPM) and its strength from its loudness shape (the
+     same peaks the waveform draws), so nothing reads the audio stream itself. Off for anyone who
+     asked for reduced motion. */
+  var pulseFrame = 0, root = document.documentElement;
+  function pulse() {
+    var s = now && now.song, t = audio.currentTime, d = audio.duration || 0, level = 0.6;
+    if (s && s.peaks && s.peaks.length > 1 && d) {
+      var x = Math.min(1, t / d) * (s.peaks.length - 1), i = Math.floor(x), f = x - i;
+      level = Math.min(1, ((s.peaks[i] || 0) * (1 - f) + (s.peaks[Math.min(i + 1, s.peaks.length - 1)] || 0) * f) / 100);
+    }
+    var bpm = s && s.bpm >= 50 && s.bpm <= 220 ? s.bpm : 0;
+    // a sharp lift on each beat that falls away before the next; with no tempo, a slow breath
+    var beat = bpm ? Math.exp(-5 * ((t * bpm / 60) % 1)) : 0.5 + 0.5 * Math.sin(t * Math.PI / 2);
+    root.style.setProperty('--beat', (beat * (0.35 + 0.65 * level)).toFixed(3));
+    root.style.setProperty('--level', level.toFixed(3));
+    pulseFrame = requestAnimationFrame(pulse);
+  }
+  function pulseSync(playing) {
+    var on = playing && !reduce.matches;
+    document.body.classList.toggle('is-listening', on);
+    if (on && !pulseFrame) pulseFrame = requestAnimationFrame(pulse);
+    if (!on && pulseFrame) { cancelAnimationFrame(pulseFrame); pulseFrame = 0; root.style.setProperty('--beat', '0'); root.style.setProperty('--level', '0'); }
+  }
+
   function sync() {
     var playing = !audio.paused && !audio.ended;
+    pulseSync(playing);
     if (dock) {
       dock.classList.toggle('is-playing', playing);
       dock.classList.toggle('is-loading', !!now && now.loading);

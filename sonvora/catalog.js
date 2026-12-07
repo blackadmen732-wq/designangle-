@@ -168,7 +168,14 @@
     var main = el('a', 'song-main'); main.href = 'track.html?id=' + encodeURIComponent(s.id);
     main.append(el('span', 'song-title', s.title), el('span', 'song-by', opts.noArtist ? [s.genre, s.bpm ? Math.round(s.bpm) + ' BPM' : null].filter(Boolean).join(' · ') || ' ' : s.artist_name));
     var len = el('span', 'song-len', mmss(s.duration_sec));
-    li.append(art, main, wave(s, 'peaks-row') || el('span', 'peaks peaks-row is-none'), len);
+    li.append(art, main, opts.noWave ? el('span', 'peaks peaks-row is-none') : (wave(s, 'peaks-row') || el('span', 'peaks peaks-row is-none')), len);
+    // a straight way to the download: the song's own page, at its download box (no account needed)
+    if (opts.get) {
+      var get = el('a', 'song-get'); get.href = 'track.html?id=' + encodeURIComponent(s.id) + '#get';
+      get.setAttribute('aria-label', 'Download ' + s.title);
+      get.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
+      li.classList.add('has-get'); li.appendChild(get);
+    }
     rows.push({ id: s.id, node: li, btn: btn, title: s.title });
     return li;
   }

@@ -7,4 +7,8 @@ window.SONVORA = {
   // then say plainly that no contact address exists yet, instead of inventing one.
   privacyEmail: '',
   joinEndpoint: 'https://papqmwzbsmssmknjkcnn.supabase.co/functions/v1/join',
+  // CINEVORA on each song page, below the download. waitlist: true once the database and the join
+  // function accept CINEVORA sign-ups (supabase/migrations/20261207100000_cinevora_waitlist.sql).
+  // url: CINEVORA's address once it launches; the waitlist is then replaced by "Open in CINEVORA".
+  cinevora: { waitlist: false, url: '' },
 };

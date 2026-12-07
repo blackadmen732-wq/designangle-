@@ -37,8 +37,12 @@ const srv = http.createServer((q, r) => {
 }).listen(0);
 
 // mode: 'live' (catalogue has songs), 'empty' (nothing live), 'down' (the API fails)
-async function stub(page, port, mode) {
+async function stub(page, port, mode, extra) {
   await page.route(/fonts\.g/, (r) => r.abort());
+  // a case can switch on a setting the live config has off (CINEVORA's waitlist, its launch link)
+  if (extra) await page.route(/\/config\.js$/, async (r) => {
+    const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()) + '\n' + extra });
+  });
   await page.route(/supabase\.co/, async (r) => {
     const u = r.request().url(), body = JSON.parse(r.request().postData() || '{}');
     const json = (status, j) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(j) });
@@ -50,6 +54,12 @@ async function stub(page, port, mode) {
     }
     if (u.includes('/rpc/public_song')) return json(200, mode === 'empty' ? [] : songs.filter((s) => s.id === body.p_id));
     if (u.includes('/rpc/public_artist')) return json(200, mode === 'empty' ? [] : body.p_slug === 'test-artist' ? [artist] : body.p_slug === 'bare' ? [bare] : body.p_slug === 'prolific' ? [prolific] : []);
+    if (u.includes('/functions/v1/join')) {
+      if (body.role === 'cinevora' && (!body.consent || !body.source_track || Object.keys(body).some((k) => !['role', 'email', 'consent', 'source_track', 'website'].includes(k)))) {
+        console.error('FAIL the CINEVORA form sent more than an email, consent and the song: ' + JSON.stringify(body)); process.exitCode = 1;
+      }
+      return json(201, { status: 'joined' });
+    }
     if (u.includes('/functions/v1/listen')) {
       if (body.action === 'visit' || body.action === 'out') {
         // visits and clicks must carry no browser code: the privacy notice says none is kept
@@ -86,15 +96,63 @@ const cases = [
   { name: 'song-download-refused', url: 'track.html?id=SON-00003', mode: 'live', expect: '#get-status.err', act: async (t) => { await t.click('#get-btn'); } },
   { name: 'song-downloaded', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt', act: async (t) => {
     await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); if (!(await dl)) throw new Error('no download started'); } },
+  // CINEVORA below the download: the waitlist, a sign-up, and the link that replaces it at launch
+  { name: 'song-cinevora', url: 'track.html?id=SON-00003', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cine-form' },
+  { name: 'song-cinevora-joined', url: 'track.html?id=SON-00003', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cine-h:focus', act: async (t) => {
+    await t.fill('#cine-form input[name=email]', 'someone@example.com'); await t.check('#cine-form input[name=consent]'); await t.click('#cine-form button[type=submit]'); } },
+  { name: 'song-cinevora-refused', url: 'track.html?id=SON-00003', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cine-status.err', act: async (t) => { await t.click('#cine-form button[type=submit]'); } },
+  { name: 'song-cinevora-open', url: 'track.html?id=SON-00003', mode: 'live', extra: "window.SONVORA.cinevora = { url: 'https://cinevora.example' };", expect: '#cine-open[href*="track=SON-00003"]' },
+  { name: 'song-cinevora-off', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-facts div', act: async (t) => { if (await t.$('#cine:not([hidden])')) throw new Error('CINEVORA showed while switched off'); } },
+  // the artist's page scrolled: the tabs stick and carry the name
+  { name: 'artist-scrolled', url: 'artist.html?a=prolific', mode: 'live', expect: '#a-tabs.is-named', act: async (t) => { await t.evaluate(() => scrollTo(0, 900)); await t.waitForTimeout(400); } },
+  // the phone menu open, on a dark page
+  { name: 'artist-menu', url: 'artist.html?a=test-artist', mode: 'live', only: 400, expect: '#menu', act: async (t) => { await t.click('.menu-btn'); } },
+
 ];
+
+// every piece of visible text against the colour actually behind it: below 4.5:1 fails (3:1 for large
+// text), so "dark text on a dark button" can never ship again. Runs in the page.
+function lowContrast() {
+  const rgb = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : null; };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const mix = (top, under) => { const a = top[3] === undefined ? 1 : top[3]; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)); };
+  // the solid colour behind an element: its backgrounds, layered from the page up
+  const behind = (el) => {
+    const stack = []; let img = false;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundImage !== 'none' && !/^url\("data:image\/svg/.test(cs.backgroundImage)) img = true;
+      const c = rgb(cs.backgroundColor); if (c && (c[3] === undefined || c[3] > 0)) stack.push(c);
+      if (c && (c[3] === undefined || c[3] === 1)) break;
+    }
+    let col = [255, 255, 255]; for (const c of stack.reverse()) col = mix(c, col);
+    return img ? null : col;
+  };
+  const out = new Set();
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let tn; (tn = walk.nextNode());) {
+    if (!tn.data.trim()) continue;
+    const el = tn.parentElement; if (!el || el.closest('[hidden], .sr, .trap, [aria-hidden=true]')) continue;
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (cs.visibility === 'hidden' || +cs.opacity === 0 || r.width === 0 || r.height === 0) continue;
+    if (el.closest('.play-btn, .song-art, .song-cover')) continue; // over the artist's own image
+    let op = 1; for (let n = el; n; n = n.parentElement) op *= +getComputedStyle(n).opacity; if (op < 0.4) continue; // disabled
+    const bg = behind(el); if (!bg) continue;
+    const fg = mix(rgb(cs.color), bg), a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const size = parseFloat(cs.fontSize), large = size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700);
+    if (ratio < (large ? 3 : 4.5)) out.add(`${ratio.toFixed(2)}:1 "${tn.data.trim().slice(0, 30)}"`);
+  }
+  return [...out].slice(0, 6);
+}
 
 (async () => {
   const port = srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let failed = 0;
   if (shots) fs.mkdirSync(shots, { recursive: true });
   for (const c of cases) for (const w of [400, 1280]) {
+    if (c.only && c.only !== w) continue;
     const ctx = await b.newContext({ viewport: { width: w, height: w === 400 ? 860 : 900 }, acceptDownloads: true }), t = await ctx.newPage();
     const errs = []; t.on('pageerror', (e) => errs.push(e.message));
-    await stub(t, port, c.mode);
+    await stub(t, port, c.mode, c.extra);
     await t.goto(`http://localhost:${port}/${c.url}`);
     try {
       if (c.act) { await t.waitForSelector('main:not([aria-busy]), #listen:not([hidden])', { timeout: 4000 }); await c.act(t); }
@@ -102,7 +160,8 @@ const cases = [
     const ok = await t.waitForSelector(`${c.expect}:not([hidden])`, { state: 'attached', timeout: 4000 }).then(() => true, () => false);
     await t.waitForTimeout(500);
     const wide = await t.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-    const bad = [!ok && `${c.expect} never showed`, wide && 'scrolls sideways', ...errs].filter(Boolean);
+    const low = await t.evaluate(lowContrast);
+    const bad = [!ok && `${c.expect} never showed`, wide && 'scrolls sideways', ...low.map((l) => 'low contrast ' + l), ...errs].filter(Boolean);
     console.log(`${bad.length ? 'FAIL' : 'ok  '} ${c.name} @${w}${bad.length ? ': ' + bad.join('; ') : ''}`);
     failed += bad.length ? 1 : 0;
     if (shots) await t.screenshot({ path: path.join(shots, `${c.name}-${w}.png`), fullPage: true });

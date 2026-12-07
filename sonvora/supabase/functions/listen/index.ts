@@ -14,7 +14,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 }, visit: { n: 120, minutes: 60 }, out: { n: 120, minutes: 60 } };
-const TARGETS = ["instagram", "tiktok", "youtube", "spotify", "website"] as const;
+const TARGETS = ["instagram", "tiktok", "youtube", "spotify", "website", "cinevora"] as const;
 const USES = { online_video: "allow_online_video", monetized: "allow_monetized", commercial: "allow_commercial" } as const;
 type Use = keyof typeof USES;
 const USE_WORDS: Record<Use, string> = {

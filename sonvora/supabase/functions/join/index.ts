@@ -59,7 +59,10 @@ Deno.serve(async (req) => {
   // a field people never see; bots fill it. Answer as if it worked, store nothing.
   if (clean(body.website, 200)) return reply(origin, 200, { status: "joined" });
 
-  const role = body.role === "creator" ? "creator" : body.role === "artist" ? "artist" : null;
+  const role = body.role === "creator" ? "creator" : body.role === "artist" ? "artist" : body.role === "cinevora" ? "cinevora" : null;
+  // CINEVORA sign-ups say which song page they came from; only a well-formed id is kept
+  const source = clean(body.source_track, 16);
+  const source_track = role === "cinevora" && source && /^SON-\d{5,}$/.test(source) ? source : null;
   const email = clean(body.email, 120)?.toLowerCase() ?? null;
   const artist_name = clean(body.artist_name, 80);
   let handle = clean(body.handle, 40)?.replace(/\s+/g, "") ?? null;
@@ -91,6 +94,7 @@ Deno.serve(async (req) => {
     handle, song: role === "artist" ? song : null,
     rights_confirmed: role === "artist" ? rights : false,
     privacy_consent_at: new Date().toISOString(), privacy_version: PRIVACY_VERSION,
+    source_track,
   };
   if (existing) {
     // fill in, never blank out: a later visit without a handle keeps the one given before

@@ -1,0 +1,233 @@
+/* SONVORA music pages: dark. Loaded only by the pages where people listen (body.dark): an artist's
+   page and a song's page. Documents (studio, sign-in, legal) stay light on system.css.
+
+   The rules, from the owner's brief:
+   - On dark, text is white. Secondary text is a light grey that still passes contrast (#b5b5b5 is
+     9.9:1 on the ink, #8f8f8f is 6.1:1). A dark button on the dark ground never happens: every
+     filled button here is white with ink text.
+   - Songs sit on their own tiles, a step lighter than the page, so each one reads as a thing you
+     can play (the way a music app separates rows from the background). No glass, no gradients,
+     no heavy shadows. The owner's calligraphy stays as the faint background (art.css).
+   - Play is a white circle with an ink triangle, everywhere. */
+
+body.dark {
+  --bg: #080808;
+  --tile: #141414;
+  --tile-2: #1f1f1f;
+  --rule: rgba(255, 255, 255, .12);
+  --rule-strong: rgba(255, 255, 255, .28);
+  --text: #fff;
+  --text-2: #b5b5b5;
+  --text-3: #8f8f8f;
+  background: var(--bg); color: var(--text);
+  color-scheme: dark;
+}
+.dark ::selection { background: #fff; color: var(--ink); }
+.dark :focus-visible { outline-color: #fff; }
+.dark a { color: inherit; }
+
+/* ---------- the bar: solid ink, the logo in white */
+.dark .bar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--rule); }
+.dark .brand img, .dark .menu-top img { filter: invert(1); }
+.dark .bar-links a:not(.btn) { color: var(--text-2); }
+.dark .bar-links a:not(.btn):hover { color: #fff; }
+.dark .menu-btn { color: #fff; }
+.dark .menu-btn:focus-visible { outline-color: #fff; }
+
+/* ---------- type */
+.dark h1, .dark h2, .dark h3 { color: #fff; }
+.dark .eyebrow, .dark .profile-kind { color: var(--text-2); }
+.dark .eyebrow::before { background: #fff; }
+.dark .hint, .dark .lede, .dark .profile-meta, .dark .form-status { color: var(--text-2); }
+.dark .form-status.err { color: var(--on-ink-error); }
+.dark .hint a, .dark .check a { color: #fff; }
+
+/* ---------- buttons: white and filled, or a white outline. Never ink on ink. */
+.dark .btn { background: #fff; color: var(--ink); box-shadow: none; }
+.dark .btn:hover { background: #e6e6e6; }
+.dark .btn:active { transform: scale(.97); }
+.dark .btn-line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px var(--rule-strong); }
+.dark .btn-line:hover { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.5px #fff; }
+.dark .btn:disabled { opacity: .45; cursor: default; transform: none; }
+.dark .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ---------- loading and not found */
+.dark .sk { background: rgba(255, 255, 255, .08); }
+.dark .missing .lede { color: var(--text-2); }
+
+/* ---------- play: a white circle, an ink triangle */
+.dark .play-btn { background: rgba(8, 8, 8, .35); color: var(--ink); }
+.dark .play-btn::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 36px; height: 36px; border-radius: 50%;
+  background: #fff; transition: transform var(--t-press) var(--ease-out);
+}
+.dark .play-btn .i-play { position: relative; border-width: 6px 0 6px 10px; margin-left: 2px; }
+.dark .play-btn.is-playing .i-play { width: 10px; height: 12px; margin: 0; border-width: 0 3px; }
+.dark .play-btn:active::before { transform: scale(.92); }
+/* on a touch screen there is no hover: the play button is always shown */
+@media (hover: none) { .dark .play-btn { opacity: 1; background: transparent; } }
+.dark .play-big { background: #fff; color: var(--ink); }
+
+/* ---------- artwork placeholders: a quiet tile, never a made-up image */
+.dark .art, .dark .song-art, .dark .song-cover { background: var(--tile-2); }
+.dark .art.is-empty::before { filter: invert(1); opacity: .32; }
+
+/* ---------- songs: each on its own tile */
+.dark .songs { border-top: 0; gap: var(--space-2); margin-top: var(--space-5); }
+.dark .song-row {
+  border: 0; border-radius: var(--radius-m); background: var(--tile); box-shadow: none;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4);
+}
+.dark .song-row .song-art { width: 56px; height: 56px; border-radius: var(--radius-s); }
+.dark .song-row:hover { background: var(--tile-2); box-shadow: none; }
+.dark .song-row.is-current { background: var(--tile-2); box-shadow: inset 0 0 0 1.5px var(--rule-strong); }
+.dark .song-row.is-current .song-title { text-decoration: none; }
+.dark .song-main::after { inset: 0 0 0 64px; }
+.dark .song-title { color: #fff; }
+.dark .song-by, .dark .song-len { color: var(--text-2); }
+.dark .peaks-row.is-none { display: none; }
+.dark .peaks-base svg { fill: rgba(255, 255, 255, .28); }
+.dark .peaks-played svg { fill: #fff; }
+/* the row's own download: a round button at the end, on top of the row's link */
+.dark .song-row.has-get { grid-template-columns: 56px minmax(0, 1fr) auto var(--tap); }
+.song-get {
+  position: relative; z-index: 1; display: grid; place-items: center; width: var(--tap); height: var(--tap);
+  border-radius: 50%; color: #fff; text-decoration: none;
+}
+.song-get:hover { background: rgba(255, 255, 255, .1); }
+.song-get:focus-visible { outline: 2px solid #fff; outline-offset: 0; }
+@media (max-width: 420px) { .dark .song-row.has-get .song-len { display: none; } .dark .song-row.has-get { grid-template-columns: 56px minmax(0, 1fr) var(--tap); } }
+
+/* the Latest / Popular switch */
+.dark .seg { background: transparent; box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.dark .seg button { color: var(--text-2); }
+.dark .seg button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.dark .seg button:focus-visible { outline-color: #fff; }
+
+/* ---------- the docked player, on a dark page: a lighter tile with a hairline, so it separates */
+.dark .dock { background: #1a1a1a; box-shadow: 0 0 0 1px var(--rule), 0 12px 32px rgba(0, 0, 0, .5); }
+
+/* ---------- the footer: one quiet line */
+.dark .foot { background: var(--bg); color: var(--text-2); border-top: 1px solid var(--rule); }
+.dark .foot img { filter: invert(1); }
+/* the owner's stamp is a coloured print: shown as it is, never inverted */
+.dark .maker img { filter: none; }
+.dark .foot-brand, .dark .foot-nav a, .dark .foot-link { color: #fff; }
+.dark .foot-line, .dark .maker { color: var(--text-2); }
+
+/* ======================================================================
+   The artist's page: the artist is the picture
+   ====================================================================== */
+.dark .profile { gap: var(--space-6); }
+.dark .profile-head { gap: var(--space-5); }
+.dark .profile-pic { background: var(--tile-2); color: #fff; box-shadow: none; }
+.dark .profile-pic.is-empty { background: var(--tile-2); color: #fff; }
+.dark .profile h1 { margin-top: var(--space-1); }
+.dark .profile .stats { margin-top: var(--space-4); gap: var(--space-6); }
+.dark .profile .stats dt { color: var(--text-2); }
+.dark .profile .stats dd { color: #fff; font-size: 24px; }
+
+.dark .profile-actions { gap: var(--space-3); }
+.dark .profile-actions .btn { min-height: 48px; padding: 0 var(--space-6); font-size: 16px; }
+.dark .profile-actions .btn svg { margin-right: 2px; }
+.dark .btn-play .i-play { border-width: 7px 0 7px 11px; margin-right: 4px; }
+
+/* the artist's own links: small round-ended chips */
+.dark .links { gap: var(--space-2); flex-basis: 100%; }
+.dark .link-out {
+  min-height: 36px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  background: var(--tile); color: #fff; font-size: 14px; text-decoration: none;
+}
+.dark .link-out:hover { background: var(--tile-2); }
+.dark .link-out::after { color: var(--text-2); }
+/* a 36px chip still gets a full-size target */
+.dark .links li { position: relative; }
+.dark .link-out::before { content: ""; position: absolute; inset: -4px 0; }
+
+/* the tabs: they stick under the bar; the artist's name joins them after the heading scrolls away */
+.profile-tabs {
+  position: sticky; top: 60px; z-index: 5; display: flex; align-items: center; gap: var(--space-6);
+  margin: 0 calc(var(--space-5) * -1); padding: 0 var(--space-5);
+  background: var(--bg); border-bottom: 1px solid var(--rule);
+}
+.profile-tabs a {
+  display: inline-flex; align-items: center; min-height: 48px; color: var(--text-2); text-decoration: none;
+  font-weight: 500; box-shadow: inset 0 -2px 0 transparent;
+}
+.profile-tabs a:hover { color: #fff; }
+.profile-tabs a[aria-current=true] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
+.tabs-name {
+  max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; color: #fff;
+  opacity: 0; transition: max-width var(--t-sheet) var(--ease-out), opacity var(--t-quick) var(--ease-out);
+  margin-right: calc(var(--space-6) * -1);
+}
+.profile-tabs.is-named .tabs-name { max-width: 40%; opacity: 1; margin-right: 0; }
+@media (prefers-reduced-motion: reduce) { .tabs-name { transition: none; } }
+
+.dark .music { scroll-margin-top: 120px; }
+.dark .about { scroll-margin-top: 120px; border-top: 1px solid var(--rule); }
+.dark .about p:not(.hint) { color: var(--text-2); }
+.dark .list-foot { margin-top: var(--space-5); }
+/* the Music tab already names the list: its heading is kept for screen readers only */
+.dark .music .list-head { margin-top: var(--space-2); }
+.dark .music .list-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 720px) {
+  .dark .profile-head { grid-template-columns: 200px 1fr; align-items: end; gap: var(--space-8); }
+  .dark .profile-pic { width: 200px; height: 200px; font-size: 80px; }
+  .profile-tabs { top: 61px; }
+}
+@media (min-width: 1000px) {
+  /* one column, as wide as the songs need: the about sits under the music, not in a side card */
+  .dark .profile { grid-template-columns: minmax(0, 1fr); }
+  .dark .music, .dark .about { grid-column: 1; grid-row: auto; }
+  .dark .about { position: static; padding-top: var(--space-8); border-top: 1px solid var(--rule); }
+  .dark .about h2 { border-bottom: 0; padding-bottom: 0; }
+  .profile-tabs { margin: 0; padding: 0; }
+}
+
+/* ======================================================================
+   A song's page
+   ====================================================================== */
+.dark .song-artist { color: var(--text-2); }
+.dark .song-artist a { color: #fff; }
+.dark .wave-cap { color: var(--text-3); }
+.dark .song-facts div { background: var(--tile); border: 0; box-shadow: none; }
+.dark .song-facts dt { color: var(--text-2); }
+.dark .song-facts dd { color: #fff; }
+.dark .seal { color: #fff; border-color: rgba(255, 255, 255, .6); }
+.dark .song-proof p { color: var(--text-2); }
+@media (max-width: 599px) { .dark .song-proof { flex-direction: column; align-items: flex-start; gap: var(--space-3); } }
+
+/* the download box: a tile, white button */
+.dark .sheet-wrap { filter: none; }
+.dark .sheet { background: var(--tile); color: #fff; box-shadow: none; }
+.dark .not-allowed { color: var(--text-2); }
+.dark .check, .dark .check b { color: #fff; }
+.dark .check input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='5' fill='none' stroke='%23fff' stroke-opacity='.65' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.dark .check input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='5' fill='%23fff'/%3E%3Cpath d='M6 11.5l3.2 3.2L16 7.8' fill='none' stroke='%23080808' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.dark .check input[aria-invalid=true]:not(:checked) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='5' fill='none' stroke='%23ff8a80' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.dark .credit-box { background: var(--bg); color: #fff; border: 1px solid var(--rule); }
+.dark input:not([type=checkbox]):not([type=radio]) { background: var(--bg); color: #fff; border-color: var(--rule-strong); }
+.dark input::placeholder { color: var(--text-3); }
+.dark input:hover { border-color: rgba(255, 255, 255, .55); }
+.dark input:focus-visible { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .12); }
+.dark input[aria-invalid=true] { border-color: var(--on-ink-error); }
+
+/* CINEVORA: below the download, quieter than it, one card */
+.cine {
+  display: grid; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-6);
+  border-radius: var(--radius-l); border: 1px solid var(--rule-strong);
+}
+.cine h2 { font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.03em; line-height: 1.1; }
+.cine h2:focus { outline: none; }
+.cine-lede { color: var(--text-2); max-width: 44ch; }
+.cine-form { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+.cine-form .btn { justify-self: start; }
+.cine-form .form-status:empty { display: none; }
+.cine-form .hint { margin: 0; }
+#cine-open { justify-self: start; margin-top: var(--space-2); }
+@media (min-width: 1000px) { .dark .cine { grid-column: 2; max-width: none; } }
+
+.dark .more-by { border-top: 1px solid var(--rule); }

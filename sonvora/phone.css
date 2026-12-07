@@ -2,17 +2,13 @@
    desktop is untouched. Remove this file and menu.js and the site falls back to its earlier phone layout.
 
    What it changes, and why:
-   - The calligraphy rail (texture.css) is a panel on a desktop but only a 34px sliver on a phone, where
-     it took width from the text and ran into the bar. Below 600px the rail is closed and the same art
-     appears at full width as a band: under the hero on the home page, and above the footer everywhere.
-     Text still never sits on the strokes.
    - The bar's links are hidden below 720px. menu.js adds a menu button that opens them full screen.
    - The hero is tightened so the credit card (the artist types their name) shows in the first screen.
    - "Where your song goes" becomes cards you swipe sideways instead of a long column.
    - With no songs live, "Find music" shrinks to two lines instead of a large empty panel. */
 
-/* the band and the menu exist on every page but show only on a phone */
-.band, .menu-btn { display: none; }
+/* the menu button exists on every page but shows only on a phone */
+.menu-btn { display: none; }
 
 /* ---------------------------------------------------------------- the menu (below 720px) */
 @media (max-width: 719px) {
@@ -24,8 +20,6 @@
   .menu-btn svg { display: block; }
   .menu-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  /* body > div.menu: texture.css lifts every direct child div of the body into the page flow
-     (position: relative); the menu has to stay fixed over the page */
   body > div.menu {
     position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain;
     display: flex; flex-direction: column;
@@ -33,13 +27,6 @@
     background: var(--ink); color: #fff;
   }
   .menu[hidden] { display: none; }
-  /* the same hand, in white, at the panel's far edge, as on the ink section */
-  .menu::after {
-    content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 62%; pointer-events: none; opacity: .14;
-    background: url("brand/calligraphy.svg") no-repeat 100% 50% / auto 120%; filter: invert(1);
-    -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%);
-  }
-  .menu > * { position: relative; z-index: 1; }
   .menu-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
   .menu-top img { filter: invert(1); }
   .menu-close {
@@ -56,8 +43,8 @@
   .menu-links a::after { content: "\2192"; font-size: 20px; color: var(--on-ink-quiet); }
   .menu-foot { margin-top: auto; padding-top: var(--space-10); display: grid; gap: var(--space-3); }
   .menu-foot .btn { width: 100%; justify-content: center; }
-  /* white on the ink, as the buttons on the ink section are */
-  body > div.menu .menu-foot .btn:not(.btn-line):not(.btn-outline) { background: linear-gradient(180deg, #fff, #ebebeb); color: var(--ink); }
+  /* white on the ink: dark text on a white button */
+  body > div.menu .menu-foot .btn { background: #fff; color: var(--ink); }
   .menu-foot .menu-quiet { display: flex; align-items: center; justify-content: center; min-height: var(--tap); color: var(--on-ink-quiet); font-size: 15px; }
 
   body.menu-open { overflow: hidden; }
@@ -76,28 +63,14 @@
 
 /* ---------------------------------------------------------------- a phone (below 600px) */
 @media (max-width: 599px) {
-  /* close the rail: the text gets the whole width back */
-  :root { --rail: 0px; }
-  body::before { display: none; }
-
+  /* one call to action in the first screen of a phone, not two */
+  .bar-cta { display: none !important; }
   /* the bar's button returns once the hero's own button has scrolled away, so the first screen still
      has one call to action, and every screen after it has one too */
   body.past-hero .bar-cta { display: inline-flex !important; }
   .bar-links .bar-cta.btn-go { padding-right: var(--space-4); }
   .bar-cta.btn-go::after { display: none; }
   .bar-links { gap: var(--space-2); }
-
-  /* the band: the calligraphy at full width, its strokes running edge to edge. The art's strokes start
-     at x 330 of 736 in the source, so the image is drawn 181% of the screen wide and shifted left by
-     that margin. Hard top and bottom edges: a clean cut of the drawing, like a strip of the poster. */
-  .band {
-    display: block; position: relative; z-index: 1; height: 148px; pointer-events: none;
-    background: url("brand/calligraphy.svg") no-repeat;
-    background-size: 181vw auto;
-    background-position: -81vw var(--band-y, 42%);
-  }
-  .band-foot { --band-y: 78%; height: 116px; margin-top: var(--space-8); }
-  .ink + .band-foot { margin-top: 0; }
 
   /* ---- the home page's hero: tighter, so the credit card shows in the first screen */
   .hero-in { padding-top: var(--space-6); padding-bottom: var(--space-8); gap: var(--space-6); }
@@ -128,9 +101,7 @@
   .path::before { display: none; }
   .path li {
     flex: 0 0 78%; scroll-snap-align: start; padding: var(--space-5);
-    border-radius: var(--radius-l);
-    background: linear-gradient(160deg, var(--glass-tint), var(--glass-tint-2));
-    box-shadow: var(--glass-inner), var(--glass-shadow);
+    border-radius: var(--radius-l); background: #fff; border: 1px solid var(--line);
   }
   .path li:last-child { padding-bottom: var(--space-5); }
   .path .stop { position: static; margin-bottom: var(--space-6); }
@@ -144,7 +115,7 @@
   /* ---- the player's Download jumps here: land below the bar, not under it */
   #get { scroll-margin-top: 80px; }
 
-  /* ---- the player at the bottom uses the full width now the rail is closed */
+  /* ---- the player at the bottom uses the full width */
   .dock { left: var(--space-3); right: var(--space-3); }
 
   /* ---- the footer: its links take a full row, so none are cramped */
@@ -155,7 +126,4 @@
    box is far below the waveform */
 @media (min-width: 600px) { .dock-get.is-here { display: none !important; } }
 
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .path li { background: #fff !important; }
-}
-@media print { .band, .menu-btn, .menu { display: none !important; } }
+@media print { .menu-btn, .menu { display: none !important; } }

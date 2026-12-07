@@ -9,16 +9,19 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="studio.css">
-<link rel="stylesheet" href="../glass.css">
+<link rel="stylesheet" href="../system.css">
 </head>
 <body class="studio">
-<div class="calli calli-side" aria-hidden="true"><img src="../brand/calligraphy.svg" alt="" width="736" height="1308"></div>
 
 <header class="bar">
   <a class="brand" href="#" aria-label="Artist Studio home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
-  <a class="who" id="who" href="#account" hidden>
+  <nav class="studio-nav" id="studio-nav" aria-label="Studio" hidden>
+    <a href="#" data-nav="music">Music</a>
+    <a href="#settings" data-nav="settings">Settings</a>
+  </nav>
+  <a class="who" id="who" href="#settings/profile" hidden>
     <span class="who-pic" id="who-pic" aria-hidden="true"></span>
-    <span class="sr">Your account</span>
+    <span class="sr">Your profile</span>
   </a>
 </header>
 
@@ -127,6 +130,7 @@
 
       <fieldset class="group">
         <legend>Your rights</legend>
+        <p class="hint">You keep every right in your song. <a href="../artist-agreement.html" target="_blank" rel="noopener">What you agree to</a></p>
         <label class="check"><input type="checkbox" name="writes_composition"><span>I wrote this song, or have the songwriters' permission to share it.</span></label>
         <label class="check"><input type="checkbox" name="owns_recording"><span>I own this recording, or have the owner's permission to share it.</span></label>
       </fieldset>
@@ -164,6 +168,19 @@
       <span class="seal seal-lg" id="s-seal" hidden>Heard by a person</span>
     </div>
     <p class="song-stage" id="s-stage"></p>
+
+    <div class="cover-edit" id="s-cover-edit">
+      <span class="cover-box art" id="s-cover" aria-hidden="true"></span>
+      <div class="cover-text">
+        <p class="cover-h">Cover art</p>
+        <p class="hint">Your own artwork, square. JPG, PNG or WebP. It shows on the song and on your page once the song is live.</p>
+        <div class="cover-actions">
+          <label class="btn btn-small btn-outline file-btn"><span id="s-cover-label">Add cover</span><input type="file" id="s-cover-file" accept="image/jpeg,image/png,image/webp"></label>
+          <button class="link" type="button" id="s-cover-remove" hidden>Remove</button>
+        </div>
+        <p class="form-status" id="s-cover-status" role="status"></p>
+      </div>
+    </div>
 
     <div class="now" id="s-now"></div>
 
@@ -203,30 +220,79 @@
     <p class="form-status" id="s-status" role="status"></p>
   </section>
 
-  <!-- ============ account -->
-  <section class="view view-narrow" id="v-account" hidden aria-labelledby="a-h">
-    <a class="back" href="#">← Studio</a>
-    <h1 id="a-h" tabindex="-1">Your account</h1>
-    <form class="form card" id="account-form" novalidate>
-      <div class="field"><label for="ac-email">Email</label><input id="ac-email" readonly></div>
-      <div class="field"><label for="ac-artist">Artist name</label><input id="ac-artist" name="artist_name" required maxlength="80"></div>
-      <div class="field"><label for="ac-ig">Instagram <span class="opt">optional</span></label><input id="ac-ig" name="instagram" maxlength="40" placeholder="@" autocomplete="off"></div>
-      <div class="field"><label for="ac-tt">TikTok <span class="opt">optional</span></label><input id="ac-tt" name="tiktok" maxlength="40" placeholder="@" autocomplete="off"></div>
-      <div class="field"><label for="ac-sp">Spotify artist link <span class="opt">optional</span></label><input id="ac-sp" name="spotify" maxlength="200" inputmode="url" autocomplete="off"></div>
-      <button class="btn btn-wide" type="submit">Save</button>
-      <p class="form-status" role="status"></p>
-    </form>
-    <button class="link signout" type="button" id="sign-out">Sign out</button>
+  <!-- ============ settings: profile, links, account -->
+  <section class="view view-narrow" id="v-settings" hidden aria-labelledby="set-h">
+    <h1 id="set-h" tabindex="-1">Settings</h1>
+    <nav class="tabs" aria-label="Settings">
+      <a href="#settings/profile" data-tab="profile">Profile</a>
+      <a href="#settings/links" data-tab="links">Links</a>
+      <a href="#settings/account" data-tab="account">Account</a>
+    </nav>
 
-    <section class="danger" aria-labelledby="d-h">
-      <h2 id="d-h">Delete your account</h2>
-      <p>This deletes every recording you uploaded, every song and your profile. It cannot be undone.</p>
-      <form class="form" id="delete-form" novalidate>
-        <div class="field"><label for="d-confirm">Type DELETE to confirm</label><input id="d-confirm" autocomplete="off" spellcheck="false"></div>
-        <button class="btn btn-danger-outline" type="submit">Delete my account</button>
+    <div class="pane" id="set-profile" hidden>
+      <p class="pane-note">This is what people see on your public page and in every credit. <a id="set-public" target="_blank" rel="noopener" hidden>View your page ↗</a><span id="set-public-none" hidden>Your page appears once a song is live.</span></p>
+      <div class="photo-row">
+        <span class="me-pic me-pic-lg" id="set-pic" aria-hidden="true"></span>
+        <div class="photo-text">
+          <p class="cover-h">Photo</p>
+          <p class="hint">A photo of you or your project. JPG, PNG or WebP; we crop it square and remove its location data.</p>
+          <div class="cover-actions">
+            <label class="btn btn-small btn-outline file-btn"><span>Change photo</span><input type="file" id="set-pic-file" accept="image/jpeg,image/png,image/webp"></label>
+            <button class="link" type="button" id="set-pic-remove" hidden>Remove</button>
+          </div>
+          <p class="form-status" id="set-pic-status" role="status"></p>
+        </div>
+      </div>
+      <form class="form" id="profile-settings" novalidate>
+        <div class="field"><label for="st-artist">Artist name</label><input id="st-artist" name="artist_name" required maxlength="80" autocomplete="nickname"></div>
+        <div class="pair">
+          <div class="field"><label for="st-genre">Genre <span class="opt">optional</span></label><input id="st-genre" name="genre" maxlength="40" list="genres" autocomplete="off"></div>
+          <div class="field"><label for="st-loc">Location <span class="opt">optional</span></label><input id="st-loc" name="location" maxlength="80" placeholder="City, country" autocomplete="off"></div>
+        </div>
+        <datalist id="genres"><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option></datalist>
+        <div class="field"><label for="st-bio">About you <span class="opt">optional</span></label><textarea id="st-bio" name="bio" maxlength="300" rows="4"></textarea><p class="hint" id="st-bio-count" aria-live="polite"></p></div>
+        <button class="btn" type="submit">Save profile</button>
         <p class="form-status" role="status"></p>
       </form>
-    </section>
+    </div>
+
+    <div class="pane" id="set-links" hidden>
+      <p class="pane-note">Shown on your page and in credits, so people who hear you can follow you. We count clicks on them for you, never who clicked.</p>
+      <form class="form" id="links-settings" novalidate>
+        <div class="field"><label for="sl-ig">Instagram <span class="opt">optional</span></label><input id="sl-ig" name="instagram" maxlength="31" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="sl-tt">TikTok <span class="opt">optional</span></label><input id="sl-tt" name="tiktok" maxlength="31" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="sl-yt">YouTube <span class="opt">optional</span></label><input id="sl-yt" name="youtube" maxlength="61" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="sl-sp">Spotify artist link <span class="opt">optional</span></label><input id="sl-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
+        <div class="field"><label for="sl-web">Website <span class="opt">optional</span></label><input id="sl-web" name="website" maxlength="200" inputmode="url" placeholder="https://" autocomplete="off"></div>
+        <button class="btn" type="submit">Save links</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+
+    <div class="pane" id="set-account" hidden>
+      <dl class="acct">
+        <div><dt>Email</dt><dd id="ac-email"></dd></div>
+        <div><dt>Signed in with</dt><dd id="ac-provider"></dd></div>
+      </dl>
+      <section class="acct-block" aria-labelledby="exp-h">
+        <h2 id="exp-h">Your data</h2>
+        <p>Download everything we hold about you and your songs, as one file.</p>
+        <button class="btn btn-small btn-outline" type="button" id="ac-export">Download my data</button>
+        <p class="form-status" id="ac-export-status" role="status"></p>
+      </section>
+      <section class="acct-block">
+        <button class="link" type="button" id="sign-out">Sign out</button>
+      </section>
+      <section class="danger" aria-labelledby="d-h">
+        <h2 id="d-h">Delete your account</h2>
+        <p>This deletes every recording you uploaded, your photo and covers, every song and your profile. Licences already given to creators keep their terms. It cannot be undone.</p>
+        <form class="form" id="delete-form" novalidate>
+          <div class="field"><label for="d-confirm">Type DELETE to confirm</label><input id="d-confirm" autocomplete="off" spellcheck="false"></div>
+          <button class="btn btn-danger-outline" type="submit">Delete my account</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </section>
+    </div>
   </section>
 </main>
 
@@ -235,9 +301,7 @@
 <script src="client.js"></script>
 <script src="../pulse/pulse.js"></script>
 <script src="audio.js"></script>
-<script src="../wave.js"></script>
 <script src="studio.js"></script>
 
-<script src="../glass.js"></script>
 </body>
 </html>

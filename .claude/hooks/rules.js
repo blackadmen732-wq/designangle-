@@ -26,7 +26,9 @@ process.stdin.on('data', (d) => (input += d)).on('end', () => {
   }
 
   const negated = /\b(not|don'?t|do not|never|no|isn'?t|without|un)\W{0,2}\w*\W{0,3}(approv|ship|deploy|go live)/.test(said);
-  const approves = /\b(i approve|approved|approve it|ship it|deploy it|go live|put it live|publish it)\b/.test(said);
+  // an approval is a short message of the owner's own; a long paste that mentions "approved uses"
+  // or "go live" somewhere is not one (this misfired on a pasted design brief)
+  const approves = prompt.length <= 280 && /\b(i approve|approved\W*$|^\W*approved\b|approve it|ship it|deploy it|go live now|put it live|publish it)\b/.test(said.trim());
   if (approves && !negated) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'visual.json'), JSON.stringify({ at: new Date().toISOString(), words: prompt.slice(0, 500) }, null, 2));

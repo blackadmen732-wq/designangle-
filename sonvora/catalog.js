@@ -17,7 +17,16 @@
     return fetch(api + '/functions/v1/listen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
   }
-  // an anonymous creator: a random id this browser keeps, so an artist can count distinct creators
+  // a count for the artist's PULSE (a profile visit, a click out); it must never slow the page or the link.
+  // It carries no browser code: a visit is counted once per tab session, and the server keeps no identifier.
+  function count(body) {
+    try {
+      if (body.action === 'visit') { var k = 'sonvora.visited.' + body.artist; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }
+      fetch(api + '/functions/v1/listen', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+    } catch (e) {}
+  }
+  // a creator code, made only when someone downloads: a random id this browser keeps, so an artist can
+  // count distinct creators. The server stores it only as a keyed hash; it is still personal data.
   function creator() {
     try {
       var k = 'sonvora.creator', v = localStorage.getItem(k);
@@ -28,7 +37,15 @@
 
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   var mmss = function (s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  var cover = function (id, size) { var c = el('span', 'song-art'); c.setAttribute('aria-hidden', 'true'); if (window.SVWave) c.innerHTML = SVWave.cover(id, size || 112); return c; };
+  // artwork only when the artist uploaded it; otherwise a plain placeholder, never generated art
+  var COVER_HOST = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/covers\//;
+  var cover = function (s, cls) {
+    var c = el('span', (cls || 'song-art') + ' art'); c.setAttribute('aria-hidden', 'true');
+    var url = s && s.cover_url;
+    if (url && COVER_HOST.test(url)) { var i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = url; i.onerror = function () { i.remove(); c.classList.add('is-empty'); }; c.appendChild(i); }
+    else c.classList.add('is-empty');
+    return c;
+  };
   var handleUrl = function (p, h) {
     if (!h) return null; h = h.replace(/^@/, '');
     return p === 'instagram' ? 'https://instagram.com/' + encodeURIComponent(h) : p === 'tiktok' ? 'https://www.tiktok.com/@' + encodeURIComponent(h) : null;
@@ -113,7 +130,7 @@
     var btn = el('button', 'play-btn'); btn.type = 'button'; btn.innerHTML = '<span class="i-play" aria-hidden="true"></span>';
     btn.setAttribute('aria-label', 'Play ' + s.title);
     btn.addEventListener('click', function () { play(s, opts.list); });
-    var art = cover(s.id, 112); art.appendChild(btn);
+    var art = cover(s); art.appendChild(btn);
     var main = el('a', 'song-main'); main.href = 'track.html?id=' + encodeURIComponent(s.id);
     main.append(el('span', 'song-title', s.title), el('span', 'song-by', opts.noArtist ? [s.genre, s.bpm ? Math.round(s.bpm) + ' BPM' : null].filter(Boolean).join(' · ') || ' ' : s.artist_name));
     var len = el('span', 'song-len', mmss(s.duration_sec));
@@ -147,5 +164,5 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
 
-  window.SVCatalog = { rpc: rpc, listen: listen, play: play, toggle: toggle, songRow: songRow, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
+  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
 })();

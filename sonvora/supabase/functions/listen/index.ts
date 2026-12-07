@@ -3,13 +3,18 @@
 //   POST { track, action: "play" }                          → a signed link that expires in 15 minutes
 //   POST { track, action: "download", uses: [...], creator } → a signed download link that expires in
 //                                                              10 minutes, and a licence receipt
+//   POST { artist, action: "visit" }                        → counts one profile visit
+//   POST { artist, action: "out", target }                  → counts one click out to a link the artist gave
+// Visits and clicks are bare counts for the artist's PULSE: no identifier of the visitor is stored,
+// and nothing here redirects anyone (the link itself goes straight to its destination).
 // Checks on every call: the song is live right now, the uses asked for are ones the artist ticked,
 // the caller is under the rate limit. Every download is recorded for the artist's PULSE as a distinct
 // event with its own licence id and the exact terms given, so later permission changes never rewrite it.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
-const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 } };
+const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 }, visit: { n: 120, minutes: 60 }, out: { n: 120, minutes: 60 } };
+const TARGETS = ["instagram", "tiktok", "youtube", "spotify", "website"] as const;
 const USES = { online_video: "allow_online_video", monetized: "allow_monetized", commercial: "allow_commercial" } as const;
 type Use = keyof typeof USES;
 const USE_WORDS: Record<Use, string> = {
@@ -59,11 +64,34 @@ Deno.serve(async (req) => {
   } catch {
     return reply(origin, 400, { error: "bad_json" });
   }
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const creatorToken = typeof body.creator === "string" && /^[a-f0-9-]{16,64}$/i.test(body.creator) ? body.creator : null;
+
+  // profile visits and clicks out: counted against a public artist, never anything private
+  if (body.action === "visit" || body.action === "out") {
+    const action = body.action;
+    const slug = typeof body.artist === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(body.artist) && body.artist.length <= 60 ? body.artist : null;
+    const target = action === "out" ? (TARGETS as readonly string[]).includes(body.target as string) ? body.target as string : null : null;
+    if (!slug || (action === "out" && !target)) return reply(origin, 400, { error: "bad_request" });
+    if (await limited(`${action}:${await hash(ip)}`, LIMITS[action].n, LIMITS[action].minutes)) return reply(origin, 429, { error: "rate_limited" });
+    const { data: a } = await db.from("profiles").select("id, slug").eq("slug", slug).maybeSingle();
+    if (!a) return reply(origin, 404, { error: "not_found" });
+    const { count: live } = await db.from("tracks").select("id", { count: "exact", head: true }).eq("owner", a.id).eq("status", "live");
+    if (!live) return reply(origin, 404, { error: "not_found" });
+    // no visitor identifier is kept: the page sends a visit once per tab session, and the rate limit
+    // (a keyed hash of the connection address, deleted within 24 hours) stops floods
+    const { error: e } = await db.from("pulse_events").insert({
+      artist_id: a.id, type: action === "visit" ? "visit" : "referral",
+      payload: action === "visit" ? {} : { target },
+    });
+    if (e) return reply(origin, 500, { error: "server" });
+    return reply(origin, 200, { ok: true });
+  }
+
   const track = typeof body.track === "string" && /^[A-Z]{2,5}-[0-9]{1,8}$/.test(body.track) ? body.track : null;
   const action = body.action === "play" || body.action === "download" ? body.action : null;
   if (!track || !action) return reply(origin, 400, { error: "bad_request" });
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   const lim = LIMITS[action];
   if (await limited(`${action}:${await hash(ip)}`, lim.n, lim.minutes)) return reply(origin, 429, { error: "rate_limited" });
 
@@ -95,7 +123,6 @@ Deno.serve(async (req) => {
   const terms = { uses: asked, attribution_required: true };
 
   // an anonymous creator: a random token the browser keeps, stored only as a keyed hash
-  const creatorToken = typeof body.creator === "string" && /^[a-f0-9-]{16,64}$/i.test(body.creator) ? body.creator : null;
   const creatorId = creatorToken ? await hash("creator:" + creatorToken) : null;
 
   const { error: evErr } = await db.from("pulse_events").insert({

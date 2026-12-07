@@ -61,6 +61,7 @@
       document.getElementById('listen').hidden = false;
       document.getElementById('listen-link').hidden = false;
       document.getElementById('creators-state').textContent = 'The library is open: listen above, then download what you need.';
+      var cb = document.getElementById('creators-btn'); if (cb) cb.textContent = 'Email me when new music arrives';
     }).catch(() => {});
   }
 
@@ -136,7 +137,8 @@
       p.textContent = updated ? "We've added what was new." : `We'll write to ${data.email} when your place opens.`;
     } else {
       h.textContent = updated ? 'You were already on the list.' : "You're on the list.";
-      p.textContent = `We'll email ${data.email} when the library opens.`;
+      p.textContent = document.getElementById('creators-btn') && document.getElementById('creators-btn').textContent.indexOf('new music') > -1
+        ? `We'll email ${data.email} when new music arrives.` : `We'll email ${data.email} when the library opens.`;
     }
     box.append(h, p);
     form.replaceWith(box);

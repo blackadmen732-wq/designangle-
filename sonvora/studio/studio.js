@@ -56,6 +56,46 @@
     events = (e.data || []).map((x) => ({ ...x.payload, type: x.type, at: x.at, trackId: x.track_id }));
   }
 
+  // the artist's own artwork, or a plain placeholder; never generated art
+  function coverEl(t, cls) {
+    const art = el('span', cls + ' art'); art.setAttribute('aria-hidden', 'true');
+    paintCover(art, t.cover_url);
+    return art;
+  }
+  function paintCover(node, url) {
+    node.textContent = ''; node.classList.toggle('is-empty', !url);
+    if (url) { const i = el('img'); i.alt = ''; i.src = url; i.onerror = () => { i.remove(); node.classList.add('is-empty'); }; node.append(i); }
+  }
+
+  // a picture the artist chose: cropped square on this device, re-encoded (which drops its location
+  // and camera data), and kept small. Returns a Blob, or throws a message to show.
+  async function squareImage(file, size) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw 'Please choose a JPG, PNG or WebP picture.';
+    if (file.size > 20 * 1024 * 1024) throw 'That picture is over 20 MB. Please choose a smaller one.';
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch { throw 'That picture could not be read. Please try another.'; }
+    const side = Math.min(bmp.width, bmp.height);
+    if (side < 300) throw 'That picture is too small. Please use one at least 300 pixels on each side.';
+    const out = Math.min(size, side), c = document.createElement('canvas'); c.width = c.height = out;
+    c.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, out, out);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp', .86)) || await new Promise((r) => c.toBlob(r, 'image/jpeg', .88));
+    if (!blob) throw 'That picture could not be prepared. Please try another.';
+    return blob;
+  }
+  // upload into the artist's own folder of a public bucket, then clear older files with the same prefix
+  async function putImage(bucket, prefix, blob) {
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${user.id}/${prefix}-${Date.now()}.${ext}`;
+    const up = await net(() => sb.storage.from(bucket).upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false }));
+    if (up.error) return up;
+    return { data: sb.storage.from(bucket).getPublicUrl(path).data.publicUrl, path };
+  }
+  async function clearImages(bucket, prefix, keep) {
+    const l = await net(() => sb.storage.from(bucket).list(user.id, { limit: 1000, search: prefix + '-' }));
+    const old = (l.data || []).map((o) => `${user.id}/${o.name}`).filter((p) => p.startsWith(`${user.id}/${prefix}-`) && p !== keep);
+    if (old.length) await net(() => sb.storage.from(bucket).remove(old));
+  }
+
   function pic(node, url, name) {
     node.textContent = '';
     if (url) { const i = el('img'); i.src = url; i.alt = ''; i.referrerPolicy = 'no-referrer'; node.append(i); }
@@ -81,9 +121,15 @@
   }
   function route() {
     const h = location.hash;
+    const inSettings = h.startsWith('#settings');
+    document.querySelectorAll('#studio-nav a').forEach((a) => {
+      const on = (a.dataset.nav === 'settings') === inSettings;
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     if (!profile.onboarded_at) return showProfile();
     if (h === '#profile') return showProfile();
-    if (h === '#account') return showAccount();
+    if (h === '#account') { location.replace('#settings/account'); return; }
+    if (h === '#settings' || h.startsWith('#settings/')) return showSettings(h.split('/')[1] || 'profile');
     if (h === '#upload') return showUpload();
     if (h.startsWith('#song/') || h.startsWith('#track/')) return showSong(decodeURIComponent(h.slice(h.indexOf('/') + 1)));
     showHome();
@@ -132,6 +178,7 @@
   $('#profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!(await saveProfile(e.target))) return;
+    $('#studio-nav').hidden = false;
     location.hash = tracks.length ? '' : '#upload';
     if (location.hash === '' || location.hash === '#') route();
   });
@@ -168,9 +215,7 @@
   function row(t) {
     const s = stage(t);
     const li = el('li', 'track'), a = el('a', 'track-link'); a.href = '#song/' + encodeURIComponent(t.id);
-    // the song's own cover: a still wave drawn from its id, until it has real artwork
-    const art = el('span', 'track-art'); art.setAttribute('aria-hidden', 'true');
-    if (window.SVWave) art.innerHTML = window.SVWave.cover(t.id, 104);
+    const art = coverEl(t, 'track-art');
     const main = el('span', 'track-main');
     main.append(el('span', 'track-title', t.title), el('span', 'track-meta', [t.id, t.duration_sec ? mmss(t.duration_sec) : null, t.genre].filter(Boolean).join(' · ')));
     const st = el('span', 'track-state' + (s.needs && !s.soft ? ' is-needs' : ''));
@@ -235,7 +280,8 @@
         `${n(s.using.videos)} ${s.using.videos === 1 ? 'video' : 'videos'} · ${n(s.using.downloads)} ${s.using.downloads === 1 ? 'download' : 'downloads'}`),
       stat(n(s.exposure.verifiedViews), 'confirmed views',
         s.exposure.reportedViews ? `plus ${n(s.exposure.reportedViews)} reported by creators, not yet confirmed` : 'every view here is confirmed'),
-      stat(n(s.growth.clicks), s.growth.clicks === 1 ? 'click to your profiles' : 'clicks to your profiles', 'clicks, not followers'),
+      stat(n(s.growth.profileVisits), s.growth.profileVisits === 1 ? 'visit to your page' : 'visits to your page',
+        `${n(s.growth.clicks)} ${s.growth.clicks === 1 ? 'click' : 'clicks'} on your links · visits are not people, clicks are not followers`),
     );
     box.append(row3);
     if (s.placements.length) {
@@ -418,6 +464,26 @@
 
   // ---------------- one song: where it is, honestly, and the one thing it needs
   let song = null, confirmAction = null;
+  async function setCover(url, path) {
+    const t = tracks.find((x) => x.id === song), st = $('#s-cover-status');
+    const r = await net(() => sb.from('tracks').update({ cover_url: url }).eq('id', t.id).select().single());
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    Object.assign(t, r.data);
+    await clearImages('covers', t.id, path);
+    st.textContent = url ? 'Cover saved.' : 'Cover removed.';
+    showSong(t.id);
+  }
+  $('#s-cover-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file || !song) return;
+    const st = $('#s-cover-status'); st.classList.remove('err'); st.textContent = 'Preparing your cover…';
+    let blob; try { blob = await squareImage(file, 1200); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+    st.textContent = 'Uploading…';
+    const up = await putImage('covers', song, blob);
+    if (up.error) { st.classList.add('err'); st.textContent = up.message; return; }
+    setCover(up.data, up.path);
+  });
+  $('#s-cover-remove').addEventListener('click', () => { const st = $('#s-cover-status'); st.classList.remove('err'); st.textContent = 'Removing…'; setCover(null, null); });
+
   function showSong(id) {
     const t = tracks.find((x) => x.id === id);
     if (!t) { location.hash = ''; return; }
@@ -430,6 +496,15 @@
     $('#s-seal').hidden = !['approved', 'live'].includes(t.status);
     const st = $('#s-stage'); st.textContent = ''; st.className = 'song-stage' + (s.needs && !s.soft ? ' is-needs' : '');
     st.append(segs(s), el('span', null, s.label));
+
+    // cover art: the artist's own, editable while the song can still be edited
+    paintCover($('#s-cover'), t.cover_url);
+    const editable = !['declined', 'withdrawn'].includes(t.status);
+    $('#s-cover-edit').hidden = !editable && !t.cover_url;
+    document.querySelector('#s-cover-edit .cover-actions').hidden = !editable;
+    $('#s-cover-label').textContent = t.cover_url ? 'Change cover' : 'Add cover';
+    $('#s-cover-remove').hidden = !t.cover_url;
+    if (song !== t.id) $('#s-cover-status').textContent = '';
 
     // what happens now
     const now = $('#s-now'); now.textContent = '';
@@ -542,21 +617,136 @@
     const t = tracks.find((x) => x.id === song);
     const rm = await net(() => sb.storage.from('recordings').remove([t.file_path]));
     if (rm.error) return say(rm.message, true);
+    if (t.cover_url) await clearImages('covers', t.id, null);
     const r = await net(() => sb.from('tracks').delete().eq('id', t.id));
     if (r.error) return say(r.message, true);
     tracks = tracks.filter((x) => x.id !== t.id);
     location.hash = '';
   }));
 
-  // ---------------- account
-  function showAccount() {
-    const f = $('#account-form');
-    $('#ac-email').value = user.email || '';
-    f.artist_name.value = nameOf(); f.instagram.value = profile.instagram || ''; f.tiktok.value = profile.tiktok || ''; f.spotify.value = profile.spotify || '';
-    f.querySelector('.form-status').textContent = '';
-    show('v-account');
+  // ---------------- settings: profile, links, account
+  const tabs = ['profile', 'links', 'account'];
+  function showSettings(tab) {
+    if (!tabs.includes(tab)) tab = 'profile';
+    document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    tabs.forEach((t) => { $('#set-' + t).hidden = t !== tab; });
+    document.querySelectorAll('#v-settings .form-status').forEach((x) => { x.textContent = ''; x.classList.remove('err'); });
+    if (tab === 'profile') fillProfile();
+    if (tab === 'links') fillLinks();
+    if (tab === 'account') fillAccount();
+    show('v-settings');
   }
-  $('#account-form').addEventListener('submit', async (e) => { e.preventDefault(); const s = await saveProfile(e.target); if (s) s.textContent = 'Saved.'; });
+  function fillProfile() {
+    const f = $('#profile-settings');
+    f.artist_name.value = nameOf(); f.genre.value = profile.genre || ''; f.location.value = profile.location || ''; f.bio.value = profile.bio || '';
+    bioCount();
+    pic($('#set-pic'), profile.avatar_url, nameOf());
+    $('#set-pic-remove').hidden = !profile.avatar_url;
+    const live = tracks.some((t) => t.status === 'live');
+    $('#set-public').hidden = !(live && profile.slug); $('#set-public-none').hidden = live && !!profile.slug;
+    if (profile.slug) $('#set-public').href = '../artist.html?a=' + encodeURIComponent(profile.slug);
+  }
+  function bioCount() { const v = $('#st-bio').value.length; $('#st-bio-count').textContent = `${v} of 300`; }
+  $('#st-bio').addEventListener('input', bioCount);
+  function fillLinks() {
+    const f = $('#links-settings');
+    for (const k of ['instagram', 'tiktok', 'youtube', 'spotify', 'website']) f[k].value = profile[k] || '';
+  }
+  function fillAccount() {
+    $('#ac-email').textContent = user.email || 'No email on this account';
+    const prov = (user.app_metadata && user.app_metadata.provider) || 'email';
+    $('#ac-provider').textContent = prov === 'google' ? 'Google' : prov === 'email' ? 'A link sent to your email' : prov;
+  }
+
+  // one save for every settings form: the database checks every value too, so a refusal is shown plainly
+  async function saveFields(f, changes) {
+    const status = f.querySelector('.form-status');
+    status.classList.remove('err'); status.textContent = '';
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    const r = await net(() => sb.from('profiles').update(changes).eq('id', user.id).select().single());
+    btn.disabled = false;
+    if (r.error) {
+      status.classList.add('err');
+      status.textContent = r.error.code === '23514' ? 'One of those does not look right. Check the links and handles, then try again.' : r.message;
+      return false;
+    }
+    profile = r.data; pic($('#who-pic'), profile.avatar_url, nameOf());
+    status.textContent = 'Saved.';
+    return true;
+  }
+  const bad = (f, t, input) => { const st = f.querySelector('.form-status'); st.classList.add('err'); st.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } return false; };
+  const clean = (v) => { v = (v || '').trim(); return v || null; };
+
+  $('#profile-settings').addEventListener('submit', (e) => {
+    e.preventDefault(); const f = e.target;
+    f.querySelectorAll('[aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'false'));
+    const name = f.artist_name.value.trim();
+    if (!name) return bad(f, 'Please add your artist name.', f.artist_name);
+    saveFields(f, { artist_name: name, genre: clean(f.genre.value), location: clean(f.location.value), bio: clean(f.bio.value) });
+  });
+
+  $('#links-settings').addEventListener('submit', (e) => {
+    e.preventDefault(); const f = e.target;
+    f.querySelectorAll('[aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'false'));
+    const h = (input, max) => {
+      const v = handle(input.value);
+      if (v && !new RegExp(`^@[A-Za-z0-9._${input.name === 'youtube' ? '-' : ''}]{1,${max}}$`).test(v)) throw input;
+      return v;
+    };
+    let changes;
+    try {
+      changes = { instagram: h(f.instagram, 30), tiktok: h(f.tiktok, 30), youtube: h(f.youtube, 60), spotify: clean(f.spotify.value), website: clean(f.website.value) };
+    } catch (input) { return bad(f, 'A handle can only have letters, numbers, dots and underscores. Leave out the full address.', input); }
+    if (changes.spotify && !/^https:\/\/open\.spotify\.com\/[A-Za-z0-9/_?=&.-]+$/.test(changes.spotify)) return bad(f, "That doesn't look like a Spotify link. Copy it from your artist page, or leave it empty.", f.spotify);
+    if (changes.website && !/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s<>"]*)?$/.test(changes.website)) return bad(f, 'Use the full address, starting with https://', f.website);
+    saveFields(f, changes);
+  });
+
+  // photo
+  $('#set-pic-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    const st = $('#set-pic-status'); st.classList.remove('err'); st.textContent = 'Preparing your photo…';
+    let blob; try { blob = await squareImage(file, 640); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+    st.textContent = 'Uploading…';
+    const up = await putImage('avatars', 'photo', blob);
+    if (up.error) { st.classList.add('err'); st.textContent = up.message; return; }
+    const r = await net(() => sb.from('profiles').update({ avatar_url: up.data }).eq('id', user.id).select().single());
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    profile = r.data; await clearImages('avatars', 'photo', up.path);
+    pic($('#set-pic'), profile.avatar_url, nameOf()); pic($('#who-pic'), profile.avatar_url, nameOf());
+    $('#set-pic-remove').hidden = false; st.textContent = 'Photo saved.';
+  });
+  $('#set-pic-remove').addEventListener('click', async () => {
+    const st = $('#set-pic-status'); st.classList.remove('err'); st.textContent = 'Removing…';
+    const r = await net(() => sb.from('profiles').update({ avatar_url: null }).eq('id', user.id).select().single());
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    profile = r.data; await clearImages('avatars', 'photo', null);
+    pic($('#set-pic'), null, nameOf()); pic($('#who-pic'), null, nameOf());
+    $('#set-pic-remove').hidden = true; st.textContent = 'Photo removed.';
+  });
+
+  // everything we hold, as one file the artist keeps
+  $('#ac-export').addEventListener('click', async () => {
+    const st = $('#ac-export-status'), btn = $('#ac-export'); st.classList.remove('err'); st.textContent = 'Gathering your data…'; btn.disabled = true;
+    const [p, t, a, e, j] = await Promise.all([
+      net(() => sb.from('profiles').select('*').eq('id', user.id).single()),
+      net(() => sb.from('tracks').select('*').order('created_at')),
+      net(() => sb.from('appeals').select('*').order('created_at')),
+      net(() => sb.from('pulse_events').select('type,at,track_id,payload').order('at').limit(50000)),
+      net(() => sb.rpc('my_screening_state')),
+    ]);
+    btn.disabled = false;
+    const fail = [p, t, a, e, j].find((x) => x.error);
+    if (fail) { st.classList.add('err'); st.textContent = fail.message; return; }
+    const out = { exported_at: new Date().toISOString(), account: { id: user.id, email: user.email, signed_in_with: (user.app_metadata && user.app_metadata.provider) || 'email', created_at: user.created_at },
+      profile: p.data, songs: t.data, screening: j.data, appeals: a.data, pulse_events: e.data,
+      note: 'Recordings are not included in this file; each song lists its file name. Download events show licence numbers and a scrambled creator code, never who downloaded.' };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+    const link = el('a'); link.href = url; link.download = `sonvora-data-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    st.textContent = 'Downloaded.';
+  });
+
   $('#sign-out').addEventListener('click', async () => { await sb.auth.signOut(); location.replace('../'); });
   $('#delete-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -565,13 +755,15 @@
     if (input.value.trim() !== 'DELETE') { input.setAttribute('aria-invalid', 'true'); input.focus(); status.classList.add('err'); status.textContent = 'Type DELETE in capitals to confirm.'; return; }
     btn.disabled = true;
     // the files first, so none is left behind; the account refuses to go while any remain
-    status.textContent = 'Deleting your recordings…';
-    const list = await net(() => sb.storage.from('recordings').list(user.id, { limit: 1000 }));
-    if (list.error) { btn.disabled = false; status.classList.add('err'); status.textContent = list.message; return; }
-    const paths = (list.data || []).map((o) => `${user.id}/${o.name}`);
-    if (paths.length) {
-      const rm = await net(() => sb.storage.from('recordings').remove(paths));
-      if (rm.error) { btn.disabled = false; status.classList.add('err'); status.textContent = rm.message; return; }
+    for (const [bucket, words] of [['recordings', 'recordings'], ['covers', 'covers'], ['avatars', 'photo']]) {
+      status.textContent = `Deleting your ${words}…`;
+      const list = await net(() => sb.storage.from(bucket).list(user.id, { limit: 1000 }));
+      if (list.error) { btn.disabled = false; status.classList.add('err'); status.textContent = list.message; return; }
+      const paths = (list.data || []).map((o) => `${user.id}/${o.name}`);
+      if (paths.length) {
+        const rm = await net(() => sb.storage.from(bucket).remove(paths));
+        if (rm.error) { btn.disabled = false; status.classList.add('err'); status.textContent = rm.message; return; }
+      }
     }
     status.textContent = 'Deleting your account…';
     const r = await net(() => sb.rpc('delete_my_account'));
@@ -591,7 +783,7 @@
   }
   if (!profile) { $('#loading').hidden = true; const f = $('#load-fail'); f.hidden = false; f.textContent = 'Your profile is still being set up. Please refresh in a moment.'; return; }
   pic($('#who-pic'), profile.avatar_url, nameOf());
-  $('#who').hidden = false;
+  $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at;
   route();
   // keep a moving song's stage fresh without a reload, and without moving the page
   setInterval(async () => {

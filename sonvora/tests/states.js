@@ -37,7 +37,9 @@ const scenarios = {
   'song-approved': { hash: '#song/SV-1003', profile, expect: '#s-h', tracks: [{ ...base, id: 'SV-1003', title: 'Low Tide', status: 'approved', reviewed_at: ago(2) }], screening: [{ track_id: 'SV-1003', status: 'done', finished_at: ago(2.5) }] },
   'song-declined': { hash: '#song/SV-1005', profile, expect: '#s-h', tracks: [{ ...base, id: 'SV-1005', title: 'Borrowed Light', status: 'declined', reviewer_note: 'Parts of this recording match a released song we could not confirm you own.', reviewed_at: ago(1) }], screening: [{ track_id: 'SV-1005', status: 'done', finished_at: ago(1.5) }] },
   'song-live':    { hash: '#song/SV-1002', profile: { ...profile, slug: 'test-artist' }, expect: '#s-h', tracks: [{ ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', reviewed_at: ago(9), live_at: ago(8) }], screening: [{ track_id: 'SV-1002', status: 'done', finished_at: ago(9.5) }] },
-  'account':      { hash: '#account', profile, expect: '#a-h' },
+  'account':      { hash: '#account', profile, expect: '#set-account' },
+  'settings-profile': { hash: '#settings/profile', profile: { ...profile, slug: 'test-artist', bio: 'Fixture bio.', genre: 'Electronic', location: 'Test City' }, tracks: [{ ...base, status: 'live' }], expect: '#set-profile' },
+  'settings-links': { hash: '#settings/links', profile: { ...profile, youtube: '@fixture', website: 'https://example.com' }, expect: '#set-links' },
   'load-fail':    { hash: '', profile, fail: { tracks: { message: 'boom', status: 500 } }, expect: '#load-fail' },
 };
 

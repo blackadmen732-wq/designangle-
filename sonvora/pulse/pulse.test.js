@@ -65,13 +65,17 @@ test('a snapshot for a video nobody registered adds no views', () => {
   assert.strictEqual(summarize(ev, range).exposure.views, 0);
 });
 
-test('profile clicks count clicks and visitors, and say nothing about followers', () => {
+test('profile clicks are counted as clicks, never as people or followers', () => {
   const ev = [
-    ...[1, 2, 3].map(() => ({ type: 'referral', at: D(2), target: 'instagram', visitor: 'x' })),
-    { type: 'referral', at: D(2), target: 'instagram', visitor: 'y' },
+    ...[1, 2, 3].map(() => ({ type: 'referral', at: D(2), target: 'instagram' })),
+    { type: 'referral', at: D(2), target: 'website' },
+    { type: 'visit', at: D(2) }, { type: 'visit', at: D(3) },
   ];
   const g = summarize(ev, range).growth;
-  assert.deepStrictEqual(g.byTarget.instagram, { clicks: 4, visitors: 2 });
+  assert.deepStrictEqual(g.byTarget.instagram, { clicks: 3 });
+  assert.deepStrictEqual(g.byTarget.website, { clicks: 1 });
+  assert.strictEqual(g.profileVisits, 2);
+  assert.strictEqual('profileVisitors' in g, false);
   assert.deepStrictEqual(g.followers, {});
 });
 
@@ -98,3 +102,13 @@ test('the most-used section is found from CINEVORA export segments', () => {
 });
 
 console.log(`\n${passed} passed`);
+
+test('downloads without a creator code count as downloads, not as one shared creator', () => {
+  const ev = [
+    { type: 'download', at: D(2), trackId: 'T', creatorId: null, licenseId: 'L1' },
+    { type: 'download', at: D(2), trackId: 'T', creatorId: null, licenseId: 'L2' },
+    { type: 'download', at: D(2), trackId: 'T', creatorId: 'a', licenseId: 'L3' },
+  ];
+  const u = summarize(ev, range).using;
+  assert.deepStrictEqual([u.downloads, u.downloaders], [3, 1]);
+});

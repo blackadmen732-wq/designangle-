@@ -9,24 +9,22 @@
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="system.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="public">
-<div class="calli calli-side" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
 
 <header class="bar">
   <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
-    <a class="hide-phone" href="./#listen">Listen</a>
-    <a class="hide-phone" href="./#how">For artists</a>
-    <a class="btn btn-small btn-go bar-cta" href="./#join" data-cta>Get early access</a>
+    <a href="./#listen">Listen</a>
+    <a class="hide-phone" href="./#how" data-cta-text>For artists</a>
   </nav>
 </header>
 
 <main class="page" id="main" aria-busy="true">
   <div class="skeleton-page" id="loading" aria-label="Loading the artist">
-    <span class="sk sk-line"></span><span class="sk sk-title"></span><span class="sk sk-line short"></span>
+    <span class="sk sk-avatar"></span><span class="sk sk-title"></span><span class="sk sk-line short"></span>
   </div>
 
   <section class="missing" id="missing" hidden aria-labelledby="missing-h">
@@ -35,82 +33,141 @@
     <a class="btn" href="./#listen">Listen to other songs</a>
   </section>
 
-  <article class="artist" id="artist" hidden aria-labelledby="a-h">
-    <header class="artist-head">
-      <div class="wave" data-wave-later></div>
-      <div class="artist-id">
-        <span class="artist-pic" id="a-pic" aria-hidden="true"></span>
-        <div>
-          <p class="eyebrow">Independent artist</p>
-          <h1 id="a-h"></h1>
-          <p class="artist-sub" id="a-sub"></p>
-        </div>
+  <article class="profile" id="artist" hidden aria-labelledby="a-h">
+    <header class="profile-head">
+      <span class="profile-pic" id="a-pic" aria-hidden="true"></span>
+      <div class="profile-id">
+        <p class="profile-kind">Independent artist</p>
+        <h1 id="a-h"></h1>
+        <p class="profile-meta" id="a-meta"></p>
       </div>
-      <ul class="links" id="a-links"></ul>
     </header>
 
-    <section aria-labelledby="songs-h">
+    <dl class="stats" id="a-stats"></dl>
+
+    <div class="profile-actions">
+      <button class="btn" type="button" id="a-play"><span class="i-play" aria-hidden="true"></span> Play</button>
+      <button class="btn btn-line" type="button" id="a-share">Share</button>
+      <ul class="links" id="a-links" aria-label="Elsewhere"></ul>
+    </div>
+    <p class="form-status" id="a-share-status" role="status"></p>
+
+    <section class="music" aria-labelledby="songs-h">
       <div class="list-head">
-        <h2 id="songs-h">Songs</h2>
-        <button class="btn btn-small" type="button" id="a-play-all">Play all</button>
+        <h2 id="songs-h">Music</h2>
+        <div class="seg" role="group" aria-label="Order">
+          <button type="button" data-sort="latest" aria-pressed="true">Latest</button>
+          <button type="button" data-sort="popular" aria-pressed="false">Popular</button>
+        </div>
       </div>
       <ol class="songs" id="a-songs"></ol>
-      <p class="hint list-foot">Every song is free to use for what its artist allows, with credit. Open one to see its terms.</p>
+      <button class="btn btn-line" type="button" id="a-more" hidden>Show more</button>
+      <p class="hint list-foot">Every song is free to use for what its artist allows, with credit. Open a song to see its terms.</p>
+    </section>
+
+    <section class="about" id="a-about" hidden aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <p id="a-bio"></p>
+      <p class="hint" id="a-since"></p>
     </section>
   </article>
 </main>
 
 <footer class="foot">
   <div class="foot-in">
-    <img src="brand/mark.svg" alt="" width="28" height="24">
-    <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
-    <span class="maker"><img src="brand/stamp.webp" alt="" width="30" height="42"> Made by SONVORA</span>
-    <a class="foot-link" href="privacy.html">Privacy</a>
+    <a class="foot-brand" href="./"><img src="brand/mark.svg" alt="" width="22" height="19"> SONVORA</a>
+    <p class="foot-line">Free music for artist-approved uses.</p>
+    <nav class="foot-nav" aria-label="Site"><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="20" height="28"> Made by SONVORA</span>
   </div>
 </footer>
 
 <script src="config.js"></script>
-<script src="wave.js"></script>
 <script src="catalog.js"></script>
 <script src="public.js"></script>
 <script>
 (async () => {
   const C = window.SVCatalog, $ = (id) => document.getElementById(id);
   const slug = new URLSearchParams(location.search).get('a') || '';
+  const PAGE = 50;
   const done = () => { $('main').removeAttribute('aria-busy'); $('loading').hidden = true; };
-  let a = null, songs = [];
+  let a = null, songs = [], sort = 'latest';
+  const fetchSongs = (offset) => C.rpc('public_songs', { p_limit: PAGE, p_artist: slug, p_sort: sort, p_offset: offset });
   try {
     if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
       [a] = await C.rpc('public_artist', { p_slug: slug });
-      if (a) songs = await C.rpc('public_songs', { p_limit: 100, p_artist: slug });
+      if (a) songs = await fetchSongs(0);
     }
   } catch { done(); $('missing').hidden = false; $('missing-h').textContent = navigator.onLine === false ? "You're offline." : 'This page did not load.'; $('missing').querySelector('.lede').textContent = 'Check your connection and reload the page.'; return; }
   done();
   if (!a) { $('missing').hidden = false; document.title = 'Not found · SONVORA'; return; }
 
+  C.count({ action: 'visit', artist: slug });
   document.title = `${a.artist_name} · SONVORA`;
   $('artist').hidden = false;
   $('a-h').textContent = a.artist_name;
-  $('a-sub').textContent = songs.length === 1 ? '1 song live' : `${songs.length} songs live`;
-  const pic = $('a-pic');
-  if (a.avatar_url && /^https:\/\//.test(a.avatar_url)) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = a.avatar_url; i.onerror = () => { pic.textContent = a.artist_name.trim()[0] || ''; i.remove(); }; pic.append(i); }
-  else pic.textContent = (a.artist_name.trim()[0] || '').toUpperCase();
-  SVWave.mount(document.querySelector('[data-wave-later]'), { seed: slug, lines: 22, amp: .15 });
+  $('a-meta').textContent = [a.genre, a.location].filter(Boolean).join(' · ');
+  $('a-meta').hidden = !$('a-meta').textContent;
 
-  // only the links the artist gave, each going where it says
-  const links = [['Instagram', C.handleUrl('instagram', a.instagram), a.instagram], ['TikTok', C.handleUrl('tiktok', a.tiktok), a.tiktok],
-    ['Spotify', a.spotify && /^https:\/\/open\.spotify\.com\//.test(a.spotify) ? a.spotify : null, 'Listen on Spotify']].filter((l) => l[1]);
-  for (const [name, href, label] of links) {
-    const li = document.createElement('li'), link = C.el('a', 'chip'); link.href = href; link.rel = 'noopener me'; link.target = '_blank';
-    link.append(C.el('span', 'chip-k', name), C.el('span', null, label)); li.append(link); $('a-links').append(li);
+  // the artist's own picture, or their initial: never a stock or generated face
+  const pic = $('a-pic'), initial = () => { pic.textContent = (a.artist_name.trim()[0] || '').toUpperCase(); pic.classList.add('is-empty'); };
+  if (a.avatar_url && /^https:\/\//.test(a.avatar_url)) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = a.avatar_url; i.onerror = () => { i.remove(); initial(); }; pic.append(i); }
+  else initial();
+
+  // only numbers that exist: songs always, the rest once there is something to count
+  const fmt = (n) => Number(n).toLocaleString('en');
+  const stats = [[a.live_songs, a.live_songs == 1 ? 'Song' : 'Songs'],
+    a.downloads > 0 ? [a.downloads, a.downloads == 1 ? 'Download' : 'Downloads'] : null,
+    a.confirmed_videos > 0 ? [a.confirmed_videos, a.confirmed_videos == 1 ? 'Confirmed video' : 'Confirmed videos'] : null].filter(Boolean);
+  for (const [n, label] of stats) { const d = document.createElement('div'); d.append(C.el('dt', null, label), C.el('dd', null, fmt(n))); $('a-stats').append(d); }
+
+  // only the links the artist gave, each going where it says; a click is counted, never delayed
+  const yt = a.youtube ? 'https://www.youtube.com/@' + encodeURIComponent(a.youtube.replace(/^@/, '')) : null;
+  const links = [['instagram', 'Instagram', C.handleUrl('instagram', a.instagram)], ['tiktok', 'TikTok', C.handleUrl('tiktok', a.tiktok)],
+    ['youtube', 'YouTube', yt],
+    ['spotify', 'Spotify', a.spotify && /^https:\/\/open\.spotify\.com\//.test(a.spotify) ? a.spotify : null],
+    ['website', 'Website', a.website && /^https:\/\//.test(a.website) ? a.website : null]].filter((l) => l[2]);
+  for (const [key, name, href] of links) {
+    const li = document.createElement('li'), link = C.el('a', 'link-out', name); link.href = href; link.rel = 'noopener me'; link.target = '_blank';
+    link.addEventListener('click', () => C.count({ action: 'out', artist: slug, target: key }));
+    li.append(link); $('a-links').append(li);
   }
   $('a-links').hidden = !links.length;
 
-  songs.forEach((s) => $('a-songs').append(C.songRow(s, { noArtist: true, list: songs })));
-  $('a-play-all').hidden = !songs.length;
-  $('a-play-all').addEventListener('click', () => songs[0] && C.play(songs[0], songs));
+  // share: the phone's own sheet where there is one, otherwise copy the link
+  $('a-share').addEventListener('click', async () => {
+    const url = location.origin + location.pathname + '?a=' + encodeURIComponent(slug), st = $('a-share-status');
+    if (navigator.share) { try { await navigator.share({ title: a.artist_name + ' on SONVORA', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); st.textContent = 'Link copied.'; } catch { st.textContent = url; }
+  });
+
+  if (a.bio) { $('a-about').hidden = false; $('a-bio').textContent = a.bio; }
+  if (a.since) $('a-since').textContent = 'On SONVORA since ' + new Date(a.since).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '.';
+
+  // the list: latest or popular, fifty at a time
+  const list = $('a-songs'), more = $('a-more');
+  function render(reset) {
+    if (reset) list.textContent = '';
+    for (const s of songs.slice(list.children.length)) list.append(C.songRow(s, { noArtist: true, list: songs }));
+    more.hidden = songs.length >= a.live_songs || songs.length % PAGE !== 0;
+  }
+  render(true);
+  $('a-play').disabled = !songs.length;
+  $('a-play').addEventListener('click', () => songs[0] && C.play(songs[0], songs));
+  more.addEventListener('click', async () => {
+    more.disabled = true;
+    try { songs = songs.concat(await fetchSongs(songs.length)); render(false); } catch { $('a-share-status').textContent = 'More songs did not load. Please try again.'; }
+    more.disabled = false;
+  });
+  document.querySelectorAll('.seg [data-sort]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.sort === sort) return;
+    sort = b.dataset.sort;
+    document.querySelectorAll('.seg [data-sort]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    list.setAttribute('aria-busy', 'true');
+    try { songs = await fetchSongs(0); render(true); } catch { $('a-share-status').textContent = 'The list did not load. Please try again.'; }
+    list.removeAttribute('aria-busy');
+  }));
 })();
 </script>
-<script src="glass.js"></script>
 </body>
 </html>

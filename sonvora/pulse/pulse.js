@@ -21,8 +21,9 @@
  *   export     { trackId, creatorId, projectId, licenseId, segment: [startSec, endSec] }   CINEVORA
  *   placement  { trackId, creatorId, platform, videoId, handle, title, category, evidence }
  *   snapshot   { platform, videoId, views, likes, comments, shares }                       cumulative
- *   referral   { target: 'instagram'|'tiktok'|'spotify'|'youtube', visitor }               a click out from SONVORA
- *   visit      { visitor }                                                                  artist profile page view
+ *   referral   { target: 'instagram'|'tiktok'|'spotify'|'youtube'|'website' }              a click out from SONVORA
+ *   visit      {}                                                                           artist profile page view
+ * Visits and clicks carry no visitor identifier, so PULSE counts them and never claims a number of people.
  *   followers  { platform, count }                                                          artist's own connected account, cumulative
  */
 (function (root, factory) {
@@ -144,8 +145,8 @@
     const referrals = byType('referral').filter(inRange);
     const byTarget = {};
     for (const r of referrals) {
-      byTarget[r.target] = byTarget[r.target] || { clicks: 0, visitors: new Set() };
-      byTarget[r.target].clicks++; byTarget[r.target].visitors.add(r.visitor);
+      byTarget[r.target] = byTarget[r.target] || { clicks: 0 };
+      byTarget[r.target].clicks++;
     }
     const visits = byType('visit').filter(inRange);
     const followers = {};
@@ -176,16 +177,16 @@
         creators: users.size,
         videos: newPlacements.length,
         downloads: downloads.length,
-        downloaders: new Set(downloads.map((e) => e.creatorId)).size,
+        // a browser that blocks storage sends no creator code: those downloads count, but not as creators
+        downloaders: new Set(downloads.map((e) => e.creatorId).filter(Boolean)).size,
         exports: exports.length,
         repeatCreators: [...repeat.values()].filter((n) => n > 1).length,
       },
       exposure: { views, verifiedViews, reportedViews: views - verifiedViews, days, platforms },
       growth: {
         profileVisits: visits.length,
-        profileVisitors: new Set(visits.map((v) => v.visitor)).size,
         clicks: referrals.length,
-        byTarget: Object.fromEntries(Object.entries(byTarget).map(([k, v]) => [k, { clicks: v.clicks, visitors: v.visitors.size }])),
+        byTarget: Object.fromEntries(Object.entries(byTarget).map(([k, v]) => [k, { clicks: v.clicks }])),
         followers: Object.fromEntries(Object.entries(followers).map(([k, v]) => [k, { start: v.start ?? null, end: v.end ?? null, change: v.start != null && v.end != null ? v.end - v.start : null }])),
       },
       songs, categories, hotSections,

@@ -9,7 +9,7 @@
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="system.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="landing">
@@ -41,8 +41,7 @@
         </div>
       </div>
 
-      <div class="sheet-wrap hero-glass">
-        <div class="calli" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
+      <div class="sheet-wrap">
         <form class="credit sheet" id="hero-form" action="#join" aria-labelledby="credit-cap">
           <div class="credit-head">
             <label class="credit-input">
@@ -66,7 +65,7 @@
   <!-- Listen: only real songs an artist made live. Absent until there is one. -->
   <section class="sec" id="listen" aria-labelledby="listen-h" hidden>
     <div class="wrap">
-      <div class="sec-head" data-reveal>
+      <div class="sec-head">
         <h2 id="listen-h">Fresh from the studio</h2>
         <p class="section-lede">Every song here was written by a real artist and heard by a person. Listen, then download it free for the uses the artist allows.</p>
       </div>
@@ -77,11 +76,11 @@
   <!-- One song's path: the same journey the artist later follows in their studio. -->
   <section class="sec" id="how" aria-labelledby="how-h">
     <div class="wrap">
-      <div class="sec-head" data-reveal>
+      <div class="sec-head">
         <h2 id="how-h">Where your song goes</h2>
         <p class="section-lede">Five stops, each one you can follow from your studio. <span class="mono" data-out-copy="title">Your song</span> stays private until you decide it goes live.</p>
       </div>
-      <ol class="path" data-reveal>
+      <ol class="path">
         <li>
           <span class="stop" aria-hidden="true"></span>
           <h3>You upload it</h3>
@@ -106,7 +105,7 @@
         <li>
           <span class="stop" aria-hidden="true"></span>
           <h3>You see where it went</h3>
-          <p>Which videos, how many views and how each was confirmed. Never guessed.</p>
+          <p>How many creators downloaded it, and for which uses. Counted, never guessed.</p>
         </li>
       </ol>
     </div>
@@ -115,7 +114,7 @@
   <section class="sec" aria-labelledby="promise-h">
     <div class="wrap">
       <h2 id="promise-h">What stays yours</h2>
-      <dl class="rows" data-reveal>
+      <dl class="rows">
         <div class="row">
           <dt>Your name on every use</dt>
           <dd>Each download comes with a ready-made credit and a link back to you.</dd>
@@ -137,7 +136,6 @@
   </section>
 
   <section class="sec ink" id="join" aria-labelledby="join-h">
-    <div class="calli" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
     <div class="wrap join-grid">
       <div class="join-head">
         <h2 id="join-h">Get early access</h2>
@@ -193,7 +191,7 @@
           <span>SONVORA may email me when new music arrives. <a href="privacy.html#early-access">Privacy notice</a></span>
         </label>
         <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn btn-line" type="submit">Tell me when it opens</button>
+        <button class="btn btn-line" type="submit" id="creators-btn">Tell me when it opens</button>
         <p class="form-status" role="status"></p>
       </form>
     </div>
@@ -203,10 +201,10 @@
 
 <footer class="foot">
   <div class="foot-in">
-    <img src="brand/mark.svg" alt="" width="28" height="24">
-    <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
-    <span class="maker"><img src="brand/stamp.webp" alt="" width="30" height="42"> Made by SONVORA</span>
-    <a class="foot-link" href="privacy.html">Privacy</a>
+    <a class="foot-brand" href="./"><img src="brand/mark.svg" alt="" width="22" height="19"> SONVORA</a>
+    <p class="foot-line">Free music for artist-approved uses.</p>
+    <nav class="foot-nav" aria-label="Site"><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="20" height="28"> Made by SONVORA</span>
   </div>
 </footer>
 
@@ -217,9 +215,7 @@
 ]
 </script>
 <script src="config.js"></script>
-<script src="wave.js"></script>
 <script src="catalog.js"></script>
 <script src="app.js"></script>
-<script src="glass.js"></script>
 </body>
 </html>

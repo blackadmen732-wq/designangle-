@@ -9,18 +9,16 @@
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="system.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="public">
-<div class="calli calli-side" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
 
 <header class="bar">
   <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
-    <a class="hide-phone" href="./#listen">Listen</a>
+    <a href="./#listen">Listen</a>
     <a class="hide-phone" href="./#how">For artists</a>
-    <a class="btn btn-small btn-go bar-cta" href="./#join" data-cta>Get early access</a>
   </nav>
 </header>
 
@@ -63,7 +61,7 @@
             <label class="check"><input type="checkbox" name="credit" required><span>I'll credit <b id="t-credit-name"></b> wherever I use it.</span></label>
             <button class="btn btn-wide" type="submit" id="get-btn">Download free</button>
             <p class="form-status" role="status" id="get-status"></p>
-            <p class="hint">Each download is counted for the artist without saying who you are. <a href="privacy.html#downloads">How</a></p>
+            <p class="hint">Each download is counted for the artist, who never sees who you are. <a href="privacy.html#downloads">How</a> · <a href="license.html">Licence terms</a></p>
           </form>
         </div>
 
@@ -90,15 +88,14 @@
 
 <footer class="foot">
   <div class="foot-in">
-    <img src="brand/mark.svg" alt="" width="28" height="24">
-    <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
-    <span class="maker"><img src="brand/stamp.webp" alt="" width="30" height="42"> Made by SONVORA</span>
-    <a class="foot-link" href="privacy.html">Privacy</a>
+    <a class="foot-brand" href="./"><img src="brand/mark.svg" alt="" width="22" height="19"> SONVORA</a>
+    <p class="foot-line">Free music for artist-approved uses.</p>
+    <nav class="foot-nav" aria-label="Site"><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="20" height="28"> Made by SONVORA</span>
   </div>
 </footer>
 
 <script src="config.js"></script>
-<script src="wave.js"></script>
 <script src="catalog.js"></script>
 <script src="public.js"></script>
 <script>
@@ -117,7 +114,7 @@
   $('t-id').textContent = s.id;
   $('t-h').textContent = s.title;
   const a = $('t-artist'); a.textContent = s.artist_name; a.href = 'artist.html?a=' + encodeURIComponent(s.artist_slug);
-  $('t-cover').insertAdjacentHTML('afterbegin', window.SVWave ? SVWave.cover(s.id, 400) : '');
+  { const art = window.SVCatalog.cover(s, 'song-cover-art'); $('t-cover').prepend(art); }
   const facts = [['Length', C.mmss(s.duration_sec)], ['Tempo', s.bpm ? Math.round(s.bpm) + ' BPM' : null], ['Genre', s.genre],
     ['Made with AI', { none: 'No', assisted: 'In parts', generated: 'Mostly' }[s.ai_use]]].filter((f) => f[1]);
   for (const [k, v] of facts) { const d = document.createElement('div'); d.append(C.el('dt', null, k), C.el('dd', null, v)); $('t-facts').append(d); }
@@ -170,6 +167,5 @@
   if (location.hash === '#get') $('get').scrollIntoView({ block: 'start' });
 })();
 </script>
-<script src="glass.js"></script>
 </body>
 </html>

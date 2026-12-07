@@ -11,10 +11,9 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="studio/studio.css">
-<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="system.css">
 </head>
 <body class="auth-page">
-<div class="calli" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
 <header class="bar">
   <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
 </header>
@@ -54,13 +53,12 @@
     <p class="form-status" id="sent-status" role="status"></p>
   </div></section>
 
-  <p class="auth-fine">Free for independent musicians. By continuing you agree to our <a href="privacy.html#studio">privacy notice</a>.</p>
+  <p class="auth-fine">Free for independent musicians. Before you continue, read the <a href="terms.html">Terms</a>, the <a href="artist-agreement.html">Artist Agreement</a> and the <a href="privacy.html#studio">privacy notice</a>. All three are drafts during early access.</p>
 </main>
 
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="studio/client.js"></script>
-<script src="wave.js"></script>
 <script>
 (async () => {
   const sb = window.sonvoraClient;
@@ -135,6 +133,5 @@
   $('change').addEventListener('click', () => { $('s-sent').hidden = true; $('s-choose').hidden = false; note.hidden = true; input.select(); input.focus(); });
 })();
 </script>
-<script src="glass.js"></script>
 </body>
 </html>

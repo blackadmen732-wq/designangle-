@@ -16,7 +16,12 @@ const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
 const song = (id, title, more) => ({ id, title, artist_name: 'Test Artist', artist_slug: 'test-artist', duration_sec: 187, bpm: 96, genre: 'Electronic', ai_use: 'none',
   allow_online_video: true, allow_monetized: true, allow_commercial: false, live_at: ago(3), reviewed_at: ago(4), ...more });
 const songs = [song('SON-00003', 'Fixture Song Three'), song('SON-00002', 'Fixture Song Two', { genre: 'Ambient', bpm: 72 }), song('SON-00001', 'A Fixture Song With A Much Longer Title Than Usual', { genre: null, bpm: null })];
-const artist = { artist_name: 'Test Artist', slug: 'test-artist', avatar_url: null, instagram: '@testartist', tiktok: 'testartist', spotify: null };
+const artist = { artist_name: 'Test Artist', slug: 'test-artist', avatar_url: null, instagram: '@testartist', tiktok: 'testartist', spotify: null, youtube: null,
+  website: 'https://example.com', bio: 'A fixture artist who exists only in this test.', genre: 'Electronic', location: 'Test City', live_songs: 3, downloads: 12, confirmed_videos: 0, since: ago(30) };
+// an artist with nothing optional filled in, and one with more songs than a page holds
+const bare = { artist_name: 'Bare Fixture', slug: 'bare', avatar_url: null, instagram: null, tiktok: null, spotify: null, youtube: null, website: null, bio: null, genre: null, location: null, live_songs: 1, downloads: 0, confirmed_videos: 0, since: ago(2) };
+const many = Array.from({ length: 120 }, (_, i) => song('SON-' + String(200 + i).padStart(5, '0'), 'Fixture Track ' + (i + 1), { artist_name: 'Prolific Fixture', artist_slug: 'prolific' }));
+const prolific = { ...bare, artist_name: 'Prolific Fixture', slug: 'prolific', live_songs: 120, downloads: 3400, confirmed_videos: 7, bio: 'Fixture with a long catalogue.' };
 
 // one second of silence, so the player has something real to play
 const wav = (() => { const n = 8000, b = Buffer.alloc(44 + n); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); b.fill(128, 44); return b; })();
@@ -36,10 +41,19 @@ async function stub(page, port, mode) {
     const u = r.request().url(), body = JSON.parse(r.request().postData() || '{}');
     const json = (status, j) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(j) });
     if (mode === 'down') return r.abort();
-    if (u.includes('/rpc/public_songs')) return json(200, mode === 'empty' ? [] : songs.slice(0, body.p_limit || 24));
+    if (u.includes('/rpc/public_songs')) {
+      const list = body.p_artist === 'prolific' ? many : body.p_artist === 'bare' ? songs.slice(0, 1) : songs;
+      const off = body.p_offset || 0, sorted = body.p_sort === 'popular' ? [...list].reverse() : list;
+      return json(200, mode === 'empty' ? [] : sorted.slice(off, off + (body.p_limit || 24)));
+    }
     if (u.includes('/rpc/public_song')) return json(200, mode === 'empty' ? [] : songs.filter((s) => s.id === body.p_id));
-    if (u.includes('/rpc/public_artist')) return json(200, mode === 'empty' || body.p_slug !== 'test-artist' ? [] : [artist]);
+    if (u.includes('/rpc/public_artist')) return json(200, mode === 'empty' ? [] : body.p_slug === 'test-artist' ? [artist] : body.p_slug === 'bare' ? [bare] : body.p_slug === 'prolific' ? [prolific] : []);
     if (u.includes('/functions/v1/listen')) {
+      if (body.action === 'visit' || body.action === 'out') {
+        // visits and clicks must carry no browser code: the privacy notice says none is kept
+        if ('creator' in body) { console.error('FAIL a ' + body.action + ' count sent a creator code'); process.exitCode = 1; }
+        return json(200, { ok: true });
+      }
       if (body.action === 'play') return json(200, { url: `http://localhost:${port}/audio.wav`, expires_in: 900 });
       return json(200, { url: `http://localhost:${port}/file.wav`, expires_in: 600, license: { id: 'LIC-TEST0001', issued_at: new Date().toISOString(), track: body.track, title: 'Fixture Song Three', artist: 'Test Artist',
         artist_page: 'https://sonvora.vercel.app/artist.html?a=test-artist', uses: ['use in online videos'], attribution_required: true, credit: 'Music: Fixture Song Three\nArtist: Test Artist @testartist\nVia SONVORA\n#TestArtist #SONVORA' } });
@@ -54,10 +68,13 @@ const cases = [
   { name: 'song-missing', url: 'track.html?id=SON-09999', mode: 'empty', expect: '#missing' },
   { name: 'song-offline', url: 'track.html?id=SON-00003', mode: 'down', expect: '#missing' },
   { name: 'artist', url: 'artist.html?a=test-artist', mode: 'live', expect: '#artist' },
+  { name: 'artist-bare', url: 'artist.html?a=bare', mode: 'live', expect: '#artist' },
+  { name: 'artist-many', url: 'artist.html?a=prolific', mode: 'live', expect: '#a-songs li:nth-child(100)', act: async (t) => { await t.click('#a-more'); } },
+  { name: 'artist-popular', url: 'artist.html?a=prolific', mode: 'live', expect: '[data-sort=popular][aria-pressed=true]', act: async (t) => { await t.click('[data-sort=popular]'); } },
   { name: 'artist-missing', url: 'artist.html?a=nobody', mode: 'empty', expect: '#missing' },
   // the flows: play a song into the dock, and download one through to its receipt
   { name: 'song-playing', url: 'track.html?id=SON-00003', mode: 'live', expect: '.dock:not([hidden])', act: async (t) => { await t.click('#t-play'); } },
-  { name: 'artist-playing', url: 'artist.html?a=test-artist', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.click('#a-play-all'); } },
+  { name: 'artist-playing', url: 'artist.html?a=test-artist', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.click('#a-play'); } },
   { name: 'song-download-refused', url: 'track.html?id=SON-00003', mode: 'live', expect: '#get-status.err', act: async (t) => { await t.click('#get-btn'); } },
   { name: 'song-downloaded', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt', act: async (t) => {
     await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); if (!(await dl)) throw new Error('no download started'); } },
@@ -89,5 +106,5 @@ const cases = [
   }
   await b.close(); srv.close();
   console.log(failed ? `${failed} state(s) failed` : 'every public state rendered');
-  process.exit(failed ? 1 : 0);
+  process.exit(failed || process.exitCode ? 1 : 0);
 })();

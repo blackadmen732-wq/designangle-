@@ -13,9 +13,11 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '../../dist/sonvora');
 const shots = process.env.SHOTS;
 const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
-const song = (id, title, more) => ({ id, title, artist_name: 'Test Artist', artist_slug: 'test-artist', duration_sec: 187, bpm: 96, genre: 'Electronic', ai_use: 'none',
+// a made-up loudness shape for fixture songs; real ones are measured from the artist's file
+const fakePeaks = (seed) => Array.from({ length: 96 }, (_, i) => Math.round(30 + 60 * Math.abs(Math.sin(i * 0.21 + seed) * Math.cos(i * 0.057 + seed * 2))));
+const song = (id, title, more) => ({ peaks: fakePeaks(id.length + Number(id.slice(-1))), id, title, artist_name: 'Test Artist', artist_slug: 'test-artist', duration_sec: 187, bpm: 96, genre: 'Electronic', ai_use: 'none',
   allow_online_video: true, allow_monetized: true, allow_commercial: false, live_at: ago(3), reviewed_at: ago(4), ...more });
-const songs = [song('SON-00003', 'Fixture Song Three'), song('SON-00002', 'Fixture Song Two', { genre: 'Ambient', bpm: 72 }), song('SON-00001', 'A Fixture Song With A Much Longer Title Than Usual', { genre: null, bpm: null })];
+const songs = [song('SON-00003', 'Fixture Song Three'), song('SON-00002', 'Fixture Song Two', { genre: 'Ambient', bpm: 72 }), song('SON-00001', 'A Fixture Song With A Much Longer Title Than Usual', { genre: null, bpm: null, peaks: null })];
 const artist = { artist_name: 'Test Artist', slug: 'test-artist', avatar_url: null, instagram: '@testartist', tiktok: 'testartist', spotify: null, youtube: null,
   website: 'https://example.com', bio: 'A fixture artist who exists only in this test.', genre: 'Electronic', location: 'Test City', live_songs: 3, downloads: 12, confirmed_videos: 0, since: ago(30) };
 // an artist with nothing optional filled in, and one with more songs than a page holds
@@ -68,7 +70,9 @@ const cases = [
   { name: 'home-use-filter', url: '', mode: 'live', expect: '#find-empty:not([hidden])', act: async (t) => { await t.waitForSelector('#finder:not([hidden])'); await t.click('[data-use=allow_commercial]'); } },
   { name: 'home-empty', url: '', mode: 'empty', expect: '#find-empty:not([hidden]) #find-empty-cta:not([hidden])' },
   { name: 'home-down', url: '', mode: 'down', expect: '#find-empty:not([hidden])' },
-  { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#song' },
+  { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-wave:not([hidden]) .peaks-big' },
+  { name: 'song-no-wave', url: 'track.html?id=SON-00001', mode: 'live', expect: '#t-facts div', act: async (t) => { if (await t.$('.peaks-big')) throw new Error('a song without peaks drew a waveform'); } },
+  { name: 'song-seek', url: 'track.html?id=SON-00003', mode: 'live', expect: '.dock:not([hidden])', act: async (t) => { await t.evaluate(() => document.querySelector('.peaks-big').scrollIntoView({ block: 'center' })); await t.waitForTimeout(700); const b = await (await t.$('.peaks-big')).boundingBox(); await t.mouse.click(b.x + 40, b.y + 20); } },
   { name: 'song-missing', url: 'track.html?id=SON-09999', mode: 'empty', expect: '#missing' },
   { name: 'song-offline', url: 'track.html?id=SON-00003', mode: 'down', expect: '#missing' },
   { name: 'artist', url: 'artist.html?a=test-artist', mode: 'live', expect: '#artist' },

@@ -71,6 +71,21 @@
     return bestLag ? Math.round(60 * fps / bestLag) : null;
   }
 
+  // A waveform: the loudest moment in each of 96 slices, scaled so the loudest slice is 100.
+  // Only a picture of loudness; no sound can be rebuilt from it.
+  function peaksOf(audio, bars) {
+    bars = bars || 96;
+    const chans = []; for (let c = 0; c < Math.min(audio.numberOfChannels, 2); c++) chans.push(audio.getChannelData(c));
+    const n = chans[0].length, step = Math.max(1, Math.floor(n / bars)), out = [];
+    for (let b = 0; b < bars; b++) {
+      let m = 0; const s = b * step, e = Math.min(n, s + step);
+      for (const ch of chans) for (let i = s; i < e; i += 4) { const v = Math.abs(ch[i]); if (v > m) m = v; }
+      out.push(m);
+    }
+    const top = Math.max(...out);
+    return top > 0 ? out.map((v) => Math.round((v / top) * 100)) : null;
+  }
+
   async function inspect(file) {
     if (file.size > MAX) throw Object.assign(new Error('too_big'), { code: 'too_big' });
     const mime = mimeOf(file);
@@ -85,6 +100,7 @@
       ctx.close && ctx.close();
       info.duration = Math.round(audio.duration * 100) / 100;
       info.channels = audio.numberOfChannels;
+      info.peaks = peaksOf(audio);
       const tagBpm = parseFloat(tags.bpm);
       info.bpm = tagBpm > 30 && tagBpm < 300 ? { value: tagBpm, from: 'file' } : (() => { const v = estimateBpm(audio); return v ? { value: v, from: 'estimate' } : null; })();
     } catch {
@@ -98,5 +114,5 @@
     return info;
   }
 
-  root.SonvoraAudio = { inspect, titleFromName, id3, MAX };
+  root.SonvoraAudio = { inspect, titleFromName, id3, peaksOf, MAX };
 })(typeof self !== 'undefined' ? self : this);

@@ -67,7 +67,9 @@
     dock.querySelector('.dock-play').addEventListener('click', function () { toggle(); });
     seek.addEventListener('input', function () { dragging = true; if (audio.duration) dock.querySelector('.dock-at').textContent = mmss(seek.value / 1000 * audio.duration); });
     seek.addEventListener('change', function () { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; dragging = false; });
+    audio.addEventListener('loadedmetadata', function () { if (seekTo != null && audio.duration) { audio.currentTime = seekTo * audio.duration; } seekTo = null; });
     audio.addEventListener('timeupdate', function () {
+      progress();
       if (!audio.duration || dragging) return;
       seek.value = Math.round(audio.currentTime / audio.duration * 1000);
       dock.querySelector('.dock-at').textContent = mmss(audio.currentTime);
@@ -123,6 +125,34 @@
   }
   function toggle() { if (!now || !audio.src) return; if (audio.paused) audio.play(); else audio.pause(); }
 
+  /* ---------- a waveform: the artist's own loudness bars, measured on their device at upload.
+     Two copies of the same bars; the played one is revealed as the song plays. None when unknown. */
+  var waves = [], seekTo = null;
+  function wave(s, cls) {
+    if (!s.peaks || s.peaks.length < 16) return null;
+    var n = s.peaks.length, bars = '';
+    s.peaks.forEach(function (v, i) { var h = Math.max(2, v * 0.36); bars += '<rect x="' + (i * 3) + '" y="' + (20 - h / 2).toFixed(1) + '" width="2" height="' + h.toFixed(1) + '" rx="1"/>'; });
+    var svg = '<svg viewBox="0 0 ' + (n * 3 - 1) + ' 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + bars + '</svg>';
+    var w = el('div', 'peaks' + (cls ? ' ' + cls : ''));
+    w.innerHTML = '<div class="peaks-base">' + svg + '</div><div class="peaks-played">' + svg + '</div>';
+    w.style.setProperty('--p', '0');
+    waves.push({ id: s.id, node: w });
+    return w;
+  }
+  function progress() {
+    var f = now && audio.duration ? audio.currentTime / audio.duration : 0;
+    waves.forEach(function (x) { x.node.style.setProperty('--p', now && x.id === now.id ? f.toFixed(4) : '0'); });
+  }
+  // the song page's waveform is also a way in: click a point to play from there
+  function seekable(w, s) {
+    w.classList.add('is-seekable');
+    w.addEventListener('click', function (e) {
+      var r = w.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      if (now && now.id === s.id && audio.duration) { audio.currentTime = f * audio.duration; if (audio.paused) audio.play(); progress(); }
+      else { seekTo = f; play(s); }
+    });
+  }
+
   /* ---------- a row in a list of songs */
   function songRow(s, opts) {
     opts = opts || {};
@@ -134,7 +164,7 @@
     var main = el('a', 'song-main'); main.href = 'track.html?id=' + encodeURIComponent(s.id);
     main.append(el('span', 'song-title', s.title), el('span', 'song-by', opts.noArtist ? [s.genre, s.bpm ? Math.round(s.bpm) + ' BPM' : null].filter(Boolean).join(' · ') || ' ' : s.artist_name));
     var len = el('span', 'song-len', mmss(s.duration_sec));
-    li.append(art, main, len);
+    li.append(art, main, wave(s, 'peaks-row') || el('span', 'peaks peaks-row is-none'), len);
     rows.push({ id: s.id, node: li, btn: btn, title: s.title });
     return li;
   }
@@ -164,5 +194,5 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
 
-  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
+  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
 })();

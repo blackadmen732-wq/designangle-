@@ -447,7 +447,7 @@
     const row = {
       title, file_path: p.path, file_sha256: p.info.hash, original_filename: p.info.name.slice(0, 255), mime: p.info.mime, size_bytes: p.info.size,
       duration_sec: p.info.duration || null, channels: p.info.channels || null, sample_rate: p.info.sampleRate || null,
-      bpm: p.info.bpm ? p.info.bpm.value : null, musical_key: p.info.key || null, genre: f.genre.value || null,
+      peaks: p.info.peaks || null, bpm: p.info.bpm ? p.info.bpm.value : null, musical_key: p.info.key || null, genre: f.genre.value || null,
       writes_composition: true, owns_recording: true, ai_use: ai.value,
       allow_online_video: f.allow_online_video.checked, allow_monetized: f.allow_monetized.checked, allow_commercial: f.allow_commercial.checked,
     };

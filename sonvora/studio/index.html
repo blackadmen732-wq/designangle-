@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist Studio · SONVORA</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../brand/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body class="studio">
+
+<header class="bar">
+  <a class="brand" href="../" aria-label="SONVORA home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <span class="bar-place">Artist Studio</span>
+  <button class="who" id="who" type="button" aria-haspopup="true" aria-expanded="false" hidden>
+    <span class="who-pic" id="who-pic" aria-hidden="true"></span>
+    <span class="sr">Account</span>
+  </button>
+  <div class="who-menu" id="who-menu" hidden>
+    <p class="who-email" id="who-email"></p>
+    <button type="button" class="who-item" data-go="#profile">Edit profile</button>
+    <button type="button" class="who-item" id="sign-out">Sign out</button>
+  </div>
+</header>
+
+<main class="room" id="room" aria-busy="true">
+  <p class="loading" id="loading">Opening your studio…</p>
+
+  <!-- ============ profile: confirm what we already know -->
+  <section class="view" id="v-profile" hidden aria-labelledby="p-h">
+    <p class="step-of">Step 2 of 4</p>
+    <h1 id="p-h">Is this you?</h1>
+    <p class="lede-s">We filled this in from your account. Change anything you like.</p>
+    <form class="form" id="profile-form" novalidate>
+      <div class="me">
+        <span class="me-pic" id="me-pic" aria-hidden="true"></span>
+        <div class="field me-name">
+          <label for="pf-artist">Artist name</label>
+          <input id="pf-artist" name="artist_name" required maxlength="80" autocomplete="nickname">
+        </div>
+      </div>
+      <details class="more" id="pf-more">
+        <summary>Add your social profiles <span class="opt">optional</span></summary>
+        <p class="more-note">Creators' credits link here, so listeners can find you.</p>
+        <div class="field"><label for="pf-ig">Instagram</label><input id="pf-ig" name="instagram" maxlength="40" placeholder="@"></div>
+        <div class="field"><label for="pf-tt">TikTok</label><input id="pf-tt" name="tiktok" maxlength="40" placeholder="@"></div>
+        <div class="field"><label for="pf-sp">Spotify artist link</label><input id="pf-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…"></div>
+      </details>
+      <button class="btn btn-wide" type="submit">Looks right</button>
+      <p class="form-status" role="status"></p>
+    </form>
+  </section>
+
+  <!-- ============ home -->
+  <section class="view" id="v-home" hidden aria-labelledby="h-h">
+    <div class="home-head">
+      <div>
+        <h1 id="h-h"></h1>
+        <p class="lede-s" id="h-sub"></p>
+      </div>
+      <a class="btn" href="#upload" id="upload-btn">Upload music</a>
+    </div>
+
+    <section class="block" aria-labelledby="music-h">
+      <h2 id="music-h">Your music</h2>
+      <a class="drop drop-first" href="#upload" id="first-drop" hidden>
+        <span class="drop-big">Upload your first song</span>
+        <span class="drop-small">MP3, WAV, FLAC, AAC or AIFF, up to 50 MB. It stays private until you choose otherwise.</span>
+      </a>
+      <ol class="tracks" id="tracks"></ol>
+    </section>
+
+    <section class="block" aria-labelledby="perf-h">
+      <div class="perf-head">
+        <h2 id="perf-h">How your music is doing</h2>
+        <div class="range" role="group" aria-label="Period">
+          <button type="button" data-days="7">7 days</button>
+          <button type="button" data-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-days="90">90 days</button>
+        </div>
+      </div>
+      <div class="qs" id="qs"></div>
+      <div id="perf-detail"></div>
+    </section>
+  </section>
+
+  <!-- ============ upload -->
+  <section class="view" id="v-upload" hidden aria-labelledby="u-h">
+    <a class="link link-back-top" href="#">← Studio</a>
+
+    <div class="u-step" id="u-pick">
+      <h1 id="u-h">Upload a song</h1>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr">
+        <span class="drop-big">Choose a recording</span>
+        <span class="drop-small">or drop it here · MP3, WAV, FLAC, AAC or AIFF, up to 50 MB</span>
+      </label>
+      <p class="form-status" id="pick-status" role="status"></p>
+    </div>
+
+    <form class="u-step form" id="u-details" novalidate hidden>
+      <div class="filebar">
+        <div class="filebar-top"><span id="fb-name"></span><span id="fb-state">Uploading…</span></div>
+        <div class="meter" aria-hidden="true"><span id="fb-meter"></span></div>
+      </div>
+
+      <h1>Check the details</h1>
+      <p class="lede-s">We read these from your file. Fix anything that's wrong.</p>
+      <div class="field"><label for="d-title">Song title</label><input id="d-title" name="title" required maxlength="120"></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="field"><label for="d-genre">Genre <span class="opt">optional</span></label>
+        <select id="d-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
+      </div>
+
+      <h2 class="u-h2">Your rights</h2>
+      <label class="check"><input type="checkbox" name="writes_composition"><span>I wrote this song, or have the songwriters' permission to share it.</span></label>
+      <label class="check"><input type="checkbox" name="owns_recording"><span>I own this recording, or have the owner's permission to share it.</span></label>
+
+      <fieldset class="choice">
+        <legend>Did you use AI to make this song?</legend>
+        <label class="radio"><input type="radio" name="ai_use" value="none"><span>No</span></label>
+        <label class="radio"><input type="radio" name="ai_use" value="assisted"><span>For some parts, such as mixing or a sound</span></label>
+        <label class="radio"><input type="radio" name="ai_use" value="generated"><span>Most of it was generated</span></label>
+      </fieldset>
+
+      <h2 class="u-h2">What creators may do with it</h2>
+      <p class="hint">Nothing is allowed until you tick it. Creators always credit you by name.</p>
+      <label class="check"><input type="checkbox" name="allow_online_video"><span>Use it in online videos</span></label>
+      <label class="check"><input type="checkbox" name="allow_monetized"><span>Use it in videos that earn money from views</span></label>
+      <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
+      <label class="check"><input type="checkbox" name="publish_requested"><span>Let creators find this song once it has been reviewed</span></label>
+
+      <button class="btn btn-wide" type="submit" id="submit-track">Submit song</button>
+      <p class="form-status" id="details-status" role="status"></p>
+      <p class="hint">Every song is checked privately and then reviewed by a person. You can leave this page once it's submitted.</p>
+    </form>
+  </section>
+
+  <!-- ============ one song -->
+  <section class="view" id="v-track" hidden aria-labelledby="t-h">
+    <a class="link link-back-top" href="#">← Studio</a>
+    <p class="track-id" id="t-id"></p>
+    <h1 id="t-h"></h1>
+    <ol class="journey" id="t-journey"></ol>
+    <p class="hint" id="t-note"></p>
+    <dl class="facts" id="t-facts"></dl>
+  </section>
+</main>
+
+<script src="../vendor/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="client.js"></script>
+<script src="../pulse/pulse.js"></script>
+<script src="audio.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

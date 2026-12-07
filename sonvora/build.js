@@ -5,7 +5,7 @@ const src = __dirname, root = path.join(src, '..'), out = path.join(root, 'dist'
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'brand'), { recursive: true });
 for (const f of fs.readdirSync(src)) if (/\.(html|css|js)$/.test(f) && f !== 'build.js') fs.copyFileSync(path.join(src, f), path.join(out, f));
-for (const dir of ['pulse', 'studio']) if (fs.existsSync(path.join(src, dir))) fs.cpSync(path.join(src, dir), path.join(out, dir), { recursive: true, filter: (p) => !/\.test\.js$|example-data\.js$/.test(p) });
+for (const dir of ['pulse', 'studio', 'vendor']) if (fs.existsSync(path.join(src, dir))) fs.cpSync(path.join(src, dir), path.join(out, dir), { recursive: true, filter: (p) => !/\.test\.js$|example-data\.js$/.test(p) });
 for (const f of fs.readdirSync(path.join(src, 'brand'))) fs.copyFileSync(path.join(src, 'brand', f), path.join(out, 'brand', f));
 fs.copyFileSync(path.join(root, 'tokens', 'tokens.css'), path.join(out, 'tokens.css'));
 console.log('built', path.relative(root, out));

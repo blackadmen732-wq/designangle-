@@ -1,5 +1,5 @@
 // Artist Studio. Every number and state on this page comes from the database;
-// when there is nothing recorded yet, it says so.
+// when there is nothing recorded yet, it says so. specs/001-sonvora-launch/contracts/screens.md
 (async () => {
   'use strict';
   const sb = window.sonvoraClient;
@@ -8,126 +8,190 @@
   const fmt = new Intl.NumberFormat('en');
   const n = (v) => fmt.format(v);
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const day = (d) => new Date(d).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---------------- network: one place that turns failures into plain words
+  const banner = $('#banner');
+  function bannerSay(text, kind) { banner.textContent = ''; if (!text) { banner.hidden = true; return; } banner.className = 'banner' + (kind ? ' banner-' + kind : ''); banner.append(...[].concat(text)); banner.hidden = false; }
+  addEventListener('offline', () => bannerSay("You're offline. Nothing you typed is lost; carry on when you're back.", 'warn'));
+  addEventListener('online', () => bannerSay(''));
+  function expired() {
+    const a = el('a', null, 'Sign in again'); a.href = '../start.html?expired=1';
+    bannerSay([el('span', null, 'Your sign-in has expired. What you typed is kept on this device. '), a], 'warn');
+  }
+  // run a database call; returns { data, error, message } where message is ready to show
+  async function net(call) {
+    if (navigator.onLine === false) return { error: true, message: "You're offline. Try again when you're back online." };
+    let res;
+    try { res = await call(); } catch { return { error: true, message: 'That did not reach SONVORA. Please check your connection and try again.' }; }
+    const e = res && res.error;
+    if (!e) return { data: res.data };
+    const status = e.status || e.statusCode;
+    if (status === 401 || /jwt|expired|not authenticated/i.test(e.message || '')) { expired(); return { error: e, message: 'Your sign-in has expired. Sign in again to carry on.' }; }
+    if (status === 429) return { error: e, message: 'Too many tries just now. Please wait a minute and try again.' };
+    return { error: e, message: 'That did not work. Please try again.' };
+  }
 
   // ---------------- who is here
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.replace('../start.html'); return; }
+  if (!session) { location.replace('../start.html' + (/error/.test(location.hash) ? location.hash : '')); return; }
   const user = session.user;
-  let profile = null, tracks = [], jobs = {}, events = [];
+  let profile = null, tracks = [], jobs = {}, appeals = {}, events = [];
 
   async function load() {
-    const [p, t] = await Promise.all([
+    const [p, t, j, a] = await Promise.all([
       sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       sb.from('tracks').select('*').order('created_at', { ascending: false }),
+      sb.rpc('my_screening_state'),
+      sb.from('appeals').select('track_id,status,created_at,decided_at').order('created_at'),
     ]);
-    if (p.error || t.error) throw p.error || t.error;
+    const bad = [p, t, j, a].find((r) => r.error);
+    if (bad) throw bad.error;
     profile = p.data; tracks = t.data || [];
-    if (tracks.length) {
-      const j = await sb.from('screening_jobs').select('track_id,status,created_at,started_at,finished_at').in('track_id', tracks.map((x) => x.id));
-      jobs = Object.fromEntries((j.data || []).map((x) => [x.track_id, x]));
-    }
-    const since = new Date(Date.now() - 181 * 864e5).toISOString();
+    jobs = Object.fromEntries((j.data || []).map((x) => [x.track_id, x]));
+    appeals = Object.fromEntries((a.data || []).map((x) => [x.track_id, x]));
+    const since = new Date(Date.now() - 91 * 864e5).toISOString();
     const e = await sb.from('pulse_events').select('type,at,track_id,payload').gte('at', since).order('at').limit(20000);
     events = (e.data || []).map((x) => ({ ...x.payload, type: x.type, at: x.at, trackId: x.track_id }));
   }
 
-  // ---------------- account menu
   function pic(node, url, name) {
     node.textContent = '';
     if (url) { const i = el('img'); i.src = url; i.alt = ''; i.referrerPolicy = 'no-referrer'; node.append(i); }
     else node.textContent = (name || user.email || '?').trim().charAt(0).toUpperCase();
   }
-  const who = $('#who'), menu = $('#who-menu');
-  who.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; who.setAttribute('aria-expanded', String(open)); });
-  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !who.contains(e.target)) { menu.hidden = true; who.setAttribute('aria-expanded', 'false'); } });
-  menu.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { menu.hidden = true; location.hash = b.dataset.go; }));
-  $('#sign-out').addEventListener('click', async () => { await sb.auth.signOut(); location.replace('../'); });
+  const nameOf = () => (profile && (profile.artist_name || profile.display_name)) || '';
 
   // ---------------- views
   let current = null;
-  function show(id) {
+  function show(id, heading) {
     document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== id; });
     $('#room').setAttribute('aria-busy', 'false');
     $('#loading').hidden = true;
-    if (current !== id + location.hash) window.scrollTo(0, 0);   // a background refresh must not jump the page
-    current = id + location.hash;
+    const key = id + location.hash;
+    if (current !== key) {           // a background refresh must not move the page or the focus
+      window.scrollTo(0, 0);
+      const h = heading ? $(heading) : $(`#${id} h1`);
+      if (h && current !== null) h.focus({ preventScroll: true });
+      const v = $('#' + id);
+      if (!reduce.matches) { v.classList.remove('is-in'); void v.offsetWidth; v.classList.add('is-in'); }
+    }
+    current = key;
   }
   function route() {
     const h = location.hash;
-    if (!profile.onboarded_at || h === '#profile') return showProfile();
+    if (!profile.onboarded_at) return showProfile();
+    if (h === '#profile') return showProfile();
+    if (h === '#account') return showAccount();
     if (h === '#upload') return showUpload();
-    if (h.startsWith('#track/')) return showTrack(decodeURIComponent(h.slice(7)));
+    if (h.startsWith('#song/') || h.startsWith('#track/')) return showSong(decodeURIComponent(h.slice(h.indexOf('/') + 1)));
     showHome();
   }
-  window.addEventListener('hashchange', route);
+  addEventListener('hashchange', route);
 
   // ---------------- profile (filled from the account, confirmed by the artist)
+  const handle = (v) => { v = (v || '').trim().replace(/\s+/g, ''); if (!v || v === '@') return null; return v.startsWith('@') ? v : '@' + v; };
   function showProfile() {
     const f = $('#profile-form');
-    f.artist_name.value = profile.artist_name || profile.display_name || '';
+    f.artist_name.value = nameOf();
     f.instagram.value = profile.instagram || ''; f.tiktok.value = profile.tiktok || ''; f.spotify.value = profile.spotify || '';
     if (profile.instagram || profile.tiktok || profile.spotify) $('#pf-more').open = true;
     pic($('#me-pic'), profile.avatar_url, f.artist_name.value);
-    $('#v-profile .step-of').hidden = !!profile.onboarded_at;
+    $('#p-step').hidden = !!profile.onboarded_at;
     $('#p-h').textContent = profile.onboarded_at ? 'Your profile' : 'Is this you?';
+    credit();
     show('v-profile');
     if (!f.artist_name.value) f.artist_name.focus();
   }
-  const handle = (v) => { v = (v || '').trim().replace(/\s+/g, ''); if (!v) return null; return v.startsWith('@') ? v : '@' + v; };
+  function credit() {
+    const f = $('#profile-form');
+    const h = handle(f.instagram.value) || handle(f.tiktok.value);
+    $('#pf-credit').textContent = (f.artist_name.value.trim() || 'Your name') + (h ? ' ' + h : '');
+  }
+  ['artist_name', 'instagram', 'tiktok'].forEach((k) => $('#profile-form')[k].addEventListener('input', credit));
+
+  async function saveProfile(f) {
+    const status = f.querySelector('.form-status');
+    status.classList.remove('err'); status.textContent = '';
+    const bad = (t, input) => { status.classList.add('err'); status.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } return null; };
+    const name = f.artist_name.value.trim();
+    if (!name) return bad('Please add your artist name.', f.artist_name);
+    f.artist_name.setAttribute('aria-invalid', 'false');
+    const spotify = f.spotify.value.trim() || null;
+    if (spotify && !/^https:\/\/open\.spotify\.com\//.test(spotify)) return bad("That doesn't look like a Spotify link. Copy it from your artist page, or leave it empty.", f.spotify);
+    const changes = { artist_name: name, instagram: handle(f.instagram.value), tiktok: handle(f.tiktok.value), spotify, onboarded_at: profile.onboarded_at || new Date().toISOString() };
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    const r = await net(() => sb.from('profiles').update(changes).eq('id', user.id).select().single());
+    btn.disabled = false;
+    if (r.error) return bad(r.message);
+    profile = r.data;
+    pic($('#who-pic'), profile.avatar_url, nameOf());
+    return status;
+  }
   $('#profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = e.target, status = f.querySelector('.form-status');
-    status.classList.remove('err'); status.textContent = '';
-    const name = f.artist_name.value.trim();
-    if (!name) { f.artist_name.setAttribute('aria-invalid', 'true'); status.classList.add('err'); status.textContent = 'Please add your artist name.'; f.artist_name.focus(); return; }
-    let spotify = f.spotify.value.trim() || null;
-    if (spotify && !/^https:\/\/open\.spotify\.com\//.test(spotify)) { status.classList.add('err'); status.textContent = 'That doesn\'t look like a Spotify link. Copy it from your artist page, or leave it empty.'; f.spotify.focus(); return; }
-    const changes = { artist_name: name, instagram: handle(f.instagram.value), tiktok: handle(f.tiktok.value), spotify, onboarded_at: profile.onboarded_at || new Date().toISOString() };
-    const { data, error } = await sb.from('profiles').update(changes).eq('id', user.id).select().single();
-    if (error) { status.classList.add('err'); status.textContent = 'That did not save. Please try again.'; return; }
-    profile = data;
+    if (!(await saveProfile(e.target))) return;
     location.hash = tracks.length ? '' : '#upload';
     if (location.hash === '' || location.hash === '#') route();
   });
 
-  // ---------------- home
-  const STEPS = [
-    { key: 'submitted', label: 'Uploaded' },
-    { key: 'screening', label: 'Screening' },
-    { key: 'in_review', label: 'Review' },
-    { key: 'approved', label: 'Approved' },
-  ];
+  // ---------------- what stage a song is at, in words, with its one next step
+  // steps: 0 uploaded · 1 screened · 2 reviewed · 3 live
   function stage(t) {
-    if (t.status === 'approved') return { at: 3, text: t.publish_requested ? 'Approved · creators can find it' : 'Approved · private' };
-    if (t.status === 'changes_requested') return { at: 2, text: 'We need something from you', attention: true };
-    if (t.status === 'withdrawn') return { at: 0, text: 'Withdrawn' };
-    if (t.status === 'in_review') return { at: 2, text: 'With a reviewer' };
-    const j = jobs[t.id];
-    if (j && j.status === 'running') return { at: 1, text: 'Being screened' };
-    if (j && j.status === 'done') return { at: 2, text: 'Waiting for review' };
-    if (j && j.status === 'failed') return { at: 1, text: 'Screening paused · we are looking at it' };
-    return { at: 1, text: 'Waiting for screening' };
+    const j = jobs[t.id] || {};
+    const paused = j.status === 'failed' || j.waiting_on_service;
+    switch (t.status) {
+      case 'withdrawn': return { label: 'Withdrawn', meaning: 'You took this song back. Nothing more happens to it.', step: -1 };
+      case 'declined': {
+        const a = appeals[t.id];
+        if (a && a.status === 'open') return { label: 'Appeal sent', meaning: 'A different person is looking at it again.', step: 2, declined: true };
+        return { label: 'Not accepted', meaning: 'A reviewer could not accept it. You can see why and appeal.', step: 2, declined: true, needs: true };
+      }
+      case 'changes_requested': return { label: 'Needs a change', meaning: 'A reviewer asked for something. Change it, then send it back.', step: 2, needs: true };
+      case 'live': return { label: 'Live for creators', meaning: 'Creators can find it and use it in the ways you allowed.', step: 3, done: true };
+      case 'approved': return { label: 'Approved', meaning: 'Private until you make it live.', step: 2, done: true, needs: true, soft: true };
+      case 'in_review': return { label: 'With a reviewer', meaning: 'A person is listening to it now.', step: 1, done: true };
+      case 'screening': return { label: 'Being screened', meaning: 'VERISOUND is checking it privately.', step: 0, done: true };
+      default:
+        if (paused) return { label: 'Paused', meaning: "Screening isn't running right now. Nothing is wrong with your song, and it keeps its place.", step: 0, done: true, paused: true };
+        if (j.status === 'running') return { label: 'Being screened', meaning: 'VERISOUND is checking it privately.', step: 0, done: true };
+        if (j.status === 'done') return { label: 'Waiting for a reviewer', meaning: 'Screened. A person will listen next.', step: 1, done: true };
+        return { label: 'Waiting for screening', meaning: 'In line to be checked privately.', step: 0, done: true };
+    }
+  }
+  function segs(s) {
+    const d = el('span', 'segs'); d.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 4; i++) d.append(el('span', s.step >= 0 && (i < s.step || (i === s.step && s.done)) ? 'on' : i === s.step + (s.done ? 1 : 0) && s.step >= 0 ? 'next' : ''));
+    return d;
+  }
+  function row(t) {
+    const s = stage(t);
+    const li = el('li', 'track'), a = el('a', 'track-link'); a.href = '#song/' + encodeURIComponent(t.id);
+    const main = el('span', 'track-main');
+    main.append(el('span', 'track-title', t.title), el('span', 'track-meta', [t.id, t.duration_sec ? mmss(t.duration_sec) : null, t.genre].filter(Boolean).join(' · ')));
+    const st = el('span', 'track-state' + (s.needs && !s.soft ? ' is-needs' : ''));
+    st.append(segs(s), el('span', 'track-label', s.label));
+    a.append(main, st); li.append(a);
+    return li;
   }
 
+  // ---------------- home
   function showHome() {
-    const first = (profile.artist_name || profile.display_name || '').split(' ')[0];
-    $('#h-h').textContent = tracks.length ? `Welcome back${first ? ', ' + first : ''}.` : `Welcome${first ? ', ' + first : ''}.`;
-    $('#h-sub').textContent = tracks.length ? `${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'} in your studio.` : 'Start by uploading a song. It stays private until you choose otherwise.';
+    const name = nameOf();
+    $('#h-h').textContent = name || 'Your studio';
+    const needs = tracks.filter((t) => stage(t).needs);
+    const live = tracks.filter((t) => t.status === 'live').length;
+    $('#h-sub').textContent = !tracks.length ? 'Start with one song. It stays private until you decide.'
+      : [`${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`, live ? `${live} live` : null, needs.length ? `${needs.length} ${needs.length === 1 ? 'needs' : 'need'} you` : null].filter(Boolean).join(' · ');
     $('#upload-btn').hidden = !tracks.length;
     $('#first-drop').hidden = !!tracks.length;
 
+    $('#needs').hidden = !needs.length;
+    const nl = $('#needs-list'); nl.textContent = '';
+    needs.forEach((t) => nl.append(row(t)));
     const list = $('#tracks'); list.textContent = '';
-    for (const t of tracks) {
-      const s = stage(t);
-      const li = el('li', 'track'), a = el('a', 'track-link'); a.href = '#track/' + encodeURIComponent(t.id);
-      const main = el('span', 'track-main');
-      main.append(el('span', 'track-title', t.title), el('span', 'track-meta', [t.id, t.duration_sec ? mmss(t.duration_sec) : null, t.genre].filter(Boolean).join(' · ')));
-      const st = el('span', 'track-state' + (s.attention ? ' is-attention' : ''));
-      const dots = el('span', 'dots'); dots.setAttribute('aria-hidden', 'true');
-      STEPS.forEach((_, i) => dots.append(el('span', i <= s.at ? 'on' : '')));
-      st.append(dots, el('span', null, s.text));
-      a.append(main, st); li.append(a); list.append(li);
-    }
+    tracks.filter((t) => !needs.includes(t)).forEach((t) => list.append(row(t)));
     renderPerformance();
     show('v-home');
   }
@@ -139,77 +203,69 @@
     document.querySelectorAll('.range button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     renderPerformance();
   }));
-
-  function q(label, value, sub) {
-    const d = el('div', 'q');
-    d.append(el('p', 'q-label', label), el('p', 'q-value', value), el('p', 'q-sub', sub));
+  function stat(value, label, sub) {
+    const d = el('div', 'stat');
+    d.append(el('p', 'stat-value', value), el('p', 'stat-label', label));
+    if (sub) d.append(el('p', 'stat-sub', sub));
     return d;
   }
+  const PLATFORM = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
   function renderPerformance() {
-    const box = $('#qs'), detail = $('#perf-detail');
-    box.textContent = ''; detail.textContent = '';
+    const box = $('#perf'); box.textContent = '';
+    $('.range').hidden = !events.length;   // a period switch over nothing is noise
+    if (!events.length) {
+      const p = el('div', 'empty');
+      const live = tracks.some((t) => t.status === 'live');
+      p.append(el('p', 'empty-h', 'Nothing recorded yet.'),
+        el('p', null, live
+          ? "When a creator downloads one of your songs or registers a video made with it, you'll see who, where and how many views here, with how each one was confirmed."
+          : "Once a song is live, you'll see which creators use it, where their videos are and how many people watched them, with how each one was confirmed."));
+      box.append(p);
+      return;
+    }
     const to = Date.now(), from = to - days * 864e5;
     const titles = Object.fromEntries(tracks.map((t) => [t.id, { title: t.title }]));
     const s = window.Pulse.summarize(events, { from, to, tracks: titles });
-    const nothing = !events.length;
-    document.querySelector('.range').hidden = nothing;   // a period switch over nothing is noise
-
-    box.append(
-      q('Who is using your music?', nothing ? '—' : n(s.using.creators),
-        nothing ? 'Creators who download your songs and register their videos will appear here.'
-          : `${s.using.creators === 1 ? 'creator' : 'creators'} made something · ${n(s.using.videos)} ${s.using.videos === 1 ? 'video' : 'videos'} · ${n(s.using.downloads)} downloads by ${n(s.using.downloaders)} ${s.using.downloaders === 1 ? 'creator' : 'creators'}`),
-      q('How much exposure?', nothing ? '—' : n(s.exposure.views),
-        nothing ? 'Views of registered videos, added up across TikTok, Instagram and YouTube.'
-          : `video views · ${n(s.exposure.verifiedViews)} confirmed, ${n(s.exposure.reportedViews)} from links creators reported`),
-      q('Is it helping you grow?', nothing ? '—' : n(s.growth.clicks),
-        nothing ? 'Clicks from SONVORA to your profiles, and follower changes on accounts you connect.'
-          : `clicks to your profiles · ${n(s.growth.profileVisitors)} ${s.growth.profileVisitors === 1 ? 'person' : 'people'} visited your SONVORA page`),
+    const row3 = el('div', 'stats');
+    row3.append(
+      stat(n(s.using.creators), s.using.creators === 1 ? 'creator used your music' : 'creators used your music',
+        `${n(s.using.videos)} ${s.using.videos === 1 ? 'video' : 'videos'} · ${n(s.using.downloads)} ${s.using.downloads === 1 ? 'download' : 'downloads'}`),
+      stat(n(s.exposure.verifiedViews), 'confirmed views',
+        s.exposure.reportedViews ? `plus ${n(s.exposure.reportedViews)} reported by creators, not yet confirmed` : 'every view here is confirmed'),
+      stat(n(s.growth.clicks), s.growth.clicks === 1 ? 'click to your profiles' : 'clicks to your profiles', 'clicks, not followers'),
     );
-    if (nothing) {
-      const p = el('p', 'empty-note');
-      p.textContent = tracks.some((t) => t.status === 'approved' && t.publish_requested)
-        ? 'Nothing has been recorded yet. Numbers start when creators download your music.'
-        : 'Nothing has been recorded yet. Numbers start once a song is approved and you let creators find it.';
-      detail.append(p);
-      return;
-    }
-    // where the views came from, and which creators brought them
-    if (s.exposure.platforms.length) {
-      const sec = el('div', 'split');
-      const plat = el('div'); plat.append(el('h3', null, 'By platform'));
-      const max = Math.max(...s.exposure.platforms.map((p) => p.views), 1);
-      for (const p of s.exposure.platforms) {
-        const row = el('div', 'bar-row');
-        const name = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' }[p.key] || p.key;
-        const track = el('span', 'bar-track'); const fill = el('span', 'bar-fill'); fill.style.transform = `scaleX(${p.views / max})`; track.append(fill);
-        row.append(el('span', 'bar-name', name), track, el('span', 'bar-num', n(p.views)));
-        plat.append(row);
-      }
-      const cr = el('div'); cr.append(el('h3', null, 'Creators who brought the most views'));
-      const ol = el('ol', 'top-creators');
-      s.creators.slice(0, 5).forEach((c) => { const li = el('li'); li.append(el('span', null, c.handle || 'A creator'), el('span', 'bar-num', n(c.views))); ol.append(li); });
-      cr.append(ol);
-      sec.append(plat, cr); detail.append(sec);
-    }
+    box.append(row3);
     if (s.placements.length) {
-      const sec = el('div'); sec.append(el('h3', null, 'Videos made with your music'));
+      const sec = el('div', 'perf-sec'); sec.append(el('h3', null, 'Videos made with your music'));
       const ol = el('ol', 'placements');
       for (const p of s.placements.slice(0, 12)) {
         const li = el('li'), main = el('span', 'track-main');
         const title = p.url ? Object.assign(el('a', 'track-title', p.title || 'Video'), { href: p.url, target: '_blank', rel: 'noopener' }) : el('span', 'track-title', p.title || 'Video');
-        main.append(title, el('span', 'track-meta', [p.handle, ({ tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' })[p.platform], (titles[p.trackId] || {}).title].filter(Boolean).join(' · ')));
-        const badge = el('span', 'evidence' + (p.verified ? ' is-verified' : ''), p.evidenceLabel);
-        li.append(main, el('span', 'bar-num', n(p.viewsTotal) + ' views'), badge); ol.append(li);
+        main.append(title, el('span', 'track-meta', [p.handle, PLATFORM[p.platform] || p.platform, (titles[p.trackId] || {}).title].filter(Boolean).join(' · ')));
+        li.append(main, el('span', 'num', n(p.viewsTotal) + ' views'), el('span', 'evidence' + (p.verified ? ' is-verified' : ''), p.evidenceLabel));
+        ol.append(li);
       }
-      sec.append(ol); detail.append(sec);
+      sec.append(ol); box.append(sec);
+    }
+    if (s.exposure.platforms.length > 1) {
+      const sec = el('div', 'perf-sec'); sec.append(el('h3', null, 'Views by platform'));
+      const max = Math.max(...s.exposure.platforms.map((p) => p.views), 1);
+      for (const p of s.exposure.platforms) {
+        const r = el('div', 'bar-row');
+        const track = el('span', 'bar-track'), fill = el('span', 'bar-fill'); fill.style.transform = `scaleX(${p.views / max})`; track.append(fill);
+        r.append(el('span', null, PLATFORM[p.key] || p.key), track, el('span', 'num', n(p.views)));
+        sec.append(r);
+      }
+      box.append(sec);
     }
   }
 
   // ---------------- upload: the file goes up while the artist checks the details
-  let pending = null;   // { info, path, progress, done, error }
+  let pending = null;   // { info, file, path, progress, done, error }
+  const DRAFT = 'sonvora.upload-draft';
   function showUpload() {
     if (!pending) { $('#u-pick').hidden = false; $('#u-details').hidden = true; }
-    show('v-upload');
+    show('v-upload', pending ? '#u-h2' : '#u-h');
   }
   const drop = $('#drop'), fileInput = $('#file');
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
@@ -219,21 +275,29 @@
 
   async function start(file) {
     const status = $('#pick-status'); status.classList.remove('err'); status.textContent = 'Reading your file…';
+    drop.classList.add('is-busy');
     let info;
     try { info = await window.SonvoraAudio.inspect(file); }
     catch (e) {
+      drop.classList.remove('is-busy');
       status.classList.add('err');
-      status.textContent = e.code === 'too_big' ? 'That file is over 50 MB. Please export a smaller copy, such as a high-quality MP3.' : e.code === 'not_audio' ? 'That doesn\'t look like an audio file. Please choose an MP3, WAV, FLAC, AAC or AIFF.' : 'We could not read that file. Please try another copy.';
+      status.textContent = e.code === 'too_big' ? 'That file is over 50 MB. Please export a smaller copy, such as a 320 kbps MP3.' : e.code === 'not_audio' ? "That doesn't look like an audio file. Please choose a WAV, AIFF, FLAC, MP3, AAC or OGG." : 'We could not read that file. Please try another copy.';
       return;
     }
+    drop.classList.remove('is-busy');
     const dup = tracks.find((t) => t.file_sha256 === info.hash);
-    if (dup) { status.classList.add('err'); status.textContent = `You've already submitted this recording as "${dup.title}".`; return; }
+    if (dup) {
+      status.classList.add('err'); status.textContent = '';
+      const a = el('a', null, `"${dup.title}"`); a.href = '#song/' + encodeURIComponent(dup.id);
+      status.append(`You've already submitted this recording as `, a, '.');
+      return;
+    }
     status.textContent = '';
-    pending = { info, path: `${user.id}/${info.hash}.${info.ext}`, progress: 0, done: false, error: null };
+    pending = { info, file, path: `${user.id}/${info.hash}.${info.ext}`, progress: 0, done: false, error: null };
     fillDetails(info);
     $('#u-pick').hidden = true; $('#u-details').hidden = false;
     $('#d-title').focus();
-    upload(file);
+    upload();
   }
 
   function fillDetails(info) {
@@ -241,7 +305,17 @@
     f.reset();
     $('#fb-name').textContent = info.name;
     f.title.value = info.title || '';
-    if (info.tags.genre) { const o = [...f.genre.options].find((x) => x.text.toLowerCase() === info.tags.genre.toLowerCase()); if (o) f.genre.value = o.value; }
+    if (info.tags && info.tags.genre) { const o = [...f.genre.options].find((x) => x.text.toLowerCase() === info.tags.genre.toLowerCase()); if (o) f.genre.value = o.value; }
+    // a draft kept from a lapsed session or a reload, for this same file
+    try {
+      const d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+      if (d && d.hash === info.hash) {
+        if (d.title) f.title.value = d.title;
+        if (d.genre) f.genre.value = d.genre;
+        ['writes_composition', 'owns_recording', 'allow_online_video', 'allow_monetized', 'allow_commercial'].forEach((k) => { f[k].checked = !!d[k]; });
+        if (d.ai_use) { const r = f.querySelector(`input[name=ai_use][value="${d.ai_use}"]`); if (r) r.checked = true; }
+      }
+    } catch {}
     const facts = $('#facts'); facts.textContent = '';
     const add = (k, v, note) => { const d = el('div'); d.append(el('dt', null, k)); const dd = el('dd', null, v); if (note) dd.append(el('span', 'opt', ' ' + note)); d.append(dd); facts.append(d); };
     if (info.duration) add('Length', mmss(info.duration));
@@ -251,117 +325,267 @@
     if (info.channels) add('Channels', info.channels === 1 ? 'Mono' : info.channels === 2 ? 'Stereo' : String(info.channels));
     add('Size', `${(info.size / 1048576).toFixed(1)} MB`);
     if (info.undecodable) add('Audio', 'Your browser could not play this file, so we will measure it on our side.');
-    syncSubmit();
+    syncUpload();
   }
+  $('#u-details').addEventListener('input', () => {
+    if (!pending) return;
+    const f = $('#u-details'), ai = f.querySelector('input[name=ai_use]:checked');
+    const d = { hash: pending.info.hash, title: f.title.value, genre: f.genre.value, ai_use: ai && ai.value };
+    ['writes_composition', 'owns_recording', 'allow_online_video', 'allow_monetized', 'allow_commercial'].forEach((k) => { d[k] = f[k].checked; });
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch {}
+  });
 
-  function upload(file) {
-    const p = pending;
+  async function upload() {
+    const p = pending; p.error = null; p.progress = 0; syncUpload();
+    const { data: { session: s } } = await sb.auth.getSession();
+    if (!s) { expired(); p.error = 'expired'; syncUpload(); return; }
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${window.SONVORA.supabaseUrl}/storage/v1/object/recordings/${p.path}`);
-    xhr.setRequestHeader('Authorization', 'Bearer ' + session.access_token);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + s.access_token);
     xhr.setRequestHeader('apikey', window.SONVORA.supabaseKey);
     xhr.setRequestHeader('Content-Type', p.info.mime);
     xhr.setRequestHeader('x-upsert', 'false');
-    xhr.setRequestHeader('cache-control', 'max-age=3600');
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable && p === pending) { p.progress = e.loaded / e.total; syncSubmit(); } };
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && p === pending) { p.progress = e.loaded / e.total; syncUpload(); } };
     xhr.onload = () => {
       if (p !== pending) return;
-      // 409: this exact file is already stored in the artist's private folder (an earlier, unfinished try)
+      // 409: this exact file is already in the artist's private folder (an earlier, unfinished try)
       if ((xhr.status >= 200 && xhr.status < 300) || xhr.status === 409 || /already exists/i.test(xhr.responseText)) { p.done = true; p.progress = 1; }
-      else p.error = xhr.status === 413 ? 'too_big' : 'failed';
-      syncSubmit();
+      else p.error = xhr.status === 413 ? 'too_big' : xhr.status === 401 || xhr.status === 403 ? 'expired' : 'failed';
+      if (p.error === 'expired') expired();
+      syncUpload();
     };
-    xhr.onerror = () => { if (p === pending) { p.error = 'network'; syncSubmit(); } };
-    xhr.send(file);
+    xhr.onerror = () => { if (p === pending) { p.error = navigator.onLine === false ? 'offline' : 'failed'; syncUpload(); } };
+    xhr.send(p.file);
   }
+  $('#fb-retry').addEventListener('click', () => { if (pending && pending.error === 'too_big') { pending = null; showUpload(); } else if (pending) upload(); });
+  addEventListener('online', () => { if (pending && pending.error === 'offline') upload(); });
 
-  function syncSubmit() {
+  function syncUpload() {
     const p = pending; if (!p) return;
-    const btn = $('#submit-track'), state = $('#fb-state'), meter = $('#fb-meter');
+    const state = $('#fb-state'), meter = $('#fb-meter'), retry = $('#fb-retry');
     meter.style.transform = `scaleX(${p.progress})`;
-    if (p.error) { state.textContent = p.error === 'too_big' ? 'Too large to upload' : 'Upload failed · choose the file again'; state.classList.add('is-err'); btn.disabled = true; return; }
-    state.classList.remove('is-err');
+    meter.parentElement.setAttribute('aria-valuenow', String(Math.round(p.progress * 100)));
+    retry.hidden = !p.error;
+    state.classList.toggle('is-err', !!p.error);
+    if (p.error) {
+      state.textContent = { too_big: 'Too large to upload', expired: 'Paused · sign in again', offline: "Paused · you're offline" }[p.error] || 'Upload failed';
+      retry.textContent = p.error === 'too_big' ? 'Choose a smaller file' : 'Try the upload again';
+      return;
+    }
     state.textContent = p.done ? 'Uploaded privately' : `Uploading… ${Math.round(p.progress * 100)}%`;
-    btn.disabled = false;
   }
 
   $('#u-details').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, status = $('#details-status'), p = pending;
     status.classList.remove('err'); status.textContent = '';
+    f.querySelectorAll('[aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'false'));
     const fail = (t, focus) => { status.classList.add('err'); status.textContent = t; if (focus) { focus.setAttribute('aria-invalid', 'true'); focus.focus(); } };
     const title = f.title.value.trim();
     if (!title) return fail('Please add the song title.', f.title);
     if (!f.writes_composition.checked || !f.owns_recording.checked) return fail('We can only accept songs you have the rights to share. Please confirm both, or ask the rights holders first.', !f.writes_composition.checked ? f.writes_composition : f.owns_recording);
     const ai = f.querySelector('input[name=ai_use]:checked');
-    if (!ai) return fail('Please tell us whether AI was used. Any answer is fine; we ask so creators know.', f.querySelector('input[name=ai_use]'));
-    if (!p || p.error) return fail('The upload did not finish. Please choose the file again.');
+    if (!ai) return fail('Please tell us whether AI was used. Any answer is fine.', f.querySelector('input[name=ai_use]'));
+    if (!p) return fail('Please choose the file again.');
+    if (p.error) return fail('The upload has not finished. Use "Try the upload again" above; your answers are kept.');
     const btn = $('#submit-track'); btn.disabled = true;
     if (!p.done) {
       status.textContent = 'Finishing the upload…';
       await new Promise((r) => { const t = setInterval(() => { if (p.done || p.error) { clearInterval(t); r(); } }, 250); });
-      if (p.error) { btn.disabled = false; return fail('The upload did not finish. Please choose the file again.'); }
+      if (p.error) { btn.disabled = false; return fail('The upload has not finished. Use "Try the upload again" above; your answers are kept.'); }
     }
+    status.textContent = 'Submitting…';
     const row = {
       title, file_path: p.path, file_sha256: p.info.hash, original_filename: p.info.name.slice(0, 255), mime: p.info.mime, size_bytes: p.info.size,
       duration_sec: p.info.duration || null, channels: p.info.channels || null, sample_rate: p.info.sampleRate || null,
       bpm: p.info.bpm ? p.info.bpm.value : null, musical_key: p.info.key || null, genre: f.genre.value || null,
       writes_composition: true, owns_recording: true, ai_use: ai.value,
       allow_online_video: f.allow_online_video.checked, allow_monetized: f.allow_monetized.checked, allow_commercial: f.allow_commercial.checked,
-      publish_requested: f.publish_requested.checked,
     };
-    const { data, error } = await sb.from('tracks').insert(row).select().single();
+    const r = await net(() => sb.from('tracks').insert(row).select().single());
     btn.disabled = false;
-    if (error) return fail(error.code === '23505' ? 'You have already submitted this recording.' : 'That did not save. Please try again.');
+    if (r.error) return fail(r.error.code === '23505' ? 'You have already submitted this recording.' : r.message);
     pending = null; status.textContent = '';
-    tracks.unshift(data);
-    const j = await sb.from('screening_jobs').select('track_id,status,created_at,started_at,finished_at').eq('track_id', data.id).maybeSingle();
-    if (j.data) jobs[data.id] = j.data;
-    location.hash = '#track/' + encodeURIComponent(data.id);
+    try { sessionStorage.removeItem(DRAFT); } catch {}
+    tracks.unshift(r.data);
+    const j = await sb.rpc('my_screening_state');
+    if (!j.error) jobs = Object.fromEntries((j.data || []).map((x) => [x.track_id, x]));
+    location.hash = '#song/' + encodeURIComponent(r.data.id);
   });
 
-  // ---------------- one song: where it is, honestly
-  function showTrack(id) {
+  // ---------------- one song: where it is, honestly, and the one thing it needs
+  let song = null, confirmAction = null;
+  function showSong(id) {
     const t = tracks.find((x) => x.id === id);
     if (!t) { location.hash = ''; return; }
-    const s = stage(t), j = jobs[t.id];
-    $('#t-id').textContent = t.id;
-    $('#t-h').textContent = t.title;
-    const ol = $('#t-journey'); ol.textContent = '';
-    const rows = [
-      ['Uploaded privately', 'Only you can reach the file.'],
-      ['Information read', [t.duration_sec && mmss(t.duration_sec), t.bpm && `${t.bpm} BPM`].filter(Boolean).join(' · ') || 'Read from your file'],
-      ['Authenticity screening', j && j.status === 'done' ? 'Finished' : j && j.status === 'running' ? 'In progress' : j && j.status === 'failed' ? 'Paused · we are looking at it' : 'Waiting in line'],
-      ['Review by a person', t.status === 'approved' ? 'Approved' : t.status === 'changes_requested' ? 'We need something from you; check your email' : t.status === 'in_review' ? 'In progress' : 'After screening'],
+    if (song !== t.id) { $('#s-status').textContent = ''; $('#s-form-status').textContent = ''; $('#s-confirm').hidden = true; }
+    song = t.id;
+    const s = stage(t), j = jobs[t.id] || {};
+    $('#s-id').textContent = t.id;
+    $('#s-h').textContent = t.title;
+    const st = $('#s-stage'); st.textContent = ''; st.className = 'song-stage' + (s.needs && !s.soft ? ' is-needs' : '');
+    st.append(segs(s), el('span', null, s.label));
+
+    // what happens now
+    const now = $('#s-now'); now.textContent = '';
+    now.className = 'now' + (s.needs && !s.soft ? ' is-needs' : '');
+    now.append(el('p', 'now-meaning', s.meaning));
+    if (t.reviewer_note && ['changes_requested', 'declined'].includes(t.status)) {
+      const q = el('blockquote', 'note'); q.append(el('p', 'note-by', 'From your reviewer'), el('p', null, t.reviewer_note)); now.append(q);
+    }
+    if (t.status === 'changes_requested') {
+      now.append(el('p', 'hint', 'Change the details below if needed, then send it back. You keep your place.'));
+      now.append(action('Send it back for review', () => rpc('resubmit_track', { p_track: t.id }, 'Sent back. A reviewer will look again.')));
+    } else if (t.status === 'declined' && !(appeals[t.id] && appeals[t.id].status === 'open')) {
+      const form = el('form', 'form appeal'); form.noValidate = true;
+      const fld = el('div', 'field'); const lab = el('label', null, 'Why should we look again?'); lab.htmlFor = 's-appeal';
+      const ta = el('textarea'); ta.id = 's-appeal'; ta.maxLength = 2000; ta.rows = 4;
+      fld.append(lab, ta);
+      const btn = el('button', 'btn', 'Send appeal'); btn.type = 'submit';
+      form.append(fld, el('p', 'hint', 'A different person reads every appeal. Proof helps: stems, a session file, or a link to where you released it.'), btn);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (ta.value.trim().length < 10) { ta.setAttribute('aria-invalid', 'true'); ta.focus(); return say('Please say a little more, at least a sentence.', true); }
+        rpc('appeal_track', { p_track: t.id, p_message: ta.value.trim() }, "Appeal sent. We'll email you when it's decided.");
+      });
+      now.append(form);
+    } else if (t.status === 'declined') {
+      now.append(el('p', 'hint', `Appeal sent on ${day(appeals[t.id].created_at)}.`));
+    } else if (t.status === 'approved') {
+      const allowed = t.allow_online_video || t.allow_monetized || t.allow_commercial;
+      if (!allowed) now.append(el('p', 'hint', 'Tick at least one use under permissions first, so creators know what they may do.'));
+      const b = action('Make it live', () => rpc('make_live', { p_track: t.id }, 'Live. Creators can find it now.'));
+      b.disabled = !allowed;
+      now.append(b);
+    } else if (t.status === 'live') {
+      const b = el('button', 'btn btn-outline', 'Take it down'); b.type = 'button';
+      b.addEventListener('click', () => rpc('unpublish', { p_track: t.id }, 'Taken down. Creators can no longer find it; licences already issued keep their terms.'));
+      now.append(b);
+    } else if (s.paused) {
+      now.append(el('p', 'hint', 'You can leave this page. We will carry on as soon as screening is running.'));
+    } else if (t.status !== 'withdrawn') {
+      now.append(el('p', 'hint', 'You can leave this page. Its progress is saved here.'));
+    }
+
+    // journey with dates
+    const ol = $('#s-journey'); ol.textContent = '';
+    const screened = j.status === 'done' || ['in_review', 'changes_requested', 'approved', 'live', 'declined'].includes(t.status);
+    const reviewed = ['changes_requested', 'approved', 'live', 'declined'].includes(t.status);
+    const steps = [
+      ['Uploaded privately', day(t.created_at), 'done'],
+      ['Screened privately', screened ? (j.finished_at ? day(j.finished_at) : 'Done') : s.paused ? 'Paused' : j.status === 'running' ? 'In progress' : 'Not yet', screened ? 'done' : (t.status === 'withdrawn' ? '' : 'now')],
+      ['Reviewed by a person', reviewed ? `${{ changes_requested: 'Change asked', approved: 'Approved', live: 'Approved', declined: 'Not accepted' }[t.status]} · ${t.reviewed_at ? day(t.reviewed_at) : ''}` : t.status === 'in_review' ? 'In progress' : 'Not yet', reviewed ? 'done' : t.status === 'in_review' ? 'now' : ''],
+      ['Live for creators', t.status === 'live' ? (t.live_at ? day(t.live_at) : 'Live') : t.status === 'approved' ? 'When you choose' : 'Not yet', t.status === 'live' ? 'done' : t.status === 'approved' ? 'now' : ''],
     ];
-    const at = s.at + 1; // steps 0 and 1 are done once the row exists
-    rows.forEach(([h, sub], i) => {
-      const li = el('li', i < at ? 'is-done' : i === at ? 'is-now' : '');
-      li.append(el('span', 'j-mark'), el('span', 'j-h', h), el('span', 'j-sub', sub));
-      ol.append(li);
-    });
-    $('#t-note').textContent = t.status === 'approved' ? '' : 'You can leave this page. Your song\'s progress is saved here in your studio.';
-    const facts = $('#t-facts'); facts.textContent = '';
+    steps.forEach(([h, sub, cls]) => { const li = el('li', cls ? 'is-' + cls : ''); li.append(el('span', 'j-mark'), el('span', 'j-h', h), el('span', 'j-sub', sub)); ol.append(li); });
+
+    // details and permissions
+    const f = $('#s-form'); const locked = ['declined', 'withdrawn'].includes(t.status);
+    f.title.value = t.title; f.genre.value = t.genre || '';
+    f.allow_online_video.checked = t.allow_online_video; f.allow_monetized.checked = t.allow_monetized; f.allow_commercial.checked = t.allow_commercial;
+    f.querySelectorAll('input, select, button').forEach((x) => { x.disabled = locked; });
+    $('#s-licence-note').hidden = t.status !== 'live';
+    const facts = $('#s-facts'); facts.textContent = '';
     const add = (k, v) => { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); facts.append(d); };
-    const allowed = [t.allow_online_video && 'online videos', t.allow_monetized && 'monetised videos', t.allow_commercial && 'adverts and client work'].filter(Boolean);
-    add('Creators may use it in', allowed.length ? allowed.join(', ') : 'nothing yet');
-    add('Creators can find it', t.publish_requested ? 'Yes, once approved' : 'No');
-    add('AI use', { none: 'None', assisted: 'For some parts', generated: 'Mostly generated' }[t.ai_use]);
-    add('Submitted', new Date(t.created_at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }));
-    show('v-track');
+    if (t.duration_sec) add('Length', mmss(t.duration_sec));
+    if (t.bpm) add('Tempo', `${t.bpm} BPM`);
+    add('AI use', { none: 'None', assisted: 'Some parts', generated: 'Mostly generated' }[t.ai_use]);
+    add('File', t.original_filename || '—');
+
+    $('#s-withdraw').hidden = !['submitted', 'screening', 'in_review', 'changes_requested', 'approved'].includes(t.status);
+    show('v-song');
   }
+  function action(label, fn) { const b = el('button', 'btn', label); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function say(text, err) { const s = $('#s-status'); s.classList.toggle('err', !!err); s.textContent = text; }
+  async function rpc(name, args, ok) {
+    say('');
+    document.querySelectorAll('#s-now button').forEach((b) => { b.disabled = true; });
+    const r = await net(() => sb.rpc(name, args));
+    if (r.error) { document.querySelectorAll('#s-now button').forEach((b) => { b.disabled = false; }); return say(r.error.code === '23514' ? "That can't be done at this stage. Refresh to see the latest." : r.message, true); }
+    await refresh();
+    say(ok);
+  }
+  async function refresh() { try { await load(); } catch {} route(); }
+
+  $('#s-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, status = $('#s-form-status');
+    status.classList.remove('err'); status.textContent = '';
+    const title = f.title.value.trim();
+    if (!title) { f.title.setAttribute('aria-invalid', 'true'); f.title.focus(); status.classList.add('err'); status.textContent = 'Please add the song title.'; return; }
+    const changes = { title, genre: f.genre.value || null, allow_online_video: f.allow_online_video.checked, allow_monetized: f.allow_monetized.checked, allow_commercial: f.allow_commercial.checked };
+    const r = await net(() => sb.from('tracks').update(changes).eq('id', song).select().single());
+    if (r.error) { status.classList.add('err'); status.textContent = r.message; return; }
+    Object.assign(tracks.find((x) => x.id === song), r.data);
+    route();
+    $('#s-form-status').textContent = 'Saved.';
+  });
+
+  function ask(h, p, yes, fn) {
+    $('#s-confirm-h').textContent = h; $('#s-confirm-p').textContent = p; $('#s-confirm-yes').textContent = yes;
+    confirmAction = fn; $('#s-confirm').hidden = false; $('#s-confirm-no').focus();
+  }
+  $('#s-confirm-no').addEventListener('click', () => { $('#s-confirm').hidden = true; confirmAction = null; });
+  $('#s-confirm-yes').addEventListener('click', async () => { $('#s-confirm').hidden = true; if (confirmAction) await confirmAction(); });
+  $('#s-withdraw').addEventListener('click', () => ask('Withdraw this song?', 'It leaves review and will not go live. The recording stays private in your studio until you delete it.', 'Withdraw', () => rpc('withdraw_track', { p_track: song }, 'Withdrawn.')));
+  $('#s-delete').addEventListener('click', () => ask('Delete this song?', 'The recording and everything about it are removed for good.', 'Delete song', async () => {
+    const t = tracks.find((x) => x.id === song);
+    const rm = await net(() => sb.storage.from('recordings').remove([t.file_path]));
+    if (rm.error) return say(rm.message, true);
+    const r = await net(() => sb.from('tracks').delete().eq('id', t.id));
+    if (r.error) return say(r.message, true);
+    tracks = tracks.filter((x) => x.id !== t.id);
+    location.hash = '';
+  }));
+
+  // ---------------- account
+  function showAccount() {
+    const f = $('#account-form');
+    $('#ac-email').value = user.email || '';
+    f.artist_name.value = nameOf(); f.instagram.value = profile.instagram || ''; f.tiktok.value = profile.tiktok || ''; f.spotify.value = profile.spotify || '';
+    f.querySelector('.form-status').textContent = '';
+    show('v-account');
+  }
+  $('#account-form').addEventListener('submit', async (e) => { e.preventDefault(); const s = await saveProfile(e.target); if (s) s.textContent = 'Saved.'; });
+  $('#sign-out').addEventListener('click', async () => { await sb.auth.signOut(); location.replace('../'); });
+  $('#delete-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, status = f.querySelector('.form-status'), input = $('#d-confirm'), btn = f.querySelector('button');
+    status.classList.remove('err'); status.textContent = '';
+    if (input.value.trim() !== 'DELETE') { input.setAttribute('aria-invalid', 'true'); input.focus(); status.classList.add('err'); status.textContent = 'Type DELETE in capitals to confirm.'; return; }
+    btn.disabled = true;
+    // the files first, so none is left behind; the account refuses to go while any remain
+    status.textContent = 'Deleting your recordings…';
+    const list = await net(() => sb.storage.from('recordings').list(user.id, { limit: 1000 }));
+    if (list.error) { btn.disabled = false; status.classList.add('err'); status.textContent = list.message; return; }
+    const paths = (list.data || []).map((o) => `${user.id}/${o.name}`);
+    if (paths.length) {
+      const rm = await net(() => sb.storage.from('recordings').remove(paths));
+      if (rm.error) { btn.disabled = false; status.classList.add('err'); status.textContent = rm.message; return; }
+    }
+    status.textContent = 'Deleting your account…';
+    const r = await net(() => sb.rpc('delete_my_account'));
+    if (r.error) { btn.disabled = false; status.classList.add('err'); status.textContent = r.message; return; }
+    await sb.auth.signOut().catch(() => {});
+    location.replace('../start.html?deleted=1');
+  });
 
   // ---------------- go
   try { await load(); }
-  catch { $('#loading').textContent = 'We could not open your studio. Please refresh the page.'; return; }
-  pic($('#who-pic'), profile && profile.avatar_url, profile && (profile.artist_name || profile.display_name));
-  $('#who-email').textContent = user.email || '';
-  who.hidden = false;
-  if (!profile) { $('#loading').textContent = 'Your profile is still being set up. Please refresh in a moment.'; return; }
+  catch (e) {
+    $('#loading').hidden = true;
+    const fail = $('#load-fail'); fail.hidden = false;
+    fail.textContent = navigator.onLine === false ? "You're offline. Your studio will open when you're back online." : 'We could not open your studio. Please refresh the page.';
+    if (navigator.onLine === false) addEventListener('online', () => location.reload(), { once: true });
+    return;
+  }
+  if (!profile) { $('#loading').hidden = true; const f = $('#load-fail'); f.hidden = false; f.textContent = 'Your profile is still being set up. Please refresh in a moment.'; return; }
+  pic($('#who-pic'), profile.avatar_url, nameOf());
+  $('#who').hidden = false;
   route();
-  // keep a submitted song's state fresh without a reload
+  // keep a moving song's stage fresh without a reload, and without moving the page
   setInterval(async () => {
-    if (!tracks.some((t) => ['submitted', 'screening', 'in_review'].includes(t.status))) return;
-    try { await load(); const h = location.hash; if (h === '' || h === '#' || h.startsWith('#track/')) route(); } catch {}
+    if (document.hidden || !tracks.some((t) => ['submitted', 'screening', 'in_review'].includes(t.status))) return;
+    try { await load(); const h = location.hash; if (h === '' || h === '#' || h.startsWith('#song/')) route(); } catch {}
   }, 30000);
 })();

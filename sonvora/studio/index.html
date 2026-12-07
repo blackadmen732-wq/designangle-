@@ -13,30 +13,31 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body class="studio">
+<div class="dg-art" id="art" aria-hidden="true"></div>
 
 <header class="bar">
-  <a class="brand" href="../" aria-label="SONVORA home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
-  <span class="bar-place">Artist Studio</span>
-  <button class="who" id="who" type="button" aria-haspopup="true" aria-expanded="false" hidden>
+  <a class="brand" href="#" aria-label="Artist Studio home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <a class="who" id="who" href="#account" hidden>
     <span class="who-pic" id="who-pic" aria-hidden="true"></span>
-    <span class="sr">Account</span>
-  </button>
-  <div class="who-menu" id="who-menu" hidden>
-    <p class="who-email" id="who-email"></p>
-    <button type="button" class="who-item" data-go="#profile">Edit profile</button>
-    <button type="button" class="who-item" id="sign-out">Sign out</button>
-  </div>
+    <span class="sr">Your account</span>
+  </a>
 </header>
 
+<p class="banner" id="banner" role="status" hidden></p>
+
 <main class="room" id="room" aria-busy="true">
-  <p class="loading" id="loading">Opening your studio…</p>
+  <div class="skeleton" id="loading" aria-label="Opening your studio">
+    <span class="sk sk-label"></span><span class="sk sk-h"></span>
+    <span class="sk sk-row"></span><span class="sk sk-row"></span><span class="sk sk-row"></span>
+  </div>
+  <p class="load-fail" id="load-fail" hidden></p>
 
   <!-- ============ profile: confirm what we already know -->
   <section class="view" id="v-profile" hidden aria-labelledby="p-h">
-    <p class="step-of">Step 2 of 4</p>
-    <h1 id="p-h">Is this you?</h1>
-    <p class="lede-s">We filled this in from your account. Change anything you like.</p>
-    <form class="form" id="profile-form" novalidate>
+    <p class="step-of" id="p-step">Step 2 of 4 · Your profile</p>
+    <h1 id="p-h" tabindex="-1">Is this you?</h1>
+    <p class="lede-s">We filled this in from your account. It is how creators will credit you; change anything you like.</p>
+    <form class="form glass" id="profile-form" novalidate>
       <div class="me">
         <span class="me-pic" id="me-pic" aria-hidden="true"></span>
         <div class="field me-name">
@@ -44,33 +45,40 @@
           <input id="pf-artist" name="artist_name" required maxlength="80" autocomplete="nickname">
         </div>
       </div>
+      <p class="credit-mini" aria-live="polite"><span>Credit</span> <b id="pf-credit"></b> · via SONVORA</p>
       <details class="more" id="pf-more">
-        <summary>Add your social profiles <span class="opt">optional</span></summary>
-        <p class="more-note">Creators' credits link here, so listeners can find you.</p>
-        <div class="field"><label for="pf-ig">Instagram</label><input id="pf-ig" name="instagram" maxlength="40" placeholder="@"></div>
-        <div class="field"><label for="pf-tt">TikTok</label><input id="pf-tt" name="tiktok" maxlength="40" placeholder="@"></div>
-        <div class="field"><label for="pf-sp">Spotify artist link</label><input id="pf-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…"></div>
+        <summary>Social profiles <span class="opt">optional</span></summary>
+        <p class="more-note">The credit links here, so people who hear you can follow you.</p>
+        <div class="field"><label for="pf-ig">Instagram</label><input id="pf-ig" name="instagram" maxlength="40" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="pf-tt">TikTok</label><input id="pf-tt" name="tiktok" maxlength="40" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="pf-sp">Spotify artist link</label><input id="pf-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
       </details>
       <button class="btn btn-wide" type="submit">Looks right</button>
       <p class="form-status" role="status"></p>
     </form>
   </section>
 
-  <!-- ============ home -->
+  <!-- ============ home: the context is the headline -->
   <section class="view" id="v-home" hidden aria-labelledby="h-h">
     <div class="home-head">
       <div>
-        <h1 id="h-h"></h1>
+        <p class="eyebrow-s">Artist Studio</p>
+        <h1 id="h-h" tabindex="-1"></h1>
         <p class="lede-s" id="h-sub"></p>
       </div>
-      <a class="btn" href="#upload" id="upload-btn">Upload music</a>
+      <a class="btn" href="#upload" id="upload-btn">Upload a song</a>
     </div>
+
+    <section class="block needs" id="needs" hidden aria-labelledby="needs-h">
+      <h2 id="needs-h">Needs you</h2>
+      <ol class="tracks" id="needs-list"></ol>
+    </section>
 
     <section class="block" aria-labelledby="music-h">
       <h2 id="music-h">Your music</h2>
       <a class="drop drop-first" href="#upload" id="first-drop" hidden>
         <span class="drop-big">Upload your first song</span>
-        <span class="drop-small">MP3, WAV, FLAC, AAC or AIFF, up to 50 MB. It stays private until you choose otherwise.</span>
+        <span class="drop-small">WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB. It stays private: only you and our reviewers can hear it.</span>
       </a>
       <ol class="tracks" id="tracks"></ol>
     </section>
@@ -78,77 +86,143 @@
     <section class="block" aria-labelledby="perf-h">
       <div class="perf-head">
         <h2 id="perf-h">How your music is doing</h2>
-        <div class="range" role="group" aria-label="Period">
-          <button type="button" data-days="7">7 days</button>
+        <div class="range" role="group" aria-label="Period" hidden>
+          <button type="button" data-days="7" aria-pressed="false">7 days</button>
           <button type="button" data-days="30" aria-pressed="true">30 days</button>
-          <button type="button" data-days="90">90 days</button>
+          <button type="button" data-days="90" aria-pressed="false">90 days</button>
         </div>
       </div>
-      <div class="qs" id="qs"></div>
-      <div id="perf-detail"></div>
+      <div id="perf"></div>
     </section>
   </section>
 
   <!-- ============ upload -->
-  <section class="view" id="v-upload" hidden aria-labelledby="u-h">
-    <a class="link link-back-top" href="#">← Studio</a>
+  <section class="view view-narrow" id="v-upload" hidden aria-labelledby="u-h">
+    <a class="back" href="#">← Studio</a>
 
     <div class="u-step" id="u-pick">
-      <h1 id="u-h">Upload a song</h1>
+      <h1 id="u-h" tabindex="-1">Upload a song</h1>
+      <p class="lede-s">One finished recording you wrote or own. We read what we can from the file, so you only check it.</p>
       <label class="drop" id="drop">
         <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr">
         <span class="drop-big">Choose a recording</span>
-        <span class="drop-small">or drop it here · MP3, WAV, FLAC, AAC or AIFF, up to 50 MB</span>
+        <span class="drop-small">or drop it here · WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB</span>
       </label>
       <p class="form-status" id="pick-status" role="status"></p>
     </div>
 
     <form class="u-step form" id="u-details" novalidate hidden>
-      <div class="filebar">
+      <div class="filebar" aria-live="polite">
         <div class="filebar-top"><span id="fb-name"></span><span id="fb-state">Uploading…</span></div>
-        <div class="meter" aria-hidden="true"><span id="fb-meter"></span></div>
+        <div class="meter" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="fb-meter"></span></div>
+        <button class="link" type="button" id="fb-retry" hidden>Choose the file again</button>
       </div>
 
-      <h1>Check the details</h1>
-      <p class="lede-s">We read these from your file. Fix anything that's wrong.</p>
+      <h1 id="u-h2" tabindex="-1">Check the details</h1>
+      <p class="lede-s">Read from your file. Fix anything that's wrong.</p>
       <div class="field"><label for="d-title">Song title</label><input id="d-title" name="title" required maxlength="120"></div>
       <dl class="facts" id="facts"></dl>
       <div class="field"><label for="d-genre">Genre <span class="opt">optional</span></label>
         <select id="d-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
       </div>
 
-      <h2 class="u-h2">Your rights</h2>
-      <label class="check"><input type="checkbox" name="writes_composition"><span>I wrote this song, or have the songwriters' permission to share it.</span></label>
-      <label class="check"><input type="checkbox" name="owns_recording"><span>I own this recording, or have the owner's permission to share it.</span></label>
+      <fieldset class="group">
+        <legend>Your rights</legend>
+        <label class="check"><input type="checkbox" name="writes_composition"><span>I wrote this song, or have the songwriters' permission to share it.</span></label>
+        <label class="check"><input type="checkbox" name="owns_recording"><span>I own this recording, or have the owner's permission to share it.</span></label>
+      </fieldset>
 
-      <fieldset class="choice">
+      <fieldset class="group">
         <legend>Did you use AI to make this song?</legend>
+        <p class="hint">Any answer is fine. Creators see it, so they can choose.</p>
         <label class="radio"><input type="radio" name="ai_use" value="none"><span>No</span></label>
         <label class="radio"><input type="radio" name="ai_use" value="assisted"><span>For some parts, such as mixing or a sound</span></label>
         <label class="radio"><input type="radio" name="ai_use" value="generated"><span>Most of it was generated</span></label>
       </fieldset>
 
-      <h2 class="u-h2">What creators may do with it</h2>
-      <p class="hint">Nothing is allowed until you tick it. Creators always credit you by name.</p>
-      <label class="check"><input type="checkbox" name="allow_online_video"><span>Use it in online videos</span></label>
-      <label class="check"><input type="checkbox" name="allow_monetized"><span>Use it in videos that earn money from views</span></label>
-      <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
-      <label class="check"><input type="checkbox" name="publish_requested"><span>Let creators find this song once it has been reviewed</span></label>
+      <fieldset class="group">
+        <legend>What creators may do with it</legend>
+        <p class="hint">Nothing is allowed until you tick it. You can change this later, and creators always credit you by name.</p>
+        <label class="check"><input type="checkbox" name="allow_online_video"><span>Use it in online videos</span></label>
+        <label class="check"><input type="checkbox" name="allow_monetized"><span>Use it in videos that earn money from views</span></label>
+        <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
+      </fieldset>
 
       <button class="btn btn-wide" type="submit" id="submit-track">Submit song</button>
       <p class="form-status" id="details-status" role="status"></p>
-      <p class="hint">Every song is checked privately and then reviewed by a person. You can leave this page once it's submitted.</p>
+      <p class="hint">It's screened privately, then a person reviews it. Nothing goes public until you decide.</p>
     </form>
   </section>
 
   <!-- ============ one song -->
-  <section class="view" id="v-track" hidden aria-labelledby="t-h">
-    <a class="link link-back-top" href="#">← Studio</a>
-    <p class="track-id" id="t-id"></p>
-    <h1 id="t-h"></h1>
-    <ol class="journey" id="t-journey"></ol>
-    <p class="hint" id="t-note"></p>
-    <dl class="facts" id="t-facts"></dl>
+  <section class="view view-narrow" id="v-song" hidden aria-labelledby="s-h">
+    <a class="back" href="#">← Studio</a>
+    <p class="song-id" id="s-id"></p>
+    <h1 id="s-h" tabindex="-1"></h1>
+    <p class="song-stage" id="s-stage"></p>
+
+    <div class="now" id="s-now"></div>
+
+    <h2 class="sub-h">Its journey</h2>
+    <ol class="journey" id="s-journey"></ol>
+
+    <h2 class="sub-h">Details and permissions</h2>
+    <form class="form" id="s-form" novalidate>
+      <div class="field"><label for="s-title">Song title</label><input id="s-title" name="title" required maxlength="120"></div>
+      <div class="field"><label for="s-genre">Genre <span class="opt">optional</span></label>
+        <select id="s-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
+      </div>
+      <fieldset class="group">
+        <legend>What creators may do with it</legend>
+        <label class="check"><input type="checkbox" name="allow_online_video"><span>Use it in online videos</span></label>
+        <label class="check"><input type="checkbox" name="allow_monetized"><span>Use it in videos that earn money from views</span></label>
+        <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
+        <p class="hint" id="s-licence-note" hidden>Changes apply to new downloads. Licences already issued keep the terms they were given.</p>
+      </fieldset>
+      <button class="btn btn-outline" type="submit" id="s-save">Save changes</button>
+      <p class="form-status" id="s-form-status" role="status"></p>
+    </form>
+    <dl class="facts" id="s-facts"></dl>
+
+    <div class="quiet-actions">
+      <button class="link" type="button" id="s-withdraw">Withdraw this song</button>
+      <button class="link link-danger" type="button" id="s-delete">Delete this song</button>
+    </div>
+    <div class="confirm" id="s-confirm" role="alertdialog" aria-labelledby="s-confirm-h" hidden>
+      <p class="confirm-h" id="s-confirm-h"></p>
+      <p id="s-confirm-p"></p>
+      <div class="confirm-row">
+        <button class="btn btn-small btn-danger" type="button" id="s-confirm-yes"></button>
+        <button class="link" type="button" id="s-confirm-no">Keep it</button>
+      </div>
+    </div>
+    <p class="form-status" id="s-status" role="status"></p>
+  </section>
+
+  <!-- ============ account -->
+  <section class="view view-narrow" id="v-account" hidden aria-labelledby="a-h">
+    <a class="back" href="#">← Studio</a>
+    <h1 id="a-h" tabindex="-1">Your account</h1>
+    <form class="form" id="account-form" novalidate>
+      <div class="field"><label for="ac-email">Email</label><input id="ac-email" readonly></div>
+      <div class="field"><label for="ac-artist">Artist name</label><input id="ac-artist" name="artist_name" required maxlength="80"></div>
+      <div class="field"><label for="ac-ig">Instagram <span class="opt">optional</span></label><input id="ac-ig" name="instagram" maxlength="40" placeholder="@" autocomplete="off"></div>
+      <div class="field"><label for="ac-tt">TikTok <span class="opt">optional</span></label><input id="ac-tt" name="tiktok" maxlength="40" placeholder="@" autocomplete="off"></div>
+      <div class="field"><label for="ac-sp">Spotify artist link <span class="opt">optional</span></label><input id="ac-sp" name="spotify" maxlength="200" inputmode="url" autocomplete="off"></div>
+      <button class="btn btn-wide" type="submit">Save</button>
+      <p class="form-status" role="status"></p>
+    </form>
+    <button class="link signout" type="button" id="sign-out">Sign out</button>
+
+    <section class="danger" aria-labelledby="d-h">
+      <h2 id="d-h">Delete your account</h2>
+      <p>This deletes every recording you uploaded, every song and your profile. It cannot be undone.</p>
+      <form class="form" id="delete-form" novalidate>
+        <div class="field"><label for="d-confirm">Type DELETE to confirm</label><input id="d-confirm" autocomplete="off" spellcheck="false"></div>
+        <button class="btn btn-danger-outline" type="submit">Delete my account</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </section>
   </section>
 </main>
 
@@ -158,5 +232,7 @@
 <script src="../pulse/pulse.js"></script>
 <script src="audio.js"></script>
 <script src="studio.js"></script>
+<script src="../vendor/art.js"></script>
+<script src="../light.js"></script>
 </body>
 </html>

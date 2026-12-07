@@ -13,12 +13,13 @@
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="landing">
+<body class="landing" data-light="1200 470 1000 .08">
+<div class="dg-art" id="art" aria-hidden="true"></div>
 
-<header class="bar bar-dark">
+<header class="bar">
   <a class="brand" href="#top" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
-    <a href="#journey">How it works</a>
+    <a class="hide-phone" href="#journey">How it works</a>
     <a href="#creators">Making videos?</a>
     <a href="start.html" id="sign-in-link" hidden>Sign in</a>
   </nav>
@@ -29,11 +30,12 @@
   <!-- The credit line is the hero: the artist types their own name and sees what every creator will post. -->
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-copy">
+      <span class="chrome-mark" aria-hidden="true"></span>
       <h1 id="hero-h">Real music.<br>Real artists.</h1>
       <p class="lede">Share your original music with the people making videos, animation and films. Every time they use it, your name goes with it.</p>
     </div>
 
-    <form class="credit" id="hero-form" action="#join" aria-labelledby="credit-cap">
+    <form class="credit glass rim" id="hero-form" action="#join" aria-labelledby="credit-cap">
       <label class="credit-input">
         <span id="credit-cap">Type your artist name</span>
         <input name="artist_name" id="h-name" autocomplete="nickname" maxlength="80" data-in="name" spellcheck="false">
@@ -45,17 +47,17 @@
 <span class="k">Via</span>     SONVORA
 <b data-out="tag">#YourName</b> #SONVORA</pre>
       </figure>
-      <button class="btn btn-on-dark" type="submit">Get early access</button>
+      <button class="btn btn-wide" type="submit">Get early access</button>
       <p class="hero-fine">Opening to independent musicians first. Free to join.</p>
     </form>
   </section>
 
   <!-- One song's path. The same journey the artist later watches in their studio. -->
-  <section class="journey-sec" id="journey" aria-labelledby="journey-h">
+  <section class="sec" id="journey" aria-labelledby="journey-h">
     <div class="wrap">
       <h2 id="journey-h">Where your song goes</h2>
       <p class="section-lede">Five stops, each one you can see from your studio. <span class="mono" data-out-copy="title">Your song</span> stays private until the last two, and only if you say so.</p>
-      <ol class="path">
+      <ol class="path glass">
         <li>
           <span class="stop" aria-hidden="true"></span>
           <h3>You upload it</h3>
@@ -85,10 +87,10 @@
     </div>
   </section>
 
-  <section class="promise" aria-labelledby="promise-h">
+  <section class="sec promise" aria-labelledby="promise-h">
     <div class="wrap">
       <h2 id="promise-h">What stays yours</h2>
-      <dl class="rows">
+      <dl class="rows glass">
         <div class="row">
           <dt>Your name on every use</dt>
           <dd>Each download comes with a ready-made credit and a link back to you.</dd>
@@ -109,7 +111,7 @@
     </div>
   </section>
 
-  <section class="join" id="join" aria-labelledby="join-h">
+  <section class="sec join" id="join" aria-labelledby="join-h">
     <div class="wrap join-grid">
       <div class="join-head">
         <h2 id="join-h">Get early access</h2>
@@ -117,7 +119,7 @@
         <p class="fine">Nothing you send here is published.</p>
       </div>
 
-      <form class="form" id="join-form" novalidate>
+      <form class="form join-panel glass" id="join-form" novalidate>
         <div class="field">
           <label for="f-name">Artist name</label>
           <input id="f-name" name="artist_name" autocomplete="nickname" required maxlength="80" data-in="name">
@@ -151,27 +153,27 @@
     </div>
   </section>
 
-  <section class="creators" id="creators" aria-labelledby="creators-h">
-    <div class="wrap">
+  <section class="sec creators" id="creators" aria-labelledby="creators-h">
+    <div class="wrap"><div class="creators-panel glass">
       <h2 id="creators-h">Making videos?</h2>
       <p>Free music from independent artists for the uses they approved, with the credit already written for you. No subscription needed. The library opens once our first artists have approved their music for creators.</p>
       <form class="mini" id="creator-form" novalidate>
         <label class="sr" for="c-email">Email</label>
         <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your email">
-        <label class="check check-dark">
+        <label class="check">
           <input type="checkbox" name="consent" required>
           <span>SONVORA may email me when the library opens. <a href="privacy.html#early-access">Privacy notice</a></span>
         </label>
         <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn btn-ghost-dark" type="submit">Tell me when it opens</button>
+        <button class="btn btn-glass" type="submit">Tell me when it opens</button>
         <p class="form-status" role="status"></p>
       </form>
-    </div>
+    </div></div>
   </section>
 
 </main>
 
-<footer class="foot foot-dark">
+<footer class="foot">
   <img src="brand/mark.svg" alt="" width="28" height="24">
   <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
   <a class="foot-link" href="privacy.html">Privacy</a>
@@ -184,6 +186,8 @@
 ]
 </script>
 <script src="config.js"></script>
+<script src="vendor/art.js"></script>
 <script src="app.js"></script>
+<script src="light.js"></script>
 </body>
 </html>

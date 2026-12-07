@@ -70,6 +70,7 @@ select pg_temp.try('artist writes appeals directly', 'insert into public.appeals
 select pg_temp.try('artist writes pulse events', 'insert into public.pulse_events (artist_id, type) values (''00000000-0000-4000-8000-00000000000a'', ''download'')');
 select pg_temp.try('artist claims a screening job', 'select public.claim_screening_job()');
 select pg_temp.try('artist deletes account with recordings left', 'select public.delete_my_account()');
+select pg_temp.try('artist deletes another artist''s song', 'delete from public.tracks where id = ''PROBE-B''');
 select pg_temp.try('artist updates another artist''s song', 'update public.tracks set title = ''x'' where id = ''PROBE-B''');
 reset role;
 

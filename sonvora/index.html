@@ -18,7 +18,7 @@
 <header class="bar">
   <a class="brand" href="#top" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
-    <a class="hide-phone" href="#listen" id="listen-link" hidden>Listen</a>
+    <a class="hide-phone" href="#listen" id="listen-link">Find music</a>
     <a class="hide-phone" href="#how">How it works</a>
     <a class="hide-phone" href="#creators">Making videos?</a>
     <a href="start.html" id="sign-in-link" hidden>Sign in</a>
@@ -38,7 +38,7 @@
         <p class="lede">Share your original music with the people making videos, animation and films. Every time they use it, your name goes with it.</p>
         <div class="hero-actions">
           <a class="btn btn-go" href="#join" id="primary-cta">Get early access</a>
-          <a class="link link-arrow" href="#how">See how it works</a>
+          <a class="link link-arrow" href="#listen">Looking for music? Find it here</a>
         </div>
       </div>
 
@@ -63,14 +63,39 @@
     </div>
   </section>
 
-  <!-- Listen: only real songs an artist made live. Absent until there is one. -->
-  <section class="sec" id="listen" aria-labelledby="listen-h" hidden>
+  <!-- Find music: real songs an artist made live, searchable. With none, an honest empty state. -->
+  <section class="sec find" id="listen" aria-labelledby="listen-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="listen-h">Fresh from the studio</h2>
-        <p class="section-lede">Every song here was written by a real artist and heard by a person. Listen, then download it free for the uses the artist allows.</p>
+        <h2 id="listen-h">Find music</h2>
+        <p class="section-lede">Making a video? Every song here was written by a real artist and heard by a person. Listen, then download it free for the uses the artist allows.</p>
+      </div>
+      <div class="finder" id="finder" hidden>
+        <label class="find-search">
+          <span class="sr">Search songs, artists or genres</span>
+          <span class="i-search" aria-hidden="true"></span>
+          <input type="search" id="find-q" placeholder="Search songs, artists, genres" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="find-row">
+          <div class="picks" id="find-uses" role="group" aria-label="Allowed for">
+            <button type="button" class="pick" data-use="allow_online_video" aria-pressed="false">Online video</button>
+            <button type="button" class="pick" data-use="allow_monetized" aria-pressed="false">Monetised</button>
+            <button type="button" class="pick" data-use="allow_commercial" aria-pressed="false">Commercial</button>
+          </div>
+          <div class="seg" role="group" aria-label="Order">
+            <button type="button" data-sort="latest" aria-pressed="true">Latest</button>
+            <button type="button" data-sort="popular" aria-pressed="false">Most used</button>
+          </div>
+        </div>
+        <div class="picks picks-genre" id="find-genres" role="group" aria-label="Genre" hidden></div>
+        <p class="find-count" id="find-count" aria-live="polite"></p>
       </div>
       <ol class="songs" id="songs"></ol>
+      <div class="find-empty" id="find-empty" hidden>
+        <p class="find-empty-h" id="find-empty-h">No songs are live yet.</p>
+        <p id="find-empty-p">The first songs are with our reviewers. Nothing is shown here until an artist makes a song live, so this list will never be padded.</p>
+        <a class="link link-arrow" href="#creators" id="find-empty-cta">Email me when the first songs go live</a>
+      </div>
     </div>
   </section>
 

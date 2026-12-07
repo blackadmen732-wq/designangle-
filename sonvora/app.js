@@ -52,18 +52,78 @@
     next.focus({ preventScroll: true });
   });
 
-  // ---- listen: real live songs only. With none, the section stays absent and the page recruits artists
-  if (window.SVCatalog) {
-    SVCatalog.rpc('public_songs', { p_limit: 12 }).then((songs) => {
-      if (!songs || !songs.length) return;
-      const list = document.getElementById('songs');
-      songs.forEach((s) => list.append(SVCatalog.songRow(s, { list: songs })));
-      document.getElementById('listen').hidden = false;
-      document.getElementById('listen-link').hidden = false;
-      document.getElementById('creators-state').textContent = 'The library is open: listen above, then download what you need.';
-      var cb = document.getElementById('creators-btn'); if (cb) cb.textContent = 'Email me when new music arrives';
-    }).catch(() => {});
-  }
+  // ---- find music: real live songs only, searched and filtered on this device.
+  // With none live, an honest empty state; with the API down, the same section says so.
+  (function finder() {
+    const list = document.getElementById('songs'), box = document.getElementById('finder');
+    const empty = document.getElementById('find-empty'), count = document.getElementById('find-count');
+    const q = document.getElementById('find-q'), genresBox = document.getElementById('find-genres');
+    const state = { q: '', uses: new Set(), genre: null, sort: 'latest' };
+    let all = { latest: null, popular: null };
+    const showEmpty = (h, p, cta) => {
+      document.getElementById('find-empty-h').textContent = h;
+      document.getElementById('find-empty-p').textContent = p;
+      document.getElementById('find-empty-cta').hidden = !cta;
+      empty.hidden = false;
+    };
+    if (!window.SVCatalog) { showEmpty('Music could not load.', 'Please reload the page in a moment.', false); return; }
+    const norm = (t) => (t || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function render() {
+      const songs = all[state.sort] || [];
+      const words = norm(state.q).split(/\s+/).filter(Boolean);
+      const hits = songs.filter((s) => {
+        if (state.genre && s.genre !== state.genre) return false;
+        for (const u of state.uses) if (!s[u]) return false;
+        const hay = norm([s.title, s.artist_name, s.genre].join(' '));
+        return words.every((w) => hay.includes(w));
+      });
+      list.replaceChildren(...hits.map((s) => SVCatalog.songRow(s, { list: hits })));
+      const filtered = words.length || state.genre || state.uses.size;
+      count.textContent = filtered ? hits.length + ' of ' + songs.length + (songs.length === 1 ? ' song' : ' songs') : songs.length + (songs.length === 1 ? ' song is' : ' songs are') + ' live';
+      if (!hits.length) showEmpty('Nothing matches that yet.', 'Try fewer words, or clear a filter. Only songs artists have made live are here.', false);
+      else empty.hidden = true;
+    }
+    function load(sort) {
+      if (all[sort]) return Promise.resolve(all[sort]);
+      return SVCatalog.rpc('public_songs', { p_limit: 100, p_sort: sort }).then((songs) => (all[sort] = songs || []));
+    }
+    load('latest').then((songs) => {
+      if (!songs.length) { showEmpty('No songs are live yet.', 'The first songs are with our reviewers. Nothing is shown here until an artist makes a song live, so this list is never padded.', true); return; }
+      box.hidden = false;
+      // genres come only from the songs that are live, most common first
+      const tally = {}; songs.forEach((s) => { if (s.genre) tally[s.genre] = (tally[s.genre] || 0) + 1; });
+      const genres = Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y));
+      if (genres.length > 1) {
+        genres.slice(0, 12).forEach((g) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = g; b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', () => {
+            state.genre = state.genre === g ? null : g;
+            genresBox.querySelectorAll('.pick').forEach((x) => x.setAttribute('aria-pressed', String(x.textContent === state.genre)));
+            render();
+          });
+          genresBox.append(b);
+        });
+        genresBox.hidden = false;
+      }
+      document.getElementById('creators-state').textContent = 'The library is open: find music above, then download what you need.';
+      const cb = document.getElementById('creators-btn'); if (cb) cb.textContent = 'Email me when new music arrives';
+      render();
+    }).catch(() => showEmpty('Music could not load.', navigator.onLine === false ? "You're offline. Reconnect and reload the page." : 'Please reload the page in a moment.', false));
+    let t;
+    q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { state.q = q.value; render(); }, 120); });
+    document.getElementById('find-uses').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-use]'); if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on));
+      if (on) state.uses.add(b.dataset.use); else state.uses.delete(b.dataset.use);
+      render();
+    });
+    box.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => {
+      if (state.sort === b.dataset.sort) return;
+      box.querySelectorAll('[data-sort]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      state.sort = b.dataset.sort;
+      load(state.sort).then(render).catch(() => showEmpty('Music could not load.', 'Please try again in a moment.', false));
+    }));
+  })();
 
   // ---- the path draws itself once, the first time it is seen; the seal is pressed once after it
   const path = document.querySelector('.path'), seal = path && path.querySelector('.seal');

@@ -228,3 +228,36 @@ details.doc-toc ol { padding: 0 var(--space-5) var(--space-4) calc(var(--space-5
   .doc-wrap details.doc-toc a { min-height: 0; line-height: 1.4; padding: 5px 0; }
 }
 .credit-sample { margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-m); font: 400 15px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- find music: search, uses, genres and order over the live songs */
+.songs:empty { display: none; }
+.finder { display: grid; gap: var(--space-4); margin-top: var(--space-8); }
+.find-search { position: relative; display: block; }
+.find-search input { width: 100%; min-height: var(--control); padding: 0 var(--space-5) 0 var(--space-12); border: 0; border-radius: var(--radius-pill); font: inherit; font-size: 18px; color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.find-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.find-search input::placeholder { color: var(--ink-2); }
+.i-search { position: absolute; left: var(--space-5); top: 50%; width: 16px; height: 16px; margin-top: -9px; border: 2px solid var(--ink); border-radius: 50%; pointer-events: none; z-index: 1; }
+.i-search::after { content: ""; position: absolute; width: 2px; height: 7px; background: var(--ink); left: 13px; top: 11px; transform: rotate(-45deg); border-radius: 1px; }
+.find-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.picks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pick { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font: inherit; font-size: 15px; color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); cursor: pointer; transition: background var(--t-quick) var(--ease-out), color var(--t-quick) var(--ease-out); }
+.pick[aria-pressed=true] { background: var(--ink); color: #fff; box-shadow: none; }
+.pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pick:active { transform: scale(.97); }
+.find-count { margin: 0; font: 400 14px var(--mono); color: var(--ink-2); }
+.find .songs { margin-top: var(--space-4); }
+.find-empty { display: grid; gap: var(--space-2); justify-items: start; margin-top: var(--space-8); padding: var(--space-6); border-radius: var(--radius-l); box-shadow: inset 0 0 0 1px var(--line-strong); max-width: 640px; }
+.find-empty p { margin: 0; color: var(--ink-2); }
+.find-empty .find-empty-h { color: var(--ink); font-size: 22px; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: reduce) { .pick { transition: none; } .pick:active { transform: none; } }
+
+/* ---------- scroll: section heads rise into place as they enter, where the browser can tie it to scroll.
+   Progressive: browsers without scroll-driven animation, and anyone asking for less motion, see them still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .js .landing .sec-head, .js .landing #promise-h {
+      animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  }
+}

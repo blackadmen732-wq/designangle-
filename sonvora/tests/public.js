@@ -63,7 +63,11 @@ async function stub(page, port, mode) {
 }
 
 const cases = [
-  { name: 'home-with-songs', url: '', mode: 'live', expect: '#listen' },
+  { name: 'home-with-songs', url: '', mode: 'live', expect: '#finder:not([hidden]) .picks-genre:not([hidden])' },
+  { name: 'home-search', url: '', mode: 'live', expect: '#songs li:only-child', act: async (t) => { await t.waitForSelector('#finder:not([hidden])'); await t.fill('#find-q', 'ambient'); await t.waitForTimeout(300); } },
+  { name: 'home-use-filter', url: '', mode: 'live', expect: '#find-empty:not([hidden])', act: async (t) => { await t.waitForSelector('#finder:not([hidden])'); await t.click('[data-use=allow_commercial]'); } },
+  { name: 'home-empty', url: '', mode: 'empty', expect: '#find-empty:not([hidden]) #find-empty-cta:not([hidden])' },
+  { name: 'home-down', url: '', mode: 'down', expect: '#find-empty:not([hidden])' },
   { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#song' },
   { name: 'song-missing', url: 'track.html?id=SON-09999', mode: 'empty', expect: '#missing' },
   { name: 'song-offline', url: 'track.html?id=SON-00003', mode: 'down', expect: '#missing' },

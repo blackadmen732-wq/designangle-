@@ -1,0 +1,119 @@
+// SONVORA listen: the only way audio leaves the private bucket.
+// Anyone may listen to or download a song an artist made live, without an account. Nothing else.
+//   POST { track, action: "play" }                          → a signed link that expires in 15 minutes
+//   POST { track, action: "download", uses: [...], creator } → a signed download link that expires in
+//                                                              10 minutes, and a licence receipt
+// Checks on every call: the song is live right now, the uses asked for are ones the artist ticked,
+// the caller is under the rate limit. Every download is recorded for the artist's PULSE as a distinct
+// event with its own licence id and the exact terms given, so later permission changes never rewrite it.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 } };
+const USES = { online_video: "allow_online_video", monetized: "allow_monetized", commercial: "allow_commercial" } as const;
+type Use = keyof typeof USES;
+const USE_WORDS: Record<Use, string> = {
+  online_video: "use in online videos",
+  monetized: "use in videos that earn money from views",
+  commercial: "use in adverts and paid client work",
+};
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+function cors(origin: string | null) {
+  const ok = origin && ALLOWED.some((r) => r.test(origin));
+  return {
+    "Access-Control-Allow-Origin": ok ? origin! : "https://sonvora.vercel.app",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
+    "Vary": "Origin",
+  };
+}
+const reply = (origin: string | null, status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+async function hash(s: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(s));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+async function limited(bucket: string, n: number, minutes: number) {
+  const since = new Date(Date.now() - minutes * 60000).toISOString();
+  const { count } = await db.from("rate_limits").select("*", { count: "exact", head: true }).eq("bucket", bucket).gte("at", since);
+  await db.from("rate_limits").insert({ bucket });
+  return (count ?? 0) >= n;
+}
+const safeName = (s: string) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "song";
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin");
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
+  if (req.method !== "POST") return reply(origin, 405, { error: "method" });
+  if (origin && !ALLOWED.some((r) => r.test(origin))) return reply(origin, 403, { error: "origin" });
+
+  let body: Record<string, unknown>;
+  try {
+    const text = await req.text();
+    if (text.length > 2000) return reply(origin, 413, { error: "too_large" });
+    body = JSON.parse(text);
+  } catch {
+    return reply(origin, 400, { error: "bad_json" });
+  }
+  const track = typeof body.track === "string" && /^[A-Z]{2,5}-[0-9]{1,8}$/.test(body.track) ? body.track : null;
+  const action = body.action === "play" || body.action === "download" ? body.action : null;
+  if (!track || !action) return reply(origin, 400, { error: "bad_request" });
+
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const lim = LIMITS[action];
+  if (await limited(`${action}:${await hash(ip)}`, lim.n, lim.minutes)) return reply(origin, 429, { error: "rate_limited" });
+
+  // the song, read with the server's key, and only if it is live at this moment
+  const { data: t, error } = await db.from("tracks")
+    .select("id, owner, title, file_path, original_filename, mime, status, allow_online_video, allow_monetized, allow_commercial")
+    .eq("id", track).eq("status", "live").maybeSingle();
+  if (error) return reply(origin, 500, { error: "server" });
+  if (!t) return reply(origin, 404, { error: "not_live" });
+
+  if (action === "play") {
+    const { data: s, error: e } = await db.storage.from("recordings").createSignedUrl(t.file_path, 900);
+    if (e || !s) return reply(origin, 500, { error: "server" });
+    return reply(origin, 200, { url: s.signedUrl, expires_in: 900 });
+  }
+
+  // download: every use asked for must be one the artist ticked
+  const asked = Array.isArray(body.uses) ? [...new Set(body.uses.filter((u): u is Use => typeof u === "string" && u in USES))] : [];
+  if (!asked.length) return reply(origin, 422, { error: "no_uses" });
+  const refused = asked.filter((u) => !t[USES[u]]);
+  if (refused.length) return reply(origin, 403, { error: "use_not_allowed", refused });
+
+  const { data: p } = await db.from("profiles").select("artist_name, display_name, slug, instagram, tiktok").eq("id", t.owner).maybeSingle();
+  const artist = p?.artist_name || p?.display_name || "the artist";
+  const handle = p?.instagram || p?.tiktok || null;
+  const credit = `Music: ${t.title}\nArtist: ${artist}${handle ? " " + handle : ""}\nVia SONVORA\n#${artist.replace(/[^\p{L}\p{N}]+/gu, "")} #SONVORA`;
+  const licenseId = "LIC-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+  const issuedAt = new Date().toISOString();
+  const terms = { uses: asked, attribution_required: true };
+
+  // an anonymous creator: a random token the browser keeps, stored only as a keyed hash
+  const creatorToken = typeof body.creator === "string" && /^[a-f0-9-]{16,64}$/i.test(body.creator) ? body.creator : null;
+  const creatorId = creatorToken ? await hash("creator:" + creatorToken) : null;
+
+  const { error: evErr } = await db.from("pulse_events").insert({
+    artist_id: t.owner, track_id: t.id, type: "download", at: issuedAt,
+    payload: { licenseId, creatorId, uses: asked, terms },
+    dedupe_key: licenseId,
+  });
+  if (evErr) return reply(origin, 500, { error: "server" });
+
+  const ext = (t.file_path.split(".").pop() || "audio").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+  const { data: s, error: e } = await db.storage.from("recordings").createSignedUrl(t.file_path, 600, { download: `${safeName(artist)} - ${safeName(t.title)}.${ext}` });
+  if (e || !s) return reply(origin, 500, { error: "server" });
+
+  return reply(origin, 200, {
+    url: s.signedUrl, expires_in: 600,
+    license: {
+      id: licenseId, issued_at: issuedAt, track: t.id, title: t.title, artist, artist_page: p?.slug ? `https://sonvora.vercel.app/artist.html?a=${p.slug}` : null,
+      uses: asked.map((u) => USE_WORDS[u]), attribution_required: true, credit,
+    },
+  });
+});

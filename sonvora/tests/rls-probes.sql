@@ -17,6 +17,11 @@ values ('PROBE-A', '00000000-0000-4000-8000-00000000000a', 'A song', '00000000-0
 update public.screening_jobs set report = '{"secret":1}', error = 'secret error' where track_id in ('PROBE-A','PROBE-B');
 update public.tracks set status = 'declined', reviewer_note = 'reason' where id = 'PROBE-B';
 insert into public.appeals (track_id, owner, message) values ('PROBE-B', '00000000-0000-4000-8000-00000000000b', 'please look again');
+-- the public catalogue: an approved song with nothing ticked, and an artist with an address but nothing live
+insert into public.tracks (id, owner, title, file_path, file_sha256, writes_composition, owns_recording, ai_use)
+values ('PROBE-E', '00000000-0000-4000-8000-00000000000a', 'E song', '00000000-0000-4000-8000-00000000000a/e.wav', repeat('e',64), true, true, 'none');
+update public.tracks set status = 'approved' where id = 'PROBE-E';
+update public.profiles set slug = 'probe-b-artist' where id = '00000000-0000-4000-8000-00000000000b';
 insert into storage.objects (bucket_id, name, owner) values ('recordings', '00000000-0000-4000-8000-00000000000a/x.wav', '00000000-0000-4000-8000-00000000000a');
 
 -- try something; 'blocked' if it raises or touches nothing
@@ -47,6 +52,12 @@ select pg_temp.sees('visitor reads waitlist', 'select 1 from public.waitlist');
 select pg_temp.sees('visitor reads appeals', 'select 1 from public.appeals');
 select pg_temp.sees('visitor reads screening state', 'select 1 from public.my_screening_state()');
 select pg_temp.try('visitor calls make_live', 'select public.make_live(''PROBE-A'')');
+select pg_temp.sees('visitor reads a song that is not live', 'select 1 from public.public_song(''PROBE-A'')');
+select pg_temp.sees('visitor reads an approved song not made live', 'select 1 from public.public_song(''PROBE-E'')');
+select pg_temp.sees('visitor lists songs that are not live', 'select 1 from public.public_songs(100) where id like ''PROBE-%''');
+select pg_temp.sees('visitor reads an artist with nothing live', 'select 1 from public.public_artist(''probe-b-artist'')');
+select pg_temp.sees('visitor reads pulse events', 'select 1 from public.pulse_events');
+select pg_temp.try('visitor gives an artist an address', 'select public.ensure_slug(''00000000-0000-4000-8000-00000000000a'')');
 reset role;
 
 -- ---- artist A
@@ -72,6 +83,10 @@ select pg_temp.try('artist claims a screening job', 'select public.claim_screeni
 select pg_temp.try('artist deletes account with recordings left', 'select public.delete_my_account()');
 select pg_temp.try('artist deletes another artist''s song', 'delete from public.tracks where id = ''PROBE-B''');
 select pg_temp.try('artist updates another artist''s song', 'update public.tracks set title = ''x'' where id = ''PROBE-B''');
+select pg_temp.try('artist makes a song live with no use ticked', 'select public.make_live(''PROBE-E'')');
+select pg_temp.try('artist picks their own address', 'update public.profiles set slug = ''someone-famous'' where id = ''00000000-0000-4000-8000-00000000000a''');
+select pg_temp.try('artist changes the email on their profile', 'update public.profiles set email = ''x@example.invalid'' where id = ''00000000-0000-4000-8000-00000000000a''');
+select pg_temp.try('artist takes another artist''s address', 'select public.ensure_slug(''00000000-0000-4000-8000-00000000000b'')');
 reset role;
 
 -- ---- artist B: a declined song is closed to edits

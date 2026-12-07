@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song · SONVORA</title>
+<meta name="description" content="Listen, then download free for the uses the artist allows, with the credit written for you.">
+<meta name="theme-color" content="#f5f5f5">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glass.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="public">
+<div class="calli calli-side" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
+
+<header class="bar">
+  <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <nav class="bar-links" aria-label="Main">
+    <a class="hide-phone" href="./#listen">Listen</a>
+    <a class="hide-phone" href="./#how">For artists</a>
+    <a class="btn btn-small btn-go bar-cta" href="./#join" data-cta>Get early access</a>
+  </nav>
+</header>
+
+<main class="page" id="main" aria-busy="true">
+  <div class="skeleton-page" id="loading" aria-label="Loading the song">
+    <span class="sk sk-cover"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span>
+  </div>
+
+  <section class="missing" id="missing" hidden aria-labelledby="missing-h">
+    <h1 id="missing-h">This song isn't here.</h1>
+    <p class="lede">It may have been taken down by its artist, or the link is wrong.</p>
+    <a class="btn" href="./#listen">Listen to other songs</a>
+  </section>
+
+  <article class="song" id="song" hidden aria-labelledby="t-h">
+    <div class="song-hero">
+      <div class="song-cover" id="t-cover">
+        <button class="play-big" type="button" id="t-play"><span class="i-play" aria-hidden="true"></span><span class="sr">Play</span></button>
+      </div>
+      <div class="song-head">
+        <p class="eyebrow">Song · <span id="t-id"></span></p>
+        <h1 id="t-h"></h1>
+        <p class="song-artist">by <a id="t-artist"></a></p>
+        <dl class="song-facts" id="t-facts"></dl>
+        <div class="song-proof">
+          <span class="seal" aria-hidden="true">Heard by a person</span>
+          <p id="t-proof"></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="get sheet-wrap" id="get" aria-labelledby="get-h">
+      <div class="sheet pad get-in">
+        <div class="get-ask" id="get-ask">
+          <h2 id="get-h">Use it in your video</h2>
+          <p class="hint">Free. No account. Tick what you need; the artist allows these:</p>
+          <form class="form" id="get-form" novalidate>
+            <fieldset class="uses" id="t-uses"><legend class="sr">Uses</legend></fieldset>
+            <p class="not-allowed" id="t-not"></p>
+            <label class="check"><input type="checkbox" name="credit" required><span>I'll credit <b id="t-credit-name"></b> wherever I use it.</span></label>
+            <button class="btn btn-wide" type="submit" id="get-btn">Download free</button>
+            <p class="form-status" role="status" id="get-status"></p>
+            <p class="hint">Each download is counted for the artist without saying who you are. <a href="privacy.html#downloads">How</a></p>
+          </form>
+        </div>
+
+        <div class="receipt" id="receipt" hidden tabindex="-1" aria-labelledby="r-h">
+          <p class="eyebrow">Licence <span id="r-id"></span></p>
+          <h2 id="r-h">It's yours to use.</h2>
+          <p class="hint">Your download has started. Paste this credit under your video:</p>
+          <pre class="credit-box" id="r-credit"></pre>
+          <div class="receipt-actions">
+            <button class="btn" type="button" id="r-copy">Copy credit</button>
+            <button class="btn btn-line" type="button" id="r-save">Save licence receipt</button>
+          </div>
+          <p class="form-status" role="status" id="r-status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="more-by" id="more" hidden aria-labelledby="more-h">
+      <h2 id="more-h">More by <span id="more-name"></span></h2>
+      <ol class="songs" id="more-list"></ol>
+    </section>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <img src="brand/mark.svg" alt="" width="28" height="24">
+    <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="30" height="42"> Made by SONVORA</span>
+    <a class="foot-link" href="privacy.html">Privacy</a>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="wave.js"></script>
+<script src="catalog.js"></script>
+<script src="public.js"></script>
+<script>
+(async () => {
+  const C = window.SVCatalog, $ = (id) => document.getElementById(id);
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const done = () => { $('main').removeAttribute('aria-busy'); $('loading').hidden = true; };
+  let s = null;
+  try { s = /^[A-Z]{2,5}-[0-9]{1,8}$/.test(id) ? (await C.rpc('public_song', { p_id: id }))[0] : null; }
+  catch { done(); $('missing').hidden = false; $('missing-h').textContent = navigator.onLine === false ? "You're offline." : 'This song did not load.'; $('missing').querySelector('.lede').textContent = 'Check your connection and reload the page.'; return; }
+  done();
+  if (!s) { $('missing').hidden = false; document.title = 'Not found · SONVORA'; return; }
+
+  document.title = `${s.title} by ${s.artist_name} · SONVORA`;
+  $('song').hidden = false;
+  $('t-id').textContent = s.id;
+  $('t-h').textContent = s.title;
+  const a = $('t-artist'); a.textContent = s.artist_name; a.href = 'artist.html?a=' + encodeURIComponent(s.artist_slug);
+  $('t-cover').insertAdjacentHTML('afterbegin', window.SVWave ? SVWave.cover(s.id, 400) : '');
+  const facts = [['Length', C.mmss(s.duration_sec)], ['Tempo', s.bpm ? Math.round(s.bpm) + ' BPM' : null], ['Genre', s.genre],
+    ['Made with AI', { none: 'No', assisted: 'In parts', generated: 'Mostly' }[s.ai_use]]].filter((f) => f[1]);
+  for (const [k, v] of facts) { const d = document.createElement('div'); d.append(C.el('dt', null, k), C.el('dd', null, v)); $('t-facts').append(d); }
+  const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  $('t-proof').textContent = `Written and owned by ${s.artist_name}, by their own declaration. Listened to by a SONVORA reviewer${s.reviewed_at ? ' on ' + day(s.reviewed_at) : ''} before it went live.`;
+
+  // the big play button drives the same docked player as every list
+  $('t-play').addEventListener('click', () => C.play(s));
+
+  // the uses the artist ticked, offered ticked; the ones they didn't, said plainly
+  const USES = [['online_video', 'allow_online_video', 'Online videos'], ['monetized', 'allow_monetized', 'Videos that earn money from views'], ['commercial', 'allow_commercial', 'Adverts and paid client work']];
+  const allowed = USES.filter((u) => s[u[1]]), not = USES.filter((u) => !s[u[1]]);
+  for (const [key, , label] of allowed) {
+    const l = C.el('label', 'check'), i = document.createElement('input');
+    i.type = 'checkbox'; i.name = 'use'; i.value = key; i.checked = true; l.append(i, C.el('span', null, label)); $('t-uses').append(l);
+  }
+  $('t-not').textContent = not.length ? 'Not allowed: ' + not.map((u) => u[2].toLowerCase()).join(', ') + '.' : '';
+  $('t-credit-name').textContent = s.artist_name;
+
+  let licence = null;
+  $('get-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, st = $('get-status'), btn = $('get-btn');
+    st.classList.remove('err'); st.textContent = '';
+    const uses = [...f.querySelectorAll('input[name=use]:checked')].map((i) => i.value);
+    const fail = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) input.focus(); };
+    if (!uses.length) return fail('Tick at least one use.', f.querySelector('input[name=use]'));
+    if (!f.credit.checked) { f.credit.setAttribute('aria-invalid', 'true'); return fail('Please agree to credit the artist.', f.credit); }
+    f.credit.setAttribute('aria-invalid', 'false');
+    if (navigator.onLine === false) return fail("You're offline. Connect and try again.");
+    btn.disabled = true; btn.textContent = 'Preparing…';
+    try {
+      licence = await C.download(s, uses);
+      $('r-id').textContent = licence.id; $('r-credit').textContent = licence.credit;
+      $('get-ask').hidden = true; $('receipt').hidden = false; $('receipt').focus();
+    } catch (err) { fail(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Download free'; }
+  });
+  $('r-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(licence.credit); $('r-status').textContent = 'Credit copied.'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('r-credit')); getSelection().removeAllRanges(); getSelection().addRange(r); $('r-status').textContent = 'Selected. Copy it with your keyboard.'; }
+  });
+  $('r-save').addEventListener('click', () => C.saveText(`SONVORA ${licence.id}.txt`, C.licenceText(licence)));
+
+  // more from the same artist, real and live only
+  try {
+    const more = (await C.rpc('public_songs', { p_limit: 7, p_artist: s.artist_slug })).filter((x) => x.id !== s.id).slice(0, 6);
+    if (more.length) { $('more-name').textContent = s.artist_name; more.forEach((m) => $('more-list').append(C.songRow(m, { noArtist: true }))); $('more').hidden = false; }
+  } catch {}
+  if (location.hash === '#get') $('get').scrollIntoView({ block: 'start' });
+})();
+</script>
+<script src="glass.js"></script>
+</body>
+</html>

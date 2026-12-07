@@ -168,11 +168,14 @@
   function row(t) {
     const s = stage(t);
     const li = el('li', 'track'), a = el('a', 'track-link'); a.href = '#song/' + encodeURIComponent(t.id);
+    // the song's own cover: a still wave drawn from its id, until it has real artwork
+    const art = el('span', 'track-art'); art.setAttribute('aria-hidden', 'true');
+    if (window.SVWave) art.innerHTML = window.SVWave.cover(t.id, 104);
     const main = el('span', 'track-main');
     main.append(el('span', 'track-title', t.title), el('span', 'track-meta', [t.id, t.duration_sec ? mmss(t.duration_sec) : null, t.genre].filter(Boolean).join(' · ')));
     const st = el('span', 'track-state' + (s.needs && !s.soft ? ' is-needs' : ''));
     st.append(segs(s), el('span', 'track-label', s.label));
-    a.append(main, st); li.append(a);
+    a.append(art, main, st); li.append(a);
     return li;
   }
 
@@ -423,6 +426,8 @@
     const s = stage(t), j = jobs[t.id] || {};
     $('#s-id').textContent = t.id;
     $('#s-h').textContent = t.title;
+    // the seal is pressed only once a person has approved the song; it never stands for anything else
+    $('#s-seal').hidden = !['approved', 'live'].includes(t.status);
     const st = $('#s-stage'); st.textContent = ''; st.className = 'song-stage' + (s.needs && !s.soft ? ' is-needs' : '');
     st.append(segs(s), el('span', null, s.label));
 
@@ -458,6 +463,11 @@
       b.disabled = !allowed;
       now.append(b);
     } else if (t.status === 'live') {
+      // where creators find it: the song's public page, and the artist's
+      const pub = el('p', 'public-links');
+      const song = el('a', 'link link-arrow', 'Open its public page'); song.href = '../track.html?id=' + encodeURIComponent(t.id); pub.append(song);
+      if (profile && profile.slug) { const me = el('a', 'link link-arrow', 'Your artist page'); me.href = '../artist.html?a=' + encodeURIComponent(profile.slug); pub.append(me); }
+      now.append(pub);
       const b = el('button', 'btn btn-outline', 'Take it down'); b.type = 'button';
       b.addEventListener('click', () => rpc('unpublish', { p_track: t.id }, 'Taken down. Creators can no longer find it; licences already issued keep their terms.'));
       now.append(b);

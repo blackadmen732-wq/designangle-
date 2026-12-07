@@ -17,7 +17,7 @@ const D = (d) => ago(d);
 
 const scenarios = {
   'new-artist':   { hash: '#profile', profile: { artist_name: '' }, expect: '#p-h' },
-  'empty-home':   { hash: '', profile, expect: '#u-h' },
+  'empty-home':   { hash: '', profile, expect: '#first-drop' },
   'upload':       { hash: '#upload', profile, tracks: [base], expect: '#u-h' },
   'screening':    { hash: '', profile, tracks: [base], screening: [{ track_id: 'SV-1001', status: 'running', created_at: ago(0.1), started_at: ago(0.05) }], expect: '#h-h' },
   'many':         { hash: '', profile, expect: '#h-h', tracks: [
@@ -36,6 +36,7 @@ const scenarios = {
   'song-changes': { hash: '#song/SV-1004', profile, expect: '#s-h', tracks: [{ ...base, id: 'SV-1004', title: 'Paper Lanterns', status: 'changes_requested', reviewer_note: 'The last 20 seconds clip. Could you send a version with a little more headroom?', reviewed_at: ago(1) }], screening: [{ track_id: 'SV-1004', status: 'done', finished_at: ago(1.5) }] },
   'song-approved': { hash: '#song/SV-1003', profile, expect: '#s-h', tracks: [{ ...base, id: 'SV-1003', title: 'Low Tide', status: 'approved', reviewed_at: ago(2) }], screening: [{ track_id: 'SV-1003', status: 'done', finished_at: ago(2.5) }] },
   'song-declined': { hash: '#song/SV-1005', profile, expect: '#s-h', tracks: [{ ...base, id: 'SV-1005', title: 'Borrowed Light', status: 'declined', reviewer_note: 'Parts of this recording match a released song we could not confirm you own.', reviewed_at: ago(1) }], screening: [{ track_id: 'SV-1005', status: 'done', finished_at: ago(1.5) }] },
+  'song-live':    { hash: '#song/SV-1002', profile: { ...profile, slug: 'test-artist' }, expect: '#s-h', tracks: [{ ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', reviewed_at: ago(9), live_at: ago(8) }], screening: [{ track_id: 'SV-1002', status: 'done', finished_at: ago(9.5) }] },
   'account':      { hash: '#account', profile, expect: '#a-h' },
   'load-fail':    { hash: '', profile, fail: { tracks: { message: 'boom', status: 500 } }, expect: '#load-fail' },
 };

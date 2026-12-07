@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/* Render the public pages (home with songs, song page, artist page) against stubbed catalogue and
+   listen responses, at 400 and 1280 wide. Fails on a page error, sideways scroll or a missing state.
+   Also plays a song through the docked player and downloads one through to its licence receipt.
+     node sonvora/build.js && node sonvora/tests/public.js
+     SHOTS=dir node sonvora/tests/public.js     also save a screenshot of each state
+     SNAP=1 node sonvora/tests/public.js        also save each state as a still page for tools/check.js
+   Every song and artist below is a test fixture that exists only in this browser. It is never
+   written to the database and never published. */
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const root = path.resolve(__dirname, '../../dist/sonvora');
+const shots = process.env.SHOTS;
+const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
+const song = (id, title, more) => ({ id, title, artist_name: 'Test Artist', artist_slug: 'test-artist', duration_sec: 187, bpm: 96, genre: 'Electronic', ai_use: 'none',
+  allow_online_video: true, allow_monetized: true, allow_commercial: false, live_at: ago(3), reviewed_at: ago(4), ...more });
+const songs = [song('SON-00003', 'Fixture Song Three'), song('SON-00002', 'Fixture Song Two', { genre: 'Ambient', bpm: 72 }), song('SON-00001', 'A Fixture Song With A Much Longer Title Than Usual', { genre: null, bpm: null })];
+const artist = { artist_name: 'Test Artist', slug: 'test-artist', avatar_url: null, instagram: '@testartist', tiktok: 'testartist', spotify: null };
+
+// one second of silence, so the player has something real to play
+const wav = (() => { const n = 8000, b = Buffer.alloc(44 + n); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); b.fill(128, 44); return b; })();
+
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  if (p === '/audio.wav') { r.writeHead(200, { 'content-type': 'audio/wav' }); return r.end(wav); }
+  if (p === '/file.wav') { r.writeHead(200, { 'content-type': 'audio/wav', 'content-disposition': 'attachment; filename="Test Artist - Fixture.wav"' }); return r.end(wav); }
+  fs.readFile(path.join(root, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(b); });
+}).listen(0);
+
+// mode: 'live' (catalogue has songs), 'empty' (nothing live), 'down' (the API fails)
+async function stub(page, port, mode) {
+  await page.route(/fonts\.g/, (r) => r.abort());
+  await page.route(/supabase\.co/, async (r) => {
+    const u = r.request().url(), body = JSON.parse(r.request().postData() || '{}');
+    const json = (status, j) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(j) });
+    if (mode === 'down') return r.abort();
+    if (u.includes('/rpc/public_songs')) return json(200, mode === 'empty' ? [] : songs.slice(0, body.p_limit || 24));
+    if (u.includes('/rpc/public_song')) return json(200, mode === 'empty' ? [] : songs.filter((s) => s.id === body.p_id));
+    if (u.includes('/rpc/public_artist')) return json(200, mode === 'empty' || body.p_slug !== 'test-artist' ? [] : [artist]);
+    if (u.includes('/functions/v1/listen')) {
+      if (body.action === 'play') return json(200, { url: `http://localhost:${port}/audio.wav`, expires_in: 900 });
+      return json(200, { url: `http://localhost:${port}/file.wav`, expires_in: 600, license: { id: 'LIC-TEST0001', issued_at: new Date().toISOString(), track: body.track, title: 'Fixture Song Three', artist: 'Test Artist',
+        artist_page: 'https://sonvora.vercel.app/artist.html?a=test-artist', uses: ['use in online videos'], attribution_required: true, credit: 'Music: Fixture Song Three\nArtist: Test Artist @testartist\nVia SONVORA\n#TestArtist #SONVORA' } });
+    }
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+}
+
+const cases = [
+  { name: 'home-with-songs', url: '', mode: 'live', expect: '#listen' },
+  { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#song' },
+  { name: 'song-missing', url: 'track.html?id=SON-09999', mode: 'empty', expect: '#missing' },
+  { name: 'song-offline', url: 'track.html?id=SON-00003', mode: 'down', expect: '#missing' },
+  { name: 'artist', url: 'artist.html?a=test-artist', mode: 'live', expect: '#artist' },
+  { name: 'artist-missing', url: 'artist.html?a=nobody', mode: 'empty', expect: '#missing' },
+  // the flows: play a song into the dock, and download one through to its receipt
+  { name: 'song-playing', url: 'track.html?id=SON-00003', mode: 'live', expect: '.dock:not([hidden])', act: async (t) => { await t.click('#t-play'); } },
+  { name: 'artist-playing', url: 'artist.html?a=test-artist', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.click('#a-play-all'); } },
+  { name: 'song-download-refused', url: 'track.html?id=SON-00003', mode: 'live', expect: '#get-status.err', act: async (t) => { await t.click('#get-btn'); } },
+  { name: 'song-downloaded', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt', act: async (t) => {
+    await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); if (!(await dl)) throw new Error('no download started'); } },
+];
+
+(async () => {
+  const port = srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let failed = 0;
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  for (const c of cases) for (const w of [400, 1280]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: w === 400 ? 860 : 900 }, acceptDownloads: true }), t = await ctx.newPage();
+    const errs = []; t.on('pageerror', (e) => errs.push(e.message));
+    await stub(t, port, c.mode);
+    await t.goto(`http://localhost:${port}/${c.url}`);
+    try {
+      if (c.act) { await t.waitForSelector('main:not([aria-busy]), #listen:not([hidden])', { timeout: 4000 }); await c.act(t); }
+    } catch (e) { errs.push(e.message); }
+    const ok = await t.waitForSelector(`${c.expect}:not([hidden])`, { state: 'attached', timeout: 4000 }).then(() => true, () => false);
+    await t.waitForTimeout(500);
+    const wide = await t.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    const bad = [!ok && `${c.expect} never showed`, wide && 'scrolls sideways', ...errs].filter(Boolean);
+    console.log(`${bad.length ? 'FAIL' : 'ok  '} ${c.name} @${w}${bad.length ? ': ' + bad.join('; ') : ''}`);
+    failed += bad.length ? 1 : 0;
+    if (shots) await t.screenshot({ path: path.join(shots, `${c.name}-${w}.png`), fullPage: true });
+    // SNAP=1 saves each rendered state as a still page beside the build, so tools/check.js can audit it
+    if (process.env.SNAP && w === 400) fs.writeFileSync(path.join(root, `_snap-${c.name}.html`), await t.evaluate(() => {
+      document.querySelectorAll('script').forEach((s) => s.remove()); document.documentElement.classList.remove('js');
+      document.querySelectorAll('.dock').forEach((d) => d.style.animation = 'none'); return '<!DOCTYPE html>' + document.documentElement.outerHTML; }));
+    await ctx.close();
+  }
+  await b.close(); srv.close();
+  console.log(failed ? `${failed} state(s) failed` : 'every public state rendered');
+  process.exit(failed ? 1 : 0);
+})();

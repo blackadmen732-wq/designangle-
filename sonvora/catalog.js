@@ -1,0 +1,151 @@
+/* SONVORA's public side: the catalogue, the player that stays at the bottom, and downloads.
+   No account needed. Everything here reads the public functions (live songs only) and the listen
+   edge function (short-lived signed links). Nothing private is reachable from this file. */
+(function () {
+  var cfg = window.SONVORA || {};
+  var api = cfg.supabaseUrl;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function rpc(name, args) {
+    return fetch(api + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { apikey: cfg.supabaseKey, Authorization: 'Bearer ' + cfg.supabaseKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) { if (!r.ok) throw new Error('rpc ' + r.status); return r.json(); });
+  }
+  function listen(body) {
+    return fetch(api + '/functions/v1/listen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  // an anonymous creator: a random id this browser keeps, so an artist can count distinct creators
+  function creator() {
+    try {
+      var k = 'sonvora.creator', v = localStorage.getItem(k);
+      if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now().toString(16)).replace(/[^a-f0-9-]/gi, ''); localStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return null; }
+  }
+
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var mmss = function (s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  var cover = function (id, size) { var c = el('span', 'song-art'); c.setAttribute('aria-hidden', 'true'); if (window.SVWave) c.innerHTML = SVWave.cover(id, size || 112); return c; };
+  var handleUrl = function (p, h) {
+    if (!h) return null; h = h.replace(/^@/, '');
+    return p === 'instagram' ? 'https://instagram.com/' + encodeURIComponent(h) : p === 'tiktok' ? 'https://www.tiktok.com/@' + encodeURIComponent(h) : null;
+  };
+
+  /* ---------- the player: one audio element for the whole page, docked at the bottom */
+  var audio = new Audio(), dock = null, now = null, rows = [], queue = [];
+  audio.preload = 'none';
+  function buildDock() {
+    if (dock) return dock;
+    dock = el('section', 'dock'); dock.setAttribute('aria-label', 'Player'); dock.hidden = true;
+    dock.innerHTML = '<button class="dock-play" type="button" aria-label="Play"><span class="i-play" aria-hidden="true"></span></button>'
+      + '<a class="dock-info"><span class="dock-title"></span><span class="dock-by"></span></a>'
+      + '<div class="dock-time"><span class="dock-at">0:00</span><input class="dock-seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="dock-len">0:00</span></div>'
+      + '<a class="btn btn-small dock-get">Download</a>'
+      + '<p class="dock-msg" role="status"></p>';
+    document.body.appendChild(dock); document.body.classList.add('has-dock');
+    var seek = dock.querySelector('.dock-seek'), dragging = false;
+    dock.querySelector('.dock-play').addEventListener('click', function () { toggle(); });
+    seek.addEventListener('input', function () { dragging = true; if (audio.duration) dock.querySelector('.dock-at').textContent = mmss(seek.value / 1000 * audio.duration); });
+    seek.addEventListener('change', function () { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; dragging = false; });
+    audio.addEventListener('timeupdate', function () {
+      if (!audio.duration || dragging) return;
+      seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+      dock.querySelector('.dock-at').textContent = mmss(audio.currentTime);
+      dock.querySelector('.dock-len').textContent = mmss(audio.duration);
+    });
+    ['play', 'pause', 'ended', 'waiting', 'playing'].forEach(function (ev) { audio.addEventListener(ev, sync); });
+    // a list keeps playing: the next song starts when one ends
+    audio.addEventListener('ended', function () {
+      var i = queue.findIndex(function (q) { return now && q.id === now.id; });
+      if (i >= 0 && i + 1 < queue.length) play(queue[i + 1]);
+    });
+    audio.addEventListener('error', function () { say('That song could not play. Please try again.'); sync(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.code === 'Space' && now && !/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); }
+    });
+    return dock;
+  }
+  function say(t) { if (dock) dock.querySelector('.dock-msg').textContent = t || ''; }
+  function sync() {
+    var playing = !audio.paused && !audio.ended;
+    if (dock) {
+      dock.classList.toggle('is-playing', playing);
+      dock.classList.toggle('is-loading', !!now && now.loading);
+      var b = dock.querySelector('.dock-play'); b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    }
+    rows.forEach(function (r) {
+      var on = now && r.id === now.id;
+      r.node.classList.toggle('is-current', !!on);
+      r.btn.classList.toggle('is-playing', !!on && playing);
+      r.btn.setAttribute('aria-label', (on && playing ? 'Pause ' : 'Play ') + r.title);
+    });
+  }
+  function play(song, list) {
+    if (list) queue = list;
+    buildDock(); say('');
+    if (now && now.id === song.id) return toggle();
+    now = { id: song.id, loading: true, song: song }; audio.pause();
+    dock.hidden = false;
+    dock.querySelector('.dock-title').textContent = song.title;
+    dock.querySelector('.dock-by').textContent = song.artist_name;
+    dock.querySelector('.dock-info').href = 'track.html?id=' + encodeURIComponent(song.id);
+    dock.querySelector('.dock-get').href = 'track.html?id=' + encodeURIComponent(song.id) + '#get';
+    // on this song's own page the download form is already there: no second Download button
+    dock.querySelector('.dock-get').hidden = /track\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id') === song.id;
+    dock.querySelector('.dock-len').textContent = mmss(song.duration_sec);
+    sync();
+    listen({ track: song.id, action: 'play' }).then(function (r) {
+      if (!now || now.id !== song.id) return;
+      now.loading = false;
+      if (!r.url) { say(r._status === 429 ? 'Too many plays from here just now. Please wait a minute.' : r._status === 404 ? 'This song is no longer available.' : 'That song could not play. Please try again.'); sync(); return; }
+      audio.src = r.url; audio.play().catch(function () { sync(); });
+    }).catch(function () { now.loading = false; say(navigator.onLine === false ? "You're offline." : 'That song could not play. Please try again.'); sync(); });
+  }
+  function toggle() { if (!now || !audio.src) return; if (audio.paused) audio.play(); else audio.pause(); }
+
+  /* ---------- a row in a list of songs */
+  function songRow(s, opts) {
+    opts = opts || {};
+    var li = el('li', 'song-row');
+    var btn = el('button', 'play-btn'); btn.type = 'button'; btn.innerHTML = '<span class="i-play" aria-hidden="true"></span>';
+    btn.setAttribute('aria-label', 'Play ' + s.title);
+    btn.addEventListener('click', function () { play(s, opts.list); });
+    var art = cover(s.id, 112); art.appendChild(btn);
+    var main = el('a', 'song-main'); main.href = 'track.html?id=' + encodeURIComponent(s.id);
+    main.append(el('span', 'song-title', s.title), el('span', 'song-by', opts.noArtist ? [s.genre, s.bpm ? Math.round(s.bpm) + ' BPM' : null].filter(Boolean).join(' · ') || ' ' : s.artist_name));
+    var len = el('span', 'song-len', mmss(s.duration_sec));
+    li.append(art, main, len);
+    rows.push({ id: s.id, node: li, btn: btn, title: s.title });
+    return li;
+  }
+
+  /* ---------- downloads: the uses asked for, the file, and a licence receipt to keep */
+  function download(song, uses) {
+    return listen({ track: song.id, action: 'download', uses: uses, creator: creator() }).then(function (r) {
+      if (!r.url) {
+        var msg = r._status === 429 ? 'Too many downloads from here just now. Please wait a few minutes.'
+          : r._status === 403 ? 'The artist no longer allows one of those uses. Reload the page to see what they allow now.'
+          : r._status === 404 ? 'This song is no longer available.' : 'The download did not start. Please try again.';
+        throw new Error(msg);
+      }
+      var a = document.createElement('a'); a.href = r.url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      return r.license;
+    });
+  }
+  function licenceText(l) {
+    return ['SONVORA LICENCE RECEIPT', '', 'Licence: ' + l.id, 'Issued: ' + new Date(l.issued_at).toUTCString(), 'Song: ' + l.title + ' (' + l.track + ')', 'Artist: ' + l.artist,
+      l.artist_page ? 'Artist page: ' + l.artist_page : null, '', 'The artist allows you to:', l.uses.map(function (u) { return '  - ' + u; }).join('\n'), '',
+      'Credit the artist wherever the music is used. Copy this credit:', '', l.credit, '',
+      'These terms were the ones the artist set when you downloaded. They stay with this licence if the artist changes them later.'].filter(function (x) { return x !== null; }).join('\n');
+  }
+  function saveText(name, text) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  window.SVCatalog = { rpc: rpc, listen: listen, play: play, toggle: toggle, songRow: songRow, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
+})();

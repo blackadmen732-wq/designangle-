@@ -11,9 +11,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="../glass.css">
 </head>
 <body class="studio">
-<div class="dg-art" id="art" aria-hidden="true"></div>
+<div class="calli calli-side" aria-hidden="true"><img src="../brand/calligraphy.svg" alt="" width="736" height="1308"></div>
 
 <header class="bar">
   <a class="brand" href="#" aria-label="Artist Studio home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
@@ -37,7 +38,7 @@
     <p class="step-of" id="p-step">Step 2 of 4 · Your profile</p>
     <h1 id="p-h" tabindex="-1">Is this you?</h1>
     <p class="lede-s">We filled this in from your account. It is how creators will credit you; change anything you like.</p>
-    <form class="form glass" id="profile-form" novalidate>
+    <form class="form card" id="profile-form" novalidate>
       <div class="me">
         <span class="me-pic" id="me-pic" aria-hidden="true"></span>
         <div class="field me-name">
@@ -157,8 +158,13 @@
   <!-- ============ one song -->
   <section class="view view-narrow" id="v-song" hidden aria-labelledby="s-h">
     <a class="back" href="#">← Studio</a>
-    <p class="song-id" id="s-id"></p>
-    <h1 id="s-h" tabindex="-1"></h1>
+    <div class="song-top">
+      <div>
+        <p class="song-id" id="s-id"></p>
+        <h1 id="s-h" tabindex="-1"></h1>
+      </div>
+      <span class="seal seal-lg" id="s-seal" hidden>Heard by a person</span>
+    </div>
     <p class="song-stage" id="s-stage"></p>
 
     <div class="now" id="s-now"></div>
@@ -167,7 +173,7 @@
     <ol class="journey" id="s-journey"></ol>
 
     <h2 class="sub-h">Details and permissions</h2>
-    <form class="form" id="s-form" novalidate>
+    <form class="form card" id="s-form" novalidate>
       <div class="field"><label for="s-title">Song title</label><input id="s-title" name="title" required maxlength="120"></div>
       <div class="field"><label for="s-genre">Genre <span class="opt">optional</span></label>
         <select id="s-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
@@ -203,7 +209,7 @@
   <section class="view view-narrow" id="v-account" hidden aria-labelledby="a-h">
     <a class="back" href="#">← Studio</a>
     <h1 id="a-h" tabindex="-1">Your account</h1>
-    <form class="form" id="account-form" novalidate>
+    <form class="form card" id="account-form" novalidate>
       <div class="field"><label for="ac-email">Email</label><input id="ac-email" readonly></div>
       <div class="field"><label for="ac-artist">Artist name</label><input id="ac-artist" name="artist_name" required maxlength="80"></div>
       <div class="field"><label for="ac-ig">Instagram <span class="opt">optional</span></label><input id="ac-ig" name="instagram" maxlength="40" placeholder="@" autocomplete="off"></div>
@@ -231,8 +237,9 @@
 <script src="client.js"></script>
 <script src="../pulse/pulse.js"></script>
 <script src="audio.js"></script>
+<script src="../wave.js"></script>
 <script src="studio.js"></script>
-<script src="../vendor/art.js"></script>
-<script src="../light.js"></script>
+
+<script src="../glass.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glass.css">
 </head>
 <body>
 <header class="bar">
@@ -16,9 +17,9 @@
 </header>
 <main class="doc">
   <h1>Privacy notice</h1>
-  <p class="doc-date">Version of 6 December 2026</p>
+  <p class="doc-date">Version of 7 December 2026</p>
 
-  <h2>What we keep when you join early access</h2>
+  <h2 id="early-access">What we keep when you join early access</h2>
   <p>Your email address and, if you are an artist, your artist name, the social handle and song title you chose to give, and that you confirmed the music is yours to share. We also record when you agreed to this notice and which version you agreed to.</p>
 
   <h2>What we use it for</h2>
@@ -27,15 +28,23 @@
   <h2>Where it is kept</h2>
   <p>In SONVORA's database, hosted by Supabase in the United States. Access is restricted to the SONVORA team. To stop the forms being abused, we briefly keep a scrambled code made from your connection's address, which cannot be turned back into the address.</p>
 
-  <h2>When you create an account</h2>
-  <p>If you sign in with Google, we receive your name, email address and profile picture from Google, and use them to fill in your artist profile. You can change any of them. Recordings you upload stay private: nobody else can download them, and they are reviewed privately before anything is shared.</p>
+  <h2 id="studio">When you create an account</h2>
+  <p>If you sign in with Google, we receive your name, email address and profile picture from Google, and use them to fill in your artist profile. You can change any of them. Recordings you upload stay private: nobody else can listen to or download them while they are reviewed.</p>
+  <p>When you choose to make a song live, anyone can listen to it and download it for the uses you ticked. Your song's page and your artist page then show your artist name, your picture, the song's details and the social links you gave. Your email address is never shown. Taking a song down removes it from those pages straight away; licences already issued keep the terms they were given.</p>
 
-  <h2>Your choices</h2>
-  <p>You can ask us to show you, correct or delete what we hold about you at any time.</p>
+  <h2 id="downloads">When you listen or download</h2>
+  <p>You need no account. Each download issues a licence with its own number, and records the song, the uses you asked for and the time, so the artist can see how their music is used. To tell repeat downloads from new creators, your browser keeps a random code; we store only a scrambled version of it, which does not identify you and cannot be turned back. To stop abuse, we briefly keep a scrambled code made from your connection's address, the same way as for the forms.</p>
+
+  <h2 id="choices">Your choices</h2>
+  <p>Artists can change their profile, take songs down, and delete their account and every recording from the Account page of the studio. You can also ask us to show you, correct or delete what we hold about you at any time.</p>
 </main>
 <footer class="foot">
-  <img src="brand/mark.svg" alt="" width="28" height="24">
-  <p>SONVORA</p>
+  <div class="foot-in">
+    <img src="brand/mark.svg" alt="" width="28" height="24">
+    <p>SONVORA · Human-made music. Free for creators. Real exposure for artists.</p>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="30" height="42"> Made by SONVORA</span>
+  </div>
 </footer>
+<script src="glass.js"></script>
 </body>
 </html>

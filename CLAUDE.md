@@ -6,6 +6,14 @@ breakage checks, and matching against a reference. It does not replace the
 model's creative judgment, and it imposes no house look. Read this page,
 then only what your job needs.
 
+**Straight talk comes first, and it is not optional.** Read
+`.claude/skills/straight-talk/SKILL.md` before any design, build or deploy. Say
+problems the moment you see them; never swap the owner's assets or asks without
+saying so; passing checks never means it looks good; report the bad first; visual
+work is done only when the owner approves the screenshots. Hooks in
+`.claude/settings.json` put these rules in front of every message and block any
+deploy the owner has not approved since the last edit.
+
 **Start from the product, not a layout.** Understand what the business
 sells, who uses the screen and what they do there, then design for that.
 Benchmarks on unseen briefs showed that rules, layouts and review loops

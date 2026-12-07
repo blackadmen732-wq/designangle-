@@ -2,10 +2,12 @@
 -- probes' "blocked" could just mean a broken probe. Rolled back. Expected output:
 --   reads own songs 2 · reads reviewer note · waiting_on_service true · edits permissions true
 --   make_live "live live_at set=true reviewed_at set=true" · unpublish approved · appeal open
+--   make_live gives an address (a slug) · visitor opens the live song 1 · finds it in the list 1
+--   opens the artist page 1 · lists the artist's songs 1
 --   withdraw withdrawn · delete_my_account "0 users, 0 tracks, 0 appeals"
 begin;
 create temp table ok (name text, result text) on commit drop;
-grant all on ok to authenticated;
+grant all on ok to authenticated, anon;
 insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
 values ('00000000-0000-4000-8000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'probe-a@example.invalid', '{"full_name":"Probe A"}', now(), now());
 insert into public.tracks (id, owner, title, file_path, file_sha256, writes_composition, owns_recording, ai_use)
@@ -23,6 +25,17 @@ update public.tracks set allow_online_video = true where id = 'PROBE-A';
 insert into ok select 'edits permissions', allow_online_video::text from public.tracks where id = 'PROBE-A';
 select public.make_live('PROBE-A');
 insert into ok select 'make_live', status || ' live_at set=' || (live_at is not null)::text || ' reviewed_at set=' || (reviewed_at is not null)::text from public.tracks where id = 'PROBE-A';
+-- the public catalogue: a visitor with no account sees the live song and its artist, nothing private
+reset role;
+select set_config('probe.slug', (select slug from public.profiles where id = '00000000-0000-4000-8000-00000000000a'), true);
+insert into ok select 'make_live gives the artist an address', coalesce(current_setting('probe.slug'), 'none');
+set local role anon;
+insert into ok select 'visitor opens the live song', count(*)::text from public.public_song('PROBE-A');
+insert into ok select 'visitor finds it in the list', count(*)::text from public.public_songs(100) where id = 'PROBE-A';
+insert into ok select 'visitor opens the artist page', count(*)::text from public.public_artist(current_setting('probe.slug'));
+insert into ok select 'visitor lists the artist''s songs', count(*)::text from public.public_songs(100, current_setting('probe.slug'));
+reset role;
+set local role authenticated;
 select public.unpublish('PROBE-A');
 insert into ok select 'unpublish', status from public.tracks where id = 'PROBE-A';
 select public.appeal_track('PROBE-D', 'This is my own recording, I can send stems.');

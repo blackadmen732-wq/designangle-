@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · SONVORA</title>
 <meta name="description" content="Sign in to your SONVORA Artist Studio. Free for independent musicians.">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#f5f5f5">
 <meta name="robots" content="noindex">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,17 +13,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="studio/studio.css">
+<link rel="stylesheet" href="glass.css">
 </head>
-<body class="auth-page" data-light="836 470 900 .08">
-<div class="dg-art" id="art" aria-hidden="true"></div>
+<body class="auth-page">
+<div class="calli" aria-hidden="true"><img src="brand/calligraphy.svg" alt="" width="736" height="1308"></div>
 <header class="bar">
   <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
 </header>
 
 <main class="auth" aria-live="polite">
   <!-- choose: the first thing anyone sees -->
-  <section class="auth-step auth-panel glass rim" id="s-choose" aria-labelledby="h-choose">
-    <span class="chrome-mark" aria-hidden="true"></span>
+  <section class="auth-step sheet-wrap" id="s-choose" aria-labelledby="h-choose"><div class="auth-panel sheet">
     <p class="auth-note" id="note" hidden></p>
     <h1 id="h-choose">Your music starts here.</h1>
     <p class="auth-lede">Sign in to your Artist Studio. New here? This creates your account.</p>
@@ -38,23 +38,23 @@
           <label for="a-email">Email</label>
           <input id="a-email" type="email" autocomplete="email" required maxlength="120">
         </div>
-        <button class="btn btn-wide btn-glass" type="submit">Email me a sign-in link</button>
+        <button class="btn btn-wide" type="submit">Email me a sign-in link</button>
       </form>
     </div>
     <p class="form-status" id="status" role="status"></p>
-  </section>
+  </div></section>
 
   <!-- sent: say where it went and what to do if it does not come -->
-  <section class="auth-step auth-panel glass rim" id="s-sent" aria-labelledby="h-sent" tabindex="-1" hidden>
+  <section class="auth-step sheet-wrap" id="s-sent" aria-labelledby="h-sent" tabindex="-1" hidden><div class="auth-panel sheet">
     <h1 id="h-sent">Check your inbox.</h1>
     <p class="auth-lede">We sent a sign-in link to <b class="auth-email-shown" id="sent-to"></b>. Open it on this device. It works once, for one hour.</p>
     <ul class="auth-help">
       <li>Nothing after a minute? Look in spam or promotions.</li>
       <li>Wrong address? <button class="link" type="button" id="change">Use a different email</button></li>
     </ul>
-    <button class="btn btn-glass" type="button" id="resend" disabled>Send it again</button>
+    <button class="btn btn-line" type="button" id="resend" disabled>Send it again</button>
     <p class="form-status" id="sent-status" role="status"></p>
-  </section>
+  </div></section>
 
   <p class="auth-fine">Free for independent musicians. By continuing you agree to our <a href="privacy.html#studio">privacy notice</a>.</p>
 </main>
@@ -62,8 +62,7 @@
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="studio/client.js"></script>
-<script src="vendor/art.js"></script>
-<script src="light.js"></script>
+<script src="wave.js"></script>
 <script>
 (async () => {
   const sb = window.sonvoraClient;
@@ -138,5 +137,6 @@
   $('change').addEventListener('click', () => { $('s-sent').hidden = true; $('s-choose').hidden = false; note.hidden = true; input.select(); input.focus(); });
 })();
 </script>
+<script src="glass.js"></script>
 </body>
 </html>

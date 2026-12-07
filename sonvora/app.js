@@ -1,7 +1,14 @@
 // SONVORA landing: the live credit, the song's journey, and the two sign-up forms.
 (() => {
   const cfg = window.SONVORA || {};
-  if (cfg.signInOpen) document.getElementById('sign-in-link').hidden = false;
+  if (cfg.signInOpen) {
+    // accounts are open: the first thing an artist does is upload, not join a list
+    document.getElementById('sign-in-link').hidden = false;
+    const cta = document.getElementById('primary-cta');
+    cta.textContent = 'Upload your music'; cta.href = 'start.html';
+    const bar = document.getElementById('bar-cta'); bar.textContent = 'Upload'; bar.href = 'start.html';
+    document.getElementById('sign-in-link').hidden = true; // the bar button already leads there
+  }
 
   // ---- the credit builds itself from whatever the artist types, in the hero or in the form
   const blank = { name: 'Your name', handle: '@yourhandle', title: 'Your song', tag: '#YourName' };
@@ -45,18 +52,31 @@
     next.focus({ preventScroll: true });
   });
 
-  // ---- the path draws itself once, the first time it is seen
-  const path = document.querySelector('.path');
+  // ---- listen: real live songs only. With none, the section stays absent and the page recruits artists
+  if (window.SVCatalog) {
+    SVCatalog.rpc('public_songs', { p_limit: 12 }).then((songs) => {
+      if (!songs || !songs.length) return;
+      const list = document.getElementById('songs');
+      songs.forEach((s) => list.append(SVCatalog.songRow(s, { list: songs })));
+      document.getElementById('listen').hidden = false;
+      document.getElementById('listen-link').hidden = false;
+      document.getElementById('creators-state').textContent = 'The library is open: listen above, then download what you need.';
+    }).catch(() => {});
+  }
+
+  // ---- the path draws itself once, the first time it is seen; the seal is pressed once after it
+  const path = document.querySelector('.path'), seal = path && path.querySelector('.seal');
+  const press = () => { if (seal) setTimeout(() => seal.classList.remove('is-waiting'), 120); };
   if (path && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const r = path.getBoundingClientRect();
     if (r.top > innerHeight * 0.85) {
       path.classList.add('is-waiting');
       const io = new IntersectionObserver((entries) => {
-        if (entries.some((x) => x.isIntersecting)) { path.classList.remove('is-waiting'); io.disconnect(); }
+        if (entries.some((x) => x.isIntersecting)) { path.classList.remove('is-waiting'); press(); io.disconnect(); }
       }, { threshold: 0.35 });
       io.observe(path);
-    }
-  }
+    } else press();
+  } else press();
 
   // ---- both forms post to the join edge function; success only once the database has the row
   const MSG = {

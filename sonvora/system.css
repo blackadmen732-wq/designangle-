@@ -75,10 +75,10 @@ body { background: var(--paper); }
 .profile-kind { font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-quiet); }
 .profile h1 { margin-top: var(--space-2); font-size: clamp(44px, 8vw, 88px); line-height: .95; letter-spacing: -0.05em; overflow-wrap: anywhere; }
 .profile-meta { margin-top: var(--space-3); font-size: 18px; color: var(--ink-2); }
-.stats { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.stats div { display: grid; }
-.stats dt { order: 2; font-size: 14px; color: var(--ink-quiet); }
-.stats dd { order: 1; margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+.profile .stats { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.profile .stats div { display: grid; }
+.profile .stats dt { order: 2; font-size: 14px; color: var(--ink-quiet); }
+.profile .stats dd { order: 1; margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
 .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .profile-actions .btn { min-height: var(--tap); padding: 0 var(--space-5); font-size: 15px; }
 .profile-actions .i-play { margin-right: 2px; border-width: 6px 0 6px 10px; }
@@ -200,7 +200,7 @@ body { background: var(--paper); }
    on a wide screen they stay beside the text and mark where you are */
 .doc-wrap { max-width: 1120px; margin: 0 auto; }
 .doc-kicker { font: 500 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-quiet); margin-bottom: var(--space-3); }
-.doc-draft { border-left: 2px solid var(--ink); padding: var(--space-1) 0 var(--space-1) var(--space-4); color: var(--ink) !important; }
+.doc .doc-draft { border-left: 2px solid var(--ink); padding: var(--space-1) 0 var(--space-1) var(--space-4); color: var(--ink); }
 .doc-contact { font-size: 15px; }
 .doc-contact .is-missing { color: var(--ink); font-weight: 500; }
 .doc-contact a { color: var(--ink); }

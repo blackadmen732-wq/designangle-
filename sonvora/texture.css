@@ -1,0 +1,186 @@
+/* SONVORA texture: paper, the owner's calligraphy on the side, and glass.
+   Loaded last on every page. Remove this one file and the plain system underneath still works.
+
+   The rule that keeps it readable at every size: the calligraphy lives in a rail on the right edge,
+   and the page reserves that rail (body padding), so no text ever sits on bare strokes. Only glass
+   (the bar) passes over it, and the glass is tinted enough to keep its contrast. */
+
+:root {
+  /* the art is drawn the height of the screen, at the scale it was made, its strokes starting at the
+     rail's left edge (x 330 of 736 in the source) and running off the screen's right edge, as in the
+     original. The rail is how much of it shows: a sliver of its ragged edge on a phone, a panel on a desktop. */
+  --art-h: max(100vh, 720px);
+  --rail: 34px;
+  --glass-tint: rgba(255, 255, 255, .72);
+  --glass-tint-2: rgba(255, 255, 255, .4);
+  --glass-blur: blur(18px) saturate(1.2);
+  --glass-rim: linear-gradient(150deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, .25) 38%, rgba(255, 255, 255, .08) 62%, rgba(255, 255, 255, .8));
+  --glass-inner: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .4);
+  --glass-shadow: 0 0 0 1px rgba(8, 8, 8, .06), 0 1px 2px rgba(8, 8, 8, .05), 0 12px 32px -12px rgba(8, 8, 8, .18);
+}
+@media (min-width: 600px) { :root { --rail: 110px; } }
+@media (min-width: 1000px) { :root { --rail: clamp(200px, calc((100vw - 1000px) / 2 + 110px), 320px); } }
+/* on an artist's page the artist is the centre: the art steps back to a narrower panel */
+@media (min-width: 1000px) { body:has(.profile) { --rail: 170px; } }
+
+/* ---------- paper: a fine grain over the white, drawn in code, no image to load */
+html, body {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .03  0 0 0 0 .03  0 0 0 0 .03  0 0 0 1.4 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* ---------- the calligraphy rail */
+body { padding-right: var(--rail); position: relative; }
+body::before {
+  content: ""; position: fixed; z-index: 0; top: 0; right: 0; bottom: 0; width: var(--rail); pointer-events: none;
+  background: url("brand/calligraphy.svg") no-repeat;
+  background-size: auto var(--art-h);
+  background-position: calc(var(--art-h) * -330 / 1308) 50%;
+}
+/* a ghost of the same hand behind the page, large and faint: paper texture, and something for the
+   glass to frost */
+body::after {
+  content: ""; position: fixed; z-index: 0; top: 0; bottom: 0; left: 0; right: var(--rail); pointer-events: none; opacity: .04;
+  background: url("brand/calligraphy.svg") no-repeat;
+  background-size: auto calc(var(--art-h) * 1.9);
+  background-position: calc(var(--art-h) * 1.9 * -310 / 1308) 30%;
+}
+/* everything readable stands above the art */
+body > main, body > footer, body > section, body > .doc-wrap, body > .shell, body > div:not(.toast) { position: relative; z-index: 1; }
+
+/* the bar is real glass across the whole width: over the rail it frosts the strokes. Its links keep
+   to the page side, never on the strokes. */
+.bar {
+  margin-right: calc(var(--rail) * -1); padding-right: calc(var(--rail) + var(--space-5));
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .5));
+  -webkit-backdrop-filter: blur(5px) saturate(1.1); backdrop-filter: blur(5px) saturate(1.1);
+  border-bottom: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 0 rgba(8, 8, 8, .08);
+}
+@media (min-width: 1000px) { .bar { padding-right: calc(var(--rail) + var(--space-8)); } }
+/* the footer's rule runs across too */
+.foot { margin-right: calc(var(--rail) * -1); padding-right: var(--rail); }
+/* one call to action in the first screen of a phone, not two */
+@media (max-width: 599px) { .bar-cta { display: none !important; } }
+
+/* the player keeps to the page, never over the art */
+.dock { right: calc(var(--rail) + var(--space-3)); }
+@media (min-width: 720px) { .dock { left: calc((100% - var(--rail)) / 2); width: min(880px, calc(100% - var(--rail) - 48px)); } }
+
+/* ---------- glass */
+.card, .sheet, .now, .acct-block, .doc-toc, .seg, .credit-sample,
+.btn-line, .btn-outline, .btn-provider {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.card, .sheet, .now, .acct-block, details.doc-toc, .credit-sample {
+  position: relative; isolation: isolate;
+  background: linear-gradient(160deg, var(--glass-tint), var(--glass-tint-2));
+  border: 0; box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+.card::after, .sheet::after, .now::after, .acct-block::after, details.doc-toc::after, .credit-sample::after, .dock::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; z-index: 2;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* song rows stay flat on the paper, divided by hairlines: glass is kept for the few surfaces that
+   matter (the bar, the player, one card per page), so it still means something */
+.song-row { border-radius: 12px; transition: background var(--t-quick) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .song-row:hover { background: rgba(255, 255, 255, .6); } }
+.song-row.is-current { background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.song-art, .art { border-radius: 10px; overflow: hidden; }
+
+/* the artist's picture: one soft shadow, so the photo reads as the centre of the page. With no photo,
+   a solid ink disc and the initial in white: a black anchor that answers the art on the side. */
+.profile-pic { box-shadow: 0 8px 24px -8px rgba(8, 8, 8, .25); }
+.profile-pic.is-empty { background: var(--ink); color: #fff; }
+
+/* About on a desktop: a glass card beside the music */
+@media (min-width: 1000px) {
+  .about { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); padding: var(--space-6); border-radius: var(--radius-l); background: linear-gradient(160deg, var(--glass-tint), var(--glass-tint-2)); box-shadow: var(--glass-inner), var(--glass-shadow); }
+  .about h2 { border-bottom: 0 !important; }
+}
+
+/* the Latest / Popular switch: a glass track */
+.seg { background: linear-gradient(160deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .55)); box-shadow: var(--glass-inner), 0 6px 16px -12px rgba(8, 8, 8, .3); border-color: transparent !important; }
+
+/* ---------- buttons: a sheen that passes once on hover, a press you can feel */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before {
+  content: ""; position: absolute; inset: -2px; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .22) 46%, rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, .22) 54%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn:not(.btn-line):not(.btn-outline):not(.btn-provider) { background: linear-gradient(180deg, #242424, var(--ink)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 22px -12px rgba(8, 8, 8, .6); }
+@media (hover: hover) and (pointer: fine) { .btn:hover::before { transform: translateX(120%); transition: transform 700ms var(--ease-out); } }
+.btn:active { transform: scale(.97); }
+.btn-line, .btn-outline, .btn-provider {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .58)); color: var(--ink);
+  border-color: transparent !important; box-shadow: inset 0 0 0 1px rgba(8, 8, 8, .85), 0 6px 14px -10px rgba(8, 8, 8, .3);
+}
+.btn-line::before, .btn-outline::before, .btn-provider::before { background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .9) 50%, transparent 70%); }
+.ink .btn:not(.btn-line):not(.btn-outline):not(.btn-provider) { background: linear-gradient(180deg, #fff, #ebebeb); color: var(--ink); }
+.ink .btn-line { background: rgba(255, 255, 255, .08); color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+
+/* the player: dark glass */
+.dock { background: linear-gradient(160deg, rgba(26, 26, 26, .9), rgba(8, 8, 8, .84)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 24px; }
+.dock::after { background: linear-gradient(150deg, rgba(255, 255, 255, .4), rgba(255, 255, 255, .04) 40%, rgba(255, 255, 255, .02) 70%, rgba(255, 255, 255, .22)); }
+
+/* fields inside glass: clear white wells */
+.card input:not([type=checkbox]):not([type=radio]), .card select, .card textarea, .sheet input:not([type=checkbox]):not([type=radio]), .acct-block input {
+  background: rgba(255, 255, 255, .94); box-shadow: inset 0 1px 2px rgba(8, 8, 8, .06);
+}
+
+/* the ink section on the landing page: the same hand, in white, at its far edge */
+.ink { overflow: hidden; }
+.ink::after {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 46%; pointer-events: none; opacity: .14;
+  background: url("brand/calligraphy.svg") no-repeat right center / auto 140%; filter: invert(1);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%);
+}
+.ink > * { position: relative; z-index: 1; }
+
+/* ---------- people who asked for less */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .card, .sheet, .now, .acct-block, details.doc-toc, .credit-sample, .about, .song-row, .seg, .bar, .btn-line, .btn-outline, .btn-provider {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #fff !important;
+  }
+  .dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--ink) !important; }
+}
+@media (prefers-contrast: more) { body::before { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn::before { display: none; }
+  .song-row { transition: none; }
+}
+@media print { body { padding-right: 0; } body::before, .ink::after { display: none; } }
+
+/* text that sits on glass uses the stronger greys, because the glass is lighter than the paper */
+.sheet .credit-text b.is-empty, .card .credit-text b.is-empty { color: var(--ink-2); }
+.sheet .credit-text .k, .card .credit-text .k { color: var(--ink-2); }
+/* the draft notice on the legal pages: a pane of glass, not a rule */
+.doc .doc-draft {
+  border-left: 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-m);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .62));
+  box-shadow: var(--glass-inner), 0 10px 24px -18px rgba(8, 8, 8, .3);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+
+/* ---------- the studio: the same glass for its rows, numbers, facts and panels */
+.stat, .filebar, .facts div, .group, .confirm, .song-facts div, .drop {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .76), rgba(255, 255, 255, .54));
+  border-color: transparent;
+}
+.stat, .filebar, .facts div, .group, .song-facts div { box-shadow: var(--glass-inner), var(--glass-shadow); }
+.track-link { background: transparent; box-shadow: none; border-radius: 12px; border-bottom: 1px solid rgba(8, 8, 8, .08); border-radius: 0; transition: background var(--t-quick) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .track-link:hover { background: rgba(255, 255, 255, .6); box-shadow: none; } }
+.confirm { box-shadow: var(--glass-inner), 0 0 0 2px var(--error); }
+.range { background: linear-gradient(160deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .55)); box-shadow: inset 0 0 0 1.5px var(--ink), 0 6px 16px -12px rgba(8, 8, 8, .3); }
+.stat-sub, .group .hint, .facts dt { color: var(--ink-2); }
+/* the drop zone: glass with a dashed edge inside */
+.drop { border: 2px dashed rgba(8, 8, 8, .3); box-shadow: var(--glass-inner), var(--glass-shadow); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .stat, .filebar, .facts div, .group, .confirm, .song-facts div, .drop, .range { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #fff !important; }
+}
+@media (prefers-reduced-motion: reduce) { .track-link, .song-row { transition: none; } }

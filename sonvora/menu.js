@@ -1,0 +1,92 @@
+// SONVORA on a phone: the bar's menu, and the bar's button after the hero. phone.css shows these only
+// below 720px; on a desktop this file changes nothing anyone can see.
+(() => {
+  const cfg = window.SONVORA || {};
+  const bar = document.querySelector('header.bar');
+  const nav = bar && bar.querySelector('.bar-links');
+
+  // ---- the menu: every link the bar holds (some are hidden on a phone), full screen
+  if (nav && nav.querySelector('.hide-phone')) {
+    const icon = (d) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'menu-btn'; btn.setAttribute('aria-label', 'Menu'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'menu');
+    btn.innerHTML = icon('<path d="M4 8.5h16M4 15.5h16"/>');
+    nav.appendChild(btn);
+
+    const menu = document.createElement('div');
+    menu.className = 'menu'; menu.id = 'menu'; menu.hidden = true;
+    menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-modal', 'true'); menu.setAttribute('aria-label', 'Menu');
+    const brand = bar.querySelector('.brand');
+    menu.innerHTML = `<div class="menu-top"><a class="brand" href="${brand ? brand.getAttribute('href') : './'}"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>`
+      + `<button type="button" class="menu-close" aria-label="Close menu">${icon('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`
+      + '<ul class="menu-links"></ul><div class="menu-foot"></div>';
+    document.body.appendChild(menu);
+    const list = menu.querySelector('.menu-links'), foot = menu.querySelector('.menu-foot'), close = menu.querySelector('.menu-close');
+
+    // built when it opens, so it follows the bar as it is now (a link the page has shown or hidden since)
+    const fill = () => {
+      list.textContent = ''; foot.textContent = '';
+      const seen = new Set();
+      nav.querySelectorAll('a').forEach((a) => {
+        if (a.hidden || a.classList.contains('bar-cta')) return;
+        const href = a.getAttribute('href');
+        if (seen.has(href)) return; seen.add(href);
+        const li = document.createElement('li'), link = document.createElement('a');
+        link.href = href; link.textContent = a.textContent.trim();
+        li.appendChild(link); list.appendChild(li);
+      });
+      if (!seen.has('legal.html')) {
+        const li = document.createElement('li'), link = document.createElement('a');
+        link.href = 'legal.html'; link.textContent = 'Terms and policies';
+        li.appendChild(link); list.appendChild(li);
+      }
+      // the one thing an artist does next: the bar's own button on the home page, else the same place
+      const go = document.createElement('a');
+      const cta = nav.querySelector('.bar-cta');
+      go.className = 'btn btn-wide';
+      if (cta) { go.href = cta.getAttribute('href'); go.textContent = cta.id === 'bar-cta' && cfg.signInOpen ? 'Upload your music' : cta.textContent.trim(); }
+      else if (cfg.signInOpen) { go.href = 'start.html'; go.textContent = 'Upload your music'; }
+      else { go.href = './#join'; go.textContent = 'Get early access'; }
+      foot.appendChild(go);
+      if (cfg.signInOpen) {
+        const s = document.createElement('a'); s.className = 'menu-quiet'; s.href = 'start.html'; s.textContent = 'Artists: sign in';
+        foot.appendChild(s);
+      }
+    };
+
+    let opener = null;
+    const open = () => {
+      fill(); opener = document.activeElement;
+      menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); document.body.classList.add('menu-open');
+      close.focus();
+    };
+    const shut = (back = true) => {
+      if (menu.hidden) return;
+      menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open');
+      if (back && opener && opener.focus) opener.focus();
+    };
+    btn.addEventListener('click', open);
+    close.addEventListener('click', () => shut());
+    // following a link closes the menu; a link to this page's own section then scrolls there
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) shut(false); });
+    document.addEventListener('keydown', (e) => {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { shut(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...menu.querySelectorAll('a, button')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // turning a phone sideways past the menu's width closes it, so the page is never left locked
+    matchMedia('(min-width: 720px)').addEventListener('change', (m) => { if (m.matches) shut(false); });
+  }
+
+  // ---- the bar's button comes back once the hero's own button has scrolled out of view
+  const heroCta = document.getElementById('primary-cta');
+  if (heroCta && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      document.body.classList.toggle('past-hero', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(heroCta);
+  }
+})();

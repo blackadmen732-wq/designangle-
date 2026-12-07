@@ -112,8 +112,12 @@
     dock.querySelector('.dock-by').textContent = song.artist_name;
     dock.querySelector('.dock-info').href = 'track.html?id=' + encodeURIComponent(song.id);
     dock.querySelector('.dock-get').href = 'track.html?id=' + encodeURIComponent(song.id) + '#get';
-    // on this song's own page the download form is already there: no second Download button
-    dock.querySelector('.dock-get').hidden = /track\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id') === song.id;
+    // on the song's own page the button jumps to its download box (phone.css shows it only on a phone,
+    // where that box is far below the waveform)
+    var here = /track\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id') === song.id;
+    var get = dock.querySelector('.dock-get');
+    get.hidden = false; get.classList.toggle('is-here', here);
+    if (here) get.href = '#get';
     dock.querySelector('.dock-len').textContent = mmss(song.duration_sec);
     sync();
     listen({ track: song.id, action: 'play' }).then(function (r) {

@@ -65,7 +65,7 @@ Fields: status (queued, running, done, failed), attempts, error, report, engine_
 timestamps.
 
 Artists can read only id, track_id, status and the timestamps. The error is exposed through the
-**new** `my_screening_state` view as a boolean `waiting_on_service`, never as raw text.
+**new** `my_screening_state()` function as a boolean `waiting_on_service`, never as raw text.
 
 ## appeals (new)
 

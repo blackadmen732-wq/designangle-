@@ -27,7 +27,7 @@ description: "Tasks for SONVORA Launch"
   - widen the update policy to the stages in `contracts/database.md`;
   - create `appeals` (`data-model.md` appeals.message, appeals.status) under RLS;
   - add the functions make_live, unpublish, withdraw_track, resubmit_track, appeal_track and delete_my_account;
-  - add the view my_screening_state (`data-model.md` screening_jobs.waiting_on_service).
+  - add the function my_screening_state() (`data-model.md` screening_jobs.waiting_on_service).
 - [ ] T004 Apply T003 to project papqmwzbsmssmknjkcnn and run the security advisor
 - [ ] T005 [P] Write `sonvora/tests/rls-probes.sql`, covering every "Must fail" line in `contracts/database.md`. Run it; every probe prints `blocked`.
 - [ ] T006 [P] Add the shared `net()` error and offline helper and the focus-on-view helper to `sonvora/studio/studio.js` (research T5)

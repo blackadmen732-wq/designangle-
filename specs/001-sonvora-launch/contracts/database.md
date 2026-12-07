@@ -15,7 +15,7 @@ All calls use the publishable key plus the signed-in user's session. Every funct
 | `rpc withdraw_track(p_track)` | status not in live, declined, withdrawn | status → withdrawn; open jobs removed |
 | `rpc resubmit_track(p_track)` | status changes_requested | status → in_review |
 | `rpc appeal_track(p_track, p_message)` | status declined, no open appeal | inserts appeal |
-| `select` my_screening_state | own tracks | track_id, job status, waiting_on_service, timestamps |
+| `rpc my_screening_state()` | own tracks | track_id, job status, waiting_on_service, timestamps |
 | `rpc delete_my_account()` | no objects left under `recordings/{uid}/` | deletes auth user; everything cascades |
 | storage `recordings/{uid}/*` | own folder | upload, read, delete own files |
 

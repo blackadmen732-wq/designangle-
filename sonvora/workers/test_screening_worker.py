@@ -47,7 +47,8 @@ def free_port():
 
 
 def wait(url):
-    for _ in range(100):
+    # a cold start of the API (first import after a fresh install) can take well over ten seconds
+    for _ in range(600):
         try:
             urllib.request.urlopen(url, timeout=1); return
         except Exception:

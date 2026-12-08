@@ -75,8 +75,7 @@
     audio.addEventListener('timeupdate', function () {
       progress();
       // a highlight being previewed stops at its end
-      if (part && now && now.id === part.id && audio.currentTime >= part.to) { audio.pause(); part = null; document.dispatchEvent(new CustomEvent('sonvora:part', { detail: 'end' })); }
-      if (part) document.dispatchEvent(new CustomEvent('sonvora:part', { detail: audio.currentTime }));
+      partProgress();
       if (!audio.duration || dragging) return;
       seek.value = Math.round(audio.currentTime / audio.duration * 1000);
       dock.querySelector('.dock-at').textContent = mmss(audio.currentTime);
@@ -85,6 +84,7 @@
     ['play', 'pause', 'ended', 'waiting', 'playing'].forEach(function (ev) { audio.addEventListener(ev, sync); });
     // a list keeps playing: the next song starts when one ends
     audio.addEventListener('ended', function () {
+      if (part) { finishPart(); return; }
       var i = queue.findIndex(function (q) { return now && q.id === now.id; });
       if (i >= 0 && i + 1 < queue.length) play(queue[i + 1]);
     });
@@ -95,61 +95,46 @@
     return dock;
   }
   function say(t) { if (dock) dock.querySelector('.dock-msg').textContent = t || ''; }
-  /* ---------- the player's waveform: thin white bars that move with the song as it plays.
-     It reads the real sound through the browser's audio analyser (the song files are served with the
-     headers that allow it). If the analyser hears nothing (an old browser, a blocked file), the bars
-     follow the song's stored loudness and tempo instead. Still when paused; still for anyone who asked
-     for reduced motion. Nothing else on the page moves. */
-  var vizFrame = 0, ctx = null, analyser = null, bins = null, quiet = 0;
-  function hear() {
-    // the analyser is joined only once the audio context is running, so the song can never go silent
-    if (analyser || !(window.AudioContext || window.webkitAudioContext)) return;
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      var join = function () {
-        if (analyser || ctx.state !== 'running') return;
-        var src = ctx.createMediaElementSource(audio);
-        analyser = ctx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.72;
-        src.connect(analyser); analyser.connect(ctx.destination);
-        bins = new Uint8Array(analyser.frequencyBinCount);
-      };
-      if (ctx.state === 'running') join(); else ctx.resume().then(join).catch(function () {});
-    } catch (e) { analyser = null; }
+  /* ---------- the player's waveform: measured bars slide horizontally with the actual audio clock.
+     Each bar has a fixed height. No frequency bouncing, invented beat pulses, or random motion.
+     Highlights use the same clock for smooth progress; reduced-motion users retain time updates. */
+  var vizFrame = 0;
+  function finishPart() {
+    if (!part) return;
+    part = null;
+    document.dispatchEvent(new CustomEvent('sonvora:part', { detail: 'end' }));
   }
-  var BARS = 28, level = new Array(BARS).fill(0);
+  function partProgress() {
+    if (!part || !now || now.id !== part.id || now.loading || audio.seeking || !audio.duration) return;
+    if (audio.currentTime >= part.to || audio.ended) {
+      audio.pause();
+      finishPart();
+      return;
+    }
+    document.dispatchEvent(new CustomEvent('sonvora:part', { detail: audio.currentTime }));
+  }
   function drawViz() {
+    vizFrame = 0;
+    partProgress();
     var c = dock && dock.querySelector('.dock-viz'); if (!c) return;
-    var g = c.getContext('2d'), w = c.width, h = c.height, s = now && now.song, t = audio.currentTime, heard = false;
-    if (analyser && bins) {
-      analyser.getByteFrequencyData(bins);
-      var sum = 0; for (var k = 0; k < bins.length; k++) sum += bins[k];
-      heard = sum > 0; quiet = heard ? 0 : quiet + 1;
-    }
-    for (var i = 0; i < BARS; i++) {
-      var v;
-      if (heard) {
-        // low to high frequencies, mirrored from the centre so the shape stays calm
-        var j = Math.min(bins.length - 1, Math.floor(Math.abs(i - BARS / 2) / (BARS / 2) * bins.length * 0.55));
-        v = bins[j] / 255;
-      } else {
-        // the stored loudness at this moment, lifted on each beat of the song's tempo
-        var p = s && s.peaks, d = audio.duration || s && s.duration_sec || 1, lv = 0.5;
-        if (p && p.length) lv = (p[Math.min(p.length - 1, Math.floor(t / d * p.length))] || 50) / 100;
-        var bpm = s && s.bpm >= 50 && s.bpm <= 220 ? s.bpm : 96, beat = Math.exp(-4 * ((t * bpm / 60) % 1));
-        v = lv * (0.35 + 0.65 * beat) * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + t * 3.1)));
-      }
-      level[i] += (v - level[i]) * 0.35;
-    }
+    var g = c.getContext('2d'), w = c.width, h = c.height;
+    var song = now && now.song, p = song && song.peaks, d = audio.duration || (song && song.duration_sec);
     g.clearRect(0, 0, w, h);
     g.fillStyle = '#fff';
-    var bw = w / BARS;
-    for (var b = 0; b < BARS; b++) {
-      var bh = Math.max(h * 0.08, level[b] * h);
-      g.globalAlpha = 0.55 + 0.45 * level[b];
-      g.fillRect(b * bw + bw * 0.3, (h - bh) / 2, bw * 0.4, bh);
+    if (p && p.length && Number.isFinite(d) && d > 0) {
+      var cursor = Math.max(0, Math.min(p.length, audio.currentTime / d * p.length));
+      var bw = w / 28, first = Math.max(0, Math.floor(cursor - 14)), last = Math.min(p.length - 1, Math.ceil(cursor + 14));
+      for (var i = first; i <= last; i++) {
+        var x = w / 2 + (i - cursor) * bw;
+        var bh = Math.max(h * .08, Math.min(h * .85, (Number(p[i]) || 0) / 100 * h * .85));
+        g.fillRect(x - bw * .2, (h - bh) / 2, bw * .4, bh);
+      }
+    } else {
+      // No measured waveform: show a simple timeline instead of inventing audio features.
+      g.globalAlpha = .35; g.fillRect(0, h / 2 - 1, w, 2); g.globalAlpha = 1;
+      if (Number.isFinite(d) && d > 0) g.fillRect(0, h / 2 - 1, w * Math.min(1, audio.currentTime / d), 2);
     }
-    g.globalAlpha = 1;
-    vizFrame = requestAnimationFrame(drawViz);
+    if (!audio.paused && !audio.ended && !reduce.matches) vizFrame = requestAnimationFrame(drawViz);
   }
   function vizSync(playing) {
     if (dock) dock.classList.toggle('is-live', playing);
@@ -174,10 +159,8 @@
   }
   function play(song, list) {
     if (list) queue = list;
-    // browsers only start audio analysis inside a tap or click: wake it here, join it once the file loads
-    try { if (!reduce.matches && (window.AudioContext || window.webkitAudioContext)) { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(function () {}); } } catch (e) {}
     buildDock(); say('');
-    if (part && part.id !== song.id) part = null;
+    if (part && part.id !== song.id) finishPart();
     if (now && now.id === song.id) return toggle();
     now = { id: song.id, loading: true, song: song }; audio.pause();
     dock.hidden = false;
@@ -198,7 +181,7 @@
       now.loading = false;
       if (!r.url) { say(r._status === 429 ? 'Too many plays from here just now. Please wait a minute.' : r._status === 404 ? 'This song is no longer available.' : 'That song could not play. Please try again.'); sync(); return; }
       if (!audio.crossOrigin) audio.crossOrigin = 'anonymous';
-      audio.src = r.url; hear(); audio.play().then(function () { mine.played(song); }, function () { sync(); });
+      audio.src = r.url; audio.play().then(function () { mine.played(song); }, function () { sync(); });
     }).catch(function () { now.loading = false; say(navigator.onLine === false ? "You're offline." : 'That song could not play. Please try again.'); sync(); });
   }
   // bring an element fully above the player (used after a control starts playback)

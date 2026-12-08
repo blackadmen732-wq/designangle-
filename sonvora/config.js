@@ -10,5 +10,7 @@ window.SONVORA = {
   // CINEVORA on each song page, below the download. waitlist: true once the database and the join
   // function accept CINEVORA sign-ups (supabase/migrations/20261207100000_cinevora_waitlist.sql).
   // url: CINEVORA's address once it launches; the waitlist is then replaced by "Open in CINEVORA".
-  cinevora: { waitlist: false, url: '' },
+  // reel: real footage made in CINEVORA for its page (a video or a still, in sonvora/media/ or an https
+  // address), with reelCaption and, for a still, reelAlt. Empty: the frame stays hidden. Never stock art.
+  cinevora: { waitlist: false, url: '', reel: '' },
 };

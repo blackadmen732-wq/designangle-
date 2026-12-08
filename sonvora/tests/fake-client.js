@@ -46,8 +46,9 @@
     from: query,
     rpc: function (name) {
       if (name === 'my_screening_state') return wait({ data: sc.screening || [], error: null });
+      if (sc.rpc && name in sc.rpc) return wait(sc.rpc[name]);
       return wait({ data: null, error: null });
     },
-    storage: { from: function () { return { list: function () { return wait({ data: [], error: null }); }, remove: function () { return wait({ data: [], error: null }); } }; } }
+    storage: { from: function () { return { list: function () { return wait({ data: [], error: null }); }, remove: function () { return wait({ data: [], error: null }); }, createSignedUrl: function () { return wait({ data: { signedUrl: 'data:audio/wav;base64,' }, error: null }); } }; } }
   };
 })();

@@ -560,6 +560,11 @@
     const f = $('#s-form'); const locked = ['declined', 'withdrawn'].includes(t.status);
     f.title.value = t.title; f.genre.value = t.genre || '';
     f.allow_online_video.checked = t.allow_online_video; f.allow_monetized.checked = t.allow_monetized; f.allow_commercial.checked = t.allow_commercial;
+    // the artist's pick, once the database has it
+    const canPick = 'highlight_start' in t;
+    $('#s-pick-field').hidden = !canPick;
+    f.pick.value = canPick && typeof t.highlight_start === 'number' ? mmss(t.highlight_start) : '';
+    f.pick.setAttribute('aria-invalid', 'false');
     f.querySelectorAll('input, select, button').forEach((x) => { x.disabled = locked; });
     $('#s-licence-note').hidden = t.status !== 'live';
     const facts = $('#s-facts'); facts.textContent = '';
@@ -591,6 +596,14 @@
     const title = f.title.value.trim();
     if (!title) { f.title.setAttribute('aria-invalid', 'true'); f.title.focus(); status.classList.add('err'); status.textContent = 'Please add the song title.'; return; }
     const changes = { title, genre: f.genre.value || null, allow_online_video: f.allow_online_video.checked, allow_monetized: f.allow_monetized.checked, allow_commercial: f.allow_commercial.checked };
+    const t0 = tracks.find((x) => x.id === song);
+    if (t0 && 'highlight_start' in t0) {
+      const v = f.pick.value.trim(), m = /^(\d{1,2}):([0-5]\d)$/.exec(v), sec = m ? +m[1] * 60 + +m[2] : null;
+      const bad = (v && !m) || (sec != null && t0.duration_sec && sec >= t0.duration_sec);
+      if (bad) { f.pick.setAttribute('aria-invalid', 'true'); f.pick.focus(); status.classList.add('err'); status.textContent = t0.duration_sec ? `Write it like 1:05, before ${mmss(t0.duration_sec)} (the end of the song).` : 'Write it like 1:05.'; return; }
+      f.pick.setAttribute('aria-invalid', 'false');
+      changes.highlight_start = sec;
+    }
     const r = await net(() => sb.from('tracks').update(changes).eq('id', song).select().single());
     if (r.error) { status.classList.add('err'); status.textContent = r.message; return; }
     Object.assign(tracks.find((x) => x.id === song), r.data);

@@ -72,6 +72,18 @@ const srv = http.createServer((q, r) => {
     }
   };
   for (const [name, sc] of Object.entries(scenarios)) await run(name, 'studio/' + sc.hash, sc, sc.expect);
+  // the review screen: the queue, appeals, and the three gates
+  const queue = [{ id: 'SV-2001', title: 'Night Ferry', artist_name: 'Test Artist', artist_slug: 'test-artist', genre: 'Electronic', bpm: 118, duration_sec: 214, file_path: 'u/SV-2001.wav', created_at: ago(1), status: 'in_review', writes_composition: true, owns_recording: true, ai_use: 'assisted', ai_use_note: 'A plug-in suggested the drum pattern; I rewrote it.', allow_online_video: true, allow_monetized: true, allow_commercial: false, screening_status: 'done', evidence_band: 'inconclusive', evidence_label: null, evidence_reason: 'models_disagree', engine_version: '0.4.0', resubmitted: false },
+    { id: 'SV-2002', title: 'Salt Roads', artist_name: 'Another Artist', artist_slug: 'another', genre: 'Folk', bpm: null, duration_sec: 187, file_path: 'u/SV-2002.wav', created_at: ago(0.5), status: 'submitted', writes_composition: true, owns_recording: true, ai_use: 'none', ai_use_note: null, allow_online_video: true, allow_monetized: false, allow_commercial: false, screening_status: 'failed', evidence_band: null, evidence_label: null, evidence_reason: null, engine_version: null, resubmitted: true }];
+  const appeal = [{ appeal_id: 7, track_id: 'SV-1005', title: 'Borrowed Light', artist_name: 'Test Artist', message: 'I own this recording; I can send the session files.', created_at: ago(0.2), declined_note: 'Parts of this recording match a released song we could not confirm you own.', declined_at: ago(1), file_path: 'u/SV-1005.wav' }];
+  const reviewer = { is_reviewer: { data: true, error: null }, review_queue: { data: queue, error: null }, review_appeals: { data: appeal, error: null } };
+  await run('review-queue', 'studio/review.html', { rpc: reviewer }, '#rv-songs-list .rv-card');
+  await run('review-appeals', 'studio/review.html#appeals', { rpc: reviewer }, '#rv-appeals-list .rv-card');
+  await run('review-empty', 'studio/review.html', { rpc: { ...reviewer, review_queue: { data: [], error: null } } }, '#rv-songs-none');
+  await run('review-not-reviewer', 'studio/review.html', { rpc: { is_reviewer: { data: false, error: null } } }, '#rv-gate');
+  await run('review-not-switched-on', 'studio/review.html', { rpc: { is_reviewer: { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } } } }, '#rv-gate');
+  await run('review-signed-out', 'studio/review.html', { user: null }, '#rv-gate');
+  await run('song-pick', 'studio/#song/SV-1002', { profile, tracks: [{ ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', highlight_start: 62, reviewed_at: ago(9), live_at: ago(8) }], screening: [] }, '#s-pick-field');
   await run('sign-in', 'start.html', { user: null }, '#h-choose');
   await run('sign-in-expired-link', 'start.html#error_code=otp_expired', { user: null }, '#note');
   await b.close(); srv.close();

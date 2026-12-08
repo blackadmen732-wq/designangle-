@@ -203,6 +203,12 @@
         <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
         <p class="hint" id="s-licence-note" hidden>Changes apply to new downloads. Licences already issued keep the terms they were given.</p>
       </fieldset>
+      <!-- the artist's pick for HIGHLIGHTS; shown once the database has the column (20261208100000) -->
+      <div class="field" id="s-pick-field" hidden>
+        <label for="s-pick">Your favourite moment <span class="opt">optional</span></label>
+        <input id="s-pick" name="pick" inputmode="numeric" placeholder="1:05" maxlength="5" pattern="[0-9]{1,2}:[0-5][0-9]" aria-describedby="s-pick-hint">
+        <p class="hint" id="s-pick-hint">Where the part you would pick starts, in minutes and seconds. Creators see it first as "Artist's pick" when they choose a part of your song.</p>
+      </div>
       <button class="btn btn-outline" type="submit" id="s-save">Save changes</button>
       <p class="form-status" id="s-form-status" role="status"></p>
     </form>

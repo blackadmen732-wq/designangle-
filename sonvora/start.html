@@ -65,7 +65,8 @@
 (async () => {
   const sb = window.sonvoraClient;
   const $ = (s) => document.getElementById(s);
-  const next = new URL('studio/', location.href).href;
+  // where to go once signed in: the studio, or the review screen for reviewers (?next=review)
+  const next = new URL(new URLSearchParams(location.search).get('next') === 'review' ? 'studio/review.html' : 'studio/', location.href).href;
   const KEY = 'sonvora.email';
   const remembered = (() => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } })();
   const remember = (v) => { try { localStorage.setItem(KEY, v); } catch {} };
@@ -78,7 +79,7 @@
   if (code) say(code === 'otp_expired' ? 'That sign-in link has expired or was already used. Send yourself a new one below.' : 'That sign-in did not work. Please try again.');
   else if (params.has('deleted')) say('Your account and every recording are deleted.');
   else if (params.has('expired')) say('You were signed out. Sign in again to carry on; nothing you saved is lost.');
-  if (code || params.has('deleted') || params.has('expired')) history.replaceState(null, '', location.pathname);
+  if (code || params.has('deleted') || params.has('expired')) history.replaceState(null, '', location.pathname + (next.endsWith('review.html') ? '?next=review' : ''));
 
   // already signed in: straight to the studio
   if (!params.has('deleted')) {

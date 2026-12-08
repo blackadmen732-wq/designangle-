@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="music.css">
 <link rel="stylesheet" href="cinevora.css">
 <link rel="stylesheet" href="art.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('sonvora.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 </head>
 <body class="public dark">
 
@@ -211,7 +211,7 @@
         for (let x = 0; x < total; x += 5) { const v = at(x / pps), h = Math.max(3, Math.min(H * .66, v / 100 * H * .66)); g.beginPath(); g.roundRect ? g.roundRect(x, (H - h) / 2, 2, h, 1) : g.rect(x, (H - h) / 2, 2, h); g.fill(); }
       };
       // outside: dim white; inside the white block: black, as Instagram turns its bars inside the box
-      draw(dim, 'rgba(255,255,255,.34)'); draw(lit, litCol);
+      draw(dim, document.documentElement.dataset.theme === 'light' ? 'rgba(8,8,8,.3)' : 'rgba(255,255,255,.34)'); draw(lit, litCol);
     }
     const clamp = () => { from = Math.max(0, Math.min(from, dur - len)); };
     function paint(snap) {
@@ -338,6 +338,7 @@
     else { const m = moments(); from = m.length ? m[0][1] : 0; }
     paint(true); paintMoments();
     tint();
+    addEventListener('sonvora-theme', () => { size(); paint(true); });
     if (window.ResizeObserver) { let w0 = strip.clientWidth; new ResizeObserver(() => { if (strip.clientWidth !== w0) { w0 = strip.clientWidth; size(); paint(true); } }).observe(strip); }
   })();
 

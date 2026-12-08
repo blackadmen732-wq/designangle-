@@ -6,7 +6,7 @@
 .cv-hero { display: grid; justify-items: start; text-align: left; padding: var(--space-6) 0 var(--space-6); border-bottom: 1px solid var(--rule); }
 .cv-mark { width: min(200px, 48vw); height: auto; display: block; margin-bottom: var(--space-5); }
 .cv-kicker { margin-top: var(--space-2); color: var(--text-2); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
-.cv-h { margin-top: var(--space-2); font-size: clamp(48px, 12vw, 104px); line-height: .95; letter-spacing: -.045em; font-weight: 500; color: #fff; }
+.cv-h { margin-top: var(--space-2); font-size: clamp(48px, 12vw, 104px); line-height: .95; letter-spacing: -.045em; font-weight: 500; color: var(--fg); }
 .cv-lede { margin-top: var(--space-3); color: var(--text-2); font-size: clamp(18px, 2.4vw, 22px); }
 .cv-go { margin-top: var(--space-5); width: 100%; }
 .cv-state { margin-top: var(--space-3); color: var(--text-3); font-size: 14px; }
@@ -20,9 +20,9 @@
 .cv-carry-art img { object-fit: cover; }
 .cv-carry-k { color: var(--text-3); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .cv-carry-t { margin-top: 2px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cv-carry-t b { color: #fff; font-weight: 500; }
+.cv-carry-t b { color: var(--fg); font-weight: 500; }
 .cv-carry-part { color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; }
-.cv-carry-part b { color: #fff; font-weight: 500; margin-left: var(--space-2); }
+.cv-carry-part b { color: var(--fg); font-weight: 500; margin-left: var(--space-2); }
 .cv-carry-part[hidden] { display: none; }
 .cv-carry-note { margin-top: var(--space-1); color: var(--text-3); font-size: 14px; }
 
@@ -33,20 +33,20 @@
 .cv-reel-cap { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; }
 
 .cv-band { padding: var(--space-7, 48px) 0 0; }
-.cv-h2 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -.03em; font-weight: 500; color: #fff; }
+.cv-h2 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -.03em; font-weight: 500; color: var(--fg); }
 .cv-sub { margin-top: var(--space-2); color: var(--text-2); }
 .cv-grid { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: 1fr 1fr; }
 .cv-grid li { padding: var(--space-4); border-radius: var(--radius-m); background: var(--tile); }
-.cv-ico { display: block; color: #fff; margin-bottom: var(--space-3); }
-.cv-grid h3 { font-size: 16px; font-weight: 500; color: #fff; letter-spacing: -.01em; }
+.cv-ico { display: block; color: var(--fg); margin-bottom: var(--space-3); }
+.cv-grid h3 { font-size: 16px; font-weight: 500; color: var(--fg); letter-spacing: -.01em; }
 .cv-grid p { margin-top: var(--space-1); color: var(--text-2); font-size: 14px; }
 @media (min-width: 960px) { .cv-grid { grid-template-columns: 1fr 1fr 1fr; } }
 .cv-fine { margin-top: var(--space-3); color: var(--text-3); font-size: 14px; max-width: 60ch; }
 
 .cv-steps { list-style: none; margin: var(--space-5) 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); counter-reset: step; }
 .cv-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-3); counter-increment: step; }
-.cv-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule-strong); color: #fff; font-weight: 500; }
-.cv-steps b { color: #fff; font-weight: 500; }
+.cv-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule-strong); color: var(--fg); font-weight: 500; }
+.cv-steps b { color: var(--fg); font-weight: 500; }
 .cv-steps span { color: var(--text-2); font-size: 15px; }
 @media (min-width: 840px) { .cv-steps { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); } }
 
@@ -56,11 +56,11 @@
 .cv-form { display: grid; gap: var(--space-3); margin-top: var(--space-5); max-width: 460px; }
 .cv-form[hidden], .cv-closed[hidden] { display: none; }
 .dark .cv-field input {
-  width: 100%; min-height: 52px; padding: 0 var(--space-4); border: 0; border-radius: 12px; background: var(--tile); color: #fff;
+  width: 100%; min-height: 52px; padding: 0 var(--space-4); border: 0; border-radius: 12px; background: var(--tile); color: var(--fg);
   font: inherit; font-size: 16px; box-shadow: inset 0 0 0 1px var(--rule);
 }
 .dark .cv-field input::placeholder { color: var(--text-3); }
-.dark .cv-field input:focus { outline: none; box-shadow: inset 0 0 0 2px #fff; }
+.dark .cv-field input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--fg); }
 .cv-form .form-status:empty { display: none; }
 .cv-closed { margin-top: var(--space-4); color: var(--text-2); }
 
@@ -72,10 +72,10 @@
 .cine-moment-sel b { font-weight: 500; }
 .cine-moment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
 .cine-moment-actions .link { min-height: 44px; display: inline-flex; align-items: center; }
-.cine-line { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: var(--space-3); color: #fff; text-decoration: none; font-size: 15px; }
+.cine-line { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: var(--space-3); color: var(--fg); text-decoration: none; font-size: 15px; }
 .cine-line[hidden] { display: none; }
 .cine-line-k { padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule-strong); font-size: 11px; letter-spacing: .1em; }
 .cine-line::after { content: "→"; color: var(--text-2); transition: transform var(--t-quick) var(--ease-out); }
 .cine-line:hover::after { transform: translateX(3px); }
-.cine-line:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.cine-line:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .cine-line::after { transition: none; } }

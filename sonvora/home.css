@@ -35,20 +35,20 @@
 .moods { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mood {
   min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); cursor: pointer;
-  background: var(--tile); color: #fff; font: 500 15px var(--sans);
+  background: var(--tile); color: var(--fg); font: 500 15px var(--sans);
 }
 .mood:hover { background: var(--tile-2); }
-.mood:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mood:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .hero-wait { color: var(--text-2); max-width: 44ch; }
-.hero-wait a { color: #fff; font-weight: 500; }
+.hero-wait a { color: var(--fg); font-weight: 500; }
 .hero2-actions { margin-top: var(--space-2); }
 
 /* the search box, dark */
-.dark .find-search input { background: var(--tile); color: #fff; box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.dark .find-search input { background: var(--tile); color: var(--fg); box-shadow: inset 0 0 0 1px var(--rule-strong); }
 .dark .find-search input::placeholder { color: var(--text-3); }
-.dark .find-search input:focus-visible { outline-color: #fff; }
-.dark .i-search { border-color: #fff; }
-.dark .i-search::after { background: #fff; }
+.dark .find-search input:focus-visible { outline-color: var(--fg); }
+.dark .i-search { border-color: var(--fg); }
+.dark .i-search::after { background: var(--fg); }
 
 /* ---------- shelves: rows of covers you swipe sideways */
 .shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); padding-bottom: var(--space-12); }
@@ -58,10 +58,10 @@
 .shelf-nav { display: none; gap: var(--space-2); }
 .shelf-btn {
   display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; cursor: pointer;
-  background: var(--tile); color: #fff;
+  background: var(--tile); color: var(--fg);
 }
 .shelf-btn:hover { background: var(--tile-2); }
-.shelf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.shelf-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .shelf-nav { display: flex; } }
 .shelf-list {
   list-style: none; margin: var(--space-4) 0 0; display: flex; gap: var(--space-4);
@@ -82,27 +82,27 @@
 .cs-art { position: relative; }
 .cs-wave .peaks-base, .cs-wave .peaks-played { position: absolute; inset: 0; }
 .cs-wave svg { width: 100%; height: 100%; }
-.cs-wave .peaks-base svg { fill: rgba(255, 255, 255, .32); }
-.cs-wave .peaks-played svg { fill: #fff; }
-.cs-art.is-empty::after { content: attr(data-letter); font-size: clamp(56px, 14vw, 84px); font-weight: 500; letter-spacing: -0.05em; color: rgba(255, 255, 255, .85); }
+.cs-wave .peaks-base svg { fill: rgb(var(--fg-rgb) / .32); }
+.cs-wave .peaks-played svg { fill: var(--fg); }
+.cs-art.is-empty::after { content: attr(data-letter); font-size: clamp(56px, 14vw, 84px); font-weight: 500; letter-spacing: -0.05em; color: rgb(var(--fg-rgb) / .85); }
 /* play: the white circle, bottom right of the cover; on a mouse it rises in on hover */
 .cs-play {
   position: absolute; right: var(--space-2); bottom: var(--space-2); width: 48px; height: 48px; border: 0; border-radius: 50%;
-  display: grid; place-items: center; cursor: pointer; background: #fff; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; background: var(--fg); color: var(--on-fg);
   box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
   transition: transform var(--t-quick) var(--ease-out), opacity var(--t-quick) var(--ease-out);
 }
 .cs-play .i-play { border-width: 8px 0 8px 13px; margin-left: 3px; }
 .cs-play.is-playing .i-play { width: 13px; height: 15px; margin: 0; border-width: 0 4px; }
 .cs-play:active { transform: scale(.92); }
-.cs-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; opacity: 1; transform: none; }
+.cs-play:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
   .cs-play { opacity: 0; transform: translateY(8px); }
   .card-song:hover .cs-play, .cs-play.is-playing, .card-song.is-current .cs-play { opacity: 1; transform: none; }
 }
-.card-song.is-current .cs-art { box-shadow: 0 0 0 2px #fff; }
+.card-song.is-current .cs-art { box-shadow: 0 0 0 2px var(--fg); }
 .cs-title, .cs-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; min-height: 24px; display: block; }
-.cs-title { color: #fff; font-weight: 500; }
+.cs-title { color: var(--fg); font-weight: 500; }
 .cs-by { color: var(--text-2); font-size: 14px; }
 .cs-title:hover, .cs-by:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -111,8 +111,8 @@
 .dark .sec { padding: var(--space-16) 0; }
 .dark .section-lede, .dark .find-count, .dark .creators-box p, .dark .find-empty p { color: var(--text-2); }
 .dark .find-empty { background: var(--tile); border: 0; border-radius: var(--radius-l); }
-.dark .find-empty-h { color: #fff; }
-.dark .link, .dark .link-arrow { color: #fff; }
+.dark .find-empty-h { color: var(--fg); }
+.dark .link, .dark .link-arrow { color: var(--fg); }
 
 /* ---------- for artists: "Let your music travel." */
 .travel-grid { display: grid; gap: var(--space-10); align-items: center; }
@@ -122,14 +122,14 @@
 .dark .credit { background: var(--tile); }
 .dark .credit-input span, .dark .credit-card figcaption, .dark .credit-text .k { color: var(--text-2); }
 .dark .credit-card { border-top-color: var(--rule-strong); }
-.dark .credit-text { color: #fff; }
+.dark .credit-text { color: var(--fg); }
 .dark .credit-text b.is-empty { color: var(--text-3); }
 @media (min-width: 1000px) { .travel-grid { grid-template-columns: 1.1fr 1fr; gap: var(--space-16); } }
 
 /* ---------- where your song goes: five numbered stops */
 .dark .path::before { background: var(--rule-strong); }
-.dark .stop { background: var(--bg); color: #fff; box-shadow: inset 0 0 0 1.5px var(--rule-strong); border-color: var(--rule-strong); }
-.dark .path li:first-child .stop { background: #fff; color: var(--ink); }
+.dark .stop { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--rule-strong); border-color: var(--rule-strong); }
+.dark .path li:first-child .stop { background: var(--fg); color: var(--on-fg); }
 .dark .path p { color: var(--text-2); }
 .dark .path-hint { color: var(--text-2); }
 @media (max-width: 599px) { .dark .path li { background: var(--tile); border-color: transparent; } }
@@ -142,7 +142,7 @@
 .dark .ink { background: transparent; }
 .dark .ink .join-grid { background: var(--tile); border-radius: var(--radius-xl); padding: var(--space-8) var(--space-5); }
 @media (min-width: 720px) { .dark .ink .join-grid { padding: var(--space-12); } }
-.dark .field label { color: #fff; }
+.dark .field label { color: var(--fg); }
 .dark .opt, .dark .fine, .dark .done p { color: var(--text-2); }
 .dark .ink .wave { display: none; }
 .dark .ink + .sec::before { display: none; }
@@ -155,9 +155,9 @@
 }
 
 /* ---------- section titles lead somewhere, with an arrow */
-.shelf-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); color: #fff; text-decoration: none; }
+.shelf-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); color: var(--fg); text-decoration: none; }
 .shelf-link svg { color: var(--text-2); transition: transform var(--t-quick) var(--ease-out); }
-.shelf-link:hover svg { transform: translateX(3px); color: #fff; }
+.shelf-link:hover svg { transform: translateX(3px); color: var(--fg); }
 
 /* ---------- "Latest": a mosaic of covers in two heights, the title written on the cover */
 .mosaic { list-style: none; margin-top: var(--space-4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 84px; grid-auto-flow: dense; gap: var(--space-3); }
@@ -173,14 +173,14 @@
 .mosaic .cs-by { bottom: 8px; font-size: 13px; }
 .mosaic .cs-play { width: 40px; height: 40px; z-index: 2; }
 .mosaic .cs-play .i-play { border-width: 7px 0 7px 11px; }
-.mosaic .card-song.is-current { box-shadow: 0 0 0 2px #fff; }
+.mosaic .card-song.is-current { box-shadow: 0 0 0 2px var(--fg); }
 .mosaic .card-song.is-current .cs-art { box-shadow: none; }
 
 /* ---------- artists: tall cards with their photo behind, a round portrait, and one white button */
 .card-artist {
   position: relative; overflow: hidden; flex: 0 0 clamp(168px, 46vw, 212px); scroll-snap-align: start;
   display: grid; justify-items: center; align-content: end; gap: 2px; min-height: 252px; padding: var(--space-5) var(--space-3) var(--space-4);
-  border-radius: var(--radius-l); background: var(--tile-2); text-align: center;
+  border-radius: var(--radius-l); background: #1f1f1f; text-align: center; color: #fff;
 }
 .ca-bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(18px) saturate(1.2); opacity: .7; }
 .card-artist::before { content: ""; position: absolute; inset: 0; background: rgba(8, 8, 8, .35); }
@@ -205,3 +205,9 @@
 .reveals .is-in > .mosaic > .card-song:nth-child(7) { animation-delay: 420ms; }
 .reveals .is-in > .mosaic > .card-song:nth-child(8) { animation-delay: 490ms; }
 @media (prefers-reduced-motion: reduce) { .reveals .mosaic > .card-song { opacity: 1; animation: none !important; } }
+/* light theme: the early-access box stays a dark card, so its white-on-ink form rules (style.css .ink) still hold */
+html[data-theme=light] .dark .ink {
+  --bg: #080808; --tile: #141414; --tile-2: #1f1f1f; --rule: rgba(255, 255, 255, .12); --rule-strong: rgba(255, 255, 255, .28);
+  --text: #fff; --text-2: #b5b5b5; --text-3: #8f8f8f; --fg: #fff; --fg-rgb: 255 255 255; --fg-hover: #e6e6e6; --on-fg: #080808;
+  --logo: invert(1); color: #fff; color-scheme: dark;
+}

@@ -10,7 +10,7 @@ body::before {
   /* it fades out toward the text column instead of ending in a hard edge */
   -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%);
 }
-body.dark::before { filter: invert(1); opacity: .1; }
+body.dark::before { filter: var(--logo); opacity: .1; }
 /* in the studio the art is quieter still: it is a place to work */
 body.studio::before, .studio-page::before { opacity: .06; }
 /* a phone: the same hand, behind the top of the page, a little fainter so body text stays clean */
@@ -22,7 +22,7 @@ body.studio::before, .studio-page::before { opacity: .06; }
 /* the full-screen menu on a phone carries it too */
 body > div.menu::after {
   content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 70%; pointer-events: none; z-index: 0;
-  background: url("brand/calligraphy.svg") no-repeat 100% 50% / auto 110%; filter: invert(1); opacity: .12;
+  background: url("brand/calligraphy.svg") no-repeat 100% 50% / auto 110%; filter: var(--logo); opacity: .12;
 }
 body > div.menu > * { position: relative; z-index: 1; }
 @media (prefers-contrast: more) { body::before, body > div.menu::after { opacity: .04; } }
@@ -30,4 +30,5 @@ body > div.menu > * { position: relative; z-index: 1; }
 /* the ground colour lives on the page root, so the art layer can sit between it and the content */
 html { background: var(--paper); }
 html:has(body.dark) { background: #080808; }
+html[data-theme=light]:has(body.dark) { background: #f4f4f4; }
 body, body.dark { background: transparent; }

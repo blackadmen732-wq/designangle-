@@ -1,7 +1,7 @@
 /* Discover: compact, comparable rows for people who know what they need. Dark, black and white. */
 .disc { padding-top: var(--space-6); }
 .disc-head { display: grid; gap: var(--space-4); }
-.disc-h { font-size: clamp(40px, 9vw, 64px); line-height: 1; letter-spacing: -.035em; font-weight: 500; color: #fff; }
+.disc-h { font-size: clamp(40px, 9vw, 64px); line-height: 1; letter-spacing: -.035em; font-weight: 500; color: var(--fg); }
 .disc-sub { color: var(--text-2); margin-top: calc(var(--space-2) * -1); }
 
 /* the search: one pill, a clear button inside it */
@@ -9,14 +9,14 @@
 .disc-search-i { position: absolute; left: 16px; color: var(--text-2); pointer-events: none; }
 .dark .disc-search input {
   width: 100%; min-height: 52px; padding: 0 52px 0 46px; border: 0; border-radius: 999px;
-  background: var(--tile); color: #fff; font: inherit; font-size: 16px; box-shadow: inset 0 0 0 1px var(--rule);
+  background: var(--tile); color: var(--fg); font: inherit; font-size: 16px; box-shadow: inset 0 0 0 1px var(--rule);
 }
 .dark .disc-search input::placeholder { color: var(--text-3); }
-.dark .disc-search input:focus { outline: none; box-shadow: inset 0 0 0 2px #fff; }
+.dark .disc-search input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--fg); }
 .disc-search input::-webkit-search-cancel-button { display: none; }
 .disc-clear { position: absolute; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
-.disc-clear:hover { color: #fff; background: rgba(255, 255, 255, .08); }
-.disc-clear:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.disc-clear:hover { color: var(--fg); background: rgb(var(--fg-rgb) / .08); }
+.disc-clear:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 
 .disc-recent { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: 14px; }
 .disc-recent-h { color: var(--text-3); }
@@ -27,20 +27,20 @@
 /* the tabs: light, the open one white with a small dot (the same as an artist's page) */
 .disc-tabs { display: flex; gap: var(--space-6); border-bottom: 1px solid var(--rule); margin-top: var(--space-2); }
 .disc-tabs a { position: relative; display: inline-flex; align-items: center; min-height: 48px; color: var(--text-3); font-weight: 500; text-decoration: none; }
-.disc-tabs a:hover { color: #fff; }
-.disc-tabs a[aria-current=true] { color: #fff; }
-.disc-tabs a::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; transform: scale(0); transition: transform var(--t-quick) var(--ease-out); }
+.disc-tabs a:hover { color: var(--fg); }
+.disc-tabs a[aria-current=true] { color: var(--fg); }
+.disc-tabs a::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--fg); transform: scale(0); transition: transform var(--t-quick) var(--ease-out); }
 .disc-tabs a[aria-current=true]::after { transform: scale(1); }
-.disc-tabs a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.disc-tabs a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .disc-pane { padding-top: var(--space-5); }
 
 /* "songs like…" */
 .disc-like { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--tile); }
 .disc-like p { color: var(--text-2); }
-.disc-like b { color: #fff; font-weight: 500; }
-.chip-x { min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
-.chip-x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.disc-like b { color: var(--fg); font-weight: 500; }
+.chip-x { min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: 999px; background: var(--fg); color: var(--on-fg); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chip-x:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 /* chips: one row that scrolls sideways on a phone, so the list starts high on the screen */
 .disc-chips { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--space-5) * -1); padding: 2px var(--space-5); scroll-padding-inline: var(--space-5); }
@@ -48,29 +48,29 @@
 .disc-chips-genres { display: contents; }
 .disc-chips .pick { flex: none; white-space: nowrap; }
 .pick-filter { display: inline-flex; align-items: center; gap: var(--space-2); }
-.pick-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 500; }
+.pick-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--fg); color: var(--on-fg); font-size: 12px; font-weight: 500; }
 @media (min-width: 720px) { .disc-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } }
 
 .disc-filters { display: grid; gap: var(--space-5); margin-top: var(--space-4); padding: var(--space-5); border-radius: var(--radius-m); background: var(--tile); }
 .disc-filters fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.disc-filters legend { padding: 0; margin-bottom: var(--space-3); color: #fff; font-weight: 500; }
+.disc-filters legend { padding: 0; margin-bottom: var(--space-3); color: var(--fg); font-weight: 500; }
 .seg-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dark .disc-filters .pick { background: var(--tile-2); }
-.dark .disc-filters .pick[aria-pressed=true] { background: #fff; color: var(--ink); }
+.dark .disc-filters .pick[aria-pressed=true] { background: var(--fg); color: var(--on-fg); }
 .seg-row .pick span { color: inherit; opacity: .65; font-size: 13px; margin-left: 4px; }
 .dark .disc-filters .link { justify-self: start; color: var(--text-2); }
-.dark .disc-filters .link:hover { color: #fff; }
+.dark .disc-filters .link:hover { color: var(--fg); }
 
 .disc-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-5); }
 .disc-count { color: var(--text-2); font-size: 14px; }
 .disc-sort { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: 14px; }
 .dark .disc-sort select {
-  min-height: 44px; padding: 0 36px 0 16px; border: 0; border-radius: 999px; background: var(--tile); color: #fff; font: inherit; font-size: 16px;
+  min-height: 44px; padding: 0 36px 0 16px; border: 0; border-radius: 999px; background: var(--tile); color: var(--fg); font: inherit; font-size: 16px;
   appearance: none; box-shadow: inset 0 0 0 1px var(--rule);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 10px center; background-size: 16px;
 }
-.dark .disc-sort select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dark .disc-sort select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .dark .disc-songs { margin-top: var(--space-3); }
 .dark .disc-songs[aria-busy=true] { opacity: .5; transition: opacity 160ms var(--ease-out); }
 
@@ -81,24 +81,24 @@
 @keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 .disc-empty { margin-top: var(--space-6); padding: var(--space-6); border-radius: var(--radius-m); background: var(--tile); color: var(--text-2); display: grid; gap: var(--space-2); justify-items: start; }
-.disc-empty-h { color: #fff; font-weight: 500; font-size: 18px; }
+.disc-empty-h { color: var(--fg); font-weight: 500; font-size: 18px; }
 .disc-empty .btn { margin-top: var(--space-3); }
 
 /* artist rows: photo, name and what they make, and Follow */
 .disc-artists { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .artist-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-m); background: var(--tile); }
 .artist-row:hover { background: var(--tile-2); }
-.ar-pic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--tile-2); color: #fff; font-weight: 500; font-size: 22px; }
+.ar-pic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--tile-2); color: var(--fg); font-weight: 500; font-size: 22px; }
 .ar-pic img { width: 100%; height: 100%; object-fit: cover; }
 .ar-main { display: grid; min-width: 0; text-decoration: none; }
-.ar-main:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
-.ar-name { color: #fff; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-main:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 4px; }
+.ar-name { color: var(--fg); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-meta { color: var(--text-2); font-size: 14px; }
-.dark .ar-follow[aria-pressed=true] { background: #fff; color: var(--ink); box-shadow: none; }
+.dark .ar-follow[aria-pressed=true] { background: var(--fg); color: var(--on-fg); box-shadow: none; }
 
 /* the library */
 .disc-note { color: var(--text-2); font-size: 14px; max-width: 60ch; }
-.disc-sh { margin-top: var(--space-7, 40px); margin-bottom: var(--space-3); font-size: 20px; font-weight: 500; color: #fff; letter-spacing: -.01em; }
+.disc-sh { margin-top: var(--space-7, 40px); margin-bottom: var(--space-3); font-size: 20px; font-weight: 500; color: var(--fg); letter-spacing: -.01em; }
 .disc-sh:first-of-type { margin-top: var(--space-5); }
 .disc-none { color: var(--text-3); font-size: 15px; padding: var(--space-4); border-radius: var(--radius-m); box-shadow: inset 0 0 0 1px var(--rule); }
 .disc-none[hidden] { display: none; }

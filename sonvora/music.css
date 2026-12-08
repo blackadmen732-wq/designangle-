@@ -415,7 +415,21 @@ html { scroll-padding-bottom: calc(var(--dock-h, 0px) + 24px); }
   box-shadow: 0 8px 22px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .5);
 }
 .hl-frame canvas { z-index: 0; }
-.hl-head { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #080808; opacity: 0; }
+/* with a cover: the box stays white inside and a ring in the cover's two strongest colours surrounds it,
+   as Instagram does. The part heard so far fills with a pale wash of the first colour. */
+.hl-frame.is-tinted {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--c1) 32%, #fff) 0 calc(var(--hp, 0) * 100%), transparent 0),
+    var(--grain), #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .55);
+}
+.hl-frame.is-tinted::after {
+  content: ""; position: absolute; z-index: 2; inset: 0; padding: 4px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.hl-head { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--hl-ink, #080808); opacity: 0; }
 .hl.is-playing .hl-head { opacity: 1; }
 .hl-strip::before, .hl-strip::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; width: 28px; pointer-events: none; }
 .hl-strip::before { left: 0; background: linear-gradient(90deg, var(--tile), transparent); }

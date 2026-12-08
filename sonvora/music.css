@@ -380,3 +380,43 @@ body.dark {
 .dark .pick:hover { background: var(--tile-2); }
 .dark .pick[aria-pressed=true] { background: #fff; color: var(--ink); }
 .dark .pick:focus-visible { outline-color: #fff; }
+
+/* ======================================================================
+   HIGHLIGHTS: pick the best part of a song. A white window over the waveform;
+   outside it the waveform dims, so the part reads at a glance.
+   ====================================================================== */
+.hl { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-l, 18px); background: var(--tile); scroll-margin-top: 80px; }
+.hl-top { display: grid; gap: var(--space-4); }
+@media (min-width: 720px) { .hl-top { grid-template-columns: 1fr auto; align-items: start; } }
+.hl h2 { color: #fff; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.hl-sub { margin-top: var(--space-1); color: var(--text-2); max-width: 52ch; }
+.hl-lens { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.dark .hl-lens .pick { min-width: 56px; background: var(--tile-2); }
+.dark .hl-lens .pick[aria-pressed=true] { background: #fff; color: var(--ink); }
+.hl-track { position: relative; margin-top: var(--space-5); height: 88px; cursor: pointer; touch-action: pan-y; }
+.peaks-hl { position: absolute; inset: 0; }
+.dark .peaks-hl .peaks-base svg { fill: rgba(255, 255, 255, .22); }
+.peaks-hl { height: auto; }
+/* inside the window the waveform is white; outside it stays dim */
+.peaks-hl .peaks-played { clip-path: inset(0 calc(100% - var(--b, 0%)) 0 var(--a, 0%)); }
+.dark .peaks-hl .peaks-played svg { fill: #fff; }
+.hl-win {
+  position: absolute; top: -6px; bottom: -6px; min-width: 28px; border-radius: 10px; cursor: grab; touch-action: none;
+  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 2px #fff;
+  transition: left 180ms var(--ease-out), width 180ms var(--ease-out);
+}
+.hl-win.is-moving { cursor: grabbing; transition: none; background: rgba(255, 255, 255, .2); }
+.hl-win:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* the handles: a round grip on each edge, as in an editor's trim */
+.hl-grip { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--tile); }
+.hl-grip:first-child { left: -7px; } .hl-grip:last-child { right: -7px; }
+/* a fine line follows the music while the part plays */
+.hl-head { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: #fff; opacity: 0; pointer-events: none; }
+.hl.is-playing .hl-head { opacity: 1; }
+.hl-time { margin-top: var(--space-4); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hl-time b { color: #fff; font-weight: 500; font-size: 18px; }
+.hl-time span { margin-left: var(--space-2); }
+.hl-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.hl-note { margin-top: var(--space-3); color: var(--text-3); font-size: 14px; }
+@media (max-width: 479px) { .hl-actions .btn { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { .hl-win { transition: none; } }

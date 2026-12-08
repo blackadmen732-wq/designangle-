@@ -53,7 +53,7 @@
   };
 
   /* ---------- the player: one audio element for the whole page, docked at the bottom */
-  var audio = new Audio(), dock = null, now = null, rows = [], queue = [];
+  var audio = new Audio(), dock = null, now = null, rows = [], queue = [], part = null;
   audio.preload = 'none';
   function buildDock() {
     if (dock) return dock;
@@ -71,6 +71,9 @@
     audio.addEventListener('loadedmetadata', function () { if (seekTo != null && audio.duration) { audio.currentTime = seekTo * audio.duration; } seekTo = null; });
     audio.addEventListener('timeupdate', function () {
       progress();
+      // a highlight being previewed stops at its end
+      if (part && now && now.id === part.id && audio.currentTime >= part.to) { audio.pause(); part = null; document.dispatchEvent(new CustomEvent('sonvora:part', { detail: 'end' })); }
+      if (part) document.dispatchEvent(new CustomEvent('sonvora:part', { detail: audio.currentTime }));
       if (!audio.duration || dragging) return;
       seek.value = Math.round(audio.currentTime / audio.duration * 1000);
       dock.querySelector('.dock-at').textContent = mmss(audio.currentTime);
@@ -171,6 +174,7 @@
     // browsers only start audio analysis inside a tap or click: wake it here, join it once the file loads
     try { if (!reduce.matches && (window.AudioContext || window.webkitAudioContext)) { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(function () {}); } } catch (e) {}
     buildDock(); say('');
+    if (part && part.id !== song.id) part = null;
     if (now && now.id === song.id) return toggle();
     now = { id: song.id, loading: true, song: song }; audio.pause();
     dock.hidden = false;
@@ -194,6 +198,15 @@
       audio.src = r.url; hear(); audio.play().then(function () { mine.played(song); }, function () { sync(); });
     }).catch(function () { now.loading = false; say(navigator.onLine === false ? "You're offline." : 'That song could not play. Please try again.'); sync(); });
   }
+  // play one part of a song (a highlight preview): from and to are seconds
+  function playPart(song, from, to) {
+    part = { id: song.id, from: from, to: to };
+    if (now && now.id === song.id && audio.src && audio.duration) { audio.currentTime = from; audio.play(); return; }
+    seekTo = song.duration_sec ? from / song.duration_sec : null;
+    if (now && now.id === song.id) now = null; // a song still loading starts again at the part
+    play(song);
+  }
+  function stopPart() { if (part) { part = null; if (!audio.paused) audio.pause(); } }
   function toggle() { if (!now || !audio.src) return; if (audio.paused) audio.play(); else audio.pause(); }
 
   /* ---------- a waveform: the artist's own loudness bars, measured on their device at upload.
@@ -407,5 +420,5 @@
     return b;
   }
 
-  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce, mine: mine, saveBtn: saveBtn, moreBtn: moreBtn, songMenu: songMenu, toast: toast, share: share };
+  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce, playPart: playPart, stopPart: stopPart, mine: mine, saveBtn: saveBtn, moreBtn: moreBtn, songMenu: songMenu, toast: toast, share: share };
 })();

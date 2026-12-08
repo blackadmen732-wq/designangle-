@@ -100,6 +100,9 @@ const cases = [
   { name: 'discover-menu', url: 'discover.html', mode: 'live', expect: '.opts[open]', act: async (t) => { await t.locator('#d-songs .song-more').first().click(); } },
   { name: 'discover-saved', url: 'discover.html', mode: 'live', expect: '.toast.is-on', act: async (t) => { await t.locator('#d-songs .song-save').first().click(); } },
   { name: 'discover-library', url: 'discover.html#library', mode: 'live', expect: '#l-saved-none:not([hidden])' },
+  // HIGHLIGHTS: the picker shows on a song with a waveform, and moves by keyboard
+  { name: 'song-highlight', url: 'track.html?id=SON-00003', mode: 'live', expect: '#hl:not([hidden])' },
+  { name: 'song-highlight-moved', url: 'track.html?id=SON-00003', mode: 'live', expect: '#hl-win[aria-valuenow]', act: async (t) => { await t.focus('#hl-win'); await t.keyboard.press('PageUp'); } },
   { name: 'artist-missing', url: 'artist.html?a=nobody', mode: 'empty', expect: '#missing' },
   // the flows: play a song into the dock, and download one through to its receipt
   { name: 'song-playing', url: 'track.html?id=SON-00003', mode: 'live', expect: '.dock:not([hidden])', act: async (t) => { await t.click('#t-play'); } },

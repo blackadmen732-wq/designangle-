@@ -54,6 +54,28 @@
       </div>
     </div>
 
+    <!-- HIGHLIGHTS: the best part of the song, picked and heard before downloading -->
+    <section class="hl" id="hl" hidden aria-labelledby="hl-h">
+      <div class="hl-top">
+        <div>
+          <h2 id="hl-h">Pick the best part</h2>
+          <p class="hl-sub">Choose a length, then move the window to the part you need. It starts on the song's loudest stretch.</p>
+        </div>
+        <div class="hl-lens" id="hl-lens" role="group" aria-label="Length of the part"></div>
+      </div>
+      <div class="hl-track" id="hl-track">
+        <div class="hl-win" id="hl-win" role="slider" tabindex="0" aria-label="Where the part starts"><span class="hl-grip" aria-hidden="true"></span><span class="hl-grip" aria-hidden="true"></span></div>
+        <span class="hl-head" id="hl-head" aria-hidden="true"></span>
+      </div>
+      <p class="hl-time"><b id="hl-from">0:00</b> – <b id="hl-to">0:30</b> <span id="hl-len">30 s</span></p>
+      <div class="hl-actions">
+        <button class="btn btn-play" type="button" id="hl-play"><span class="i-play" aria-hidden="true"></span> <span id="hl-play-t">Preview this part</span></button>
+        <button class="btn btn-line" type="button" id="hl-copy">Copy the times</button>
+        <button class="btn btn-line" type="button" id="hl-share">Share this part</button>
+      </div>
+      <p class="hl-note">Download the full song below; these times are where to cut it in your editor.</p>
+    </section>
+
     <section class="get sheet-wrap" id="get" aria-labelledby="get-h">
       <div class="sheet pad get-in">
         <div class="get-ask" id="get-ask">
@@ -148,6 +170,76 @@
   // the big play button drives the same docked player as every list
   $('t-play').addEventListener('click', () => C.play(s));
   { const w = C.wave(s, 'peaks-big'); if (w) { C.seekable(w, s); $('t-wave').prepend(w); $('t-wave').hidden = false; } }
+
+  // ---- HIGHLIGHTS: a window of 15, 30, 45 or 60 seconds over the waveform; heard before downloading
+  (() => {
+    const dur = Number(s.duration_sec) || 0;
+    if (dur < 20 || !s.peaks || s.peaks.length < 16) return;
+    const box = $('hl'), track = $('hl-track'), win = $('hl-win'), head = $('hl-head');
+    const w = C.wave(s, 'peaks-hl'); track.prepend(w);
+    const lens = [15, 30, 45, 60].filter((n) => n < dur);
+    let len = lens.includes(30) ? 30 : lens[lens.length - 1], from = 0, playing = false;
+    // where to start: the loudest stretch of the artist's own waveform (a guess, and said to be one)
+    function loudest() {
+      const p = s.peaks, n = p.length, k = Math.max(1, Math.round(len / dur * n));
+      let best = 0, sum = 0, at = 0;
+      for (let i = 0; i < n; i++) { sum += p[i]; if (i >= k) sum -= p[i - k]; if (i >= k - 1 && sum > best) { best = sum; at = i - k + 1; } }
+      return Math.round(at / n * dur);
+    }
+    // a shared link can carry the part: ?h=52-82
+    const h = /^(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('h') || '');
+    if (h) { const a = +h[1], b = +h[2], l = lens.find((x) => x === b - a); if (l) { len = l; from = a; } else from = a; }
+    else from = loudest();
+    const clampFrom = () => { from = Math.max(0, Math.min(Math.round(from), Math.floor(dur - len))); };
+    function paint() {
+      clampFrom();
+      win.style.left = (from / dur * 100) + '%'; win.style.width = (len / dur * 100) + '%';
+      w.style.setProperty('--a', (from / dur * 100) + '%'); w.style.setProperty('--b', ((from + len) / dur * 100) + '%');
+      $('hl-from').textContent = C.mmss(from); $('hl-to').textContent = C.mmss(from + len); $('hl-len').textContent = len + ' s';
+      win.setAttribute('aria-valuemin', '0'); win.setAttribute('aria-valuemax', String(Math.floor(dur - len)));
+      win.setAttribute('aria-valuenow', String(from)); win.setAttribute('aria-valuetext', C.mmss(from) + ' to ' + C.mmss(from + len));
+      lensBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.len === len)));
+    }
+    const lensBox = $('hl-lens');
+    lens.forEach((n) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.dataset.len = n; b.textContent = n + 's';
+      b.addEventListener('click', () => { const mid = from + len / 2; len = n; from = mid - len / 2; stop(); paint(); });
+      lensBox.append(b);
+    });
+    // drag the window (or tap the waveform to centre it there)
+    let drag = null;
+    win.addEventListener('pointerdown', (e) => { e.preventDefault(); win.setPointerCapture(e.pointerId); drag = { x: e.clientX, from }; win.classList.add('is-moving'); });
+    win.addEventListener('pointermove', (e) => { if (!drag) return; const r = track.getBoundingClientRect(); from = drag.from + (e.clientX - drag.x) / r.width * dur; paint(); });
+    const end = () => { if (!drag) return; drag = null; win.classList.remove('is-moving'); if (playing) preview(); };
+    win.addEventListener('pointerup', end); win.addEventListener('pointercancel', end);
+    track.addEventListener('click', (e) => { if (e.target.closest('.hl-win')) return; const r = track.getBoundingClientRect(); from = (e.clientX - r.left) / r.width * dur - len / 2; paint(); if (playing) preview(); });
+    win.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[e.key];
+      if (step) { e.preventDefault(); from += step; paint(); }
+      else if (e.key === 'Home') { e.preventDefault(); from = 0; paint(); }
+      else if (e.key === 'End') { e.preventDefault(); from = dur; paint(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playing ? stop() : preview(); }
+    });
+    // hear it: the player plays only this part, and a line moves across the window
+    function preview() { playing = true; C.playPart(s, from, from + len); $('hl-play-t').textContent = 'Stop'; $('hl-play').classList.add('is-playing'); box.classList.add('is-playing'); }
+    function stop() { if (!playing) return; playing = false; C.stopPart(); $('hl-play-t').textContent = 'Preview this part'; $('hl-play').classList.remove('is-playing'); box.classList.remove('is-playing'); head.style.left = ''; }
+    $('hl-play').addEventListener('click', () => (playing ? stop() : preview()));
+    document.addEventListener('sonvora:part', (e) => {
+      if (e.detail === 'end') { playing = true; stop(); return; }
+      if (playing) head.style.left = (Math.min(dur, e.detail) / dur * 100) + '%';
+    });
+    const link = () => { const u = new URL(location.href); u.searchParams.set('h', from + '-' + (from + len)); u.hash = 'hl'; return u.href; };
+    $('hl-copy').addEventListener('click', () => {
+      const text = s.title + ' by ' + s.artist_name + ': ' + C.mmss(from) + ' to ' + C.mmss(from + len) + ' (' + len + ' seconds)';
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => C.toast('Times copied.'), () => C.toast(text));
+    });
+    $('hl-share').addEventListener('click', () => {
+      const url = link();
+      if (navigator.share) navigator.share({ title: s.title + ' (' + C.mmss(from) + ' to ' + C.mmss(from + len) + ')', url }).catch(() => {});
+      else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => C.toast('Link to this part copied.'), () => C.toast(url));
+    });
+    box.hidden = false; paint();
+  })();
 
   // the uses the artist ticked, offered ticked; the ones they didn't, said plainly
   const USES = [['online_video', 'allow_online_video', 'Online videos'], ['monetized', 'allow_monetized', 'Videos that earn money from views'], ['commercial', 'allow_commercial', 'Adverts and paid client work']];

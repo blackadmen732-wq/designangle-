@@ -18,10 +18,34 @@
       reviewed_at: new Date(now - i * day - day).toISOString(), downloads: (i * 37) % 211,
       peaks: Array.from({ length: 96 }, function (_, k) { return Math.round(28 + 62 * Math.abs(Math.sin(k * 0.17 + i) * Math.cos(k * 0.05 + i * 0.7))); }) };
   });
+  // sample artwork for the preview only: abstract colour fields drawn here, so the layout can be judged
+  // the way it will look once artists upload their own covers and photos. Never part of the live site.
+  window.SONVORA.demo = true;
+  var HUES = [[8, 70], [212, 65], [278, 55], [32, 80], [168, 50], [340, 65], [48, 85], [190, 60]];
+  function art(seed, size, face) {
+    var c = document.createElement('canvas'); c.width = c.height = size; var g = c.getContext('2d');
+    var h = HUES[seed % HUES.length], h2 = HUES[(seed * 3 + 1) % HUES.length];
+    var bg = g.createLinearGradient(0, 0, size, size);
+    bg.addColorStop(0, 'hsl(' + h[0] + ' ' + h[1] + '% 18%)'); bg.addColorStop(1, 'hsl(' + h2[0] + ' ' + h2[1] + '% 42%)');
+    g.fillStyle = bg; g.fillRect(0, 0, size, size);
+    for (var i = 0; i < 5; i++) {
+      var x = ((seed * 37 + i * 71) % 100) / 100 * size, y = ((seed * 53 + i * 29) % 100) / 100 * size, r = size * (0.18 + ((seed + i) % 5) * 0.08);
+      var rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'hsla(' + ((h[0] + i * 40) % 360) + ' 90% 65% / .55)'); rg.addColorStop(1, 'hsla(0 0% 0% / 0)');
+      g.fillStyle = rg; g.fillRect(0, 0, size, size);
+    }
+    if (face) { // a silhouette for a sample artist photo
+      g.fillStyle = 'rgba(8,8,8,.55)'; g.beginPath(); g.arc(size / 2, size * 0.42, size * 0.17, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(size / 2, size * 0.98, size * 0.36, size * 0.34, 0, 0, 7); g.fill();
+    }
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  songs.forEach(function (s, i) { if (i % 6 !== 5) s.cover_url = art(i + 3, 360); }); // a few stay without a cover, as in real life
+  var faces = {}; ARTISTS.forEach(function (a, i) { if (i !== 2) faces[a[1]] = art(i * 5 + 11, 720, true); });
   var artist = function (slug) {
     var a = ARTISTS.filter(function (x) { return x[1] === slug; })[0]; if (!a) return null;
     var mine = songs.filter(function (s) { return s.artist_slug === slug; });
-    return { artist_name: a[0], slug: a[1], avatar_url: null, genre: a[2], location: a[3], live_songs: mine.length,
+    return { artist_name: a[0], slug: a[1], avatar_url: faces[a[1]] || null, genre: a[2], location: a[3], live_songs: mine.length,
       downloads: mine.reduce(function (n, s) { return n + s.downloads; }, 0), confirmed_videos: 0, instagram: a[1].replace(/-/g, ''), tiktok: null,
       youtube: null, spotify: null, website: null, bio: 'A made-up artist for the SONVORA preview. Real profiles show what the artist wrote here.', since: new Date(now - 60 * day).toISOString() };
   };

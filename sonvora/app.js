@@ -164,11 +164,15 @@
   // ---- shelves: rows of covers you swipe sideways, each a real list of live songs
   function shelves(latest, genres) {
     const box = document.getElementById('shelves'), C = window.SVCatalog;
-    const make = (title, list, key) => {
+    const make = (title, list, key, mosaic) => {
       if (list.length < 3) return;
       const sec = document.createElement('section'); sec.className = 'shelf reveal'; sec.setAttribute('aria-labelledby', 'shelf-' + key);
       const head = document.createElement('div'); head.className = 'shelf-head wrap';
-      const h = document.createElement('h2'); h.id = 'shelf-' + key; h.textContent = title;
+      // the title leads to the full list, with an arrow, as a section of an app does
+      const h = document.createElement('h2'); h.id = 'shelf-' + key;
+      const hl = document.createElement('a'); hl.href = '#listen'; hl.className = 'shelf-link'; hl.textContent = title;
+      hl.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+      h.append(hl);
       const nav = document.createElement('div'); nav.className = 'shelf-nav';
       const ol = document.createElement('ol'); ol.className = 'shelf-list';
       const step = (dir) => () => ol.scrollBy({ left: dir * ol.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -177,15 +181,47 @@
         b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
         b.addEventListener('click', step(dir)); nav.append(b);
       });
-      head.append(h, nav);
-      list.slice(0, 16).forEach((x) => ol.append(C.songCard(x, { list })));
+      if (mosaic) { ol.className = 'mosaic wrap'; head.append(h); list.slice(0, 8).forEach((x) => ol.append(C.songCard(x, { list }))); }
+      else { head.append(h, nav); list.slice(0, 16).forEach((x) => ol.append(C.songCard(x, { list }))); }
       sec.append(head, ol); box.append(sec); watch(sec);
     };
-    make('New on SONVORA', latest, 'new');
+    make('Latest', latest, 'new', true);
+    artistsRow(latest);
     C.rpc('public_songs', { p_limit: 16, p_sort: 'popular' }).then((pop) => {
       make('Most used in videos', pop || [], 'popular');
       genres.slice(0, 3).forEach((g, i) => make(g, latest.filter((x) => x.genre === g), 'g' + i));
     }).catch(() => {}).finally(() => { box.hidden = !box.children.length; });
+  }
+
+  // ---- the artists behind the live songs, as cards: their photo, their name, a door to their page
+  function artistsRow(latest) {
+    const C = window.SVCatalog, slugs = [...new Set(latest.map((x) => x.artist_slug))].slice(0, 10);
+    if (slugs.length < 2) return;
+    Promise.all(slugs.map((sl) => C.rpc('public_artist', { p_slug: sl }).then((r) => r && r[0]).catch(() => null))).then((list) => {
+      list = list.filter(Boolean); if (list.length < 2) return;
+      const sec = document.createElement('section'); sec.className = 'shelf reveal'; sec.setAttribute('aria-labelledby', 'shelf-artists');
+      sec.innerHTML = '<div class="shelf-head wrap"><h2 id="shelf-artists">Artists on SONVORA</h2></div>';
+      const ol = document.createElement('ol'); ol.className = 'shelf-list';
+      const demo = (window.SONVORA || {}).demo === true;
+      list.forEach((a) => {
+        const li = document.createElement('li'); li.className = 'card-artist';
+        const href = 'artist.html?a=' + encodeURIComponent(a.slug);
+        const ok = a.avatar_url && (/^https:\/\//.test(a.avatar_url) || (demo && /^data:image\//.test(a.avatar_url)));
+        const pic = document.createElement('span'); pic.className = 'ca-pic'; pic.setAttribute('aria-hidden', 'true');
+        if (ok) {
+          const img = new Image(); img.alt = ''; img.src = a.avatar_url; img.referrerPolicy = 'no-referrer'; img.loading = 'lazy'; pic.append(img);
+          const bg = img.cloneNode(); bg.className = 'ca-bg'; li.append(bg);
+        } else pic.textContent = (a.artist_name.trim()[0] || '').toUpperCase();
+        const name = document.createElement('p'); name.className = 'ca-name'; name.textContent = a.artist_name;
+        const meta = document.createElement('p'); meta.className = 'ca-meta';
+        meta.textContent = [a.live_songs + (a.live_songs == 1 ? ' song' : ' songs'), a.location].filter(Boolean).join(' · ');
+        const go = document.createElement('a'); go.className = 'btn btn-small ca-go'; go.href = href; go.textContent = 'View artist';
+        go.setAttribute('aria-label', 'View ' + a.artist_name);
+        li.append(pic, name, meta, go); ol.append(li);
+      });
+      sec.append(ol);
+      const box = document.getElementById('shelves'); box.insertBefore(sec, box.children[1] || null); watch(sec);
+    });
   }
 
   // ---- as you scroll, each part slides up once as it arrives (not for anyone who asked for less motion)

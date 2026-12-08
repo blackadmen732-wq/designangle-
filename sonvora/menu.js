@@ -82,6 +82,30 @@
     matchMedia('(min-width: 720px)').addEventListener('change', (m) => { if (m.matches) shut(false); });
   }
 
+  // ---- on the music pages, on a phone: a small floating bar, as in an app (phone width only, music.css).
+  // It gives way to the player while a song is loaded.
+  if (document.body.classList.contains('dark')) {
+    const home = /\/(index\.html)?$/.test(location.pathname);
+    const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const f = document.createElement('nav'); f.className = 'float-nav'; f.setAttribute('aria-label', 'Quick');
+    const items = [
+      [home ? '#top' : './', 'Home', ic('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'), home],
+      [home ? '#listen' : './#listen', 'Find music', ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')],
+      [home ? '#travel' : './#travel', 'For artists', ic('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>')],
+    ];
+    for (const [href, label, svg, cur] of items) {
+      const a = document.createElement('a'); a.href = href; a.setAttribute('aria-label', label); a.innerHTML = svg;
+      if (cur) a.setAttribute('aria-current', 'page');
+      f.append(a);
+    }
+    const mb = document.querySelector('.menu-btn');
+    if (mb) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Menu');
+      b.innerHTML = ic('<path d="M4 8.5h16M4 15.5h16"/>'); b.addEventListener('click', () => mb.click()); f.append(b);
+    }
+    document.body.append(f); document.body.classList.add('has-float');
+  }
+
   // ---- the bar's button comes back once the hero's own button has scrolled out of view
   const heroCta = document.getElementById('primary-cta');
   if (heroCta && 'IntersectionObserver' in window) {

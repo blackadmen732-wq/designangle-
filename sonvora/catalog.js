@@ -42,7 +42,8 @@
   var cover = function (s, cls) {
     var c = el('span', (cls || 'song-art') + ' art'); c.setAttribute('aria-hidden', 'true');
     var url = s && s.cover_url;
-    if (url && COVER_HOST.test(url)) { var i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = url; i.onerror = function () { i.remove(); c.classList.add('is-empty'); }; c.appendChild(i); }
+    // the demo preview build (config demo: true, never on the live site) draws sample covers in the browser
+    if (url && (COVER_HOST.test(url) || (cfg.demo === true && /^data:image\//.test(url)))) { var i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = url; i.onerror = function () { i.remove(); c.classList.add('is-empty'); }; c.appendChild(i); }
     else c.classList.add('is-empty');
     return c;
   };
@@ -58,7 +59,7 @@
     if (dock) return dock;
     dock = el('section', 'dock'); dock.setAttribute('aria-label', 'Player'); dock.hidden = true;
     dock.innerHTML = '<button class="dock-play" type="button" aria-label="Play"><span class="i-play" aria-hidden="true"></span></button>'
-      + '<a class="dock-info"><span class="dock-title"></span><span class="dock-by"></span></a>'
+      + '<a class="dock-info"><span class="dock-title"></span><span class="dock-by"></span><canvas class="dock-viz" width="168" height="48" aria-hidden="true"></canvas></a>'
       + '<div class="dock-time"><span class="dock-at">0:00</span><input class="dock-seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="dock-len">0:00</span></div>'
       + '<a class="btn btn-small dock-get">Download</a>'
       + '<p class="dock-msg" role="status"></p>';
@@ -88,34 +89,71 @@
     return dock;
   }
   function say(t) { if (dock) dock.querySelector('.dock-msg').textContent = t || ''; }
-  /* ---------- the page moves with the song: the background art breathes on the beat while music plays.
-     The beat comes from the song's own tempo (BPM) and its strength from its loudness shape (the
-     same peaks the waveform draws), so nothing reads the audio stream itself. Off for anyone who
-     asked for reduced motion. */
-  var pulseFrame = 0, root = document.documentElement;
-  function pulse() {
-    var s = now && now.song, t = audio.currentTime, d = audio.duration || 0, level = 0.6;
-    if (s && s.peaks && s.peaks.length > 1 && d) {
-      var x = Math.min(1, t / d) * (s.peaks.length - 1), i = Math.floor(x), f = x - i;
-      level = Math.min(1, ((s.peaks[i] || 0) * (1 - f) + (s.peaks[Math.min(i + 1, s.peaks.length - 1)] || 0) * f) / 100);
-    }
-    var bpm = s && s.bpm >= 50 && s.bpm <= 220 ? s.bpm : 0;
-    // a sharp lift on each beat that falls away before the next; with no tempo, a slow breath
-    var beat = bpm ? Math.exp(-5 * ((t * bpm / 60) % 1)) : 0.5 + 0.5 * Math.sin(t * Math.PI / 2);
-    root.style.setProperty('--beat', (beat * (0.35 + 0.65 * level)).toFixed(3));
-    root.style.setProperty('--level', level.toFixed(3));
-    pulseFrame = requestAnimationFrame(pulse);
+  /* ---------- the player's waveform: thin white bars that move with the song as it plays.
+     It reads the real sound through the browser's audio analyser (the song files are served with the
+     headers that allow it). If the analyser hears nothing (an old browser, a blocked file), the bars
+     follow the song's stored loudness and tempo instead. Still when paused; still for anyone who asked
+     for reduced motion. Nothing else on the page moves. */
+  var vizFrame = 0, ctx = null, analyser = null, bins = null, quiet = 0;
+  function hear() {
+    // the analyser is joined only once the audio context is running, so the song can never go silent
+    if (analyser || !(window.AudioContext || window.webkitAudioContext)) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var join = function () {
+        if (analyser || ctx.state !== 'running') return;
+        var src = ctx.createMediaElementSource(audio);
+        analyser = ctx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.72;
+        src.connect(analyser); analyser.connect(ctx.destination);
+        bins = new Uint8Array(analyser.frequencyBinCount);
+      };
+      if (ctx.state === 'running') join(); else ctx.resume().then(join).catch(function () {});
+    } catch (e) { analyser = null; }
   }
-  function pulseSync(playing) {
-    var on = playing && !reduce.matches;
-    document.body.classList.toggle('is-listening', on);
-    if (on && !pulseFrame) pulseFrame = requestAnimationFrame(pulse);
-    if (!on && pulseFrame) { cancelAnimationFrame(pulseFrame); pulseFrame = 0; root.style.setProperty('--beat', '0'); root.style.setProperty('--level', '0'); }
+  var BARS = 28, level = new Array(BARS).fill(0);
+  function drawViz() {
+    var c = dock && dock.querySelector('.dock-viz'); if (!c) return;
+    var g = c.getContext('2d'), w = c.width, h = c.height, s = now && now.song, t = audio.currentTime, heard = false;
+    if (analyser && bins) {
+      analyser.getByteFrequencyData(bins);
+      var sum = 0; for (var k = 0; k < bins.length; k++) sum += bins[k];
+      heard = sum > 0; quiet = heard ? 0 : quiet + 1;
+    }
+    for (var i = 0; i < BARS; i++) {
+      var v;
+      if (heard) {
+        // low to high frequencies, mirrored from the centre so the shape stays calm
+        var j = Math.min(bins.length - 1, Math.floor(Math.abs(i - BARS / 2) / (BARS / 2) * bins.length * 0.55));
+        v = bins[j] / 255;
+      } else {
+        // the stored loudness at this moment, lifted on each beat of the song's tempo
+        var p = s && s.peaks, d = audio.duration || s && s.duration_sec || 1, lv = 0.5;
+        if (p && p.length) lv = (p[Math.min(p.length - 1, Math.floor(t / d * p.length))] || 50) / 100;
+        var bpm = s && s.bpm >= 50 && s.bpm <= 220 ? s.bpm : 96, beat = Math.exp(-4 * ((t * bpm / 60) % 1));
+        v = lv * (0.35 + 0.65 * beat) * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + t * 3.1)));
+      }
+      level[i] += (v - level[i]) * 0.35;
+    }
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#fff';
+    var bw = w / BARS;
+    for (var b = 0; b < BARS; b++) {
+      var bh = Math.max(h * 0.08, level[b] * h);
+      g.globalAlpha = 0.55 + 0.45 * level[b];
+      g.fillRect(b * bw + bw * 0.3, (h - bh) / 2, bw * 0.4, bh);
+    }
+    g.globalAlpha = 1;
+    vizFrame = requestAnimationFrame(drawViz);
+  }
+  function vizSync(playing) {
+    if (dock) dock.classList.toggle('is-live', playing);
+    if (playing && !reduce.matches) { if (!vizFrame) vizFrame = requestAnimationFrame(drawViz); }
+    else if (vizFrame) { cancelAnimationFrame(vizFrame); vizFrame = 0; }
   }
 
   function sync() {
     var playing = !audio.paused && !audio.ended;
-    pulseSync(playing);
+    vizSync(playing);
     if (dock) {
       dock.classList.toggle('is-playing', playing);
       dock.classList.toggle('is-loading', !!now && now.loading);
@@ -130,6 +168,8 @@
   }
   function play(song, list) {
     if (list) queue = list;
+    // browsers only start audio analysis inside a tap or click: wake it here, join it once the file loads
+    try { if (!reduce.matches && (window.AudioContext || window.webkitAudioContext)) { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(function () {}); } } catch (e) {}
     buildDock(); say('');
     if (now && now.id === song.id) return toggle();
     now = { id: song.id, loading: true, song: song }; audio.pause();
@@ -150,7 +190,8 @@
       if (!now || now.id !== song.id) return;
       now.loading = false;
       if (!r.url) { say(r._status === 429 ? 'Too many plays from here just now. Please wait a minute.' : r._status === 404 ? 'This song is no longer available.' : 'That song could not play. Please try again.'); sync(); return; }
-      audio.src = r.url; audio.play().catch(function () { sync(); });
+      if (!audio.crossOrigin) audio.crossOrigin = 'anonymous';
+      audio.src = r.url; hear(); audio.play().catch(function () { sync(); });
     }).catch(function () { now.loading = false; say(navigator.onLine === false ? "You're offline." : 'That song could not play. Please try again.'); sync(); });
   }
   function toggle() { if (!now || !audio.src) return; if (audio.paused) audio.play(); else audio.pause(); }

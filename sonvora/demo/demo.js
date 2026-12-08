@@ -4,6 +4,8 @@
    database: this answers the site's own calls in the browser. Sounds are generated here: a soft beat
    at each song's tempo, so the player, the waveform and the moving background can be tried. */
 (function () {
+  // the preview shows CINEVORA's early-access sign-up working (answered here, nothing is stored)
+  if (window.SONVORA) window.SONVORA.cinevora = { waitlist: true, url: '' };
   var ARTISTS = [['Nora Vale', 'nora-vale', 'Ambient', 'Lisbon'], ['Kofi Mensah', 'kofi-mensah', 'Hip-hop', 'Accra'], ['The Paper Rooms', 'the-paper-rooms', 'Acoustic', 'Dublin'],
     ['Juno Park', 'juno-park', 'Electronic', 'Seoul'], ['Marisol Reyes', 'marisol-reyes', 'Cinematic', 'Mexico City'], ['Low Tide Club', 'low-tide-club', 'Lo-fi', 'Melbourne']];
   var TITLES = ['First Light', 'Paper Boats', 'Night Bus', 'Slow Orbit', 'Gold Hour', 'Static Bloom', 'Northbound', 'Glass Garden', 'Late Shift', 'Open Water',

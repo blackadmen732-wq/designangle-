@@ -234,20 +234,6 @@ body.dark {
 .dark input:focus-visible { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .12); }
 .dark input[aria-invalid=true] { border-color: var(--on-ink-error); }
 
-/* CINEVORA: below the download, quieter than it, one card */
-.cine {
-  display: grid; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-6);
-  border-radius: var(--radius-l); border: 1px solid var(--rule-strong);
-}
-.cine h2 { font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.03em; line-height: 1.1; }
-.cine h2:focus { outline: none; }
-.cine-lede { color: var(--text-2); max-width: 44ch; }
-.cine-form { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
-.cine-form .btn { justify-self: start; }
-.cine-form .form-status:empty { display: none; }
-.cine-form .hint { margin: 0; }
-#cine-open { justify-self: start; margin-top: var(--space-2); }
-@media (min-width: 1000px) { .dark .cine { grid-column: 2; max-width: none; } }
 
 .dark .more-by { border-top: 1px solid var(--rule); }
 

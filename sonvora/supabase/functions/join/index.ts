@@ -63,6 +63,12 @@ Deno.serve(async (req) => {
   // CINEVORA sign-ups say which song page they came from; only a well-formed id is kept
   const source = clean(body.source_track, 16);
   const source_track = role === "cinevora" && source && /^SON-\d{5,}$/.test(source) ? source : null;
+  // and from which moment (after a download, after a chosen part, the page itself), with the part's times
+  const source_place = role === "cinevora" && ["download", "highlight", "page", "menu"].includes(body.source_place as string) ? body.source_place as string : null;
+  const sec = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 36000 ? v : null;
+  let source_start = role === "cinevora" && source_track ? sec(body.source_start) : null;
+  let source_end = role === "cinevora" && source_track ? sec(body.source_end) : null;
+  if (source_start === null || source_end === null || source_end <= source_start) { source_start = null; source_end = null; }
   const email = clean(body.email, 120)?.toLowerCase() ?? null;
   const artist_name = clean(body.artist_name, 80);
   let handle = clean(body.handle, 40)?.replace(/\s+/g, "") ?? null;
@@ -94,7 +100,7 @@ Deno.serve(async (req) => {
     handle, song: role === "artist" ? song : null,
     rights_confirmed: role === "artist" ? rights : false,
     privacy_consent_at: new Date().toISOString(), privacy_version: PRIVACY_VERSION,
-    source_track,
+    source_track, source_place, source_start, source_end,
   };
   if (existing) {
     // fill in, never blank out: a later visit without a handle keeps the one given before

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="system.css">
 <link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="cinevora.css">
 <link rel="stylesheet" href="art.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -21,6 +22,7 @@
   <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
     <a href="discover.html">Discover</a>
+    <a class="hide-phone" href="cinevora.html">CINEVORA</a>
     <a class="hide-phone" href="./#how">For artists</a>
   </nav>
 </header>
@@ -79,6 +81,7 @@
         <button class="btn btn-line" type="button" id="hl-copy">Copy the times</button>
         <button class="btn btn-line" type="button" id="hl-share">Share this part</button>
       </div>
+      <div id="hl-cine"></div>
       <p class="hl-note">Download the full song below; these times are where to cut it in your editor.</p>
     </section>
 
@@ -111,24 +114,6 @@
       </div>
     </section>
 
-    <!-- CINEVORA: below the download, never in its way. Only an email, with consent; nothing here is
-         needed to play or download. Shown once config.js switches it on; when CINEVORA launches
-         (config cinevora.url), the form becomes one link that opens it. -->
-    <section class="cine" id="cine" hidden aria-labelledby="cine-h">
-      <p class="eyebrow">CINEVORA</p>
-      <h2 id="cine-h">You found your sound. Now create.</h2>
-      <p class="cine-lede">A new creative workspace for filmmakers, editors and content creators.</p>
-      <form class="cine-form" id="cine-form" novalidate>
-        <label class="cine-field"><span class="sr">Your email address</span>
-          <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="Your email address" required></label>
-        <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <label class="check"><input type="checkbox" name="consent" required><span>Email me about CINEVORA. Nothing else, and I can leave any time. <a href="privacy.html">Privacy</a></span></label>
-        <button class="btn" type="submit">Get early access</button>
-        <p class="hint">Be notified when CINEVORA launches.</p>
-        <p class="form-status" role="status" id="cine-status"></p>
-      </form>
-      <a class="btn" id="cine-open" hidden rel="noopener">Open in CINEVORA</a>
-    </section>
 
     <section class="more-by" id="more" hidden aria-labelledby="more-h">
       <h2 id="more-h">More by <span id="more-name"></span></h2>
@@ -142,13 +127,14 @@
   <div class="foot-in">
     <a class="foot-brand" href="./"><img src="brand/mark.svg" alt="" width="22" height="19"> SONVORA</a>
     <p class="foot-line">Made to be heard.</p>
-    <nav class="foot-nav" aria-label="Site"><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
+    <nav class="foot-nav" aria-label="Site"><a href="cinevora.html">CINEVORA</a><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
     <span class="maker"><img src="brand/stamp.webp" alt="" width="20" height="28"> Made by SONVORA</span>
   </div>
 </footer>
 
 <script src="config.js"></script>
 <script src="catalog.js"></script>
+<script src="cinevora.js"></script>
 <script src="public.js"></script>
 <script>
 (async () => {
@@ -185,7 +171,12 @@
     const box = $('hl'), strip = $('hl-strip'), frame = $('hl-frame'), dim = $('hl-dim'), lit = $('hl-lit'), head = $('hl-head');
     const P = s.peaks, N = P.length, at = (t) => P[Math.min(N - 1, Math.max(0, Math.floor(t / dur * N)))] || 0;
     const lens = [15, 30, 45, 60].filter((n) => n < dur);
-    let len = lens.includes(30) ? 30 : lens[lens.length - 1], from = 0, playing = false;
+    let len = lens.includes(30) ? 30 : lens[lens.length - 1], from = 0, playing = false, chosen = false;
+    const X = window.SVCine;
+    // the part the person chose, for the download moment; chosen once they hear, copy or share it
+    window.SVHighlight = () => ({ from: Math.round(from), to: Math.round(from) + len, chosen });
+    // CINEVORA, one quiet line, only after they have chosen and heard a part: never while it plays
+    const offer = () => { chosen = true; if (X) X.afterHighlight($('hl-cine'), s, Math.round(from), Math.round(from) + len); };
     let W = 0, winW = 0, winL = 0, pps = 1; // strip width, window width and left, pixels per second
     const litCol = '#080808'; // the bars inside the white block
 
@@ -235,6 +226,7 @@
       $('hl-lens').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.len === len)));
       $('hl-moments-list').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.t - from) < 1)));
       if (snap) from = f;
+      const ln = $('hl-cine').firstChild; if (ln && X) ln.href = X.handoff(s, { from: f, to: f + len, place: 'highlight' });
     }
     function paintMoments() {
       const list = $('hl-moments-list'); list.textContent = '';
@@ -320,17 +312,18 @@
     });
 
     // hear it: only this part plays, and a line crosses the window with the music
-    function preview() { playing = true; C.playPart(s, from, from + len); $('hl-play-t').textContent = 'Stop'; $('hl-play').classList.add('is-playing'); box.classList.add('is-playing'); C.clearOfDock(box.querySelector('.hl-actions')); }
+    function preview() { playing = true; chosen = true; C.playPart(s, from, from + len); $('hl-play-t').textContent = 'Stop'; $('hl-play').classList.add('is-playing'); box.classList.add('is-playing'); C.clearOfDock(box.querySelector('.hl-actions')); }
     function stop() { if (!playing) return; playing = false; C.stopPart(); $('hl-play-t').textContent = 'Preview this part'; $('hl-play').classList.remove('is-playing'); box.classList.remove('is-playing'); head.style.left = ''; frame.style.setProperty('--hp', '0'); }
     $('hl-play').addEventListener('click', () => (playing ? stop() : preview()));
     document.addEventListener('sonvora:part', (e) => {
-      if (e.detail === 'end') { playing = true; stop(); return; }
+      if (e.detail === 'end') { playing = true; stop(); offer(); return; }
       if (playing) { const f = Math.max(0, Math.min(1, (e.detail - from) / len)); head.style.left = (f * 100) + '%'; frame.style.setProperty('--hp', f.toFixed(4)); }
     });
     const link = () => { const u = new URL(location.href); u.searchParams.set('h', Math.round(from) + '-' + (Math.round(from) + len)); u.hash = 'hl'; return u.href; };
     $('hl-copy').addEventListener('click', () => {
       const f = Math.round(from), text = s.title + ' by ' + s.artist_name + ': ' + C.mmss(f) + ' to ' + C.mmss(f + len) + ' (' + len + ' seconds)';
       (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => C.toast('Times copied.'), () => C.toast(text));
+      offer();
     });
     $('hl-share').addEventListener('click', () => {
       const url = link(), f = Math.round(from);
@@ -341,7 +334,7 @@
     // where to start: a shared link's part, else the artist's pick, else the loudest stretch
     const h = /^(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('h') || '');
     box.hidden = false; size();
-    if (h) { const l = lens.find((x) => x === +h[2] - +h[1]); if (l) len = l; size(); from = +h[1]; }
+    if (h) { const l = lens.find((x) => x === +h[2] - +h[1]); if (l) len = l; size(); from = +h[1]; chosen = true; }
     else { const m = moments(); from = m.length ? m[0][1] : 0; }
     paint(true); paintMoments();
     tint();
@@ -374,6 +367,11 @@
       licence = await C.download(s, uses);
       $('r-id').textContent = licence.id; $('r-credit').textContent = licence.credit;
       $('get-ask').hidden = true; $('receipt').hidden = false; $('receipt').focus();
+      // CINEVORA, now that they have their music: below the credit, never before the download
+      if (window.SVCine && !$('receipt').querySelector('.cine-moment')) {
+        const part = window.SVHighlight ? window.SVHighlight() : null;
+        window.SVCine.afterDownload($('receipt'), s, part && part.chosen ? { from: part.from, to: part.to, licence: licence.id } : { licence: licence.id });
+      }
     } catch (err) { fail(err.message); }
     finally { btn.disabled = false; btn.textContent = 'Download free'; }
   });
@@ -382,38 +380,6 @@
     catch { const r = document.createRange(); r.selectNodeContents($('r-credit')); getSelection().removeAllRanges(); getSelection().addRange(r); $('r-status').textContent = 'Selected. Copy it with your keyboard.'; }
   });
   $('r-save').addEventListener('click', () => C.saveText(`SONVORA ${licence.id}.txt`, C.licenceText(licence)));
-
-  // CINEVORA: a waitlist until it launches, then one link that opens it with this song
-  const cine = (window.SONVORA || {}).cinevora || {};
-  if (cine.url && /^https:\/\//.test(cine.url)) {
-    const u = new URL(cine.url); u.searchParams.set('ref', 'sonvora'); u.searchParams.set('track', s.id);
-    $('cine-open').href = u.href; $('cine-open').hidden = false; $('cine-form').hidden = true; $('cine').hidden = false;
-    $('cine-open').addEventListener('click', () => C.count({ action: 'out', artist: s.artist_slug, target: 'cinevora' }));
-  } else if (cine.waitlist && window.SONVORA.joinEndpoint) {
-    $('cine').hidden = false;
-    $('cine-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = e.target, st = $('cine-status'), btn = f.querySelector('button[type=submit]');
-      const fail = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } };
-      st.classList.remove('err'); st.textContent = '';
-      f.email.setAttribute('aria-invalid', 'false'); f.consent.setAttribute('aria-invalid', 'false');
-      if (!f.email.checkValidity() || !f.email.value.trim()) return fail('Please enter a working email address.', f.email);
-      if (!f.consent.checked) return fail('Please tick the box so we can email you.', f.consent);
-      if (navigator.onLine === false) return fail("You're offline. Connect and try again.");
-      btn.disabled = true; btn.textContent = 'Sending…';
-      try {
-        const res = await fetch(window.SONVORA.joinEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ role: 'cinevora', email: f.email.value.trim(), consent: true, source_track: s.id, website: f.website.value }) });
-        if (res.status === 429) return fail('Too many tries from here. Please wait a few minutes.');
-        if (res.status === 422) return fail('Please enter a working email address.', f.email);
-        if (!res.ok) throw new Error();
-        C.count({ action: 'out', artist: s.artist_slug, target: 'cinevora' });
-        f.hidden = true; $('cine-h').textContent = "You're on the list."; $('cine-h').setAttribute('tabindex', '-1'); $('cine-h').focus();
-        f.insertAdjacentElement('afterend', C.el('p', 'cine-lede', "We'll email you once when CINEVORA launches."));
-      } catch { fail('That did not send. Please try again.'); }
-      finally { btn.disabled = false; btn.textContent = 'Get early access'; }
-    });
-  }
 
   // more from the same artist, real and live only
   try {

@@ -55,8 +55,8 @@ async function stub(page, port, mode, extra) {
     if (u.includes('/rpc/public_song')) return json(200, mode === 'empty' ? [] : songs.filter((s) => s.id === body.p_id));
     if (u.includes('/rpc/public_artist')) return json(200, mode === 'empty' ? [] : body.p_slug === 'test-artist' ? [artist] : body.p_slug === 'bare' ? [bare] : body.p_slug === 'prolific' ? [prolific] : []);
     if (u.includes('/functions/v1/join')) {
-      if (body.role === 'cinevora' && (!body.consent || !body.source_track || Object.keys(body).some((k) => !['role', 'email', 'consent', 'source_track', 'website'].includes(k)))) {
-        console.error('FAIL the CINEVORA form sent more than an email, consent and the song: ' + JSON.stringify(body)); process.exitCode = 1;
+      if (body.role === 'cinevora' && (!body.consent || Object.keys(body).some((k) => !['role', 'email', 'consent', 'source_track', 'source_place', 'source_start', 'source_end', 'website'].includes(k)))) {
+        console.error('FAIL the CINEVORA form sent more than an email, consent and where it came from: ' + JSON.stringify(body)); process.exitCode = 1;
       }
       return json(201, { status: 'joined' });
     }
@@ -110,13 +110,19 @@ const cases = [
   { name: 'song-download-refused', url: 'track.html?id=SON-00003', mode: 'live', expect: '#get-status.err', act: async (t) => { await t.click('#get-btn'); } },
   { name: 'song-downloaded', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt', act: async (t) => {
     await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); if (!(await dl)) throw new Error('no download started'); } },
-  // CINEVORA below the download: the waitlist, a sign-up, and the link that replaces it at launch
-  { name: 'song-cinevora', url: 'track.html?id=SON-00003', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cine-form' },
-  { name: 'song-cinevora-joined', url: 'track.html?id=SON-00003', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cine-h:focus', act: async (t) => {
-    await t.fill('#cine-form input[name=email]', 'someone@example.com'); await t.check('#cine-form input[name=consent]'); await t.click('#cine-form button[type=submit]'); } },
-  { name: 'song-cinevora-refused', url: 'track.html?id=SON-00003', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cine-status.err', act: async (t) => { await t.click('#cine-form button[type=submit]'); } },
-  { name: 'song-cinevora-open', url: 'track.html?id=SON-00003', mode: 'live', extra: "window.SONVORA.cinevora = { url: 'https://cinevora.example' };", expect: '#cine-open[href*="track=SON-00003"]' },
-  { name: 'song-cinevora-off', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-facts div', act: async (t) => { if (await t.$('#cine:not([hidden])')) throw new Error('CINEVORA showed while switched off'); } },
+  // CINEVORA: only at the moments someone is about to make something, never before or during
+  { name: 'song-cinevora-not-yet', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-facts div', act: async (t) => {
+    if (await t.$('.cine-moment, .cine-line:not([hidden])')) throw new Error('CINEVORA showed before anyone downloaded or chose a part'); } },
+  { name: 'song-cinevora-after-download', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt .cine-moment a.btn[href*="track=SON-00003"][href*="licence=LIC-"][href*="place=download"]', act: async (t) => {
+    await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); await dl; } },
+  { name: 'song-cinevora-after-highlight', url: 'track.html?id=SON-00003', mode: 'live', expect: '#hl-cine .cine-line[href*="place=highlight"][href*="start="]', act: async (t) => { await t.click('#hl-copy'); } },
+  { name: 'song-cinevora-launched', url: 'track.html?id=SON-00003', mode: 'live', extra: "window.SONVORA.cinevora = { url: 'https://cinevora.example' };", expect: '#hl-cine a[href^="https://cinevora.example/?source=sonvora&track=SON-00003"]', act: async (t) => { await t.click('#hl-copy'); } },
+  { name: 'cinevora', url: 'cinevora.html', mode: 'live', expect: '#cv-closed:not([hidden])' },
+  { name: 'cinevora-carry', url: 'cinevora.html?source=sonvora&track=SON-00003&start=10&end=25&place=download', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cv-carry:not([hidden]) #cv-carry-times' },
+  { name: 'cinevora-joined', url: 'cinevora.html?track=SON-00003&place=highlight', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cv-early-h:focus', act: async (t) => {
+    await t.fill('#cv-form input[name=email]', 'someone@example.com'); await t.check('#cv-form input[name=consent]'); await t.click('#cv-form button[type=submit]'); } },
+  { name: 'cinevora-refused', url: 'cinevora.html', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cv-status.err', act: async (t) => { await t.click('#cv-form button[type=submit]'); } },
+  { name: 'cinevora-launched', url: 'cinevora.html?track=SON-00003', mode: 'live', extra: "window.SONVORA.cinevora = { url: 'https://cinevora.example' };", expect: '#cv-go[href^="https://cinevora.example/"]' },
   // the artist's page scrolled: the tabs stick and carry the name
   { name: 'artist-scrolled', url: 'artist.html?a=prolific', mode: 'live', expect: '#a-tabs.is-named', act: async (t) => { await t.evaluate(() => scrollTo(0, 900)); await t.waitForTimeout(400); } },
   // the phone menu open, on a dark page

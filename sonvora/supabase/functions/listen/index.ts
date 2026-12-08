@@ -5,6 +5,10 @@
 //                                                              10 minutes, and a licence receipt
 //   POST { artist, action: "visit" }                        → counts one profile visit
 //   POST { artist, action: "out", target }                  → counts one click out to a link the artist gave
+//   POST { action: "cinevora", stage, place, track? }       → one step of CINEVORA's own funnel (seen or click)
+//   POST { action: "licence", licence }                     → for CINEVORA's handoff: the terms a licence was
+//                                                              issued with and a fresh 10-minute link, if the
+//                                                              song is still live (CINEVORA-HANDOFF.md)
 // Visits and clicks are bare counts for the artist's PULSE: no identifier of the visitor is stored,
 // and nothing here redirects anyone (the link itself goes straight to its destination).
 // Checks on every call: the song is live right now, the uses asked for are ones the artist ticked,
@@ -13,7 +17,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
-const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 }, visit: { n: 120, minutes: 60 }, out: { n: 120, minutes: 60 } };
+const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 }, visit: { n: 120, minutes: 60 }, out: { n: 120, minutes: 60 }, cinevora: { n: 240, minutes: 60 }, licence: { n: 60, minutes: 60 } };
+const STAGES = ["seen", "click"] as const, PLACES = ["download", "highlight", "page", "menu"] as const;
 const TARGETS = ["instagram", "tiktok", "youtube", "spotify", "website", "cinevora"] as const;
 const USES = { online_video: "allow_online_video", monetized: "allow_monetized", commercial: "allow_commercial" } as const;
 type Use = keyof typeof USES;
@@ -66,6 +71,39 @@ Deno.serve(async (req) => {
   }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   const creatorToken = typeof body.creator === "string" && /^[a-f0-9-]{16,64}$/i.test(body.creator) ? body.creator : null;
+
+  // CINEVORA's funnel: its own table, never an artist's PULSE event and never part of any ranking.
+  // No identifier of the visitor is kept; "seen" is sent once per place per tab by the page.
+  if (body.action === "cinevora") {
+    const stage = (STAGES as readonly string[]).includes(body.stage as string) ? body.stage as string : null;
+    const place = (PLACES as readonly string[]).includes(body.place as string) ? body.place as string : null;
+    const tr = typeof body.track === "string" && /^[A-Z]{2,5}-[0-9]{1,8}$/.test(body.track) ? body.track : null;
+    if (!stage || !place) return reply(origin, 400, { error: "bad_request" });
+    if (await limited(`cinevora:${await hash(ip)}`, LIMITS.cinevora.n, LIMITS.cinevora.minutes)) return reply(origin, 429, { error: "rate_limited" });
+    const { error: e } = await db.from("cinevora_funnel").insert({ stage, place, track_id: tr });
+    if (e) return reply(origin, 500, { error: "server" });
+    return reply(origin, 200, { ok: true });
+  }
+
+  // the handoff: CINEVORA checks a licence here instead of trusting the link it was given
+  if (body.action === "licence") {
+    const id = typeof body.licence === "string" && /^LIC-[A-Z0-9]{8}$/.test(body.licence) ? body.licence : null;
+    if (!id) return reply(origin, 400, { error: "bad_request" });
+    if (await limited(`licence:${await hash(ip)}`, LIMITS.licence.n, LIMITS.licence.minutes)) return reply(origin, 429, { error: "rate_limited" });
+    const { data: ev } = await db.from("pulse_events").select("track_id, at, payload").eq("dedupe_key", id).eq("type", "download").maybeSingle();
+    if (!ev || !ev.track_id) return reply(origin, 404, { error: "not_found" });
+    const { data: t } = await db.from("tracks").select("id, owner, title, bpm, duration_sec, file_path, status").eq("id", ev.track_id).maybeSingle();
+    if (!t || t.status !== "live") return reply(origin, 410, { error: "not_live" });
+    const { data: p } = await db.from("profiles").select("artist_name, display_name, slug").eq("id", t.owner).maybeSingle();
+    const { data: s } = await db.storage.from("recordings").createSignedUrl(t.file_path, 600);
+    if (!s) return reply(origin, 500, { error: "server" });
+    const terms = (ev.payload as { terms?: unknown })?.terms ?? null;
+    return reply(origin, 200, {
+      licence: id, issued_at: ev.at, track: t.id, title: t.title, artist: p?.artist_name || p?.display_name || null,
+      artist_page: p?.slug ? `https://sonvora.vercel.app/artist.html?a=${p.slug}` : null,
+      bpm: t.bpm, duration_sec: t.duration_sec, terms, url: s.signedUrl, expires_in: 600,
+    });
+  }
 
   // profile visits and clicks out: counted against a public artist, never anything private
   if (body.action === "visit" || body.action === "out") {

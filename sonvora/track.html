@@ -213,11 +213,13 @@
       const total = Math.ceil(dur * pps), dpr = Math.min(2, devicePixelRatio || 1), H = strip.clientHeight;
       for (const c of [dim, lit]) { c.width = Math.min(30000, Math.round(total * dpr)); c.height = Math.round(H * dpr); c.style.width = total + 'px'; c.style.height = H + 'px'; }
       // thin bars at a fixed spacing, however long the song: 2px wide, 5px apart
+      // the bars stay inside the block's height, so the block reads as one solid shape around them
       const draw = (c, col) => {
         const g = c.getContext('2d'), k = c.width / total; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, total, H); g.fillStyle = col;
-        for (let x = 0; x < total; x += 5) { const v = at(x / pps), h = Math.max(3, Math.min(H, v / 100 * H * .95)); g.beginPath(); g.roundRect ? g.roundRect(x, (H - h) / 2, 2, h, 1) : g.rect(x, (H - h) / 2, 2, h); g.fill(); }
+        for (let x = 0; x < total; x += 5) { const v = at(x / pps), h = Math.max(3, Math.min(H * .66, v / 100 * H * .66)); g.beginPath(); g.roundRect ? g.roundRect(x, (H - h) / 2, 2, h, 1) : g.rect(x, (H - h) / 2, 2, h); g.fill(); }
       };
-      draw(dim, 'rgba(255,255,255,.3)'); draw(lit, '#fff');
+      // outside: dim white; inside the white block: black, as Instagram turns its bars inside the box
+      draw(dim, 'rgba(255,255,255,.34)'); draw(lit, '#080808');
     }
     const clamp = () => { from = Math.max(0, Math.min(from, dur - len)); };
     function paint(snap) {
@@ -285,11 +287,11 @@
 
     // hear it: only this part plays, and a line crosses the window with the music
     function preview() { playing = true; C.playPart(s, from, from + len); $('hl-play-t').textContent = 'Stop'; $('hl-play').classList.add('is-playing'); box.classList.add('is-playing'); C.clearOfDock(box.querySelector('.hl-actions')); }
-    function stop() { if (!playing) return; playing = false; C.stopPart(); $('hl-play-t').textContent = 'Preview this part'; $('hl-play').classList.remove('is-playing'); box.classList.remove('is-playing'); head.style.left = ''; }
+    function stop() { if (!playing) return; playing = false; C.stopPart(); $('hl-play-t').textContent = 'Preview this part'; $('hl-play').classList.remove('is-playing'); box.classList.remove('is-playing'); head.style.left = ''; frame.style.setProperty('--hp', '0'); }
     $('hl-play').addEventListener('click', () => (playing ? stop() : preview()));
     document.addEventListener('sonvora:part', (e) => {
       if (e.detail === 'end') { playing = true; stop(); return; }
-      if (playing) head.style.left = (Math.max(0, Math.min(1, (e.detail - from) / len)) * 100) + '%';
+      if (playing) { const f = Math.max(0, Math.min(1, (e.detail - from) / len)); head.style.left = (f * 100) + '%'; frame.style.setProperty('--hp', f.toFixed(4)); }
     });
     const link = () => { const u = new URL(location.href); u.searchParams.set('h', Math.round(from) + '-' + (Math.round(from) + len)); u.hash = 'hl'; return u.href; };
     $('hl-copy').addEventListener('click', () => {

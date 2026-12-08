@@ -88,21 +88,23 @@
     const home = /\/(index\.html)?$/.test(location.pathname);
     const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const f = document.createElement('nav'); f.className = 'float-nav'; f.setAttribute('aria-label', 'Quick');
+    const disc = /\/discover\.html$/.test(location.pathname);
     const items = [
-      [home ? '#top' : './', 'Home', ic('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'), home],
-      [home ? '#listen' : './#listen', 'Find music', ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')],
-      [home ? '#travel' : './#travel', 'For artists', ic('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>')],
+      [home ? '#top' : './', 'Home', ic('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'), () => home],
+      ['discover.html', 'Discover', ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'), () => disc && location.hash !== '#library'],
+      ['discover.html#library', 'Library', ic('<path d="M5 4v16M10 4v16M15 4.5l4.5 15"/>'), () => disc && location.hash === '#library'],
+      [home ? '#travel' : './#travel', 'For artists', ic('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'), () => false],
     ];
+    const links = [];
     for (const [href, label, svg, cur] of items) {
       const a = document.createElement('a'); a.href = href; a.setAttribute('aria-label', label); a.innerHTML = svg;
-      if (cur) a.setAttribute('aria-current', 'page');
-      f.append(a);
+      f.append(a); links.push([a, cur]);
     }
-    const mb = document.querySelector('.menu-btn');
-    if (mb) {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Menu');
-      b.innerHTML = ic('<path d="M4 8.5h16M4 15.5h16"/>'); b.addEventListener('click', () => mb.click()); f.append(b);
-    }
+    // the dot follows the page (and, on Discover, the Library tab)
+    const mark = () => links.forEach(([a, cur]) => cur() ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    mark(); addEventListener('hashchange', mark);
+    // on Discover the tabs change the address without a hashchange: follow their clicks too
+    if (disc) document.addEventListener('click', (e) => { if (e.target.closest('.disc-tabs a, .float-nav a')) setTimeout(mark, 0); });
     document.body.append(f); document.body.classList.add('has-float');
   }
 

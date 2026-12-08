@@ -191,7 +191,7 @@
       now.loading = false;
       if (!r.url) { say(r._status === 429 ? 'Too many plays from here just now. Please wait a minute.' : r._status === 404 ? 'This song is no longer available.' : 'That song could not play. Please try again.'); sync(); return; }
       if (!audio.crossOrigin) audio.crossOrigin = 'anonymous';
-      audio.src = r.url; hear(); audio.play().catch(function () { sync(); });
+      audio.src = r.url; hear(); audio.play().then(function () { mine.played(song); }, function () { sync(); });
     }).catch(function () { now.loading = false; say(navigator.onLine === false ? "You're offline." : 'That song could not play. Please try again.'); sync(); });
   }
   function toggle() { if (!now || !audio.src) return; if (audio.paused) audio.play(); else audio.pause(); }
@@ -236,14 +236,21 @@
     var main = el('a', 'song-main'); main.href = 'track.html?id=' + encodeURIComponent(s.id);
     main.append(el('span', 'song-title', s.title), el('span', 'song-by', opts.noArtist ? [s.genre, s.bpm ? Math.round(s.bpm) + ' BPM' : null].filter(Boolean).join(' · ') || ' ' : s.artist_name));
     var len = el('span', 'song-len', mmss(s.duration_sec));
-    li.append(art, main, opts.noWave ? el('span', 'peaks peaks-row is-none') : (wave(s, 'peaks-row') || el('span', 'peaks peaks-row is-none')), len);
+    var w = opts.noWave ? null : wave(s, 'peaks-row');
+    if (!w) li.classList.add('no-wave');
+    li.append(art, main, w || el('span', 'peaks peaks-row is-none'), len);
     // a straight way to the download: the song's own page, at its download box (no account needed)
+    // the tools at the end of a row: save, the download (wider screens; it is also in the menu), more
+    var tools = el('span', 'song-tools');
+    tools.append(saveBtn(s));
     if (opts.get) {
       var get = el('a', 'song-get'); get.href = 'track.html?id=' + encodeURIComponent(s.id) + '#get';
       get.setAttribute('aria-label', 'Download ' + s.title);
       get.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
-      li.classList.add('has-get'); li.appendChild(get);
+      li.classList.add('has-get'); tools.append(get);
     }
+    tools.append(moreBtn(s));
+    li.classList.add('has-tools'); li.appendChild(tools);
     rows.push({ id: s.id, node: li, btn: btn, title: s.title });
     return li;
   }
@@ -296,5 +303,109 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
 
-  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
+
+  /* ---------- this device's own library: saved songs, followed artists, recently played.
+     Kept in this browser only (no account, nothing sent), so it is never shown as a public count. */
+  var KEYS = { saved: 'sonvora.saved', following: 'sonvora.following', recent: 'sonvora.recent' };
+  function load(k) { try { var v = JSON.parse(localStorage.getItem(KEYS[k]) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function keep(k, v) { try { localStorage.setItem(KEYS[k], JSON.stringify(v)); } catch (e) {} document.dispatchEvent(new CustomEvent('sonvora:library', { detail: k })); }
+  function slim(s) { return { id: s.id, title: s.title, artist_name: s.artist_name, artist_slug: s.artist_slug, genre: s.genre || null, bpm: s.bpm || null, duration_sec: s.duration_sec || null, cover_url: s.cover_url || null }; }
+  var mine = {
+    saved: function () { return load('saved'); },
+    isSaved: function (id) { return load('saved').some(function (x) { return x.id === id; }); },
+    save: function (s, on) {
+      var l = load('saved').filter(function (x) { return x.id !== s.id; });
+      if (on) l.unshift(slim(s)); keep('saved', l.slice(0, 500)); paintSaves(s.id);
+    },
+    following: function () { return load('following'); },
+    isFollowing: function (slug) { return load('following').some(function (x) { return x.slug === slug; }); },
+    follow: function (slug, name, on, photo) {
+      var l = load('following').filter(function (x) { return x.slug !== slug; });
+      if (on) l.unshift({ slug: slug, name: name, photo: typeof photo === 'string' && photo.length < 400000 ? photo : null }); keep('following', l.slice(0, 500));
+    },
+    recent: function () { return load('recent'); },
+    played: function (s) { var l = load('recent').filter(function (x) { return x.id !== s.id; }); l.unshift(slim(s)); keep('recent', l.slice(0, 30)); }
+  };
+  function paintSaves(id) {
+    var on = mine.isSaved(id);
+    document.querySelectorAll('[data-save]').forEach(function (b) {
+      if (b.getAttribute('data-save') !== id) return;
+      b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (on ? 'Remove from saved: ' : 'Save: ') + b.getAttribute('data-title'));
+    });
+  }
+  var HEART = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>';
+  var DOTS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>';
+  function saveBtn(s, cls) {
+    var b = el('button', cls || 'song-save'); b.type = 'button'; b.innerHTML = HEART;
+    b.setAttribute('data-save', s.id); b.setAttribute('data-title', s.title);
+    var on = mine.isSaved(s.id); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (on ? 'Remove from saved: ' : 'Save: ') + s.title);
+    b.addEventListener('click', function () {
+      var now = !mine.isSaved(s.id); mine.save(s, now);
+      b.classList.remove('is-pop'); void b.offsetWidth; if (now) b.classList.add('is-pop');
+      toast(now ? 'Saved on this device.' : 'Removed from saved.', now ? null : function () { mine.save(s, true); });
+    });
+    return b;
+  }
+
+  /* ---------- a short message at the bottom, with Undo where something was taken away */
+  var toastEl = null, toastTimer = 0;
+  function toast(msg, undo) {
+    if (!toastEl) { toastEl = el('div', 'toast'); toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    clearTimeout(toastTimer); toastEl.textContent = ''; toastEl.append(el('span', null, msg));
+    if (undo) { var u = el('button', 'toast-undo', 'Undo'); u.type = 'button'; u.addEventListener('click', function () { undo(); hideToast(); }); toastEl.append(u); }
+    toastEl.classList.add('is-on'); toastTimer = setTimeout(hideToast, undo ? 5000 : 2600);
+  }
+  function hideToast() { if (toastEl) toastEl.classList.remove('is-on'); }
+
+  /* ---------- the song menu: a sheet from the bottom on a phone, a small panel by the button elsewhere */
+  var sheet = null, sheetFrom = null;
+  function share(s) {
+    var url = new URL('track.html?id=' + encodeURIComponent(s.id), location.href).href;
+    if (navigator.share) return navigator.share({ title: s.title + ' by ' + s.artist_name + ' on SONVORA', url: url }).catch(function () {});
+    return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied.'); }, function () { toast(url); });
+  }
+  function songMenu(s, from) {
+    if (!sheet) {
+      sheet = el('dialog', 'opts'); sheet.setAttribute('aria-label', 'Song options'); document.body.appendChild(sheet);
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) closeMenu(); });
+      sheet.addEventListener('close', function () { if (sheetFrom && document.contains(sheetFrom)) sheetFrom.focus(); });
+    }
+    sheetFrom = from; sheet.textContent = '';
+    var head = el('div', 'opts-head'), art = cover(s, 'opts-art'), t = el('div', 'opts-id');
+    t.append(el('p', 'opts-title', s.title), el('p', 'opts-by', s.artist_name)); head.append(art, t);
+    var ul = el('ul', 'opts-list');
+    function item(label, icon, act, href) {
+      var li = el('li'), x = el(href ? 'a' : 'button', 'opts-item'); if (href) x.href = href; else x.type = 'button';
+      x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>';
+      x.append(el('span', null, label)); if (act) x.addEventListener('click', function () { closeMenu(); act(); });
+      li.append(x); ul.append(li);
+    }
+    var saved = mine.isSaved(s.id);
+    item(saved ? 'Remove from saved' : 'Save', '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>', function () { mine.save(s, !saved); toast(saved ? 'Removed from saved.' : 'Saved on this device.', saved ? function () { mine.save(s, true); } : null); });
+    item('Download free', '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', null, 'track.html?id=' + encodeURIComponent(s.id) + '#get');
+    item('Find similar songs', '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/>', null, 'discover.html?like=' + encodeURIComponent(s.id));
+    item('Go to the artist', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>', null, 'artist.html?a=' + encodeURIComponent(s.artist_slug));
+    item('Song page and credit', '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', null, 'track.html?id=' + encodeURIComponent(s.id));
+    item(navigator.share ? 'Share' : 'Copy link', '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/>', function () { share(s); });
+    var close = el('button', 'opts-close', 'Close'); close.type = 'button'; close.addEventListener('click', closeMenu);
+    sheet.append(head, ul, close);
+    sheet.classList.toggle('is-pop', matchMedia('(min-width: 720px)').matches);
+    sheet.style.top = sheet.style.left = '';
+    sheet.showModal();
+    if (sheet.classList.contains('is-pop') && from) {
+      var r = from.getBoundingClientRect(), w = sheet.offsetWidth, h = sheet.offsetHeight;
+      sheet.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+      sheet.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
+    }
+    var first = sheet.querySelector('.opts-item'); if (first) first.focus();
+  }
+  function closeMenu() { if (sheet && sheet.open) sheet.close(); }
+  function moreBtn(s) {
+    var b = el('button', 'song-more'); b.type = 'button'; b.innerHTML = DOTS;
+    b.setAttribute('aria-label', 'More options: ' + s.title); b.setAttribute('aria-haspopup', 'dialog');
+    b.addEventListener('click', function () { songMenu(s, b); });
+    return b;
+  }
+
+  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce, mine: mine, saveBtn: saveBtn, moreBtn: moreBtn, songMenu: songMenu, toast: toast, share: share };
 })();

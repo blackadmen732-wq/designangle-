@@ -93,6 +93,13 @@ const cases = [
   { name: 'artist-bare', url: 'artist.html?a=bare', mode: 'live', expect: '#artist' },
   { name: 'artist-many', url: 'artist.html?a=prolific', mode: 'live', expect: '#a-songs li:nth-child(100)', act: async (t) => { await t.click('#a-more'); } },
   { name: 'artist-popular', url: 'artist.html?a=prolific', mode: 'live', expect: '[data-sort=popular][aria-pressed=true]', act: async (t) => { await t.click('[data-sort=popular]'); } },
+  // Discover: compact rows, the filters, the song menu, and the library kept on this device
+  { name: 'discover', url: 'discover.html', mode: 'live', expect: '#d-songs li' },
+  { name: 'discover-empty', url: 'discover.html', mode: 'empty', expect: '#d-empty:not([hidden])' },
+  { name: 'discover-filters', url: 'discover.html', mode: 'live', expect: '#d-filters:not([hidden])', act: async (t) => { await t.click('#d-filters-btn'); } },
+  { name: 'discover-menu', url: 'discover.html', mode: 'live', expect: '.opts[open]', act: async (t) => { await t.locator('#d-songs .song-more').first().click(); } },
+  { name: 'discover-saved', url: 'discover.html', mode: 'live', expect: '.toast.is-on', act: async (t) => { await t.locator('#d-songs .song-save').first().click(); } },
+  { name: 'discover-library', url: 'discover.html#library', mode: 'live', expect: '#l-saved-none:not([hidden])' },
   { name: 'artist-missing', url: 'artist.html?a=nobody', mode: 'empty', expect: '#missing' },
   // the flows: play a song into the dock, and download one through to its receipt
   { name: 'song-playing', url: 'track.html?id=SON-00003', mode: 'live', expect: '.dock:not([hidden])', act: async (t) => { await t.click('#t-play'); } },

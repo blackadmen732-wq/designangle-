@@ -69,19 +69,6 @@
 
   // a picture the artist chose: cropped square on this device, re-encoded (which drops its location
   // and camera data), and kept small. Returns a Blob, or throws a message to show.
-  async function squareImage(file, size) {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw 'Please choose a JPG, PNG or WebP picture.';
-    if (file.size > 20 * 1024 * 1024) throw 'That picture is over 20 MB. Please choose a smaller one.';
-    let bmp;
-    try { bmp = await createImageBitmap(file); } catch { throw 'That picture could not be read. Please try another.'; }
-    const side = Math.min(bmp.width, bmp.height);
-    if (side < 300) throw 'That picture is too small. Please use one at least 300 pixels on each side.';
-    const out = Math.min(size, side), c = document.createElement('canvas'); c.width = c.height = out;
-    c.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, out, out);
-    const blob = await new Promise((r) => c.toBlob(r, 'image/webp', .86)) || await new Promise((r) => c.toBlob(r, 'image/jpeg', .88));
-    if (!blob) throw 'That picture could not be prepared. Please try another.';
-    return blob;
-  }
   // upload into the artist's own folder of a public bucket, then clear older files with the same prefix
   async function putImage(bucket, prefix, blob) {
     const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
@@ -473,15 +460,19 @@
     st.textContent = url ? 'Cover saved.' : 'Cover removed.';
     showSong(t.id);
   }
-  $('#s-cover-file').addEventListener('change', async (e) => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file || !song) return;
-    const st = $('#s-cover-status'); st.classList.remove('err'); st.textContent = 'Preparing your cover…';
-    let blob; try { blob = await squareImage(file, 1200); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+  // a picture goes through the editor first: placed, zoomed and previewed before anything uploads
+  async function coverFrom(file) {
+    if (!file || !song) return;
+    const st = $('#s-cover-status'); st.classList.remove('err'); st.textContent = '';
+    let blob; try { blob = await window.SVCover.open(file, { noun: 'cover', size: 1200 }); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+    if (!blob) return;
     st.textContent = 'Uploading…';
     const up = await putImage('covers', song, blob);
     if (up.error) { st.classList.add('err'); st.textContent = up.message; return; }
     setCover(up.data, up.path);
-  });
+  }
+  $('#s-cover-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; coverFrom(f); });
+  window.SVCover.dropZone($('#s-cover-edit'), (f) => { if (!document.querySelector('#s-cover-edit .cover-actions').hidden) coverFrom(f); });
   $('#s-cover-remove').addEventListener('click', () => { const st = $('#s-cover-status'); st.classList.remove('err'); st.textContent = 'Removing…'; setCover(null, null); });
 
   function showSong(id) {
@@ -703,10 +694,11 @@
   });
 
   // photo
-  $('#set-pic-file').addEventListener('change', async (e) => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    const st = $('#set-pic-status'); st.classList.remove('err'); st.textContent = 'Preparing your photo…';
-    let blob; try { blob = await squareImage(file, 640); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+  async function photoFrom(file) {
+    if (!file) return;
+    const st = $('#set-pic-status'); st.classList.remove('err'); st.textContent = '';
+    let blob; try { blob = await window.SVCover.open(file, { noun: 'photo', round: true, size: 640 }); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+    if (!blob) return;
     st.textContent = 'Uploading…';
     const up = await putImage('avatars', 'photo', blob);
     if (up.error) { st.classList.add('err'); st.textContent = up.message; return; }
@@ -715,7 +707,9 @@
     profile = r.data; await clearImages('avatars', 'photo', up.path);
     pic($('#set-pic'), profile.avatar_url, nameOf()); pic($('#who-pic'), profile.avatar_url, nameOf());
     $('#set-pic-remove').hidden = false; st.textContent = 'Photo saved.';
-  });
+  }
+  $('#set-pic-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; photoFrom(f); });
+  window.SVCover.dropZone(document.querySelector('#set-profile .photo-row'), photoFrom);
   $('#set-pic-remove').addEventListener('click', async () => {
     const st = $('#set-pic-status'); st.classList.remove('err'); st.textContent = 'Removing…';
     const r = await net(() => sb.from('profiles').update({ avatar_url: null }).eq('id', user.id).select().single());

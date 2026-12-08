@@ -110,10 +110,6 @@
 .list-more { margin-top: var(--space-5); }
 .dark .sec { padding: var(--space-16) 0; }
 .dark .section-lede, .dark .find-count, .dark .creators-box p, .dark .find-empty p { color: var(--text-2); }
-.dark .pick { background: var(--tile); color: #fff; box-shadow: none; }
-.dark .pick:hover { background: var(--tile-2); }
-.dark .pick[aria-pressed=true] { background: #fff; color: var(--ink); }
-.dark .pick:focus-visible { outline-color: #fff; }
 .dark .find-empty { background: var(--tile); border: 0; border-radius: var(--radius-l); }
 .dark .find-empty-h { color: #fff; }
 .dark .link, .dark .link-arrow { color: #fff; }

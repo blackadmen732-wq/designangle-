@@ -416,12 +416,13 @@ html { scroll-padding-bottom: calc(var(--dock-h, 0px) + 24px); }
 }
 .hl-frame canvas { z-index: 0; }
 /* with a cover: the box stays white inside and a ring in the cover's two strongest colours surrounds it,
-   as Instagram does. The part heard so far fills with a pale wash of the first colour. */
-.hl-frame.is-tinted {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--c1) 32%, #fff) 0 calc(var(--hp, 0) * 100%), transparent 0),
-    var(--grain), #fff;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .55);
+   as Instagram does. The background never changes colour; the bars already heard take the ring's colours
+   ("lighten" leaves the white as it is and turns only the black bars to the colour). */
+.hl-frame.is-tinted { background: var(--grain), #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .55); }
+.hl-frame.is-tinted::before {
+  content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: calc(var(--hp, 0) * 100%); pointer-events: none;
+  background: linear-gradient(90deg, var(--c1), var(--c2)); background-size: calc(100% / max(var(--hp, 1), .001)) 100%;
+  mix-blend-mode: lighten;
 }
 .hl-frame.is-tinted::after {
   content: ""; position: absolute; z-index: 2; inset: 0; padding: 4px; border-radius: inherit; pointer-events: none;

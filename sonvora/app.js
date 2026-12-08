@@ -58,7 +58,10 @@
     const list = document.getElementById('songs'), box = document.getElementById('finder');
     const empty = document.getElementById('find-empty'), count = document.getElementById('find-count');
     const q = document.getElementById('find-q'), genresBox = document.getElementById('find-genres');
-    const state = { q: '', uses: new Set(), genre: null, sort: 'latest' };
+    const state = { q: '', uses: new Set(), genre: null, sort: 'latest', all: false };
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'btn btn-line list-more'; more.hidden = true;
+    more.addEventListener('click', () => { state.all = true; render(); });
+    list.after(more);
     let all = { latest: null, popular: null };
     const showEmpty = (h, p, cta) => {
       document.getElementById('find-empty-h').textContent = h;
@@ -77,7 +80,11 @@
         const hay = norm([s.title, s.artist_name, s.genre].join(' '));
         return words.every((w) => hay.includes(w));
       });
-      list.replaceChildren(...hits.map((s) => SVCatalog.songRow(s, { list: hits })));
+      // a dozen at a time on the home page, so the artists' part is never buried under a long list
+      const shown = state.all ? hits : hits.slice(0, 12);
+      list.replaceChildren(...shown.map((s) => SVCatalog.songRow(s, { list: hits })));
+      more.hidden = shown.length >= hits.length;
+      more.textContent = 'Show all ' + hits.length + ' songs';
       const filtered = words.length || state.genre || state.uses.size;
       count.textContent = filtered ? hits.length + ' of ' + songs.length + (songs.length === 1 ? ' song' : ' songs') : songs.length + (songs.length === 1 ? ' song is' : ' songs are') + ' live';
       if (!hits.length) showEmpty('Nothing matches that yet.', 'Try fewer words, or clear a filter. Only songs artists have made live are here.', false);
@@ -105,6 +112,7 @@
         });
         genresBox.hidden = false;
       }
+      heroOpen(songs, genres);
       document.getElementById('creators-state').textContent = 'The library is open: find music above, then download what you need.';
       const cb = document.getElementById('creators-btn'); if (cb) cb.textContent = 'Email me when new music arrives';
       render();
@@ -124,6 +132,71 @@
       load(state.sort).then(render).catch(() => showEmpty('Music could not load.', 'Please try again in a moment.', false));
     }));
   })();
+
+  // ---- the first screen, once songs are live: a search box and mood buttons that lead into the list
+  function heroOpen(songs, genres) {
+    const form = document.getElementById('hero-search'), moods = document.getElementById('hero-moods');
+    document.getElementById('hero-wait').hidden = true;
+    form.hidden = false;
+    const go = () => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('listen').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('find-q'); q.value = document.getElementById('hero-q').value;
+      q.dispatchEvent(new Event('input')); go(); q.focus({ preventScroll: true });
+    });
+    // the moods are the genres artists gave their live songs, nothing invented
+    genres.slice(0, 8).forEach((g) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mood'; b.textContent = g;
+      b.addEventListener('click', () => {
+        const pick = [...document.querySelectorAll('#find-genres .pick')].find((x) => x.textContent === g);
+        if (pick && pick.getAttribute('aria-pressed') !== 'true') pick.click();
+        go();
+      });
+      moods.append(b);
+    });
+    moods.hidden = genres.length < 2;
+    shelves(songs, genres);
+  }
+
+  // ---- shelves: rows of covers you swipe sideways, each a real list of live songs
+  function shelves(latest, genres) {
+    const box = document.getElementById('shelves'), C = window.SVCatalog;
+    const make = (title, list, key) => {
+      if (list.length < 3) return;
+      const sec = document.createElement('section'); sec.className = 'shelf reveal'; sec.setAttribute('aria-labelledby', 'shelf-' + key);
+      const head = document.createElement('div'); head.className = 'shelf-head wrap';
+      const h = document.createElement('h2'); h.id = 'shelf-' + key; h.textContent = title;
+      const nav = document.createElement('div'); nav.className = 'shelf-nav';
+      const ol = document.createElement('ol'); ol.className = 'shelf-list';
+      const step = (dir) => () => ol.scrollBy({ left: dir * ol.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      [['Back', -1, 'M15 6l-6 6 6 6'], ['More', 1, 'M9 6l6 6-6 6']].forEach(([label, dir, d]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'shelf-btn'; b.setAttribute('aria-label', label + ': ' + title);
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+        b.addEventListener('click', step(dir)); nav.append(b);
+      });
+      head.append(h, nav);
+      list.slice(0, 16).forEach((x) => ol.append(C.songCard(x, { list })));
+      sec.append(head, ol); box.append(sec); watch(sec);
+    };
+    make('New on SONVORA', latest, 'new');
+    C.rpc('public_songs', { p_limit: 16, p_sort: 'popular' }).then((pop) => {
+      make('Most used in videos', pop || [], 'popular');
+      genres.slice(0, 3).forEach((g, i) => make(g, latest.filter((x) => x.genre === g), 'g' + i));
+    }).catch(() => {}).finally(() => { box.hidden = !box.children.length; });
+  }
+
+  // ---- as you scroll, each part slides up once as it arrives (not for anyone who asked for less motion)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+  const seen = still ? null : new IntersectionObserver((entries) => entries.forEach((x) => {
+    if (x.isIntersecting) { x.target.classList.add('is-in'); seen.unobserve(x.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  function watch(el) { if (still) el.classList.add('is-in'); else seen.observe(el); }
+  document.querySelectorAll('.sec-head, .path li, .rows .row, .join-head, .creators-box, .hero2-h, .travel-h, #promise-h').forEach((el) => el.classList.add('reveal'));
+  document.querySelectorAll('.reveal').forEach(watch);
+  document.documentElement.classList.add('reveals');
 
   // ---- the path draws itself once, the first time it is seen; the seal is pressed once after it
   const path = document.querySelector('.path'), seal = path && path.querySelector('.seal');

@@ -190,7 +190,8 @@
     var btn = el('button', 'play-btn'); btn.type = 'button'; btn.innerHTML = '<span class="i-play" aria-hidden="true"></span>';
     btn.setAttribute('aria-label', 'Play ' + s.title);
     btn.addEventListener('click', function () { play(s, opts.list); });
-    var art = cover(s); art.appendChild(btn);
+    // the cover holds the play button, so it must not be hidden from screen readers
+    var art = cover(s); art.removeAttribute('aria-hidden'); art.appendChild(btn);
     var main = el('a', 'song-main'); main.href = 'track.html?id=' + encodeURIComponent(s.id);
     main.append(el('span', 'song-title', s.title), el('span', 'song-by', opts.noArtist ? [s.genre, s.bpm ? Math.round(s.bpm) + ' BPM' : null].filter(Boolean).join(' · ') || ' ' : s.artist_name));
     var len = el('span', 'song-len', mmss(s.duration_sec));
@@ -202,6 +203,29 @@
       get.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
       li.classList.add('has-get'); li.appendChild(get);
     }
+    rows.push({ id: s.id, node: li, btn: btn, title: s.title });
+    return li;
+  }
+
+  /* ---------- a card on a sideways shelf: the cover, a round play button, the title and the artist */
+  function songCard(s, opts) {
+    opts = opts || {};
+    var li = el('li', 'card-song');
+    var art = cover(s, 'cs-art');
+    if (art.classList.contains('is-empty')) {
+      // no cover from the artist: the song's own waveform on a plain tile (it fills as the song plays),
+      // or its first letter when there is no waveform. Never a made-up picture.
+      var shape = wave(s, 'cs-wave');
+      if (shape) art.appendChild(shape); else art.setAttribute('data-letter', (s.title.trim()[0] || '').toUpperCase());
+      art.style.setProperty('--tone', String(12 + (Array.from(s.id).reduce(function (a, c) { return a + c.charCodeAt(0); }, 0) % 5) * 3) + '%');
+    }
+    var btn = el('button', 'cs-play'); btn.type = 'button'; btn.innerHTML = '<span class="i-play" aria-hidden="true"></span>';
+    btn.setAttribute('aria-label', 'Play ' + s.title + ' by ' + s.artist_name);
+    btn.addEventListener('click', function () { play(s, opts.list); });
+    var t = el('a', 'cs-title', s.title); t.href = 'track.html?id=' + encodeURIComponent(s.id);
+    var by = el('a', 'cs-by', s.artist_name); by.href = 'artist.html?a=' + encodeURIComponent(s.artist_slug);
+    var top = el('div', 'cs-top'); top.append(art, btn);
+    li.append(top, t, by);
     rows.push({ id: s.id, node: li, btn: btn, title: s.title });
     return li;
   }
@@ -231,5 +255,5 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
 
-  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
+  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce };
 })();

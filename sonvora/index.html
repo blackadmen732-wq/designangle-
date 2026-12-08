@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SONVORA · Real music. Real artists.</title>
+<title>SONVORA · Find music for what you're creating</title>
 <meta name="description" content="Independent musicians share original music with the people making videos. Free to use for what the artist allows, with the artist's name on every use.">
-<meta name="theme-color" content="#f5f5f5">
+<meta name="theme-color" content="#080808">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="system.css">
 <link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="art.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="landing">
+<body class="landing dark">
 
 <header class="bar">
   <a class="brand" href="#top" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
     <a class="hide-phone" href="#listen" id="listen-link">Find music</a>
+    <a class="hide-phone" href="#travel">For artists</a>
     <a class="hide-phone" href="#how">How it works</a>
-    <a class="hide-phone" href="#creators">Making videos?</a>
     <a href="start.html" id="sign-in-link" hidden>Sign in</a>
     <a class="btn btn-small btn-go bar-cta" href="#join" id="bar-cta">Get early access</a>
   </nav>
@@ -29,47 +31,33 @@
 
 <main id="top">
 
-  <!-- The hero: the signal, the promise, and the credit the artist writes for themselves. -->
-  <section class="hero" aria-labelledby="hero-h">
-    
-    <div class="hero-in">
-      <div class="hero-copy">
-        <p class="eyebrow">Music by independent artists</p>
-        <h1 id="hero-h"><span>Real music.</span><span class="quiet">Real artists.</span></h1>
-        <p class="lede">Share your original music with the people making videos, animation and films. Every time they use it, your name goes with it.</p>
-        <div class="hero-actions">
-          <a class="btn btn-go" href="#join" id="primary-cta">Get early access</a>
-          <a class="link link-arrow" href="#listen">Looking for music? Find it here</a>
-        </div>
-      </div>
-
-      <div class="sheet-wrap">
-        <form class="credit sheet" id="hero-form" action="#join" aria-labelledby="credit-cap">
-          <div class="credit-head">
-            <label class="credit-input">
-              <span id="credit-cap">Type your artist name</span>
-              <input name="artist_name" id="h-name" autocomplete="nickname" maxlength="80" data-in="name" spellcheck="false">
-            </label>
-          </div>
-          <figure class="credit-card">
-            <figcaption>The credit under every video that uses your music</figcaption>
-            <pre class="credit-text" aria-live="polite"><span class="k">Music</span>   <b data-out="title">Your song</b>
-<span class="k">Artist</span>  <b data-out="name">Your name</b> <b data-out="handle">@yourhandle</b>
-<span class="k">Via</span>     SONVORA
-<b data-out="tag">#YourName</b> #SONVORA</pre>
-          </figure>
-          <button class="btn btn-wide" type="submit">Continue</button>
-        </form>
+  <!-- The first screen: finding music. Artists have their own door just below. -->
+  <section class="hero2" aria-labelledby="hero-h">
+    <div class="wrap hero2-in">
+      <p class="eyebrow reveal">Free music from independent artists</p>
+      <h1 id="hero-h" class="hero2-h"><span class="ln"><span>Find music for</span></span> <span class="ln"><span>what you're</span></span> <span class="ln"><span>creating.</span></span></h1>
+      <p class="lede reveal">Songs written by real artists and heard by a person before they go live. Free for the uses each artist allows, with the credit already written for you.</p>
+      <form class="hero-search reveal" id="hero-search" role="search" hidden>
+        <label class="find-search"><span class="sr">Search songs, artists or genres</span><span class="i-search" aria-hidden="true"></span>
+          <input type="search" id="hero-q" placeholder="Search songs, artists, moods" autocomplete="off" spellcheck="false"></label>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="moods reveal" id="hero-moods" role="group" aria-label="Moods" hidden></div>
+      <p class="hero-wait reveal" id="hero-wait">The first songs are with our reviewers now. <a href="#creators">Email me when they go live</a></p>
+      <div class="hero2-actions reveal">
+        <a class="btn btn-line" href="#travel" id="primary-cta">I'm an artist</a>
       </div>
     </div>
   </section>
 
+  <!-- Sideways shelves of real, live songs. Hidden while nothing is live: never padded. -->
+  <section class="shelves" id="shelves" hidden aria-label="Songs to play"></section>
 
   <!-- Find music: real songs an artist made live, searchable. With none, an honest empty state. -->
   <section class="sec find" id="listen" aria-labelledby="listen-h">
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="listen-h">Find music</h2>
+        <h2 id="listen-h">All songs</h2>
         <p class="section-lede">Making a video? Every song here was written by a real artist and heard by a person. Listen, then download it free for the uses the artist allows.</p>
       </div>
       <div class="finder" id="finder" hidden>
@@ -97,6 +85,35 @@
         <p class="find-empty-h" id="find-empty-h">No songs are live yet.</p>
         <p id="find-empty-p">The first songs are with our reviewers. Nothing is shown here until an artist makes a song live, so this list will never be padded.</p>
         <a class="link link-arrow" href="#creators" id="find-empty-cta">Email me when the first songs go live</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- For artists: the credit they type follows their song into every video. -->
+  <section class="sec travel" id="travel" aria-labelledby="travel-h">
+    <div class="wrap travel-grid">
+      <div class="travel-copy">
+        <p class="eyebrow reveal">For artists</p>
+        <h2 id="travel-h" class="travel-h"><span class="ln"><span>Let your</span></span> <span class="ln"><span>music</span></span> <span class="ln"><span>travel.</span></span></h2>
+        <p class="lede reveal">Share your original music with the people making videos, animation and films. Every time they use it, your name goes with it. Type your name and watch the credit build.</p>
+      </div>
+      <div class="sheet-wrap reveal">
+        <form class="credit sheet" id="hero-form" action="#join" aria-labelledby="credit-cap">
+          <div class="credit-head">
+            <label class="credit-input">
+              <span id="credit-cap">Type your artist name</span>
+              <input name="artist_name" id="h-name" autocomplete="nickname" maxlength="80" data-in="name" spellcheck="false">
+            </label>
+          </div>
+          <figure class="credit-card">
+            <figcaption>The credit under every video that uses your music</figcaption>
+            <pre class="credit-text" aria-live="polite"><span class="k">Music</span>   <b data-out="title">Your song</b>
+<span class="k">Artist</span>  <b data-out="name">Your name</b> <b data-out="handle">@yourhandle</b>
+<span class="k">Via</span>     SONVORA
+<b data-out="tag">#YourName</b> #SONVORA</pre>
+          </figure>
+          <button class="btn btn-wide" type="submit">Continue</button>
+        </form>
       </div>
     </div>
   </section>

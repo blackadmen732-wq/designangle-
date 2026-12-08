@@ -78,6 +78,10 @@ const cases = [
   { name: 'home-with-songs', url: '', mode: 'live', expect: '#finder:not([hidden]) .picks-genre:not([hidden])' },
   { name: 'home-search', url: '', mode: 'live', expect: '#songs li:only-child', act: async (t) => { await t.waitForSelector('#finder:not([hidden])'); await t.fill('#find-q', 'ambient'); await t.waitForTimeout(300); } },
   { name: 'home-use-filter', url: '', mode: 'live', expect: '#find-empty:not([hidden])', act: async (t) => { await t.waitForSelector('#finder:not([hidden])'); await t.click('[data-use=allow_commercial]'); } },
+  // the shelves: sideways rows of live songs, a card that plays, and the hero search that leads to the list
+  { name: 'home-shelves', url: '', mode: 'live', expect: '#shelves .card-song' },
+  { name: 'home-shelf-play', url: '', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.waitForSelector('.cs-play'); await t.locator('.cs-play').first().click({ force: true }); } },
+  { name: 'home-hero-search', url: '', mode: 'live', expect: '#songs li:only-child', act: async (t) => { await t.waitForSelector('#hero-search:not([hidden])'); await t.fill('#hero-q', 'ambient'); await t.press('#hero-q', 'Enter'); await t.waitForTimeout(400); } },
   { name: 'home-empty', url: '', mode: 'empty', expect: '#find-empty:not([hidden]) #find-empty-cta:not([hidden])' },
   { name: 'home-down', url: '', mode: 'down', expect: '#find-empty:not([hidden])' },
   { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-wave:not([hidden]) .peaks-big' },

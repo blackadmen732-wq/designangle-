@@ -1,0 +1,159 @@
+/* SONVORA home page: dark, one long scroll. Loaded after music.css on the home page only.
+   The first screen is for finding music; then shelves of live songs you swipe sideways; then the
+   artists' door, "Let your music travel."; then how a song travels and what stays the artist's.
+   Each part slides up once as it arrives (app.js adds .is-in), never for reduced motion. */
+
+/* ---------- arrivals: up and in, once */
+.reveals .reveal { opacity: 0; transform: translateY(28px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
+.reveals .reveal.is-in { opacity: 1; transform: none; }
+/* big headings rise line by line, each line out of its own mask */
+.ln { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.ln > span { display: inline-block; }
+.reveals .hero2-h.reveal, .reveals .travel-h.reveal { opacity: 1; transform: none; }
+.reveals .reveal:not(.is-in) .ln > span { transform: translateY(105%); }
+.ln > span { transition: transform 900ms var(--ease-out); }
+.ln:nth-child(2) > span { transition-delay: 90ms; }
+.ln:nth-child(3) > span { transition-delay: 180ms; }
+.hero2-in > .reveal:nth-child(3) { transition-delay: 260ms; }
+.hero2-in > .reveal:nth-child(4), .hero2-in > .reveal:nth-child(5), .hero2-in > .reveal:nth-child(6) { transition-delay: 340ms; }
+.hero2-in > .reveal:nth-child(7) { transition-delay: 420ms; }
+.path li.reveal:nth-child(2) { transition-delay: 80ms; } .path li.reveal:nth-child(3) { transition-delay: 160ms; }
+.path li.reveal:nth-child(4) { transition-delay: 240ms; } .path li.reveal:nth-child(5) { transition-delay: 320ms; }
+@media (prefers-reduced-motion: reduce) {
+  .reveals .reveal, .reveals .reveal .ln > span { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ---------- the first screen */
+.hero2 { min-height: calc(100svh - 61px); display: flex; align-items: center; padding: var(--space-12) 0 var(--space-16); }
+.hero2-in { display: grid; gap: var(--space-6); justify-items: start; width: 100%; }
+.hero2-h { font-size: clamp(52px, 10.5vw, 148px); line-height: .9; letter-spacing: -0.06em; max-width: 11ch; }
+.hero2-h .ln:last-child > span { color: var(--text-2); }
+.hero2 .lede { margin: 0; max-width: 44ch; color: var(--text-2); }
+.hero-search { display: flex; gap: var(--space-2); width: min(100%, 640px); }
+.hero-search .find-search { flex: 1; }
+.hero-search .btn { flex: none; }
+.moods { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mood {
+  min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); cursor: pointer;
+  background: var(--tile); color: #fff; font: 500 15px var(--sans);
+}
+.mood:hover { background: var(--tile-2); }
+.mood:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hero-wait { color: var(--text-2); max-width: 44ch; }
+.hero-wait a { color: #fff; font-weight: 500; }
+.hero2-actions { margin-top: var(--space-2); }
+
+/* the search box, dark */
+.dark .find-search input { background: var(--tile); color: #fff; box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.dark .find-search input::placeholder { color: var(--text-3); }
+.dark .find-search input:focus-visible { outline-color: #fff; }
+.dark .i-search { border-color: #fff; }
+.dark .i-search::after { background: #fff; }
+
+/* ---------- shelves: rows of covers you swipe sideways */
+.shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); padding-bottom: var(--space-12); }
+.shelf { min-width: 0; }
+.shelf-head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-4); }
+.shelf-head h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.03em; }
+.shelf-nav { display: none; gap: var(--space-2); }
+.shelf-btn {
+  display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--tile); color: #fff;
+}
+.shelf-btn:hover { background: var(--tile-2); }
+.shelf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .shelf-nav { display: flex; } }
+.shelf-list {
+  list-style: none; margin: var(--space-4) 0 0; display: flex; gap: var(--space-4);
+  /* the row starts in line with the page text and runs off the right edge, so it reads as "more this way" */
+  padding: 0 max(var(--space-5), calc((100% - var(--wrap)) / 2 + var(--space-5))) var(--space-2);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--space-5), calc((100% - var(--wrap)) / 2 + var(--space-5)));
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+}
+.shelf-list::-webkit-scrollbar { display: none; }
+.card-song { flex: 0 0 clamp(148px, 40vw, 200px); scroll-snap-align: start; display: grid; gap: 2px; min-width: 0; }
+.cs-top { position: relative; margin-bottom: var(--space-2); }
+.cs-art { display: block; aspect-ratio: 1; width: 100%; border-radius: var(--radius-m); overflow: hidden; background: var(--tile-2); }
+.cs-art img { width: 100%; height: 100%; object-fit: cover; }
+/* no cover: a quiet tile in a shade of grey with the song's first letter, not a made-up picture */
+.cs-art.is-empty { background: hsl(0 0% var(--tone, 14%)); display: grid; place-items: center; }
+.cs-art.is-empty::before { display: none; }
+.cs-art .cs-wave { position: absolute; left: 12%; right: 12%; top: 30%; bottom: 30%; height: auto; }
+.cs-art { position: relative; }
+.cs-wave .peaks-base, .cs-wave .peaks-played { position: absolute; inset: 0; }
+.cs-wave svg { width: 100%; height: 100%; }
+.cs-wave .peaks-base svg { fill: rgba(255, 255, 255, .32); }
+.cs-wave .peaks-played svg { fill: #fff; }
+.cs-art.is-empty::after { content: attr(data-letter); font-size: clamp(56px, 14vw, 84px); font-weight: 500; letter-spacing: -0.05em; color: rgba(255, 255, 255, .85); }
+/* play: the white circle, bottom right of the cover; on a mouse it rises in on hover */
+.cs-play {
+  position: absolute; right: var(--space-2); bottom: var(--space-2); width: 48px; height: 48px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; background: #fff; color: var(--ink);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+  transition: transform var(--t-quick) var(--ease-out), opacity var(--t-quick) var(--ease-out);
+}
+.cs-play .i-play { border-width: 8px 0 8px 13px; margin-left: 3px; }
+.cs-play.is-playing .i-play { width: 13px; height: 15px; margin: 0; border-width: 0 4px; }
+.cs-play:active { transform: scale(.92); }
+.cs-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cs-play { opacity: 0; transform: translateY(8px); }
+  .card-song:hover .cs-play, .cs-play.is-playing, .card-song.is-current .cs-play { opacity: 1; transform: none; }
+}
+.card-song.is-current .cs-art { box-shadow: 0 0 0 2px #fff; }
+.cs-title, .cs-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; min-height: 24px; display: block; }
+.cs-title { color: #fff; font-weight: 500; }
+.cs-by { color: var(--text-2); font-size: 14px; }
+.cs-title:hover, .cs-by:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- all songs: the finder, dark */
+.list-more { margin-top: var(--space-5); }
+.dark .sec { padding: var(--space-16) 0; }
+.dark .section-lede, .dark .find-count, .dark .creators-box p, .dark .find-empty p { color: var(--text-2); }
+.dark .pick { background: var(--tile); color: #fff; box-shadow: none; }
+.dark .pick:hover { background: var(--tile-2); }
+.dark .pick[aria-pressed=true] { background: #fff; color: var(--ink); }
+.dark .pick:focus-visible { outline-color: #fff; }
+.dark .find-empty { background: var(--tile); border: 0; border-radius: var(--radius-l); }
+.dark .find-empty-h { color: #fff; }
+.dark .link, .dark .link-arrow { color: #fff; }
+
+/* ---------- for artists: "Let your music travel." */
+.travel-grid { display: grid; gap: var(--space-10); align-items: center; }
+.travel-copy { display: grid; gap: var(--space-5); justify-items: start; }
+.travel-h { font-size: clamp(52px, 9vw, 128px); line-height: .9; letter-spacing: -0.06em; }
+.travel .lede { margin: 0; color: var(--text-2); }
+.dark .credit { background: var(--tile); }
+.dark .credit-input span, .dark .credit-card figcaption, .dark .credit-text .k { color: var(--text-2); }
+.dark .credit-card { border-top-color: var(--rule-strong); }
+.dark .credit-text { color: #fff; }
+.dark .credit-text b.is-empty { color: var(--text-3); }
+@media (min-width: 1000px) { .travel-grid { grid-template-columns: 1.1fr 1fr; gap: var(--space-16); } }
+
+/* ---------- where your song goes: five numbered stops */
+.dark .path::before { background: var(--rule-strong); }
+.dark .stop { background: var(--bg); color: #fff; box-shadow: inset 0 0 0 1.5px var(--rule-strong); border-color: var(--rule-strong); }
+.dark .path li:first-child .stop { background: #fff; color: var(--ink); }
+.dark .path p { color: var(--text-2); }
+.dark .path-hint { color: var(--text-2); }
+@media (max-width: 599px) { .dark .path li { background: var(--tile); border-color: transparent; } }
+
+/* ---------- what stays yours */
+.dark .row { border-top-color: var(--rule-strong); }
+.dark .row dd { color: var(--text-2); }
+
+/* ---------- the two sign-ups: a tile on the black page instead of an ink band */
+.dark .ink { background: transparent; }
+.dark .ink .join-grid { background: var(--tile); border-radius: var(--radius-xl); padding: var(--space-8) var(--space-5); }
+@media (min-width: 720px) { .dark .ink .join-grid { padding: var(--space-12); } }
+.dark .field label { color: #fff; }
+.dark .opt, .dark .fine, .dark .done p { color: var(--text-2); }
+.dark .ink .wave { display: none; }
+.dark .ink + .sec::before { display: none; }
+
+@media (max-width: 599px) {
+  .hero2 { min-height: auto; padding: var(--space-10) 0 var(--space-12); }
+  .hero-search { flex-direction: column; }
+  .hero-search .btn { width: 100%; }
+  .dark .sec { padding: var(--space-12) 0; }
+}

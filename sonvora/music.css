@@ -152,11 +152,17 @@ body.dark {
   background: var(--bg); border-bottom: 1px solid var(--rule);
 }
 .profile-tabs a {
-  display: inline-flex; align-items: center; min-height: 48px; color: var(--text-2); text-decoration: none;
-  font-weight: 500; box-shadow: inset 0 -2px 0 transparent;
+  position: relative; display: inline-flex; align-items: center; min-height: 48px; color: var(--text-3); text-decoration: none;
+  font-weight: 500;
 }
 .profile-tabs a:hover { color: #fff; }
-.profile-tabs a[aria-current=true] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
+/* lighter tabs: no underline; the open one is white with a small dot under it (as in the redesign video) */
+.profile-tabs a[aria-current=true] { color: #fff; }
+.profile-tabs a::after {
+  content: ""; position: absolute; left: 50%; bottom: 7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: #fff; transform: scale(0); transition: transform var(--t-quick) var(--ease-out);
+}
+.profile-tabs a[aria-current=true]::after { transform: scale(1); }
 .tabs-name {
   max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; color: #fff;
   opacity: 0; transition: max-width var(--t-sheet) var(--ease-out), opacity var(--t-quick) var(--ease-out);
@@ -278,8 +284,27 @@ body.dark {
     display: grid; place-items: center; width: 52px; height: var(--tap); border: 0; border-radius: var(--radius-pill);
     background: transparent; color: var(--text-2); cursor: pointer;
   }
-  .float-nav [aria-current=page] { color: #fff; background: rgba(255, 255, 255, .1); }
+  .float-nav a, .float-nav button { position: relative; }
+  .float-nav [aria-current=page] { color: #fff; }
+  .float-nav [aria-current=page]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff; }
   .float-nav a:focus-visible, .float-nav button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   body.has-float .foot { padding-bottom: 96px; }
   body.has-dock .float-nav { display: none; }
+}
+
+/* ======================================================================
+   The profile builds itself, in the order of the redesign video:
+   the photo first, then the face and name, then the buttons, the tabs last.
+   Once, when it opens. Nothing moves after that.
+   ====================================================================== */
+@keyframes build-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes build-photo { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+.dark .profile:not([hidden]) .profile-banner { animation: build-photo 900ms var(--ease-out) both; }
+.dark .profile:not([hidden]) .profile-pic { animation: build-up 600ms var(--ease-out) 200ms both; }
+.dark .profile:not([hidden]) .profile-id { animation: build-up 600ms var(--ease-out) 320ms both; }
+.dark .profile:not([hidden]) .profile-actions { animation: build-up 600ms var(--ease-out) 460ms both; }
+.dark .profile:not([hidden]) .profile-tabs { animation: build-up 600ms var(--ease-out) 600ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .dark .profile:not([hidden]) * { animation: none !important; }
+  .profile-tabs a::after { transition: none; }
 }

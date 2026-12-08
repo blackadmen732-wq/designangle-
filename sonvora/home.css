@@ -195,3 +195,17 @@
 .ca-meta { color: rgba(255, 255, 255, .86); font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dark .ca-go { margin-top: var(--space-3); width: 100%; min-height: 40px; }
 
+
+/* "Latest" builds itself tile by tile when it scrolls in, sliding a little from the right,
+   as the grid does in the redesign video. Once; then it stays still. */
+@keyframes tile-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+.reveals .mosaic > .card-song { opacity: 0; }
+.reveals .is-in > .mosaic > .card-song { animation: tile-in 560ms var(--ease-out) both; }
+.reveals .is-in > .mosaic > .card-song:nth-child(2) { animation-delay: 70ms; }
+.reveals .is-in > .mosaic > .card-song:nth-child(3) { animation-delay: 140ms; }
+.reveals .is-in > .mosaic > .card-song:nth-child(4) { animation-delay: 210ms; }
+.reveals .is-in > .mosaic > .card-song:nth-child(5) { animation-delay: 280ms; }
+.reveals .is-in > .mosaic > .card-song:nth-child(6) { animation-delay: 350ms; }
+.reveals .is-in > .mosaic > .card-song:nth-child(7) { animation-delay: 420ms; }
+.reveals .is-in > .mosaic > .card-song:nth-child(8) { animation-delay: 490ms; }
+@media (prefers-reduced-motion: reduce) { .reveals .mosaic > .card-song { opacity: 1; animation: none !important; } }

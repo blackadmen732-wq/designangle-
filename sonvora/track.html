@@ -54,20 +54,26 @@
       </div>
     </div>
 
-    <!-- HIGHLIGHTS: the best part of the song, picked and heard before downloading -->
+    <!-- HIGHLIGHTS: find the moment. The window stays still; the song slides under it, as on Instagram -->
     <section class="hl" id="hl" hidden aria-labelledby="hl-h">
       <div class="hl-top">
         <div>
-          <h2 id="hl-h">Pick the best part</h2>
-          <p class="hl-sub">Choose a length, then move the window to the part you need. It starts on the song's loudest stretch.</p>
+          <h2 id="hl-h">Find your moment</h2>
+          <p class="hl-sub">Slide the song under the window to choose the part you want for your video.</p>
         </div>
         <div class="hl-lens" id="hl-lens" role="group" aria-label="Length of the part"></div>
       </div>
-      <div class="hl-track" id="hl-track">
-        <div class="hl-win" id="hl-win" role="slider" tabindex="0" aria-label="Where the part starts"><span class="hl-grip" aria-hidden="true"></span><span class="hl-grip" aria-hidden="true"></span></div>
-        <span class="hl-head" id="hl-head" aria-hidden="true"></span>
+      <div class="hl-map" id="hl-map"><span class="hl-map-sel" id="hl-map-sel"></span></div>
+      <div class="hl-strip" id="hl-strip" role="slider" tabindex="0" aria-label="Where the part starts">
+        <canvas class="hl-dim" id="hl-dim" aria-hidden="true"></canvas>
+        <div class="hl-frame" id="hl-frame" aria-hidden="true"><canvas id="hl-lit"></canvas><span class="hl-head" id="hl-head"></span></div>
       </div>
       <p class="hl-time"><b id="hl-from">0:00</b> – <b id="hl-to">0:30</b> <span id="hl-len">30 s</span></p>
+      <div class="hl-moments" id="hl-moments" role="group" aria-labelledby="hl-moments-h" hidden>
+        <p class="hl-moments-h" id="hl-moments-h">Suggested moments</p>
+        <div class="hl-moments-list" id="hl-moments-list"></div>
+        <p class="hl-moments-note" id="hl-moments-note"></p>
+      </div>
       <div class="hl-actions">
         <button class="btn btn-play" type="button" id="hl-play"><span class="i-play" aria-hidden="true"></span> <span id="hl-play-t">Preview this part</span></button>
         <button class="btn btn-line" type="button" id="hl-copy">Copy the times</button>
@@ -171,74 +177,138 @@
   $('t-play').addEventListener('click', () => C.play(s));
   { const w = C.wave(s, 'peaks-big'); if (w) { C.seekable(w, s); $('t-wave').prepend(w); $('t-wave').hidden = false; } }
 
-  // ---- HIGHLIGHTS: a window of 15, 30, 45 or 60 seconds over the waveform; heard before downloading
+  // ---- HIGHLIGHTS: a fixed window; the song slides under it. Suggested moments come from the
+  // artist's own waveform (and, once it exists, the artist's own pick), and are named for what they are.
   (() => {
     const dur = Number(s.duration_sec) || 0;
     if (dur < 20 || !s.peaks || s.peaks.length < 16) return;
-    const box = $('hl'), track = $('hl-track'), win = $('hl-win'), head = $('hl-head');
-    const w = C.wave(s, 'peaks-hl'); track.prepend(w);
+    const box = $('hl'), strip = $('hl-strip'), frame = $('hl-frame'), dim = $('hl-dim'), lit = $('hl-lit'), head = $('hl-head');
+    const P = s.peaks, N = P.length, at = (t) => P[Math.min(N - 1, Math.max(0, Math.floor(t / dur * N)))] || 0;
     const lens = [15, 30, 45, 60].filter((n) => n < dur);
     let len = lens.includes(30) ? 30 : lens[lens.length - 1], from = 0, playing = false;
-    // where to start: the loudest stretch of the artist's own waveform (a guess, and said to be one)
-    function loudest() {
-      const p = s.peaks, n = p.length, k = Math.max(1, Math.round(len / dur * n));
-      let best = 0, sum = 0, at = 0;
-      for (let i = 0; i < n; i++) { sum += p[i]; if (i >= k) sum -= p[i - k]; if (i >= k - 1 && sum > best) { best = sum; at = i - k + 1; } }
-      return Math.round(at / n * dur);
+    let W = 0, winW = 0, winL = 0, pps = 1; // strip width, window width and left, pixels per second
+
+    // energy over a window, from the waveform: used to suggest moments, never shown as a fact about the music
+    const energy = (t0) => { let e = 0, k = 0; for (let t = t0; t < t0 + len; t += dur / N) { e += at(t); k++; } return e / Math.max(1, k); };
+    function moments() {
+      const out = [], step = Math.max(1, dur / N), last = Math.max(0, dur - len);
+      let loud = 0, loudE = -1, calm = null, calmE = Infinity, rise = null, riseD = 0;
+      for (let t = 0; t <= last; t += step) {
+        const e = energy(t); if (e > loudE) { loudE = e; loud = t; }
+        if (t > dur * .05 && t < dur * .9 && e < calmE && e > 0) { calmE = e; calm = t; }
+        if (t >= len / 2) { const d = e - energy(Math.max(0, t - len / 2)); if (d > riseD) { riseD = d; rise = t; } }
+      }
+      if (typeof s.highlight_start === 'number' && s.highlight_start >= 0 && s.highlight_start <= last) out.push(['Artist\'s pick', s.highlight_start]);
+      out.push(['Loudest stretch', loud]);
+      if (rise != null && riseD > 4) out.push(['Biggest rise', Math.max(0, rise - 2)]);
+      if (calm != null && loudE - calmE > 6) out.push(['Calmest stretch', calm]);
+      // drop any that land on almost the same part as one already listed
+      return out.filter((m, i) => out.findIndex((x) => Math.abs(x[1] - m[1]) < len / 2) === i).map(([l, t]) => [l, Math.round(Math.min(last, t))]);
     }
-    // a shared link can carry the part: ?h=52-82
-    const h = /^(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('h') || '');
-    if (h) { const a = +h[1], b = +h[2], l = lens.find((x) => x === b - a); if (l) { len = l; from = a; } else from = a; }
-    else from = loudest();
-    const clampFrom = () => { from = Math.max(0, Math.min(Math.round(from), Math.floor(dur - len))); };
-    function paint() {
-      clampFrom();
-      win.style.left = (from / dur * 100) + '%'; win.style.width = (len / dur * 100) + '%';
-      w.style.setProperty('--a', (from / dur * 100) + '%'); w.style.setProperty('--b', ((from + len) / dur * 100) + '%');
-      $('hl-from').textContent = C.mmss(from); $('hl-to').textContent = C.mmss(from + len); $('hl-len').textContent = len + ' s';
-      win.setAttribute('aria-valuemin', '0'); win.setAttribute('aria-valuemax', String(Math.floor(dur - len)));
-      win.setAttribute('aria-valuenow', String(from)); win.setAttribute('aria-valuetext', C.mmss(from) + ' to ' + C.mmss(from + len));
-      lensBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.len === len)));
+
+    function size() {
+      W = strip.clientWidth; winW = Math.max(120, Math.round(W * .36)); winL = Math.round((W - winW) / 2);
+      frame.style.left = winL + 'px'; frame.style.width = winW + 'px';
+      pps = winW / len;
+      const total = Math.ceil(dur * pps), dpr = Math.min(2, devicePixelRatio || 1), H = strip.clientHeight;
+      for (const c of [dim, lit]) { c.width = Math.min(30000, Math.round(total * dpr)); c.height = Math.round(H * dpr); c.style.width = total + 'px'; c.style.height = H + 'px'; }
+      // thin bars at a fixed spacing, however long the song: 2px wide, 5px apart
+      const draw = (c, col) => {
+        const g = c.getContext('2d'), k = c.width / total; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, total, H); g.fillStyle = col;
+        for (let x = 0; x < total; x += 5) { const v = at(x / pps), h = Math.max(3, Math.min(H, v / 100 * H * .95)); g.beginPath(); g.roundRect ? g.roundRect(x, (H - h) / 2, 2, h, 1) : g.rect(x, (H - h) / 2, 2, h); g.fill(); }
+      };
+      draw(dim, 'rgba(255,255,255,.3)'); draw(lit, '#fff');
     }
-    const lensBox = $('hl-lens');
+    const clamp = () => { from = Math.max(0, Math.min(from, dur - len)); };
+    function paint(snap) {
+      clamp();
+      const x = winL - from * pps;
+      dim.style.transform = 'translateX(' + x + 'px)'; lit.style.transform = 'translateX(' + (x - winL) + 'px)';
+      $('hl-map-sel').style.left = (from / dur * 100) + '%'; $('hl-map-sel').style.width = (len / dur * 100) + '%';
+      const f = Math.round(from);
+      $('hl-from').textContent = C.mmss(f); $('hl-to').textContent = C.mmss(f + len); $('hl-len').textContent = len + ' s';
+      strip.setAttribute('aria-valuemin', '0'); strip.setAttribute('aria-valuemax', String(Math.floor(dur - len)));
+      strip.setAttribute('aria-valuenow', String(f)); strip.setAttribute('aria-valuetext', C.mmss(f) + ' to ' + C.mmss(f + len));
+      $('hl-lens').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.len === len)));
+      $('hl-moments-list').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.t - from) < 1)));
+      if (snap) from = f;
+    }
+    function paintMoments() {
+      const list = $('hl-moments-list'); list.textContent = '';
+      const ms = moments();
+      ms.forEach(([label, t]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hl-moment'; b.dataset.t = t;
+        b.append(C.el('span', 'hl-moment-l', label), C.el('span', 'hl-moment-t', C.mmss(t)));
+        b.addEventListener('click', () => { from = t; strip.classList.add('is-gliding'); paint(true); setTimeout(() => strip.classList.remove('is-gliding'), 320); preview(); });
+        list.append(b);
+      });
+      $('hl-moments').hidden = !ms.length;
+      $('hl-moments-note').textContent = ms.some((m) => m[0] === 'Artist\'s pick') ? 'The artist chose their pick. The others are worked out from how loud the song is, so they are a starting point, not a verdict.' : 'Worked out from how loud the song is, so they are a starting point, not a verdict.';
+    }
+
+    // lengths: the window stays the same size; the song zooms under it, centred on the same moment
     lens.forEach((n) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.dataset.len = n; b.textContent = n + 's';
-      b.addEventListener('click', () => { const mid = from + len / 2; len = n; from = mid - len / 2; stop(); paint(); });
-      lensBox.append(b);
+      b.addEventListener('click', () => { const mid = from + len / 2; len = n; from = mid - len / 2; stop(); size(); paint(true); paintMoments(); });
+      $('hl-lens').append(b);
     });
-    // drag the window (or tap the waveform to centre it there)
-    let drag = null;
-    win.addEventListener('pointerdown', (e) => { e.preventDefault(); win.setPointerCapture(e.pointerId); drag = { x: e.clientX, from }; win.classList.add('is-moving'); });
-    win.addEventListener('pointermove', (e) => { if (!drag) return; const r = track.getBoundingClientRect(); from = drag.from + (e.clientX - drag.x) / r.width * dur; paint(); });
-    const end = () => { if (!drag) return; drag = null; win.classList.remove('is-moving'); if (playing) preview(); };
-    win.addEventListener('pointerup', end); win.addEventListener('pointercancel', end);
-    track.addEventListener('click', (e) => { if (e.target.closest('.hl-win')) return; const r = track.getBoundingClientRect(); from = (e.clientX - r.left) / r.width * dur - len / 2; paint(); if (playing) preview(); });
-    win.addEventListener('keydown', (e) => {
-      const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[e.key];
-      if (step) { e.preventDefault(); from += step; paint(); }
-      else if (e.key === 'Home') { e.preventDefault(); from = 0; paint(); }
-      else if (e.key === 'End') { e.preventDefault(); from = dur; paint(); }
+
+    // slide the song with a finger or the mouse; a flick keeps it gliding a little
+    let drag = null, vel = 0, glide = 0;
+    strip.addEventListener('pointerdown', (e) => {
+      cancelAnimationFrame(glide); strip.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, from, t: performance.now(), lx: e.clientX }; vel = 0; strip.classList.add('is-moving');
+    });
+    strip.addEventListener('pointermove', (e) => {
+      if (!drag) return; const now = performance.now();
+      vel = (e.clientX - drag.lx) / Math.max(1, now - drag.t); drag.lx = e.clientX; drag.t = now;
+      from = drag.from - (e.clientX - drag.x) / pps; paint();
+    });
+    const end = () => {
+      if (!drag) return; drag = null; strip.classList.remove('is-moving');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && Math.abs(vel) > .3) {
+        let v = vel; const step = () => { v *= .92; from -= v * 16 / pps; paint(); if (Math.abs(v) > .02 && from > 0 && from < dur - len) glide = requestAnimationFrame(step); else { paint(true); if (playing) preview(); } };
+        glide = requestAnimationFrame(step);
+      } else { paint(true); if (playing) preview(); }
+    };
+    strip.addEventListener('pointerup', end); strip.addEventListener('pointercancel', end);
+    // the map above: tap anywhere to jump there
+    $('hl-map').addEventListener('click', (e) => { const r = $('hl-map').getBoundingClientRect(); from = (e.clientX - r.left) / r.width * dur - len / 2; strip.classList.add('is-gliding'); paint(true); setTimeout(() => strip.classList.remove('is-gliding'), 320); if (playing) preview(); });
+    strip.addEventListener('keydown', (e) => {
+      const st = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[e.key];
+      if (st) { e.preventDefault(); from += st; paint(true); }
+      else if (e.key === 'Home') { e.preventDefault(); from = 0; paint(true); }
+      else if (e.key === 'End') { e.preventDefault(); from = dur; paint(true); }
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playing ? stop() : preview(); }
     });
-    // hear it: the player plays only this part, and a line moves across the window
-    function preview() { playing = true; C.playPart(s, from, from + len); $('hl-play-t').textContent = 'Stop'; $('hl-play').classList.add('is-playing'); box.classList.add('is-playing'); }
+
+    // hear it: only this part plays, and a line crosses the window with the music
+    function preview() { playing = true; C.playPart(s, from, from + len); $('hl-play-t').textContent = 'Stop'; $('hl-play').classList.add('is-playing'); box.classList.add('is-playing'); C.clearOfDock(box.querySelector('.hl-actions')); }
     function stop() { if (!playing) return; playing = false; C.stopPart(); $('hl-play-t').textContent = 'Preview this part'; $('hl-play').classList.remove('is-playing'); box.classList.remove('is-playing'); head.style.left = ''; }
     $('hl-play').addEventListener('click', () => (playing ? stop() : preview()));
     document.addEventListener('sonvora:part', (e) => {
       if (e.detail === 'end') { playing = true; stop(); return; }
-      if (playing) head.style.left = (Math.min(dur, e.detail) / dur * 100) + '%';
+      if (playing) head.style.left = (Math.max(0, Math.min(1, (e.detail - from) / len)) * 100) + '%';
     });
-    const link = () => { const u = new URL(location.href); u.searchParams.set('h', from + '-' + (from + len)); u.hash = 'hl'; return u.href; };
+    const link = () => { const u = new URL(location.href); u.searchParams.set('h', Math.round(from) + '-' + (Math.round(from) + len)); u.hash = 'hl'; return u.href; };
     $('hl-copy').addEventListener('click', () => {
-      const text = s.title + ' by ' + s.artist_name + ': ' + C.mmss(from) + ' to ' + C.mmss(from + len) + ' (' + len + ' seconds)';
+      const f = Math.round(from), text = s.title + ' by ' + s.artist_name + ': ' + C.mmss(f) + ' to ' + C.mmss(f + len) + ' (' + len + ' seconds)';
       (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => C.toast('Times copied.'), () => C.toast(text));
     });
     $('hl-share').addEventListener('click', () => {
-      const url = link();
-      if (navigator.share) navigator.share({ title: s.title + ' (' + C.mmss(from) + ' to ' + C.mmss(from + len) + ')', url }).catch(() => {});
+      const url = link(), f = Math.round(from);
+      if (navigator.share) navigator.share({ title: s.title + ' (' + C.mmss(f) + ' to ' + C.mmss(f + len) + ')', url }).catch(() => {});
       else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => C.toast('Link to this part copied.'), () => C.toast(url));
     });
-    box.hidden = false; paint();
+
+    // where to start: a shared link's part, else the artist's pick, else the loudest stretch
+    const h = /^(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('h') || '');
+    box.hidden = false; size();
+    if (h) { const l = lens.find((x) => x === +h[2] - +h[1]); if (l) len = l; size(); from = +h[1]; }
+    else { const m = moments(); from = m.length ? m[0][1] : 0; }
+    paint(true); paintMoments();
+    if (window.ResizeObserver) { let w0 = strip.clientWidth; new ResizeObserver(() => { if (strip.clientWidth !== w0) { w0 = strip.clientWidth; size(); paint(true); } }).observe(strip); }
   })();
 
   // the uses the artist ticked, offered ticked; the ones they didn't, said plainly

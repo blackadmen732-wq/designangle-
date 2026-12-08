@@ -42,12 +42,22 @@
   }
   songs.forEach(function (s, i) { if (i % 6 !== 5) s.cover_url = art(i + 3, 360); }); // a few stay without a cover, as in real life
   var faces = {}; ARTISTS.forEach(function (a, i) { if (i !== 2) faces[a[1]] = art(i * 5 + 11, 720, true); });
+  // a made-up wide banner for the first artist only, so the preview shows a banner that is not their photo
+  function banner() {
+    var c = document.createElement('canvas'); c.width = 1500; c.height = 500; var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 1500, 500); bg.addColorStop(0, '#1b1b1b'); bg.addColorStop(1, '#3a3a3a'); g.fillStyle = bg; g.fillRect(0, 0, 1500, 500);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
+    for (var l = 0; l < 14; l++) { g.beginPath(); for (var x = 0; x <= 1500; x += 10) { var y = 250 + Math.sin(x / (90 + l * 9) + l) * (40 + l * 9); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  var bannerOne = banner();
   var artist = function (slug) {
     var a = ARTISTS.filter(function (x) { return x[1] === slug; })[0]; if (!a) return null;
     var mine = songs.filter(function (s) { return s.artist_slug === slug; });
     return { artist_name: a[0], slug: a[1], avatar_url: faces[a[1]] || null, genre: a[2], location: a[3], live_songs: mine.length,
       downloads: mine.reduce(function (n, s) { return n + s.downloads; }, 0), confirmed_videos: 0, instagram: a[1].replace(/-/g, ''), tiktok: null,
-      youtube: null, spotify: null, website: null, bio: 'A made-up artist for the SONVORA preview. Real profiles show what the artist wrote here.', since: new Date(now - 60 * day).toISOString() };
+      youtube: null, spotify: null, website: null, bio: 'A made-up artist for the SONVORA preview. Real profiles show what the artist wrote here.', since: new Date(now - 60 * day).toISOString(),
+      banner_url: a === ARTISTS[0] ? bannerOne : null, featured_track: a === ARTISTS[0] && mine[1] ? mine[1].id : null };
   };
 
   // 30 seconds of a soft kick on every beat under a quiet chord, as a WAV made in the browser

@@ -131,9 +131,17 @@
   const pic = $('a-pic'), initial = () => { pic.textContent = (a.artist_name.trim()[0] || '').toUpperCase(); pic.classList.add('is-empty'); };
   const demoArt = window.SONVORA.demo === true && /^data:image\//.test(a.avatar_url || ''); // the preview build only
   if (a.avatar_url && (/^https:\/\//.test(a.avatar_url) || demoArt)) { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = a.avatar_url; i.onerror = () => { i.remove(); initial(); };
-    i.onload = () => { const big = i.cloneNode(); $('a-banner').append(big); $('artist').classList.add('has-banner'); };
+    i.onload = () => { if (!banner) { const big = i.cloneNode(); $('a-banner').append(big); $('artist').classList.add('has-banner'); } };
     pic.append(i); }
   else initial();
+  // the artist's own banner, separate from their photo, when they have set one (else the photo stands in)
+  var banner = false;
+  { const demoBanner = window.SONVORA.demo === true && /^data:image\//.test(a.banner_url || '');
+    if (a.banner_url && (/^https:\/\//.test(a.banner_url) || demoBanner)) {
+      const b = new Image(); b.alt = ''; b.referrerPolicy = 'no-referrer'; b.src = a.banner_url; banner = true;
+      b.onload = () => { $('a-banner').replaceChildren(b); $('artist').classList.add('has-banner', 'own-banner'); };
+      b.onerror = () => { banner = false; };
+    } }
 
   // only numbers that exist: songs always, the rest once there is something to count
   const fmt = (n) => Number(n).toLocaleString('en');
@@ -184,6 +192,14 @@
   if (a.since) $('a-since').textContent = 'On SONVORA since ' + new Date(a.since).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '.';
 
   // the list: latest or popular, fifty at a time
+  // the song the artist pinned: shown first, their choice (never bought, never ranked)
+  if (a.featured_track) C.rpc('public_song', { p_id: a.featured_track }).then((r) => {
+    const f = r && r[0]; if (!f) return;
+    const box = document.createElement('div'); box.className = 'pinned';
+    const k = document.createElement('p'); k.className = 'pinned-k'; k.textContent = 'Pinned by ' + a.artist_name;
+    const ol = document.createElement('ol'); ol.className = 'songs'; ol.append(C.songRow(f, { list: [f], noArtist: true, get: true }));
+    box.append(k, ol); $('music').insertBefore(box, $('music').firstChild);
+  }).catch(() => {});
   const list = $('a-songs'), more = $('a-more');
   function render(reset) {
     if (reset) list.textContent = '';

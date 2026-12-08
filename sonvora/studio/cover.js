@@ -16,16 +16,16 @@
 
   function open(file, opts) {
     opts = opts || {};
-    var noun = opts.noun || 'cover', round = !!opts.round, size = opts.size || 1200;
+    var noun = opts.noun || 'cover', round = !!opts.round, size = opts.size || 1200, ratio = opts.ratio || 1; // width over height
     return read(file).then(function (bmp) {
       return new Promise(function (done) {
         var W = bmp.width, H = bmp.height, min = Math.min(W, H);
-        var d = el('dialog', 'pic-edit' + (round ? ' is-round' : ''));
+        var d = el('dialog', 'pic-edit' + (round ? ' is-round' : '') + (ratio > 1 ? ' is-wide' : ''));
         d.setAttribute('aria-labelledby', 'pic-edit-h');
-        var h = el('h2', 'pic-edit-h', round ? 'Place your photo' : 'Place your cover'); h.id = 'pic-edit-h';
+        var h = el('h2', 'pic-edit-h', 'Place your ' + noun); h.id = 'pic-edit-h';
         var tip = el('p', 'hint', 'Drag the picture to move it. Use the slider, or pinch, to zoom.');
 
-        var stage = el('div', 'pic-stage'); stage.tabIndex = 0;
+        var stage = el('div', 'pic-stage'); stage.tabIndex = 0; stage.style.aspectRatio = String(ratio);
         stage.setAttribute('role', 'img');
         stage.setAttribute('aria-label', 'Picture position. Arrow keys move it, plus and minus zoom.');
         var cv = el('canvas'), grid = el('span', 'pic-grid'); grid.setAttribute('aria-hidden', 'true');
@@ -36,11 +36,11 @@
         zl.append(zs, z);
 
         // the same crop at the sizes it will really be seen
-        var where = round ? [['On your page', 96], ['Next to a song', 40], ['In a credit', 28]]
-                          : [['Song page', 120], ['On a shelf', 72], ['In a list', 48], ['In the player', 40]];
+        var where = opts.where || (round ? [['On your page', 96], ['Next to a song', 40], ['In a credit', 28]]
+                          : [['Song page', 120], ['On a shelf', 72], ['In a list', 48], ['In the player', 40]]);
         var pv = el('div', 'pic-previews'), minis = [];
         where.forEach(function (w) {
-          var f = el('figure', 'pic-mini'), c = el('canvas'); c.style.width = c.style.height = w[1] + 'px';
+          var f = el('figure', 'pic-mini'), c = el('canvas'); c.style.width = w[1] + 'px'; c.style.height = Math.round(w[1] / ratio) + 'px';
           f.append(c, el('figcaption', null, w[0])); pv.append(f); minis.push([c, w[1]]);
         });
         var q = el('p', 'pic-quality'); q.setAttribute('aria-live', 'polite');
@@ -57,32 +57,34 @@
         d.append(h, tip, body, bar);
         document.body.append(d);
 
-        var S = 0, k = 1, ox = 0, oy = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
-        function base() { return S / min; }
-        function clamp() { ox = Math.min(0, Math.max(S - W * k, ox)); oy = Math.min(0, Math.max(S - H * k, oy)); }
-        function fit() { S = stage.clientWidth; k = base() * Number(z.value); }
-        function centre() { z.value = '1'; fit(); ox = (S - W * k) / 2; oy = (S - H * k) / 2; clamp(); }
-        function crop() { return { sx: -ox / k, sy: -oy / k, side: S / k }; }
+        // S is the frame's width, T its height (T = S for squares and circles)
+        var S = 0, T = 0, k = 1, ox = 0, oy = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+        function base() { return Math.max(S / W, T / H); }
+        function clamp() { ox = Math.min(0, Math.max(S - W * k, ox)); oy = Math.min(0, Math.max(T - H * k, oy)); }
+        function fit() { S = stage.clientWidth; T = S / ratio; k = base() * Number(z.value); }
+        function centre() { z.value = '1'; fit(); ox = (S - W * k) / 2; oy = (T - H * k) / 2; clamp(); }
+        function crop() { return { sx: -ox / k, sy: -oy / k, side: S / k, tall: T / k }; }
         function draw() {
-          cv.width = cv.height = Math.round(S * dpr); cv.style.width = cv.style.height = S + 'px';
+          cv.width = Math.round(S * dpr); cv.height = Math.round(T * dpr); cv.style.width = S + 'px'; cv.style.height = T + 'px';
           var g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
           g.setTransform(dpr, 0, 0, dpr, 0, 0); g.drawImage(bmp, ox, oy, W * k, H * k);
           var c = crop();
           minis.forEach(function (m) {
-            var px = Math.round(m[1] * dpr); m[0].width = m[0].height = px;
-            var mg = m[0].getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(bmp, c.sx, c.sy, c.side, c.side, 0, 0, px, px);
+            var px = Math.round(m[1] * dpr), py = Math.round(m[1] / ratio * dpr); m[0].width = px; m[0].height = py;
+            var mg = m[0].getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.drawImage(bmp, c.sx, c.sy, c.side, c.tall, 0, 0, px, py);
           });
           // honest about sharpness: the number of real pixels inside the square
-          var side = Math.round(c.side);
-          q.className = 'pic-quality' + (side < 600 ? ' is-soft' : '');
-          q.textContent = side >= 1200 ? 'Sharp at every size (' + side + ' pixels square).'
-            : side >= 600 ? 'Good (' + side + ' pixels square). A larger original would be sharper on big screens.'
-            : 'This may look soft on big screens (' + side + ' pixels square). Zoom out, or use a picture at least 1200 pixels wide.';
+          var side = Math.round(c.side), dims = ratio === 1 ? side + ' pixels square' : side + ' by ' + Math.round(c.tall) + ' pixels';
+          var sharp = ratio > 1 ? 1500 : 1200, ok = ratio > 1 ? 900 : 600;
+          q.className = 'pic-quality' + (side < ok ? ' is-soft' : '');
+          q.textContent = side >= sharp ? 'Sharp at every size (' + dims + ').'
+            : side >= ok ? 'Good (' + dims + '). A larger original would be sharper on big screens.'
+            : 'This may look soft on big screens (' + dims + '). Zoom out, or use a picture at least ' + sharp + ' pixels wide.';
         }
         function zoomTo(v) {
-          var cx = (S / 2 - ox) / k, cy = (S / 2 - oy) / k;
+          var cx = (S / 2 - ox) / k, cy = (T / 2 - oy) / k;
           z.value = String(Math.min(4, Math.max(1, v))); fit();
-          ox = S / 2 - cx * k; oy = S / 2 - cy * k; clamp(); draw();
+          ox = S / 2 - cx * k; oy = T / 2 - cy * k; clamp(); draw();
         }
 
         // drag with a finger or mouse; two fingers pinch to zoom
@@ -115,15 +117,15 @@
         d.addEventListener('cancel', function (e) { e.preventDefault(); finish(null); });
         ok.addEventListener('click', function () {
           ok.disabled = true; ok.textContent = 'Preparing…';
-          var c = crop(), out = Math.max(1, Math.min(size, Math.round(c.side))), o = document.createElement('canvas');
-          o.width = o.height = out; var g = o.getContext('2d'); g.imageSmoothingQuality = 'high';
-          g.drawImage(bmp, c.sx, c.sy, c.side, c.side, 0, 0, out, out);
+          var c = crop(), out = Math.max(1, Math.min(size, Math.round(c.side))), outH = Math.max(1, Math.round(out / ratio)), o = document.createElement('canvas');
+          o.width = out; o.height = outH; var g = o.getContext('2d'); g.imageSmoothingQuality = 'high';
+          g.drawImage(bmp, c.sx, c.sy, c.side, c.tall, 0, 0, out, outH);
           o.toBlob(function (b) {
             if (b) return finish(b);
             o.toBlob(function (j) { finish(j || null); }, 'image/jpeg', .88);
           }, 'image/webp', .86);
         });
-        var ro = new ResizeObserver(function () { if (settled) return; var keep = Number(z.value), cx = S ? (S / 2 - ox) / k : W / 2, cy = S ? (S / 2 - oy) / k : H / 2; fit(); z.value = String(keep); ox = S / 2 - cx * k; oy = S / 2 - cy * k; clamp(); draw(); }); ro.observe(stage);
+        var ro = new ResizeObserver(function () { if (settled) return; var keep = Number(z.value), cx = S ? (S / 2 - ox) / k : W / 2, cy = S ? (T / 2 - oy) / k : H / 2; fit(); z.value = String(keep); ox = S / 2 - cx * k; oy = T / 2 - cy * k; clamp(); draw(); }); ro.observe(stage);
 
         d.showModal(); centre(); draw(); stage.focus();
       });

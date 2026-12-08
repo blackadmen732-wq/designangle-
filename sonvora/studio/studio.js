@@ -109,8 +109,9 @@
   function route() {
     const h = location.hash;
     const inSettings = h.startsWith('#settings');
+    const onProfile = h === '#settings' || h === '#settings/profile';
     document.querySelectorAll('#studio-nav a').forEach((a) => {
-      const on = (a.dataset.nav === 'settings') === inSettings;
+      const which = onProfile ? 'profile' : inSettings ? 'settings' : 'music', on = a.dataset.nav === which;
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (!profile.onboarded_at) return showProfile();
@@ -622,17 +623,46 @@
     document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     tabs.forEach((t) => { $('#set-' + t).hidden = t !== tab; });
     document.querySelectorAll('#v-settings .form-status').forEach((x) => { x.textContent = ''; x.classList.remove('err'); });
+    $('#set-h').textContent = tab === 'profile' ? 'My profile' : 'Settings';
     if (tab === 'profile') fillProfile();
     if (tab === 'links') fillLinks();
     if (tab === 'account') fillAccount();
     show('v-settings');
   }
+  // the database update for banners and pinned songs may not be applied yet: those parts switch on by themselves
+  const canBanner = () => !!profile && 'banner_url' in profile, canPin = () => !!profile && 'featured_track' in profile;
+  function paintBanner() {
+    const box = $('#ep-banner-img'); box.textContent = '';
+    const url = canBanner() && profile.banner_url;
+    $('#ep-banner').classList.toggle('has-img', !!url);
+    if (url) { const img = new Image(); img.alt = ''; img.src = url; box.append(img); }
+    $('#set-banner-label').textContent = url ? 'Change banner' : 'Add a banner';
+    $('#set-banner-remove').hidden = !url;
+    $('#ep-banner-actions').hidden = !canBanner(); $('#ep-banner-off').hidden = canBanner();
+  }
+  // the card follows the form as you type, so the page is seen before it is saved
+  function paintCard() {
+    const f = $('#profile-settings');
+    $('#ep-name').textContent = f.artist_name.value.trim() || 'Your artist name';
+    $('#ep-meta').textContent = [f.genre.value.trim(), f.location.value.trim()].filter(Boolean).join(' · ');
+    const sel = $('#st-feat'), t = sel && tracks.find((x) => x.id === sel.value);
+    $('#ep-feat').hidden = !t; if (t) $('#ep-feat-name').textContent = t.title;
+  }
+  ['artist_name', 'genre', 'location'].forEach((n) => $('#profile-settings')[n].addEventListener('input', paintCard));
+  $('#st-feat').addEventListener('change', paintCard);
   function fillProfile() {
     const f = $('#profile-settings');
     f.artist_name.value = nameOf(); f.genre.value = profile.genre || ''; f.location.value = profile.location || ''; f.bio.value = profile.bio || '';
     bioCount();
     pic($('#set-pic'), profile.avatar_url, nameOf());
     $('#set-pic-remove').hidden = !profile.avatar_url;
+    // the pinned song: only songs that are live can be pinned (a pin on anything else would never show)
+    const pinnable = tracks.filter((t) => t.status === 'live'), sel = $('#st-feat');
+    $('#st-feat-field').hidden = !canPin() || !pinnable.length;
+    sel.textContent = ''; sel.append(new Option('None', ''));
+    pinnable.forEach((t) => sel.append(new Option(t.title, t.id)));
+    sel.value = (canPin() && profile.featured_track) || '';
+    paintBanner(); paintCard();
     const live = tracks.some((t) => t.status === 'live');
     $('#set-public').hidden = !(live && profile.slug); $('#set-public-none').hidden = live && !!profile.slug;
     if (profile.slug) $('#set-public').href = '../artist.html?a=' + encodeURIComponent(profile.slug);
@@ -673,7 +703,9 @@
     f.querySelectorAll('[aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'false'));
     const name = f.artist_name.value.trim();
     if (!name) return bad(f, 'Please add your artist name.', f.artist_name);
-    saveFields(f, { artist_name: name, genre: clean(f.genre.value), location: clean(f.location.value), bio: clean(f.bio.value) });
+    const changes = { artist_name: name, genre: clean(f.genre.value), location: clean(f.location.value), bio: clean(f.bio.value) };
+    if (canPin() && !$('#st-feat-field').hidden) changes.featured_track = f.featured_track.value || null;
+    saveFields(f, changes);
   });
 
   $('#links-settings').addEventListener('submit', (e) => {
@@ -709,7 +741,31 @@
     $('#set-pic-remove').hidden = false; st.textContent = 'Photo saved.';
   }
   $('#set-pic-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; photoFrom(f); });
-  window.SVCover.dropZone(document.querySelector('#set-profile .photo-row'), photoFrom);
+
+  // banner: the artist's own wide picture, separate from their photo, placed in the same editor (3 to 1)
+  async function bannerFrom(file) {
+    if (!file || !canBanner()) return;
+    const st = $('#set-banner-status'); st.classList.remove('err'); st.textContent = '';
+    let blob; try { blob = await window.SVCover.open(file, { noun: 'banner', ratio: 3, size: 1920, where: [['On a computer', 300], ['On a phone', 150]] }); } catch (m) { st.classList.add('err'); st.textContent = m; return; }
+    if (!blob) return;
+    st.textContent = 'Uploading…';
+    const up = await putImage('avatars', 'banner', blob);
+    if (up.error) { st.classList.add('err'); st.textContent = up.message; return; }
+    const r = await net(() => sb.from('profiles').update({ banner_url: up.data }).eq('id', user.id).select().single());
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    profile = r.data; await clearImages('avatars', 'banner', up.path);
+    paintBanner(); st.textContent = 'Banner saved.';
+  }
+  $('#set-banner-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; bannerFrom(f); });
+  window.SVCover.dropZone($('#ep-banner'), bannerFrom);
+  $('#set-banner-remove').addEventListener('click', async () => {
+    const st = $('#set-banner-status'); st.classList.remove('err'); st.textContent = 'Removing…';
+    const r = await net(() => sb.from('profiles').update({ banner_url: null }).eq('id', user.id).select().single());
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    profile = r.data; await clearImages('avatars', 'banner', null);
+    paintBanner(); st.textContent = 'Banner removed.';
+  });
+  window.SVCover.dropZone(document.querySelector('#set-profile .ep-pic-wrap'), photoFrom);
   $('#set-pic-remove').addEventListener('click', async () => {
     const st = $('#set-pic-status'); st.classList.remove('err'); st.textContent = 'Removing…';
     const r = await net(() => sb.from('profiles').update({ avatar_url: null }).eq('id', user.id).select().single());

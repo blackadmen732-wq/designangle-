@@ -310,3 +310,62 @@ li:not(.is-done):not(.is-now) .j-h { color: var(--ink-quiet); }
   .pic-actions .link { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .pic-edit[open] { animation: none; } .pic-grid, .cover-edit, .photo-row { transition: none; } }
+
+/* a banner: a wide frame across the whole dialog, the previews below it */
+.pic-edit.is-wide { width: min(920px, calc(100vw - 24px)); }
+.pic-edit.is-wide .pic-body { grid-template-columns: minmax(0, 1fr); }
+.pic-edit.is-wide .pic-stage { aspect-ratio: 3 / 1; }
+.pic-edit.is-wide .pic-mini canvas { border-radius: 6px; }
+
+/* ---------- Edit profile: the public page itself, dark as people see it, edited in place */
+.ep-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.ep-top .pane-note { margin: 0; flex: 1 1 280px; }
+.ep-card { margin-top: var(--space-5); border-radius: var(--radius-l, 18px); overflow: hidden; background: #080808; color: #fff; }
+.ep-banner { position: relative; aspect-ratio: 3 / 1; background: #161616; }
+.ep-banner:not(.has-img)::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 14px);
+}
+.ep-banner-img, .ep-banner-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* the banner fades into the page, as it does in public */
+.ep-banner.has-img::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, rgba(8, 8, 8, 0), #080808); pointer-events: none; }
+.ep-banner-actions { position: absolute; z-index: 1; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-2); }
+.ep-btn {
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4);
+  border: 0; border-radius: 999px; background: rgba(8, 8, 8, .72); color: #fff; font: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18);
+}
+.ep-btn:hover { background: rgba(8, 8, 8, .9); }
+.ep-btn:focus-within, .ep-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ep-who { position: relative; display: flex; align-items: flex-end; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); margin-top: -48px; }
+.ep-pic-wrap { position: relative; flex: none; border-radius: 50%; }
+.ep-pic-wrap .ep-pic { width: 104px; height: 104px; font-size: 36px; box-shadow: 0 0 0 4px #080808; }
+.ep-pic-wrap .ep-pic-btn {
+  position: absolute; overflow: visible; right: -2px; bottom: -2px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: #fff; color: #080808; cursor: pointer; box-shadow: 0 0 0 3px #080808;
+}
+.ep-pic-wrap .ep-pic-btn:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+.ep-id { min-width: 0; padding-bottom: var(--space-2); }
+.ep-kind { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b5b5b5; }
+.ep-name { font-size: clamp(24px, 5vw, 34px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.ep-meta { color: #b5b5b5; }
+.ep-feat { display: flex; gap: var(--space-2); align-items: center; margin: 0 var(--space-5) var(--space-5); padding: var(--space-3) var(--space-4); border-radius: 12px; background: #161616; }
+.ep-feat-k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b5b5b5; }
+.ep-notes { display: grid; gap: var(--space-2); margin: var(--space-4) 0 var(--space-6); }
+.ep-notes .link { margin-left: var(--space-2); }
+/* dropping a picture on the banner or the photo */
+.ep-banner.is-drop, .ep-pic-wrap.is-drop { box-shadow: inset 0 0 0 3px #fff; }
+.ep-banner.is-drop::after, .ep-pic-wrap.is-drop::after {
+  content: "Drop to use this picture"; position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center;
+  background: rgba(8, 8, 8, .75); color: #fff; font-weight: 500; border-radius: inherit; pointer-events: none;
+}
+.ep-pic-wrap.is-drop::after { content: "Drop"; }
+@media (max-width: 479px) {
+  .ep-who { flex-direction: column; align-items: flex-start; margin-top: -40px; }
+  .ep-pic-wrap .ep-pic { width: 88px; height: 88px; }
+  .ep-btn span { white-space: nowrap; }
+}
+
+.ep-status:empty { display: none; }
+.ep-status { margin-top: var(--space-3); }
+.studio-nav a { white-space: nowrap; }

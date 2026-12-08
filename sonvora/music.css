@@ -359,7 +359,7 @@ body.dark {
 
 /* a short message at the bottom (saved, removed with Undo, link copied) */
 .toast {
-  position: fixed; z-index: 40; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  position: fixed; z-index: 40; left: 50%; bottom: calc(max(96px, var(--dock-h, 0px) + 28px) + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
   display: flex; align-items: center; gap: var(--space-4); max-width: calc(100vw - 32px); padding: 10px 10px 10px 18px; border-radius: 999px;
   background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
   transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
@@ -367,7 +367,9 @@ body.dark {
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .toast-undo { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
 .toast-undo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (min-width: 720px) { .toast { bottom: 32px; } }
+@media (min-width: 720px) { .toast { bottom: max(32px, calc(var(--dock-h, 0px) + 28px)); } }
+/* with the player open, scrolling and focus stop above it */
+html { scroll-padding-bottom: calc(var(--dock-h, 0px) + 24px); }
 
 @media (prefers-reduced-motion: reduce) {
   .opts[open], .opts.is-pop[open], .song-save.is-pop svg, .btn-follow.is-pop svg { animation: none; }
@@ -382,8 +384,8 @@ body.dark {
 .dark .pick:focus-visible { outline-color: #fff; }
 
 /* ======================================================================
-   HIGHLIGHTS: pick the best part of a song. A white window over the waveform;
-   outside it the waveform dims, so the part reads at a glance.
+   HIGHLIGHTS: the window stays still in the middle; the song slides under it.
+   Thin bars, white inside the window, dim outside. No glow.
    ====================================================================== */
 .hl { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-l, 18px); background: var(--tile); scroll-margin-top: 80px; }
 .hl-top { display: grid; gap: var(--space-4); }
@@ -393,30 +395,49 @@ body.dark {
 .hl-lens { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .dark .hl-lens .pick { min-width: 56px; background: var(--tile-2); }
 .dark .hl-lens .pick[aria-pressed=true] { background: #fff; color: var(--ink); }
-.hl-track { position: relative; margin-top: var(--space-5); height: 88px; cursor: pointer; touch-action: pan-y; }
-.peaks-hl { position: absolute; inset: 0; }
-.dark .peaks-hl .peaks-base svg { fill: rgba(255, 255, 255, .22); }
-.peaks-hl { height: auto; }
-/* inside the window the waveform is white; outside it stays dim */
-.peaks-hl .peaks-played { clip-path: inset(0 calc(100% - var(--b, 0%)) 0 var(--a, 0%)); }
-.dark .peaks-hl .peaks-played svg { fill: #fff; }
-.hl-win {
-  position: absolute; top: -6px; bottom: -6px; min-width: 28px; border-radius: 10px; cursor: grab; touch-action: none;
-  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 2px #fff;
-  transition: left 180ms var(--ease-out), width 180ms var(--ease-out);
-}
-.hl-win.is-moving { cursor: grabbing; transition: none; background: rgba(255, 255, 255, .2); }
-.hl-win:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-/* the handles: a round grip on each edge, as in an editor's trim */
-.hl-grip { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--tile); }
-.hl-grip:first-child { left: -7px; } .hl-grip:last-child { right: -7px; }
-/* a fine line follows the music while the part plays */
-.hl-head { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: #fff; opacity: 0; pointer-events: none; }
+/* the whole song as one thin line, the part marked on it */
+.hl-map { position: relative; height: 24px; margin-top: var(--space-5); cursor: pointer; }
+.hl-map::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: rgba(255, 255, 255, .2); }
+.hl-map-sel { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: #fff; transition: left 180ms var(--ease-out), width 180ms var(--ease-out); }
+.hl-strip { position: relative; height: 72px; margin-top: var(--space-2); overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; border-radius: 12px; }
+.hl-strip.is-moving { cursor: grabbing; }
+.hl-strip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.hl-strip canvas { position: absolute; left: 0; top: 0; will-change: transform; }
+.hl-strip.is-gliding canvas { transition: transform 300ms var(--ease-out); }
+/* the window: a plain rounded box, as on Instagram; nothing in it pretends to be a handle */
+.hl-frame { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 2px #fff; background: rgba(255, 255, 255, .06); pointer-events: none; }
+.hl-frame canvas { z-index: 0; }
+.hl-head { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; opacity: 0; }
 .hl.is-playing .hl-head { opacity: 1; }
-.hl-time { margin-top: var(--space-4); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hl-strip::before, .hl-strip::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; width: 28px; pointer-events: none; }
+.hl-strip::before { left: 0; background: linear-gradient(90deg, var(--tile), transparent); }
+.hl-strip::after { right: 0; background: linear-gradient(270deg, var(--tile), transparent); }
+.hl-time { margin-top: var(--space-4); text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .hl-time b { color: #fff; font-weight: 500; font-size: 18px; }
 .hl-time span { margin-left: var(--space-2); }
-.hl-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+/* suggested moments: named for what they are, with the time */
+.hl-moments { margin-top: var(--space-5); }
+.hl-moments-h { color: var(--text-3); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.hl-moments-list { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin-top: var(--space-2); padding-bottom: 2px; }
+.hl-moments-list::-webkit-scrollbar { display: none; }
+.hl-moment {
+  flex: none; display: grid; gap: 2px; justify-items: start; min-height: 56px; padding: var(--space-2) var(--space-4);
+  border: 0; border-radius: 12px; background: var(--tile-2); color: #fff; font: inherit; text-align: left; cursor: pointer;
+}
+.hl-moment:hover { background: #2a2a2a; }
+.hl-moment[aria-pressed=true] { background: #fff; color: var(--ink); }
+.hl-moment:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hl-moment-l { font-size: 14px; font-weight: 500; }
+.hl-moment-t { font-size: 13px; opacity: .7; font-variant-numeric: tabular-nums; }
+.hl-moments-note { margin-top: var(--space-2); color: var(--text-3); font-size: 13px; }
+.hl-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
 .hl-note { margin-top: var(--space-3); color: var(--text-3); font-size: 14px; }
 @media (max-width: 479px) { .hl-actions .btn { flex: 1 1 100%; } }
-@media (prefers-reduced-motion: reduce) { .hl-win { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hl-map-sel, .hl-strip.is-gliding canvas { transition: none; } }
+
+/* the artist's pinned song, above their list */
+.pinned { margin-top: var(--space-4); }
+.pinned-k { display: flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.pinned-k::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.dark .pinned .songs { margin-top: var(--space-2); }
+.dark .pinned .song-row { box-shadow: inset 0 0 0 1.5px var(--rule-strong); }

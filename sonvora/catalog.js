@@ -64,6 +64,9 @@
       + '<a class="btn btn-small dock-get">Download</a>'
       + '<p class="dock-msg" role="status"></p>';
     document.body.appendChild(dock); document.body.classList.add('has-dock');
+    // the page knows how tall the player is, so scrolling, focus and messages keep clear of it
+    var root = document.documentElement, measure = function () { root.style.setProperty('--dock-h', dock.hidden ? '0px' : dock.offsetHeight + 'px'); };
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(dock); measure();
     var seek = dock.querySelector('.dock-seek'), dragging = false;
     dock.querySelector('.dock-play').addEventListener('click', function () { toggle(); });
     seek.addEventListener('input', function () { dragging = true; if (audio.duration) dock.querySelector('.dock-at').textContent = mmss(seek.value / 1000 * audio.duration); });
@@ -197,6 +200,15 @@
       if (!audio.crossOrigin) audio.crossOrigin = 'anonymous';
       audio.src = r.url; hear(); audio.play().then(function () { mine.played(song); }, function () { sync(); });
     }).catch(function () { now.loading = false; say(navigator.onLine === false ? "You're offline." : 'That song could not play. Please try again.'); sync(); });
+  }
+  // bring an element fully above the player (used after a control starts playback)
+  function clearOfDock(node) {
+    requestAnimationFrame(function () {
+      if (!dock || dock.hidden || !node) return;
+      // where the player rests once it has slid in (its entrance moves it, so measure its box, not its position)
+      var r = node.getBoundingClientRect(), gap = parseFloat(getComputedStyle(dock).bottom) || 12, limit = innerHeight - dock.offsetHeight - gap - 16;
+      if (r.bottom > limit) window.scrollBy({ top: r.bottom - limit, behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
   }
   // play one part of a song (a highlight preview): from and to are seconds
   function playPart(song, from, to) {
@@ -420,5 +432,5 @@
     return b;
   }
 
-  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce, playPart: playPart, stopPart: stopPart, mine: mine, saveBtn: saveBtn, moreBtn: moreBtn, songMenu: songMenu, toast: toast, share: share };
+  window.SVCatalog = { rpc: rpc, listen: listen, count: count, play: play, toggle: toggle, songRow: songRow, songCard: songCard, wave: wave, seekable: seekable, download: download, licenceText: licenceText, saveText: saveText, cover: cover, mmss: mmss, handleUrl: handleUrl, el: el, reduce: reduce, playPart: playPart, stopPart: stopPart, clearOfDock: clearOfDock, mine: mine, saveBtn: saveBtn, moreBtn: moreBtn, songMenu: songMenu, toast: toast, share: share };
 })();

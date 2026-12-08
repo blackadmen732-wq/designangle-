@@ -1,0 +1,66 @@
+# SONVORA's own checks on every push and pull request that touches it: the build, every public
+# page and Studio state in Chromium, the page checks (tap targets, field sizes, two font weights,
+# overflow), the design tokens, PULSE, and the screening worker against a real VERISOUND API.
+# Free on public repositories. No AI is involved.
+name: SONVORA tests
+on:
+  push:
+    paths: ['sonvora/**', 'tools/**', 'tokens/**', '.github/workflows/sonvora-*.yml']
+  pull_request:
+    paths: ['sonvora/**', 'tools/**', 'tokens/**', '.github/workflows/sonvora-*.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Build
+        run: node sonvora/build.js && DEMO=1 node sonvora/build.js
+      - name: Every public page and state
+        run: node sonvora/tests/public.js
+      - name: Every Studio state
+        run: node sonvora/tests/states.js
+      - name: Page checks
+        run: node tools/check.js dist/sonvora/*.html
+      - name: Design tokens
+        run: node tools/tokens.js
+      - name: PULSE
+        run: node sonvora/pulse/pulse.test.js
+
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_VERISOUND: ${{ secrets.VERISOUND_READ_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Say why this is skipped
+        if: env.HAS_VERISOUND != 'true'
+        run: echo "::warning::Add the VERISOUND_READ_TOKEN secret to test the screening worker against VERISOUND."
+      - uses: actions/checkout@v4
+        if: env.HAS_VERISOUND == 'true'
+        with:
+          repository: blackadmen732-wq/verisound
+          token: ${{ secrets.VERISOUND_READ_TOKEN }}
+          path: verisound
+      - uses: actions/setup-python@v5
+        if: env.HAS_VERISOUND == 'true'
+        with:
+          python-version: '3.12'
+      - name: The worker against a real VERISOUND API
+        if: env.HAS_VERISOUND == 'true'
+        run: |
+          python -m pip install -q -c verisound/requirements-linux-py312.lock -e './verisound[api]'
+          python sonvora/workers/test_screening_worker.py

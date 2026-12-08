@@ -4,6 +4,8 @@ SONVORA screening worker: takes queued submissions and sends each recording to V
 
   python3 sonvora/workers/screening_worker.py            # run until stopped
   python3 sonvora/workers/screening_worker.py --once     # one job, then exit
+  python3 sonvora/workers/screening_worker.py --drain    # every waiting job, then exit (the scheduled GitHub job)
+  python3 sonvora/workers/screening_worker.py --pending  # print how many songs wait, and how many failed; touch nothing
 
 Runs on a machine you control, never in a browser. Needs, from the environment:
   SUPABASE_URL                 https://<project>.supabase.co
@@ -59,6 +61,10 @@ class Supabase:
         rows = self._req("POST", "/rest/v1/rpc/claim_screening_job", {})
         return rows[0] if rows else None
 
+    def count(self, status):
+        rows = self._req("GET", f"/rest/v1/screening_jobs?status=eq.{status}&select=id&limit=1000")
+        return len(rows or [])
+
     def patch(self, table, match, values):
         q = "&".join(f"{k}=eq.{urllib.parse.quote(str(v))}" for k, v in match.items())
         self._req("PATCH", f"/rest/v1/{table}?{q}", values, {"Prefer": "return=minimal"})
@@ -94,6 +100,7 @@ def work_one(db, verisound_url, token, log=print):
     jid, tid, path = job["job_id"], job["track_id"], job["file_path"]
     log(f"job {jid}: {tid}")
     db.patch("tracks", {"id": tid}, {"status": "screening"})
+    state = {"requeued": False}
 
     def give_back(reason, permanent=False):
         # keep the song waiting; retry later unless the problem will not fix itself
@@ -106,12 +113,13 @@ def work_one(db, verisound_url, token, log=print):
         if not retry:
             db.patch("tracks", {"id": tid}, {"status": "submitted"})
         log(f"job {jid}: {'requeued' if retry else 'failed'}: {reason}")
+        state["requeued"] = retry
 
     try:
         audio = db.download(path)
     except Exception as e:
         give_back(f"download failed: {e}")
-        return True
+        return "requeued" if state["requeued"] else True
     if job.get("file_sha256") and hashlib.sha256(audio).hexdigest() != job["file_sha256"]:
         give_back("stored file does not match the hash recorded at upload", permanent=True)
         return True
@@ -120,16 +128,16 @@ def work_one(db, verisound_url, token, log=print):
         status, report = screen(verisound_url, token, audio)
     except Exception as e:
         give_back(f"VERISOUND unreachable: {e}")
-        return True
+        return "requeued" if state["requeued"] else True
     if status == 503:
         give_back(f"VERISOUND not configured: {report.get('detail')}")
-        return True
+        return "requeued" if state["requeued"] else True
     if status == 422:
         give_back(f"VERISOUND could not read the audio: {report.get('detail')}", permanent=True)
         return True
     if status != 200:
         give_back(f"VERISOUND answered {status}: {report.get('detail')}")
-        return True
+        return "requeued" if state["requeued"] else True
 
     engine = report.get("engine_version") or report.get("version") or (report.get("manifest") or {}).get("version")
     db.patch("screening_jobs", {"id": jid}, {
@@ -145,13 +153,19 @@ def work_one(db, verisound_url, token, log=print):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--drain", action="store_true", help="work until nothing is queued, then exit")
+    ap.add_argument("--pending", action="store_true", help="print queued=N failed=N and exit; needs only the database")
     ap.add_argument("--idle", type=float, default=15, help="seconds to wait when the queue is empty")
     a = ap.parse_args()
     db = Supabase(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"))
+    if a.pending:
+        print(f"queued={db.count('queued')} failed={db.count('failed')}")
+        return
     vurl, token = env("VERISOUND_URL"), env("VERISOUND_API_TOKEN")
     while True:
         did = work_one(db, vurl, token)
-        if a.once:
+        # a drain stops at an empty queue, or at a job handed back to wait: the next run retries it
+        if a.once or (a.drain and (not did or did == "requeued")):
             return
         if not did:
             time.sleep(a.idle)

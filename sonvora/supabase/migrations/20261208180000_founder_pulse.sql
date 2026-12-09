@@ -1,4 +1,4 @@
--- PULSE for the founder: platform-wide numbers, counted from what the platform recorded. DRAFT: not applied.
+-- PULSE for the founder: platform-wide numbers, counted from what the platform recorded. Applied to production 2026-12-09.
 -- Only counts, never who. Nothing is estimated: anonymous visitors are not counted here at all, and a
 -- number the platform does not record (a video's views before it was linked, say) is simply absent.
 -- Founders are added by the owner in the database, like reviewers:

@@ -1,4 +1,4 @@
--- SONVORA Usage Rights (DRAFT: written and tested on a local copy, not applied; the owner applies it).
+-- SONVORA Usage Rights. Applied to production 2026-12-09.
 --
 -- Each recording says which uses creators may make of it. The three original permissions keep their
 -- columns and meaning for licences already issued:

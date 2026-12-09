@@ -128,7 +128,14 @@ const srv = http.createServer((q, r) => {
     await t.waitForFunction(() => document.getElementById('cn-title').value !== '', null, { timeout: 4000 });
     await t.click('#cn-next'); await t.waitForTimeout(450); await t.click('#cn-s2 button[type=submit]');
   });
-  await run('collaborate-page', 'collaborate.html', { user: null }, '#go');
+  await run('collaborate-page', 'collaborate.html', { user: null }, '#go-email');
+  // Google switched off in Supabase Auth: no Google button anywhere, email carries the whole flow
+  const noGoogle = { google: false, email: true };
+  await run('collaborate-page-email-only', 'collaborate.html', { user: null, providers: noGoogle }, '#go', async (t) => {
+    await t.waitForTimeout(200);
+    if (await t.isVisible('#go-email') || await t.isVisible('#go svg')) throw new Error('Google offered while switched off');
+    if ((await t.textContent('#go-label')).trim() !== 'Send a song') throw new Error('button label');
+  });
   await run('collab-hidden-before-migration', 'studio/#collabs', { profile, tracks: [base] }, '#h-h');
   // recap: a year from the artist's own events, with the Founding Artist 2027 mark; the founder dashboard
   const liveSong = { ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', live_at: '2026-10-03T10:00:00Z' };
@@ -152,7 +159,11 @@ const srv = http.createServer((q, r) => {
     { id: 3, track_id: 'SV-1001', kind: 'permissions', at: ago(3), data: { before: { allow_film: false }, after: { allow_film: true } }, prev_hash: 'h2', hash: 'h3' }];
   await run('song-trace', 'studio/#song/SV-1001', { profile: ready, tracks: [{ ...base, status: 'live' }], screening: [], trace, rpc: { trace_verify: { data: [{ entries: 3, intact: true }], error: null } } }, '#s-trace .trace-log li');
   await run('settings-rights-off', 'studio/#settings/rights', { profile }, '#set-rights-off');
-  await run('sign-in', 'start.html', { user: null }, '#h-choose');
+  await run('sign-in', 'start.html', { user: null }, '#google');
+  await run('sign-in-email-only', 'start.html', { user: null, providers: { google: false, email: true } }, '#a-email', async (t) => {
+    await t.waitForTimeout(200);
+    if (await t.isVisible('#google') || await t.isVisible('#or')) throw new Error('Google offered while switched off');
+  });
   await run('sign-in-expired-link', 'start.html#error_code=otp_expired', { user: null }, '#note');
   await b.close(); srv.close();
   console.log(failed ? `${failed} state(s) failed` : 'every state rendered');

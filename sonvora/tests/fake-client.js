@@ -39,6 +39,7 @@
     };
     return q;
   }
+  window.__sonvoraTestProviders = sc.providers || { google: true, email: true };
   window.__sonvoraTestClient = {
     auth: {
       getSession: function () { return wait({ data: { session: user ? { user: user, access_token: 'test' } : null } }); },

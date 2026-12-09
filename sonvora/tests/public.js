@@ -134,7 +134,8 @@ const cases = [
     await t.check('input[name=use][value=ai_visuals]'); await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); await dl; } },
   { name: 'song-cinevora-after-highlight', url: 'track.html?id=SON-00003', mode: 'live', expect: '#hl-cine .cine-line[href*="place=highlight"][href*="start="]', act: async (t) => { await t.click('#hl-copy'); } },
   { name: 'song-cinevora-launched', url: 'track.html?id=SON-00003', mode: 'live', extra: "window.SONVORA.cinevora = { url: 'https://cinevora.example' };", expect: '#hl-cine a[href^="https://cinevora.example/?source=sonvora&track=SON-00003"]', act: async (t) => { await t.click('#hl-copy'); } },
-  { name: 'cinevora', url: 'cinevora.html', mode: 'live', expect: '#cv-closed:not([hidden])' },
+  { name: 'cinevora-closed', url: 'cinevora.html', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: false };', expect: '#cv-closed:not([hidden])' },
+  { name: 'cinevora', url: 'cinevora.html', mode: 'live', expect: '#cv-form button[type=submit]' },
   { name: 'cinevora-carry', url: 'cinevora.html?source=sonvora&track=SON-00003&start=10&end=25&place=download', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cv-carry:not([hidden]) #cv-carry-times' },
   { name: 'cinevora-joined', url: 'cinevora.html?track=SON-00003&place=highlight', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cv-early-h:focus', act: async (t) => {
     await t.fill('#cv-form input[name=email]', 'someone@example.com'); await t.check('#cv-form input[name=consent]'); await t.click('#cv-form button[type=submit]'); } },

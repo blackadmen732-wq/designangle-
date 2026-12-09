@@ -1,4 +1,4 @@
--- SESSIONS: collaborations, built on what already exists. DRAFT: not applied to production.
+-- SESSIONS: collaborations, built on what already exists. Applied to production 2026-12-09.
 -- Same accounts, same private `recordings` bucket (the artist's own folder), same reviewers.
 -- A collaboration's progress is kept apart from screening (tracks.status) and from public visibility:
 -- nothing here makes a song public. Publishing later goes through the normal Studio flow, using the

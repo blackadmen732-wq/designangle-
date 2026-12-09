@@ -1,4 +1,4 @@
--- DRAFT: not applied. For the owner to review and apply.
+-- Applied to production 2026-12-09.
 -- An artist's own banner (separate from their photo), the one song they pin to their page, and the
 -- part of each song they recommend (HIGHLIGHTS "Artist's pick"). Nothing here is ranked by payment.
 
@@ -22,6 +22,8 @@ end $$;
 drop trigger if exists profiles_featured_is_own on public.profiles;
 create trigger profiles_featured_is_own before insert or update of featured_track on public.profiles
   for each row execute function public.profiles_featured_is_own();
+-- the artist edits both from their Studio
+grant update (banner_url, featured_track) on public.profiles to authenticated;
 
 -- 3. the artist's pick: where their recommended part starts, in whole seconds
 alter table public.tracks add column if not exists highlight_start integer;

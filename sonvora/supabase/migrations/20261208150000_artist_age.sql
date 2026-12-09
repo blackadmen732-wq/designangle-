@@ -1,4 +1,4 @@
--- Artist age eligibility (DRAFT: tested on a local copy, not applied; the owner applies it).
+-- Artist age eligibility. Applied to production 2026-12-09.
 --
 -- The terms already say artist accounts are for people 16 or older; until now nothing checked it.
 -- An artist answers one question once: 18 or older, or 16-17. No birth date is asked or kept, and

@@ -5,3 +5,8 @@
 window.sonvoraClient = window.__sonvoraTestClient || window.supabase.createClient(window.SONVORA.supabaseUrl, window.SONVORA.supabaseKey, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
 });
+// The sign-in methods switched on in Supabase Auth. Google is offered only once it is enabled there,
+// so nobody lands on an error page; if the settings cannot be read, pages fall back to email.
+window.sonvoraProviders = window.__sonvoraTestProviders ? Promise.resolve(window.__sonvoraTestProviders)
+  : fetch(window.SONVORA.supabaseUrl + '/auth/v1/settings', { headers: { apikey: window.SONVORA.supabaseKey } })
+      .then((r) => (r.ok ? r.json() : {})).then((s) => (s && s.external) || {}).catch(() => ({}));

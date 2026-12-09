@@ -1,4 +1,4 @@
--- DRAFT: not applied. For the owner to review and apply.
+-- Applied to production 2026-12-09.
 -- The review screen (studio/review.html): the people who approve songs, the evidence they see, and the
 -- record of every decision. People decide; VERISOUND's report is evidence shown to them, never a verdict.
 -- A reviewer is added by the owner in the console:  insert into public.reviewers (user_id) values ('<uuid>');

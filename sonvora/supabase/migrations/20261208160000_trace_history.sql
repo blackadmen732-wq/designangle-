@@ -1,4 +1,4 @@
--- TRACE recording history (DRAFT: tested on a local copy, not applied; the owner applies it).
+-- TRACE recording history. Applied to production 2026-12-09.
 --
 -- Every recording gets an append-only history, like a commit log: when SONVORA received it (the
 -- database's own clock, UTC), the exact file (SHA-256), who submitted it, what they declared, and
@@ -32,7 +32,7 @@ drop policy if exists "artists: own history" on public.trace_events;
 create policy "artists: own history" on public.trace_events for select to authenticated using (owner = auth.uid());
 
 -- history is never edited
-create or replace function public.trace_no_edit() returns trigger language plpgsql as $$
+create or replace function public.trace_no_edit() returns trigger language plpgsql set search_path = '' as $$
 begin raise exception 'TRACE history cannot be changed' using errcode = '42501'; end $$;
 drop trigger if exists trace_no_edit on public.trace_events;
 create trigger trace_no_edit before update on public.trace_events for each row execute function public.trace_no_edit();

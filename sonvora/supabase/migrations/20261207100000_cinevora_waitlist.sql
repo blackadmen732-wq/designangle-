@@ -1,4 +1,4 @@
--- DRAFT, NOT APPLIED. CINEVORA early access, asked for on a song's page below its download.
+-- Applied to production 2026-12-09. CINEVORA early access, asked for on a song's page below its download.
 -- Only an email, with explicit consent, and the song the person came from (so a referral can be
 -- counted). No account, and nothing here is needed to play or download music.
 alter table public.waitlist drop constraint waitlist_role_check;

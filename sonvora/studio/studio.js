@@ -1064,48 +1064,63 @@
     const verified = sum.placements.filter((x) => x.verified && x.firstAt > p.from).length;
     const top = sum.songs.slice().sort((a, b) => b.downloads - a.downloads || b.views - a.views)[0];
     const topDl = (() => { const c = {}; evs.filter((e) => e.type === 'download' && Date.parse(e.at) > p.from && Date.parse(e.at) <= p.to).forEach((e) => { c[e.trackId] = (c[e.trackId] || 0) + 1; }); const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return k ? { title: (titles[k] || {}).title || k, n: c[k] } : null; })();
-    const uses = sum.licensedFor.uses.slice(0, 3).map((u) => (R.byKey(u.key) || { label: u.key }).label);
+    // downloads over the period: by month for a year, by day for a month
+    const dls = evs.filter((e) => e.type === 'download' && Date.parse(e.at) >= p.from && Date.parse(e.at) < p.to);
+    const year = p.key.length === 4, bins = [];
+    if (year) for (let m = 0; m < 12; m++) { const a = Date.UTC(new Date(p.from).getUTCFullYear(), m, 1), b = Date.UTC(new Date(p.from).getUTCFullYear(), m + 1, 1); const d = new Date(a); bins.push({ label: d.toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' }), long: d.toLocaleDateString(undefined, { month: 'long', timeZone: 'UTC' }), a, b, value: 0 }); }
+    else for (let a = p.from; a < p.to; a += 864e5) { const d = new Date(a); bins.push({ label: String(d.getUTCDate()), long: d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' }), a, b: a + 864e5, value: 0 }); }
+    for (const e of dls) { const t = Date.parse(e.at), x = bins.find((bn) => t >= bn.a && t < bn.b); if (x) x.value++; }
     recapData = {
-      name: nameOf(), period: p.title, year: p.key.length === 4,
-      rows: [
-        ['Songs published', published.length],
-        ['Downloads', sum.using.downloads],
-        ['Creators who downloaded', sum.using.downloaders],
-        ['Verified videos', verified],
-        ['Views on verified videos', sum.exposure.verifiedViews],
-      ].filter(([, v], i) => i < 3 || v > 0),
+      name: nameOf(), period: p.title, year,
+      downloads: sum.using.downloads, bins,
+      small: [[published.length === 1 ? 'song published' : 'songs published', published.length], [sum.using.downloaders === 1 ? 'creator' : 'creators', sum.using.downloaders], [verified === 1 ? 'verified video' : 'verified videos', verified]].filter(([, v]) => v > 0),
       top: topDl || (top && top.downloads ? { title: top.title, n: top.downloads } : null),
-      uses, founding: founding() && (p.key === '2027' || p.key.length !== 4 || Number(p.key) >= 2027),
+      uses: sum.licensedFor.uses.slice(0, 3).map((u) => ({ name: (R.byKey(u.key) || { label: u.key }).label, value: u.downloads })),
+      founding: founding(),
     };
     drawRecap($('#rc-card'), recapData);
   }
   function drawRecap(host, d) {
+    const C = window.SVCharts;
     host.textContent = '';
     const c = el('div', 'rc');
-    c.append(el('p', 'rc-brand', 'SONVORA · ' + (d.year ? 'Year in music' : 'Month in music')), el('p', 'rc-period', d.period), el('p', 'rc-name', d.name || 'Your music'));
-    if (d.founding) c.append(el('p', 'rc-badge', 'Founding Artist 2027'));
-    const dl = el('dl', 'rc-rows');
-    d.rows.forEach(([k, v]) => { const x = el('div'); x.append(el('dt', null, k), el('dd', null, Number(v).toLocaleString())); dl.append(x); });
-    c.append(dl);
-    if (d.top) c.append(el('p', 'rc-line', `Most downloaded: ${d.top.title} (${d.top.n.toLocaleString()})`));
-    if (d.uses.length) c.append(el('p', 'rc-line', `Licensed most for: ${d.uses.join(', ')}`));
-    if (!d.rows.some(([, v]) => v > 0)) c.append(el('p', 'rc-line', 'A quiet stretch. Every number here starts at your first download.'));
+    const head = el('div', 'rc-head'); head.append(el('p', 'rc-brand', 'SONVORA · ' + (d.year ? 'Year in music' : 'Month in music')));
+    if (d.founding) head.append(el('p', 'rc-badge', 'Founding Artist 2027'));
+    c.append(head, el('p', 'rc-period', `${d.name || 'Your music'} · ${d.period}`));
+    const hero = el('div', 'rc-hero'); hero.append(el('p', 'rc-num', C.compact(d.downloads)), el('p', 'rc-unit', d.downloads === 1 ? 'download' : 'downloads'));
+    c.append(hero, C.columns(d.bins, { title: d.year ? 'By month' : 'By day' }));
+    if (d.uses.length) c.append(C.bars(d.uses, { title: 'Licensed most for', of: d.downloads }));
+    if (d.small.length) { const f = el('p', 'rc-small'); d.small.forEach(([k, v]) => { const x = el('span'); x.append(el('b', null, C.fmt(v)), ' ' + k); f.append(x); }); c.append(f); }
+    if (d.top) c.append(el('p', 'rc-line', `Most downloaded: ${d.top.title}`));
+    if (!d.downloads) c.append(el('p', 'rc-line', 'A quiet stretch. Every number here starts at your first download.'));
     host.append(c);
   }
   // the card as a picture, drawn from the same numbers: 1080 × 1350, for a feed post or a story
   function recapCanvas(d) {
-    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily;
-    g.fillStyle = '#080808'; g.fillRect(0, 0, W, H); g.fillStyle = '#f5f5f5';
-    let y = 130; const line = (t, size, weight, gap, color) => { g.fillStyle = color || '#f5f5f5'; g.font = `${weight} ${size}px ${font}`; g.fillText(t, 96, y); y += gap; };
-    line('SONVORA · ' + (d.year ? 'YEAR IN MUSIC' : 'MONTH IN MUSIC'), 30, 500, 90, 'rgba(245,245,245,.6)');
-    line(d.period, 92, 500, 110);
-    line(d.name || 'Your music', 56, 400, d.founding ? 90 : 110);
-    if (d.founding) { g.strokeStyle = '#f5f5f5'; g.lineWidth = 3; g.strokeRect(96, y - 54, 520, 76); line('  FOUNDING ARTIST 2027', 32, 500, 120); }
-    for (const [k, v] of d.rows) { line(Number(v).toLocaleString(), 84, 500, 52); line(k, 32, 400, 70, 'rgba(245,245,245,.7)'); }
-    if (d.top) line(`Most downloaded: ${d.top.title}`.slice(0, 48), 32, 400, 52, 'rgba(245,245,245,.85)');
-    if (d.uses.length) line(`Licensed for: ${d.uses.join(', ')}`.slice(0, 52), 32, 400, 52, 'rgba(245,245,245,.85)');
-    g.fillStyle = 'rgba(245,245,245,.6)'; g.font = `400 26px ${font}`; g.fillText('Counted by SONVORA PULSE', 96, H - 80);
+    const W = 1080, H = 1350, L = 96, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily, ink = '#f5f5f5', quiet = 'rgba(245,245,245,.6)';
+    const text = (t, x, y, size, weight, color) => { g.fillStyle = color || ink; g.font = `${weight} ${size}px ${font}`; g.fillText(t, x, y); };
+    const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r); g.lineTo(x + w, y + h); g.closePath(); g.fill(); };
+    g.fillStyle = '#080808'; g.fillRect(0, 0, W, H);
+    text('SONVORA · ' + (d.year ? 'YEAR IN MUSIC' : 'MONTH IN MUSIC'), L, 140, 30, 500, quiet);
+    if (d.founding) { g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(W - L - 420, 98, 420, 60); text('FOUNDING ARTIST 2027', W - L - 392, 140, 28, 500); }
+    text(`${d.name || 'Your music'} · ${d.period}`.slice(0, 40), L, 240, 44, 400);
+    text(window.SVCharts.compact(d.downloads), L, 430, 190, 600);
+    text(d.downloads === 1 ? 'download' : 'downloads', L, 500, 40, 400, quiet);
+    // columns
+    const top = 580, base = 860, n = d.bins.length, band = (W - 2 * L) / n, bw = Math.min(48, band * 0.7), max = Math.max(1, ...d.bins.map((b) => b.value));
+    g.fillStyle = 'rgba(245,245,245,.25)'; g.fillRect(L, base, W - 2 * L, 2);
+    g.fillStyle = ink; d.bins.forEach((b, i) => { if (!b.value) return; const h = Math.max(4, (b.value / max) * (base - top)); round(L + i * band + (band - bw) / 2, base - h, bw, h, 8); });
+    text(d.bins[0].label, L, base + 44, 26, 400, quiet);
+    const last = d.bins[n - 1].label; g.font = `400 26px ${font}`; text(last, W - L - g.measureText(last).width, base + 44, 26, 400, quiet);
+    // uses
+    let y = 990;
+    if (d.uses.length) {
+      text('Licensed most for', L, y, 28, 500, quiet); y += 30;
+      const m = Math.max(1, d.downloads);
+      for (const u of d.uses) { text(u.name, L, y + 34, 30, 400); g.fillStyle = ink; const w = Math.max(6, (u.value / m) * 380); g.beginPath(); if (g.roundRect) g.roundRect(W - L - 380, y + 12, w, 24, [0, 6, 6, 0]); else g.rect(W - L - 380, y + 12, w, 24); g.fill(); text(String(u.value), W - L - 380 + w + 14, y + 34, 28, 500); y += 60; }
+    }
+    text('Counted by SONVORA PULSE', L, H - 70, 26, 400, quiet);
     return cv;
   }
   const recapBlob = () => new Promise((res) => recapCanvas(recapData).toBlob(res, 'image/png'));
@@ -1144,38 +1159,73 @@
   }
   const audioError = (e) => e && e.code === 'too_big' ? 'That file is over 50 MB. Please export a smaller copy, such as a 320 kbps MP3.' : e && e.code === 'not_audio' ? "That doesn't look like an audio file." : 'We could not read that file. Please try another copy.';
 
-  let collabFile = null;
+  // sending a song: two slides. 1) the song, 2) who you are. Each field says what's wrong right under it.
+  let collabFile = null, collabInfo = null;
+  const cnErr = (id, text) => {
+    const p = $('#' + id + '-err'), input = id === 'cn-file' ? $('#cn-drop') : $('#' + id);
+    p.textContent = text || ''; p.hidden = !text;
+    if (id === 'cn-file') input.classList.toggle('is-err', !!text); else input.setAttribute('aria-invalid', text ? 'true' : 'false');
+  };
+  function cnSlide(n) {
+    $('#cn-track').style.transform = n === 2 ? 'translateX(-100%)' : '';
+    $('#cn-s1').inert = n === 2; $('#cn-s2').inert = n !== 2;
+    $('#cn-step').textContent = `Step ${n} of 2`;
+    document.querySelectorAll('.slides-dots span').forEach((d, i) => d.classList.toggle('is-on', i < n));
+    (n === 2 ? $('#cn-h2') : $('#cn-h')).focus({ preventScroll: true });
+  }
   function showCollabNew() {
     if (!collabs) { location.replace('#'); return; }
     const f = $('#cn-form');
     if (!f.dataset.filled) {
-      f.artist_name.value = nameOf(); f.contact_email.value = user.email || '';
+      f.artist_name.value = nameOf();
       f.links.value = profile.instagram ? '@' + profile.instagram.replace(/^@/, '') : '';
       f.dataset.filled = '1';
     }
     show('v-collab-new');
+    cnSlide(1);
   }
-  $('#cn-file').addEventListener('change', () => { collabFile = $('#cn-file').files[0] || null; $('#cn-file-name').textContent = collabFile ? collabFile.name : 'Choose the recording'; });
+  async function cnPick(file) {
+    if (!file) return;
+    cnErr('cn-file', ''); $('#cn-drop').classList.add('is-busy');
+    try { collabInfo = await window.SonvoraAudio.inspect(file); collabFile = file; }
+    catch (x) { collabFile = collabInfo = null; $('#cn-drop').classList.remove('is-busy'); $('#cn-file-name').textContent = 'Choose your recording'; cnErr('cn-file', audioError(x)); return; }
+    $('#cn-drop').classList.remove('is-busy');
+    $('#cn-file-name').textContent = file.name; $('#cn-file-hint').textContent = `${(file.size / 1048576).toFixed(1)} MB · tap to change`;
+    const t = $('#cn-title'); if (!t.value.trim()) t.value = (collabInfo.title || file.name.replace(/\.[^.]+$/, '')).slice(0, 120);
+    cnErr('cn-title', '');
+  }
+  $('#cn-file').addEventListener('change', () => { cnPick($('#cn-file').files[0]); $('#cn-file').value = ''; });
+  const cnDrop = $('#cn-drop');
+  ['dragenter', 'dragover'].forEach((t) => cnDrop.addEventListener(t, (e) => { e.preventDefault(); cnDrop.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach((t) => cnDrop.addEventListener(t, (e) => { e.preventDefault(); cnDrop.classList.remove('is-over'); }));
+  cnDrop.addEventListener('drop', (e) => cnPick(e.dataTransfer.files[0]));
+  $('#cn-title').addEventListener('input', () => cnErr('cn-title', ''));
+  $('#cn-artist').addEventListener('input', () => cnErr('cn-artist', ''));
+  $('#cn-next').addEventListener('click', () => {
+    const t = $('#cn-title');
+    if (!collabFile) { cnErr('cn-file', 'Choose your recording to continue.'); $('#cn-file').focus(); return; }
+    if (!t.value.trim()) { cnErr('cn-title', 'Add the song title.'); t.focus(); return; }
+    cnSlide(2);
+  });
+  $('#cn-back').addEventListener('click', () => cnSlide(1));
   $('#cn-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, st = $('#cn-status'), btn = f.querySelector('button[type=submit]');
     st.classList.remove('err'); st.textContent = '';
-    const bad = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) input.focus(); };
-    const artist = f.artist_name.value.trim(), title = f.title.value.trim();
-    if (!artist) return bad('Please add your artist name.', f.artist_name);
-    if (!title) return bad('Please add the song title.', f.title);
-    if (f.contact_email.value && !f.contact_email.checkValidity()) return bad('Please check the email address.', f.contact_email);
-    if (!collabFile) return bad('Please choose the recording.', $('#cn-file'));
+    if (!collabFile || !f.title.value.trim()) return cnSlide(1);
+    const artist = f.artist_name.value.trim();
+    if (!artist) { cnErr('cn-artist', 'Add the name you release music under.'); f.artist_name.focus(); return; }
     btn.disabled = true; st.textContent = 'Sending privately…';
-    let up; try { up = await putRecording(collabFile); } catch (x) { btn.disabled = false; return bad(audioError(x)); }
-    if (up.error) { btn.disabled = false; return bad(up.error); }
-    const row = { artist_name: artist, title, contact_email: f.contact_email.value.trim() || null, links: f.links.value.trim() || null, about: f.about.value.trim() || null,
+    let up; try { up = await putRecording(collabFile); } catch (x) { up = { error: audioError(x) }; }
+    if (up.error) { btn.disabled = false; st.classList.add('err'); st.textContent = up.error; return; }
+    const row = { artist_name: artist, title: f.title.value.trim(), contact_email: user.email || null, links: f.links.value.trim() || null, about: f.about.value.trim() || null,
       file_path: up.path, file_sha256: up.info.hash, original_filename: up.info.name.slice(0, 255), mime: up.info.mime, size_bytes: up.info.size, duration_sec: up.info.duration || null };
     const r = await net(() => sb.from('collaborations').insert(row).select().single());
     btn.disabled = false;
-    if (r.error) return bad(r.message);
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
     collabs.unshift(r.data); syncCollabNav();
-    f.reset(); delete f.dataset.filled; collabFile = null; $('#cn-file-name').textContent = 'Choose the recording'; st.textContent = '';
+    f.reset(); delete f.dataset.filled; collabFile = collabInfo = null; st.textContent = '';
+    $('#cn-file-name').textContent = 'Choose your recording'; $('#cn-file-hint').textContent = 'or drop it here · up to 50 MB';
     location.hash = '#collab/' + r.data.id;
   });
 
@@ -1198,14 +1248,14 @@
     collab = c;
     $('#cv-h').textContent = c.title;
     $('#cv-sub').textContent = `Sent ${dayOf(c.created_at)} · private to you and the SONVORA team`;
+    // progress: one bar of five parts, and where it is now in words
     const steps = $('#cv-steps'); steps.textContent = '';
     const at = STAGES.findIndex((x) => x[0] === c.stage);
-    STAGES.forEach(([k, name, hint], i) => {
-      const li = el('li', 'step' + (i < at ? ' is-done' : i === at ? ' is-now' : ''));
-      if (i === at) li.setAttribute('aria-current', 'step');
-      li.append(el('b', null, name)); if (i === at) li.append(el('span', 'hint', hint));
-      steps.append(li);
-    });
+    if (at >= 0) {
+      const bar = el('div', 'prog-bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `Step ${at + 1} of ${STAGES.length}: ${STAGES[at][1]}`);
+      STAGES.forEach((x, i) => bar.append(el('span', i < at ? 'is-done' : i === at ? 'is-now' : '')));
+      steps.append(bar, el('p', 'prog-now', `Step ${at + 1} of ${STAGES.length} · ${STAGES[at][1]}`), el('p', 'hint', STAGES[at][2]));
+    }
     steps.hidden = c.stage === 'closed';
     if (c.stage === 'closed') $('#cv-sub').textContent = 'This collaboration is closed. Your recording stays yours.';
     $('#cv-release').hidden = !c.release_date;
@@ -1222,6 +1272,11 @@
     const r = await net(() => sb.from('collab_notes').select('*').eq('collab_id', c.id).order('created_at'));
     if (collab !== c) return;
     for (const n of r.data || []) {
+      // a step change or a date is an event, not a message: one quiet line
+      if (n.kind === 'stage' || n.kind === 'release_date') {
+        const what = n.kind === 'stage' ? (n.body === 'closed' ? 'Closed' : 'Moved to ' + stageName(n.body)) : n.body === 'cleared' ? 'Release date cleared' : 'Release date set: ' + dayOf(n.body);
+        notes.append(el('li', 'cv-event', `${what} · ${dayOf(n.created_at)}`)); continue;
+      }
       const li = el('li', 'cv-note' + (n.from_team ? ' is-team' : ''));
       li.append(el('span', 'cv-who', (n.from_team ? 'SONVORA team' : 'You') + ' · ' + dayOf(n.created_at)));
       if (n.kind === 'stage') li.append(el('p', 'cv-stage', n.body === 'closed' ? 'Closed' : 'Moved to ' + stageName(n.body)));
@@ -1238,7 +1293,7 @@
     const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = u.data.signedUrl; a.setAttribute('aria-label', label || 'Recording');
     a.className = 'cv-audio'; return a;
   }
-  $('#cv-file').addEventListener('change', () => { replyFile = $('#cv-file').files[0] || null; $('#cv-file-name').textContent = replyFile ? replyFile.name : 'Attach an updated recording'; });
+  $('#cv-file').addEventListener('change', () => { replyFile = $('#cv-file').files[0] || null; $('#cv-file-name').textContent = replyFile ? replyFile.name : '+ Add a new version'; });
   $('#cv-reply').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, st = $('#cv-status'), btn = f.querySelector('button[type=submit]');
@@ -1255,7 +1310,7 @@
     const r = await net(() => sb.rpc('collab_note', { p_collab: collab.id, p_body: body, p_file_path: path }));
     btn.disabled = false;
     if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
-    f.reset(); replyFile = null; $('#cv-file-name').textContent = 'Attach an updated recording'; st.textContent = 'Sent.';
+    f.reset(); replyFile = null; $('#cv-file-name').textContent = '+ Add a new version'; st.textContent = 'Sent.';
     showCollab(collab.id);
   });
   $('#cv-withdraw').addEventListener('click', async () => {

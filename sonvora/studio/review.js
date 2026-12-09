@@ -194,8 +194,11 @@
     const msg = document.createElement('textarea'); msg.rows = 3; msg.maxLength = 2000;
     const link = document.createElement('input'); link.type = 'url'; link.placeholder = 'https://… (a private video or audio preview)';
     const date = document.createElement('input'); date.type = 'date'; if (x.release_date) date.value = x.release_date;
-    const b = el('button', 'btn', 'Save'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
-    form.append(fld('Stage', sel), fld('Message to the artist', msg), fld('Preview link', link), fld('Release date', date), b, st);
+    msg.placeholder = 'Optional. The artist reads exactly this.';
+    const b = el('button', 'btn', 'Send to the artist'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
+    const more = el('details', 'rv-more'); more.append(el('summary', null, 'Add a preview or a release date'), fld('Preview link', link), fld('Release date', date));
+    if (x.release_date) more.open = true;
+    form.append(fld('Stage', sel), fld('Message', msg), more, b, st);
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); st.classList.remove('err'); st.textContent = '';
       if (link.value && !/^https:\/\//.test(link.value)) { st.classList.add('err'); st.textContent = 'A preview link starts with https://'; link.focus(); return; }
@@ -207,7 +210,7 @@
       if ((date.value || null) !== (x.release_date || null)) calls.push(() => sb.rpc('collab_set_release', { p_collab: x.id, p_date: date.value || null }));
       if (!calls.length) { b.disabled = false; st.textContent = 'Nothing changed.'; return; }
       for (const call of calls) { const { error } = await call(); if (error) { b.disabled = false; st.classList.add('err'); st.textContent = 'That did not save. Try again.'; return; } }
-      b.disabled = false; st.textContent = 'Saved. The artist sees it in their Studio.';
+      b.disabled = false; st.textContent = 'Sent. The artist sees it in their Studio.';
       x.stage = sel.value; x.release_date = date.value || null; msg.value = ''; link.value = '';
     });
     li.append(form); return li;

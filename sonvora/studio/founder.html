@@ -37,7 +37,7 @@
   <section class="view" id="fd" hidden aria-labelledby="fd-h">
     <p class="eyebrow-s" id="fd-when"></p>
     <h1 id="fd-h" tabindex="-1">SONVORA, in numbers</h1>
-    <p class="lede">Counted from what the platform recorded. Counts only, never who. Anonymous visitors are not counted here: they can only be estimated, so they are left out.</p>
+    <p class="lede">Real counts, never who. Anonymous visitors are left out because they can only be estimated.</p>
     <div class="fd-periods" role="group" aria-label="Period">
       <button class="chip" type="button" data-p="month">This month</button>
       <button class="chip" type="button" data-p="year">This year</button>
@@ -45,21 +45,21 @@
       <button class="chip" type="button" data-p="all">Everything</button>
     </div>
     <p class="form-status" id="fd-status" role="status"></p>
-    <h2 class="fd-h2">Artists and music</h2>
-    <dl class="fd-tiles" id="fd-music"></dl>
-    <h2 class="fd-h2">Use</h2>
-    <dl class="fd-tiles" id="fd-use"></dl>
-    <h2 class="fd-h2">CINEVORA</h2>
-    <dl class="fd-tiles" id="fd-cv"></dl>
+    <div class="kpis" id="fd-kpis"></div>
     <h2 class="fd-h2">Month by month</h2>
-    <div class="fd-months" id="fd-months"></div>
-    <p class="hint fd-foot">Verified placements are videos confirmed by an audio match, the creator's connected account or a CINEVORA export. Reported links are counted apart until they are confirmed.</p>
+    <div class="multiples" id="fd-months"></div>
+    <div id="fd-table"></div>
+    <h2 class="fd-h2">CINEVORA</h2>
+    <div id="fd-cv"></div>
+    <h2 class="fd-h2">Also</h2>
+    <p class="fd-facts" id="fd-facts"></p>
   </section>
 </main>
 
 <script src="../vendor/supabase.js"></script>
 <script src="../config.js"></script>
 <script src="client.js"></script>
+<script src="charts.js"></script>
 <script src="founder.js"></script>
 </body>
 </html>

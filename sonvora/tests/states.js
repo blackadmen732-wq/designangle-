@@ -54,7 +54,8 @@ const srv = http.createServer((q, r) => {
 (async () => {
   const port = srv.address().port, b = await chromium.launch(); let failed = 0;
   if (shots) fs.mkdirSync(shots, { recursive: true });
-  const run = async (name, url, sc, expect) => {
+  // act (optional): clicks and typing done after the page opens, before looking for `expect`
+  const run = async (name, url, sc, expect, act) => {
     if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
     for (const w of [400, 1280]) {
       const ctx = await b.newContext({ viewport: { width: w, height: w === 400 ? 860 : 900 } }), t = await ctx.newPage();
@@ -62,6 +63,7 @@ const srv = http.createServer((q, r) => {
       await t.route(/fonts\.g|supabase\.co/, (r) => r.abort());
       await t.addInitScript(`window.__SONVORA_SCENARIO = ${JSON.stringify(sc)};\n${fake}`);
       await t.goto(`http://localhost:${port}/${url}`);
+      if (act) { await t.waitForTimeout(300); await act(t).catch((e) => errs.push('act: ' + e.message)); }
       const ok = await t.waitForSelector(`${expect}:not([hidden])`, { state: 'visible', timeout: 4000 }).then(() => true, () => false);
       await t.waitForTimeout(400);
       const wide = await t.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
@@ -112,15 +114,32 @@ const srv = http.createServer((q, r) => {
   await run('collab-ready', 'studio/#collab/c1', { profile, tracks: [base], collabs: [{ ...col, stage: 'final_approval', release_date: '2027-01-15' }], notes }, '#cv-publish:not([hidden]) #cv-publish-btn');
   await run('collab-send', 'studio/#collaborate', { profile, tracks: [], collabs: [] }, '#cn-form');
   await run('review-collabs', 'studio/review.html#collabs', { rpc: reviewer, collabs: [col, { ...col, id: 'c2', title: 'Glass', stage: 'received' }, { ...col, id: 'c3', title: 'Dawn', stage: 'final_approval', release_date: '2027-01-15' }], notes }, '#rv-collab-groups .rv-card select');
+  // the two-step send: an error under the field that needs it, then step 2, then the name check
+  const wav = (() => { const n = 8000, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(16000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 8) * 8000), 44 + i * 2); return b; })();
+  const sendSc = { profile, tracks: [], collabs: [] };
+  await run('collab-send-needs-file', 'studio/#collaborate', sendSc, '#cn-file-err', (t) => t.click('#cn-next'));
+  await run('collab-send-step-2', 'studio/#collaborate', sendSc, '#cn-s2:not([inert]) #cn-artist', async (t) => {
+    await t.setInputFiles('#cn-file', { name: 'night-drive.wav', mimeType: 'audio/wav', buffer: wav });
+    await t.waitForFunction(() => document.getElementById('cn-title').value !== '', null, { timeout: 4000 });
+    await t.click('#cn-next'); await t.waitForTimeout(450);
+  });
+  await run('collab-send-needs-name', 'studio/#collaborate', { ...sendSc, profile: { ...profile, artist_name: '' } }, '#cn-artist-err', async (t) => {
+    await t.setInputFiles('#cn-file', { name: 'night-drive.wav', mimeType: 'audio/wav', buffer: wav });
+    await t.waitForFunction(() => document.getElementById('cn-title').value !== '', null, { timeout: 4000 });
+    await t.click('#cn-next'); await t.waitForTimeout(450); await t.click('#cn-s2 button[type=submit]');
+  });
+  await run('collaborate-page', 'collaborate.html', { user: null }, '#go');
   await run('collab-hidden-before-migration', 'studio/#collabs', { profile, tracks: [base] }, '#h-h');
   // recap: a year from the artist's own events, with the Founding Artist 2027 mark; the founder dashboard
-  const liveSong = { ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', live_at: '2027-02-03T10:00:00Z' };
-  await run('recap-year', 'studio/#recap/2027', { profile, tracks: [liveSong], events: [
-    { type: 'download', at: '2027-03-01T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L1', creatorId: 'c1', uses: ['online_video', 'film'] } },
-    { type: 'download', at: '2027-04-01T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L2', creatorId: 'c2', uses: ['online_video'] } }] }, '#rc-card .rc-badge');
+  const liveSong = { ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', live_at: '2026-10-03T10:00:00Z' };
+  await run('recap-year', 'studio/#recap/2026', { profile, tracks: [liveSong], events: [
+    { type: 'download', at: '2026-10-11T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L1', creatorId: 'c1', uses: ['online_video', 'film'] } },
+    { type: 'download', at: '2026-11-01T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L2', creatorId: 'c2', uses: ['online_video'] } },
+    { type: 'download', at: '2026-11-21T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L3', creatorId: 'c3', uses: ['online_video', 'ai_visuals'] } },
+    { type: 'download', at: '2026-12-02T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L4', creatorId: 'c1', uses: ['monetized'] } }] }, '#rc-card .rc-badge');
   const stats = { from: '2026-01-01', to: '2028-01-01', registrations: 42, registrations_total: 42, artists_active: 17, songs_submitted: 31, songs_published: 24, songs_live: 22, downloads: 380, placements_verified: 12, placements_reported: 5, cinevora_seen: 900, cinevora_clicks: 61, cinevora_signups: 19, collaborations: 5, founding_artists: 14,
-    months: [{ month: '2026-12', registrations: 12, published: 6, downloads: 40 }, { month: '2027-01', registrations: 30, published: 18, downloads: 340 }] };
-  await run('founder', 'studio/founder.html', { rpc: { founder_stats: { data: stats, error: null } } }, '#fd-music .fd-tile');
+    months: [['2026-01',0,0,0],['2026-02',0,0,0],['2026-03',1,0,0],['2026-04',1,0,0],['2026-05',2,0,0],['2026-06',2,1,0],['2026-07',3,1,4],['2026-08',4,2,9],['2026-09',5,3,22],['2026-10',7,5,61],['2026-11',8,6,118],['2026-12',9,6,166]].map(([month, registrations, published, downloads]) => ({ month, registrations, published, downloads })) };
+  await run('founder', 'studio/founder.html', { rpc: { founder_stats: { data: stats, error: null } } }, '#fd-months .chart-bar');
   await run('founder-not-founder', 'studio/founder.html', { rpc: { founder_stats: { data: null, error: { code: '42501', message: 'founders only' } } } }, '#fd-gate');
   // Google sign-in: name and photo come from the account, so the first visit opens the studio itself
   await run('google-first-visit', 'studio/', { profile: { ...profile, onboarded_at: null, avatar_url: null } }, '#welcome:not([hidden])');

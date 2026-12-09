@@ -24,27 +24,8 @@
     if (p === 'first') return [new Date(LAUNCH), new Date(ANNIVERSARY), 'The first year: 1 January 2027 to 1 January 2028'];
     return [new Date(Date.UTC(2026, 0, 1)), new Date(Date.UTC(y + 1, 0, 1)), 'Since the beginning'];
   }
-  function tiles(host, rows) {
-    host.textContent = '';
-    for (const [k, v, note] of rows) { const d = el('div', 'fd-tile'); d.append(el('dt', null, k), el('dd', null, fmt(v))); if (note) d.append(el('p', 'hint', note)); host.append(d); }
-  }
-  function months(list) {
-    const host = $('fd-months'); host.textContent = '';
-    const max = Math.max(1, ...list.map((m) => m.registrations), ...list.map((m) => m.published), ...list.map((m) => m.downloads));
-    const table = el('table', 'fd-table'); const head = el('tr');
-    ['Month', 'Sign-ups', 'Songs published', 'Downloads'].forEach((h) => { const th = el('th', null, h); th.scope = 'col'; head.append(th); });
-    const thead = el('thead'); thead.append(head); table.append(thead);
-    const body = el('tbody');
-    for (const m of list) {
-      const tr = el('tr'), th = el('th', null, new Date(m.month + '-15').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })); th.scope = 'row'; tr.append(th);
-      for (const k of ['registrations', 'published', 'downloads']) {
-        const td = el('td'); const bar = el('span', 'fd-bar'); bar.style.width = m[k] ? `${Math.max(3, Math.round((m[k] / max) * 60))}px` : "0"; td.append(bar, el('span', 'num', fmt(m[k]))); tr.append(td);
-      }
-      body.append(tr);
-    }
-    table.append(body); host.append(table);
-  }
-
+  const C = window.SVCharts;
+  const mon = (m, style) => new Date(m + '-15').toLocaleDateString(undefined, style);
   let first = true;
   async function show(p) {
     document.querySelectorAll('.fd-periods .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
@@ -60,25 +41,30 @@
     const s = r.data; first = false; $('fd-status').textContent = '';
     const now = Date.now(), days = (t) => Math.ceil((t - now) / 864e5);
     $('fd-when').textContent = `${label} · ${now < LAUNCH ? `launch in ${days(LAUNCH)} days` : now < ANNIVERSARY ? `first anniversary in ${days(ANNIVERSARY)} days` : 'past the first anniversary'}`;
-    tiles($('fd-music'), [
-      ['New accounts', s.registrations, `${fmt(s.registrations_total)} in total`],
-      ['Active artists', s.artists_active, 'Uploaded in the period, or had a song live'],
-      ['Songs submitted', s.songs_submitted],
-      ['Songs published', s.songs_published, `${fmt(s.songs_live)} live now`],
-      ['Collaborations received', s.collaborations],
-      ['Founding Artists 2027', s.founding_artists, 'Artists with a song live in the first year'],
-    ]);
-    tiles($('fd-use'), [
-      ['Downloads', s.downloads, 'Each one with its own licence'],
-      ['Verified placements', s.placements_verified],
-      ['Reported, not yet confirmed', s.placements_reported],
-    ]);
-    tiles($('fd-cv'), [
-      ['CINEVORA moments seen', s.cinevora_seen],
-      ['Clicks to CINEVORA', s.cinevora_clicks],
-      ['Early-access sign-ups', s.cinevora_signups],
-    ]);
-    months(s.months || []);
+    const ms = s.months || [], series = (k) => ms.map((m) => m[k]);
+    // four headline numbers, each with its month-by-month trend
+    const k = $('fd-kpis'); k.textContent = '';
+    k.append(C.tile('New accounts', s.registrations, { trend: series('registrations'), note: `${C.fmt(s.registrations_total)} in total` }),
+      C.tile('Songs published', s.songs_published, { trend: series('published'), note: `${C.fmt(s.songs_live)} live now` }),
+      C.tile('Downloads', s.downloads, { trend: series('downloads'), note: 'Each with its own licence' }),
+      C.tile('Verified videos', s.placements_verified, { note: s.placements_reported ? `${C.fmt(s.placements_reported)} more reported, not yet confirmed` : 'Confirmed by audio, account or export' }));
+    // three measures of different size: three small charts, never one chart with two scales
+    const mh = $('fd-months'); mh.textContent = '';
+    const pts = (key) => ms.map((m) => ({ label: mon(m.month, { month: 'short' }), long: mon(m.month, { month: 'long', year: 'numeric' }), value: m[key] }));
+    mh.append(C.columns(pts('registrations'), { title: 'Sign-ups', total: s.registrations }),
+      C.columns(pts('published'), { title: 'Songs published', total: s.songs_published }),
+      C.columns(pts('downloads'), { title: 'Downloads', total: s.downloads }));
+    $('fd-table').replaceChildren(C.table(['Month', 'Sign-ups', 'Songs published', 'Downloads'], ms.map((m) => [mon(m.month, { month: 'short', year: 'numeric' }), m.registrations, m.published, m.downloads])));
+    // CINEVORA: from a moment seen, to a click, to an early-access sign-up
+    const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}% of those who saw it` : null);
+    $('fd-cv').replaceChildren(C.bars([
+      { name: 'Saw a CINEVORA moment', value: s.cinevora_seen },
+      { name: 'Clicked through', value: s.cinevora_clicks, note: pct(s.cinevora_clicks, s.cinevora_seen) },
+      { name: 'Joined early access', value: s.cinevora_signups, note: pct(s.cinevora_signups, s.cinevora_seen) },
+    ], { of: Math.max(1, s.cinevora_seen, s.cinevora_clicks, s.cinevora_signups) }));
+    const facts = $('fd-facts'); facts.textContent = '';
+    [[s.artists_active, 'active artists'], [s.songs_submitted, 'songs submitted'], [s.collaborations, 'collaborations'], [s.founding_artists, 'Founding Artists 2027']]
+      .forEach(([v, t]) => { const x = el('span'); x.append(el('b', null, C.fmt(v)), t); facts.append(x); });
     ready(); $('fd').hidden = false; $('fd-nav').hidden = false;
   }
   document.querySelectorAll('.fd-periods .chip').forEach((b) => b.addEventListener('click', () => show(b.dataset.p)));

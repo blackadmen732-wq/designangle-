@@ -68,21 +68,38 @@
   <!-- ============ collaborations (SESSIONS): private, apart from screening and from what is public -->
   <section class="view view-narrow" id="v-collab-new" hidden aria-labelledby="cn-h">
     <a class="back" href="#collabs">← Collaborations</a>
-    <h1 id="cn-h" tabindex="-1">Send us a song to make together</h1>
-    <p class="lede-s">It stays private: only you and the SONVORA team hear it. You keep every right in your music, and nothing is published unless you choose to.</p>
-    <form class="form card" id="cn-form" novalidate>
-      <div class="field"><label for="cn-artist">Artist name</label><input id="cn-artist" name="artist_name" required maxlength="80" autocomplete="nickname"></div>
-      <div class="field"><label for="cn-title">Song title</label><input id="cn-title" name="title" required maxlength="120" autocomplete="off"></div>
-      <div class="field"><label for="cn-email">Email for replies</label><input id="cn-email" name="contact_email" type="email" maxlength="200" autocomplete="email"></div>
-      <div class="field"><label for="cn-links">Instagram or SoundCloud <span class="opt">optional</span></label><input id="cn-links" name="links" maxlength="400" placeholder="@yourname or a link" autocomplete="off"></div>
-      <label class="drop drop-s" id="cn-drop">
-        <input type="file" id="cn-file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr">
-        <span class="drop-big" id="cn-file-name">Choose the recording</span>
-        <span class="drop-small">A demo is fine · WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB</span>
-      </label>
-      <div class="field"><label for="cn-about">Tell us about your music <span class="opt">optional</span></label><textarea id="cn-about" name="about" maxlength="2000" rows="5" placeholder="What it is, what you hear in it, what you'd like it to become"></textarea></div>
-      <button class="btn btn-wide" type="submit">Send privately</button>
-      <p class="form-status" id="cn-status" role="status"></p>
+    <form class="slides" id="cn-form" novalidate>
+      <div class="slides-top">
+        <span class="slides-step" id="cn-step" aria-live="polite">Step 1 of 2</span>
+        <span class="slides-dots" aria-hidden="true"><span class="is-on"></span><span></span></span>
+      </div>
+      <div class="slides-view">
+        <div class="slides-track" id="cn-track">
+          <div class="slide" id="cn-s1" role="group" aria-labelledby="cn-h">
+            <h1 id="cn-h" tabindex="-1">Send your song</h1>
+            <p class="lede-s">A demo is fine. Only you and the SONVORA team will hear it.</p>
+            <label class="drop drop-s" id="cn-drop">
+              <input type="file" id="cn-file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr" aria-describedby="cn-file-err">
+              <span class="drop-big" id="cn-file-name">Choose your recording</span>
+              <span class="drop-small" id="cn-file-hint">or drop it here · up to 50 MB</span>
+            </label>
+            <p class="field-err" id="cn-file-err" hidden></p>
+            <div class="field"><label for="cn-title">Song title</label><input id="cn-title" name="title" maxlength="120" autocomplete="off" aria-describedby="cn-title-err"><p class="field-err" id="cn-title-err" hidden></p></div>
+            <button class="btn btn-wide" type="button" id="cn-next">Next</button>
+          </div>
+          <div class="slide" id="cn-s2" role="group" aria-labelledby="cn-h2" inert>
+            <h2 class="slide-h" id="cn-h2" tabindex="-1">About you</h2>
+            <p class="lede-s">So we know who to reply to. Only your name is needed.</p>
+            <div class="field"><label for="cn-artist">Artist name</label><input id="cn-artist" name="artist_name" maxlength="80" autocomplete="nickname" aria-describedby="cn-artist-err"><p class="field-err" id="cn-artist-err" hidden></p></div>
+            <div class="field"><label for="cn-links">Instagram or SoundCloud <span class="opt">optional</span></label><input id="cn-links" name="links" maxlength="400" placeholder="@yourname" autocomplete="off"></div>
+            <div class="field"><label for="cn-about">Anything we should know? <span class="opt">optional</span></label><textarea id="cn-about" name="about" maxlength="2000" rows="3" placeholder="What you'd like the song to become"></textarea></div>
+            <button class="btn btn-wide" type="submit">Send privately</button>
+            <button class="link slides-back" type="button" id="cn-back">← Back</button>
+            <p class="form-status" id="cn-status" role="status"></p>
+            <p class="hint">You keep every right in your music. Nothing is published unless you choose.</p>
+          </div>
+        </div>
+      </div>
     </form>
   </section>
 
@@ -103,7 +120,7 @@
     <a class="back" href="#collabs">← Collaborations</a>
     <h1 id="cv-h" tabindex="-1"></h1>
     <p class="lede-s" id="cv-sub"></p>
-    <ol class="steps" id="cv-steps" aria-label="Progress"></ol>
+    <div class="prog" id="cv-steps"></div>
     <p class="cv-release" id="cv-release" hidden></p>
     <div class="cv-publish card" id="cv-publish" hidden>
       <p><b>Ready to release?</b> Publish it on SONVORA with the recording you already sent. It goes through the usual check, with your usage rights and credits.</p>
@@ -111,10 +128,13 @@
     </div>
     <h2 class="cv-h2">Conversation</h2>
     <ol class="cv-notes" id="cv-notes"></ol>
-    <form class="form cv-reply" id="cv-reply" novalidate>
-      <div class="field"><label for="cv-msg">Reply</label><textarea id="cv-msg" name="body" maxlength="2000" rows="3"></textarea></div>
-      <label class="link cv-attach"><input type="file" id="cv-file" class="sr" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg"><span id="cv-file-name">Attach an updated recording</span></label>
-      <button class="btn" type="submit">Send</button>
+    <form class="cv-reply" id="cv-reply" novalidate>
+      <label class="sr" for="cv-msg">Reply</label>
+      <textarea id="cv-msg" name="body" maxlength="2000" rows="2" placeholder="Write a reply"></textarea>
+      <div class="cv-reply-row">
+        <label class="link cv-attach"><input type="file" id="cv-file" class="sr" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg"><span id="cv-file-name">+ Add a new version</span></label>
+        <button class="btn" type="submit">Send</button>
+      </div>
       <p class="form-status" id="cv-status" role="status"></p>
     </form>
     <p class="quiet-actions"><button class="link" type="button" id="cv-withdraw">Withdraw this collaboration</button></p>
@@ -444,6 +464,7 @@
 <script src="client.js"></script>
 <script src="../rights.js"></script>
 <script src="../pulse/pulse.js"></script>
+<script src="charts.js"></script>
 <script src="cover.js"></script>
 <script src="audio.js"></script>
 <script src="studio.js"></script>

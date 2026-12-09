@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 .check/
 .refs/
+
+# owner approval and autopilot records, written only by the prompt hook
+.claude/approval*/

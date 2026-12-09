@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SONVORA · Made to be heard.</title>
+<meta name="description" content="Independent musicians share original music with the people making videos. Free to use for what the artist allows, with the artist's name on every use.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="art.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('sonvora.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+</head>
+<body class="landing dark">
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <nav class="bar-links" aria-label="Main">
+    <a class="hide-phone" href="discover.html" id="listen-link">Discover</a>
+    <a class="hide-phone" href="cinevora.html">CINEVORA</a>
+    <a class="hide-phone" href="#travel">For artists</a>
+    <a class="hide-phone" href="#how">How it works</a>
+    <a href="start.html" id="sign-in-link" hidden>Sign in</a>
+    <a class="btn btn-small btn-go bar-cta" href="#join" id="bar-cta">Get early access</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- The first screen: finding music. Artists have their own door just below. -->
+  <section class="hero2" aria-labelledby="hero-h">
+    <div class="wrap hero2-in">
+      <p class="eyebrow reveal">Free music from independent artists</p>
+      <h1 id="hero-h" class="hero2-h"><span class="ln"><span>Find music for</span></span> <span class="ln"><span>what you're</span></span> <span class="ln"><span>creating.</span></span></h1>
+      <p class="lede reveal">Songs written by real artists and heard by a person before they go live. Free for the uses each artist allows, with the credit already written for you.</p>
+      <form class="hero-search reveal" id="hero-search" role="search" hidden>
+        <label class="find-search"><span class="sr">Search songs, artists or genres</span><span class="i-search" aria-hidden="true"></span>
+          <input type="search" id="hero-q" placeholder="Search songs, artists, moods" autocomplete="off" spellcheck="false"></label>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="moods reveal" id="hero-moods" role="group" aria-label="Moods" hidden></div>
+      <p class="hero-wait reveal" id="hero-wait">The first songs are with our reviewers now. <a href="#creators">Email me when they go live</a></p>
+      <div class="hero2-actions reveal">
+        <a class="btn btn-line" href="#travel" id="primary-cta">I'm an artist</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sideways shelves of real, live songs. Hidden while nothing is live: never padded. -->
+  <section class="shelves" id="shelves" hidden aria-label="Songs to play"></section>
+
+  <!-- Find music: real songs an artist made live, searchable. With none, an honest empty state. -->
+  <section class="sec find" id="listen" aria-labelledby="listen-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="listen-h">All songs</h2>
+        <p class="section-lede">Making a video? Every song here was written by a real artist and heard by a person. Listen, then download it free for the uses the artist allows.</p>
+      </div>
+      <div class="finder" id="finder" hidden>
+        <label class="find-search">
+          <span class="sr">Search songs, artists or genres</span>
+          <span class="i-search" aria-hidden="true"></span>
+          <input type="search" id="find-q" placeholder="Search songs, artists, genres" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="find-row">
+          <div class="picks" id="find-uses" role="group" aria-label="Allowed for">
+            <button type="button" class="pick" data-use="allow_online_video" aria-pressed="false">Social media</button>
+            <button type="button" class="pick" data-use="allow_monetized" aria-pressed="false">Monetized</button>
+            <button type="button" class="pick" data-use="allow_commercial" aria-pressed="false">Advertising</button>
+          </div>
+          <div class="seg" role="group" aria-label="Order">
+            <button type="button" data-sort="latest" aria-pressed="true">Latest</button>
+            <button type="button" data-sort="popular" aria-pressed="false">Most used</button>
+          </div>
+        </div>
+        <div class="picks picks-genre" id="find-genres" role="group" aria-label="Genre" hidden></div>
+        <p class="find-count" id="find-count" aria-live="polite"></p>
+      </div>
+      <ol class="songs" id="songs"></ol>
+      <div class="find-empty" id="find-empty" hidden>
+        <p class="find-empty-h" id="find-empty-h">No songs are live yet.</p>
+        <p id="find-empty-p">The first songs are with our reviewers. Nothing is shown here until an artist makes a song live, so this list will never be padded.</p>
+        <a class="link link-arrow" href="#creators" id="find-empty-cta">Email me when the first songs go live</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- For artists: the credit they type follows their song into every video. -->
+  <section class="sec travel" id="travel" aria-labelledby="travel-h">
+    <div class="wrap travel-grid">
+      <div class="travel-copy">
+        <p class="eyebrow reveal">For artists</p>
+        <h2 id="travel-h" class="travel-h"><span class="ln"><span>Let your</span></span> <span class="ln"><span>music</span></span> <span class="ln"><span>travel.</span></span></h2>
+        <p class="lede reveal">Share your original music with the people making videos, animation and films. Every time they use it, your name goes with it. Type your name and watch the credit build.</p>
+      </div>
+      <div class="sheet-wrap reveal">
+        <form class="credit sheet" id="hero-form" action="#join" aria-labelledby="credit-cap">
+          <div class="credit-head">
+            <label class="credit-input">
+              <span id="credit-cap">Type your artist name</span>
+              <input name="artist_name" id="h-name" autocomplete="nickname" maxlength="80" data-in="name" spellcheck="false">
+            </label>
+          </div>
+          <figure class="credit-card">
+            <figcaption>The credit under every video that uses your music</figcaption>
+            <pre class="credit-text" aria-live="polite"><span class="k">Music</span>   <b data-out="title">Your song</b>
+<span class="k">Artist</span>  <b data-out="name">Your name</b> <b data-out="handle">@yourhandle</b>
+<span class="k">Via</span>     SONVORA
+<b data-out="tag">#YourName</b> #SONVORA</pre>
+          </figure>
+          <button class="btn btn-wide" type="submit">Continue</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- One song's path: the same journey the artist later follows in their studio. -->
+  <section class="sec" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="how-h">Where your song goes</h2>
+        <p class="section-lede">Five stops, each one you can follow from your studio. <span class="mono" data-out-copy="title">Your song</span> stays private until you decide it goes live.</p>
+      </div>
+      <p class="path-hint" aria-hidden="true">Swipe through the five stops</p>
+      <ol class="path">
+        <li>
+          <span class="stop" aria-hidden="true"></span>
+          <h3>You upload it</h3>
+          <p>Length, tempo and title are read from the file. You check them; you don't type them.</p>
+        </li>
+        <li>
+          <span class="stop" aria-hidden="true"></span>
+          <h3>It's screened privately</h3>
+          <p>VERISOUND checks it is original. Only our reviewers see what it finds.</p>
+        </li>
+        <li>
+          <span class="stop" aria-hidden="true"></span>
+          <h3>A person listens</h3>
+          <p>Never a score on its own. If we say no, you see why, and you can appeal.</p>
+          <span class="seal is-waiting" aria-hidden="true">Heard by a person</span>
+        </li>
+        <li>
+          <span class="stop" aria-hidden="true"></span>
+          <h3>You make it live</h3>
+          <p>Creators download it only for the uses you ticked, with your credit attached.</p>
+        </li>
+        <li>
+          <span class="stop" aria-hidden="true"></span>
+          <h3>You see where it went</h3>
+          <p>How many creators downloaded it, and for which uses. Counted, never guessed.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="promise-h">
+    <div class="wrap">
+      <h2 id="promise-h">What stays yours</h2>
+      <dl class="rows">
+        <div class="row">
+          <dt>Your name on every use</dt>
+          <dd>Each download comes with a ready-made credit and a link back to you.</dd>
+        </div>
+        <div class="row">
+          <dt>Your permissions</dt>
+          <dd>Nothing is ticked for you. Change them whenever you like; downloads already made keep the terms they were given.</dd>
+        </div>
+        <div class="row">
+          <dt>Your recordings</dt>
+          <dd>Nothing is public until you make it live. Take a song down, or delete it and your account, at any time.</dd>
+        </div>
+        <div class="row">
+          <dt>A person, not a score</dt>
+          <dd>No one is turned away by an automated result, and every decision can be appealed.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec ink" id="join" aria-labelledby="join-h">
+    <div class="wrap join-grid">
+      <div class="join-head">
+        <h2 id="join-h">Get early access</h2>
+        <p>We are inviting a first group of independent artists to upload privately. Leave your details and we'll write when your place opens.</p>
+        <p class="fine">Nothing you send here is published.</p>
+      </div>
+
+      <form class="form" id="join-form" novalidate>
+        <div class="field">
+          <label for="f-name">Artist name</label>
+          <input id="f-name" name="artist_name" autocomplete="nickname" required maxlength="80" data-in="name">
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="120">
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="f-handle">Instagram or TikTok <span class="opt">optional</span></label>
+            <input id="f-handle" name="handle" autocomplete="off" maxlength="40" placeholder="@" data-in="handle">
+          </div>
+          <div class="field">
+            <label for="f-title">A song you'd share <span class="opt">optional</span></label>
+            <input id="f-title" name="song" autocomplete="off" maxlength="80" data-in="title">
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" name="original" required>
+          <span>I write or own the rights to the music I would upload.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="consent" required>
+          <span>SONVORA may keep these details to contact me about early access. <a href="privacy.html#early-access">Privacy notice</a></span>
+        </label>
+        <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-wide" type="submit">Request early access</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec" id="creators" aria-labelledby="creators-h">
+    <div class="wrap creators-box">
+      <div>
+        <h2 id="creators-h">Making videos?</h2>
+        <p class="section-lede creators-lede">Free music from independent artists, for the uses they approved, with the credit already written for you. No account, no subscription. <span id="creators-state">The library opens once our first artists make their songs live.</span></p>
+      </div>
+      <form class="mini" id="creator-form" novalidate>
+        <label class="sr" for="c-email">Email</label>
+        <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your email">
+        <label class="check">
+          <input type="checkbox" name="consent" required>
+          <span>SONVORA may email me when new music arrives. <a href="privacy.html#early-access">Privacy notice</a></span>
+        </label>
+        <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-line" type="submit" id="creators-btn">Tell me when it opens</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="foot-brand" href="./"><img src="brand/mark.svg" alt="" width="22" height="19"> SONVORA</a>
+    <p class="foot-line">Made to be heard.</p>
+    <nav class="foot-nav" aria-label="Site"><a href="cinevora.html">CINEVORA</a><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="20" height="28"> Made by SONVORA</span>
+  </div>
+</footer>
+
+<script type="application/json" id="motion-tour">
+[
+  {"click": ".bar-links a[href='#how']", "desktop": true, "why": "the path draws itself and the seal is pressed, once, as they come into view"},
+  {"click": "#hero-form button", "why": "the hero's button carries the name down to the form"}
+]
+</script>
+<script src="config.js"></script>
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>

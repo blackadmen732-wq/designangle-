@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · SONVORA</title>
+<meta name="description" content="Sign in to your SONVORA Artist Studio. Free for independent musicians.">
+<meta name="theme-color" content="#f5f5f5">
+<meta name="robots" content="noindex">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio/studio.css">
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="art.css">
+</head>
+<body class="auth-page">
+<header class="bar">
+  <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+</header>
+
+<main class="auth" aria-live="polite">
+  <!-- choose: the first thing anyone sees -->
+  <section class="auth-step sheet-wrap" id="s-choose" aria-labelledby="h-choose"><div class="auth-panel sheet">
+    <p class="auth-note" id="note" hidden></p>
+    <h1 id="h-choose">Your music starts here.</h1>
+    <p class="auth-lede" id="lede">No password. We email you a link and you're in.</p>
+    <div class="auth-actions">
+      <button class="btn btn-wide btn-provider" type="button" id="google" hidden>
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+      <div class="auth-or" id="or" aria-hidden="true" hidden><span>or</span></div>
+      <form class="auth-email" id="email-form" novalidate>
+        <div class="field">
+          <label for="a-email">Email</label>
+          <input id="a-email" type="email" autocomplete="email" required maxlength="120">
+        </div>
+        <button class="btn btn-wide" type="submit">Email me a sign-in link</button>
+      </form>
+    </div>
+    <p class="form-status" id="status" role="status"></p>
+  </div></section>
+
+  <!-- sent: say where it went and what to do if it does not come -->
+  <section class="auth-step sheet-wrap" id="s-sent" aria-labelledby="h-sent" tabindex="-1" hidden><div class="auth-panel sheet">
+    <h1 id="h-sent">Check your inbox.</h1>
+    <p class="auth-lede">We sent a sign-in link to <b class="auth-email-shown" id="sent-to"></b>. Open it on this device. It works once, for one hour.</p>
+    <ul class="auth-help">
+      <li>Nothing after a minute? Look in spam or promotions.</li>
+      <li>Wrong address? <button class="link" type="button" id="change">Use a different email</button></li>
+    </ul>
+    <button class="btn btn-line" type="button" id="resend" disabled>Send it again</button>
+    <p class="form-status" id="sent-status" role="status"></p>
+  </div></section>
+
+  <p class="auth-fine">Free for independent musicians. Before you continue, read the <a href="terms.html">Terms</a>, the <a href="artist-agreement.html">Artist Agreement</a> and the <a href="privacy.html#studio">privacy notice</a>. All three are drafts during early access.</p>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="studio/client.js"></script>
+<script>
+(async () => {
+  const sb = window.sonvoraClient;
+  const $ = (s) => document.getElementById(s);
+  // where to go once signed in: the studio, or the review screen for reviewers (?next=review)
+  // (?next=collaborate) after the collaboration page: straight to the send form
+  const want = new URLSearchParams(location.search).get('next');
+  const next = new URL(want === 'review' ? 'studio/review.html' : want === 'collaborate' ? 'studio/#collaborate' : 'studio/', location.href).href;
+  const KEY = 'sonvora.email';
+  const remembered = (() => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } })();
+  const remember = (v) => { try { localStorage.setItem(KEY, v); } catch {} };
+
+  // what brought them here: an expired or used link, a deleted account, a lapsed session
+  const params = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+  const note = $('note');
+  const say = (t) => { note.textContent = t; note.hidden = false; };
+  const code = params.get('error_code') || params.get('error');
+  if (code) say(code === 'otp_expired' ? 'That sign-in link has expired or was already used. Send yourself a new one below.' : 'That sign-in did not work. Please try again.');
+  else if (params.has('deleted')) say('Your account and every recording are deleted.');
+  else if (params.has('expired')) say('You were signed out. Sign in again to carry on; nothing you saved is lost.');
+  if (code || params.has('deleted') || params.has('expired')) history.replaceState(null, '', location.pathname + (want === 'review' || want === 'collaborate' ? '?next=' + want : ''));
+
+  // already signed in: straight to the studio
+  if (!params.has('deleted')) {
+    const { data } = await sb.auth.getSession();
+    if (data.session) { location.replace(next); return; }
+  }
+
+  const status = $('status');
+  const fail = (el, t) => { el.classList.add('err'); el.textContent = t; };
+  const clear = (el) => { el.classList.remove('err'); el.textContent = ''; };
+  const input = $('a-email');
+  input.value = remembered;
+  if (code && remembered) input.focus();
+
+  // Google: shown only once it is switched on in Supabase Auth
+  window.sonvoraProviders.then((p) => {
+    if (!p.google) return;
+    $('google').hidden = false; $('or').hidden = false;
+    $('lede').textContent = "One tap with Google and you're in. Your name and photo come with you. Nothing else to fill in.";
+  });
+  $('google').addEventListener('click', async () => {
+    clear(status);
+    if (navigator.onLine === false) return fail(status, "You're offline. Connect and try again.");
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: next } });
+    if (error) fail(status, /not enabled|provider/i.test(error.message) ? 'Google sign-in is not switched on yet. Please use your email for now.' : 'Google sign-in did not start. Please try again.');
+  });
+
+  let email = '', wait = null;
+  async function send(btn, out) {
+    clear(out);
+    if (navigator.onLine === false) { fail(out, "You're offline. Connect and try again."); return false; }
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: next } });
+    btn.textContent = label; btn.disabled = false;
+    if (error) {
+      fail(out, error.status === 429 ? 'Too many sign-in emails were sent just now. Please wait a few minutes and try again.' : 'We could not send the link. Please check the address and try again.');
+      return false;
+    }
+    remember(email);
+    return true;
+  }
+  function countdown() {
+    const b = $('resend'); let s = 60; b.disabled = true;
+    clearInterval(wait);
+    const tick = () => { b.textContent = s > 0 ? `Send it again in ${s}s` : 'Send it again'; if (s-- <= 0) { clearInterval(wait); b.disabled = false; } };
+    tick(); wait = setInterval(tick, 1000);
+  }
+
+  $('email-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    email = input.value.trim();
+    if (!input.checkValidity() || !email) { input.setAttribute('aria-invalid', 'true'); fail(status, 'Please enter a working email address.'); input.focus(); return; }
+    input.setAttribute('aria-invalid', 'false');
+    if (!(await send(e.submitter || e.target.querySelector('button'), status))) return;
+    $('sent-to').textContent = email;
+    $('s-choose').hidden = true; $('s-sent').hidden = false; $('s-sent').focus();
+    countdown();
+  });
+  $('resend').addEventListener('click', async (e) => { if (await send(e.currentTarget, $('sent-status'))) { $('sent-status').textContent = 'Sent again. Use the newest email.'; countdown(); } });
+  $('change').addEventListener('click', () => { $('s-sent').hidden = true; $('s-choose').hidden = false; note.hidden = true; input.select(); input.focus(); });
+})();
+</script>
+<script src="menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist Studio · SONVORA</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="../system.css">
+<link rel="stylesheet" href="../phone.css">
+<link rel="stylesheet" href="../art.css">
+</head>
+<body class="studio">
+
+<header class="bar">
+  <a class="brand" href="#" aria-label="Artist Studio home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <nav class="studio-nav" id="studio-nav" aria-label="Studio" hidden>
+    <a href="#" data-nav="music">Music</a>
+    <a href="#collabs" data-nav="collabs" id="nav-collabs" hidden>Collaborations</a>
+    <a href="#settings/profile" data-nav="profile">My profile</a>
+    <a href="#settings/account" data-nav="settings">Settings</a>
+  </nav>
+  <a class="who" id="who" href="#settings/profile" hidden>
+    <span class="who-pic" id="who-pic" aria-hidden="true"></span>
+    <span class="sr">Your profile</span>
+  </a>
+</header>
+
+<p class="banner" id="banner" role="status" hidden></p>
+
+<main class="room" id="room" aria-busy="true">
+  <div class="skeleton" id="loading" aria-label="Opening your studio">
+    <span class="sk sk-label"></span><span class="sk sk-h"></span>
+    <span class="sk sk-row"></span><span class="sk sk-row"></span><span class="sk sk-row"></span>
+  </div>
+  <p class="load-fail" id="load-fail" hidden></p>
+
+  <!-- ============ profile: confirm what we already know -->
+  <section class="view" id="v-profile" hidden aria-labelledby="p-h">
+    <p class="step-of" id="p-step">Step 2 of 4 · Your profile</p>
+    <h1 id="p-h" tabindex="-1">Is this you?</h1>
+    <p class="lede-s">We filled this in from your account. It is how creators will credit you; change anything you like.</p>
+    <form class="form card" id="profile-form" novalidate>
+      <div class="me">
+        <span class="me-pic" id="me-pic" aria-hidden="true"></span>
+        <div class="field me-name">
+          <label for="pf-artist">Artist name</label>
+          <input id="pf-artist" name="artist_name" required maxlength="80" autocomplete="nickname">
+        </div>
+      </div>
+      <p class="credit-mini" aria-live="polite"><span>Credit</span> <b id="pf-credit"></b> · via SONVORA</p>
+      <details class="more" id="pf-more">
+        <summary>Social profiles <span class="opt">optional</span></summary>
+        <p class="more-note">The credit links here, so people who hear you can follow you.</p>
+        <div class="field"><label for="pf-ig">Instagram</label><input id="pf-ig" name="instagram" maxlength="40" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="pf-tt">TikTok</label><input id="pf-tt" name="tiktok" maxlength="40" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="pf-sp">Spotify artist link</label><input id="pf-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
+      </details>
+      <div id="p-age"></div>
+      <button class="btn btn-wide" type="submit">Looks right</button>
+      <p class="form-status" role="status"></p>
+    </form>
+  </section>
+
+  <!-- ============ collaborations (SESSIONS): private, apart from screening and from what is public -->
+  <section class="view view-narrow" id="v-collab-new" hidden aria-labelledby="cn-h">
+    <a class="back" href="#collabs">← Collaborations</a>
+    <form class="slides" id="cn-form" novalidate>
+      <div class="slides-top">
+        <span class="slides-step" id="cn-step" aria-live="polite">Step 1 of 2</span>
+        <span class="slides-dots" aria-hidden="true"><span class="is-on"></span><span></span></span>
+      </div>
+      <div class="slides-view">
+        <div class="slides-track" id="cn-track">
+          <div class="slide" id="cn-s1" role="group" aria-labelledby="cn-h">
+            <h1 id="cn-h" tabindex="-1">Send your song</h1>
+            <p class="lede-s">A demo is fine. Only you and the SONVORA team will hear it.</p>
+            <label class="drop drop-s" id="cn-drop">
+              <input type="file" id="cn-file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr" aria-describedby="cn-file-err">
+              <span class="drop-big" id="cn-file-name">Choose your recording</span>
+              <span class="drop-small" id="cn-file-hint">or drop it here · up to 50 MB</span>
+            </label>
+            <p class="field-err" id="cn-file-err" hidden></p>
+            <div class="field"><label for="cn-title">Song title</label><input id="cn-title" name="title" maxlength="120" autocomplete="off" aria-describedby="cn-title-err"><p class="field-err" id="cn-title-err" hidden></p></div>
+            <button class="btn btn-wide" type="button" id="cn-next">Next</button>
+          </div>
+          <div class="slide" id="cn-s2" role="group" aria-labelledby="cn-h2" inert>
+            <h2 class="slide-h" id="cn-h2" tabindex="-1">About you</h2>
+            <p class="lede-s">So we know who to reply to. Only your name is needed.</p>
+            <div class="field"><label for="cn-artist">Artist name</label><input id="cn-artist" name="artist_name" maxlength="80" autocomplete="nickname" aria-describedby="cn-artist-err"><p class="field-err" id="cn-artist-err" hidden></p></div>
+            <div class="field"><label for="cn-links">Instagram or SoundCloud <span class="opt">optional</span></label><input id="cn-links" name="links" maxlength="400" placeholder="@yourname" autocomplete="off"></div>
+            <div class="field"><label for="cn-about">Anything we should know? <span class="opt">optional</span></label><textarea id="cn-about" name="about" maxlength="2000" rows="3" placeholder="What you'd like the song to become"></textarea></div>
+            <button class="btn btn-wide" type="submit">Send privately</button>
+            <button class="link slides-back" type="button" id="cn-back">← Back</button>
+            <p class="form-status" id="cn-status" role="status"></p>
+            <p class="hint">You keep every right in your music. Nothing is published unless you choose.</p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="view view-narrow" id="v-collabs" hidden aria-labelledby="cl-h">
+    <a class="back" href="#">← Studio</a>
+    <div class="home-head">
+      <div>
+        <h1 id="cl-h" tabindex="-1">Collaborations</h1>
+        <p class="lede-s">Songs you sent to make with the SONVORA team. Private until you decide to release.</p>
+      </div>
+      <a class="btn" href="#collaborate">Send a song</a>
+    </div>
+    <ol class="tracks" id="cl-list"></ol>
+    <div class="empty" id="cl-empty" hidden><p class="empty-h">Nothing sent yet.</p><p>Send a demo or a finished song. We listen, reply with ideas, and you decide every step.</p></div>
+  </section>
+
+  <section class="view view-narrow" id="v-collab" hidden aria-labelledby="cv-h">
+    <a class="back" href="#collabs">← Collaborations</a>
+    <h1 id="cv-h" tabindex="-1"></h1>
+    <p class="lede-s" id="cv-sub"></p>
+    <div class="prog" id="cv-steps"></div>
+    <p class="cv-release" id="cv-release" hidden></p>
+    <div class="cv-publish card" id="cv-publish" hidden>
+      <p><b>Ready to release?</b> Publish it on SONVORA with the recording you already sent. It goes through the usual check, with your usage rights and credits.</p>
+      <button class="btn" type="button" id="cv-publish-btn">Publish this song</button>
+    </div>
+    <h2 class="cv-h2">Conversation</h2>
+    <ol class="cv-notes" id="cv-notes"></ol>
+    <form class="cv-reply" id="cv-reply" novalidate>
+      <label class="sr" for="cv-msg">Reply</label>
+      <textarea id="cv-msg" name="body" maxlength="2000" rows="2" placeholder="Write a reply"></textarea>
+      <div class="cv-reply-row">
+        <label class="link cv-attach"><input type="file" id="cv-file" class="sr" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg"><span id="cv-file-name">+ Add a new version</span></label>
+        <button class="btn" type="submit">Send</button>
+      </div>
+      <p class="form-status" id="cv-status" role="status"></p>
+    </form>
+    <p class="quiet-actions"><button class="link" type="button" id="cv-withdraw">Withdraw this collaboration</button></p>
+  </section>
+
+  <!-- ============ home: the context is the headline -->
+  <section class="view" id="v-home" hidden aria-labelledby="h-h">
+    <div class="home-head">
+      <div>
+        <p class="eyebrow-s">Artist Studio</p>
+        <h1 id="h-h" tabindex="-1"></h1>
+        <p class="lede-s" id="h-sub"></p>
+      </div>
+      <a class="btn" href="#upload" id="upload-btn">Upload a song</a>
+    </div>
+
+    <p class="welcome" id="welcome" hidden>You're in. Your name and photo come from your Google account. Change them, or add your Instagram, any time in <a href="#settings/profile">your profile</a>.</p>
+
+    <section class="block needs" id="needs" hidden aria-labelledby="needs-h">
+      <h2 id="needs-h">Needs you</h2>
+      <ol class="tracks" id="needs-list"></ol>
+    </section>
+
+    <section class="block" aria-labelledby="music-h">
+      <h2 id="music-h">Your music</h2>
+      <a class="drop drop-first" href="#upload" id="first-drop" hidden>
+        <span class="drop-big">Upload your first song</span>
+        <span class="drop-small">WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB. It stays private: only you and our reviewers can hear it.</span>
+      </a>
+      <ol class="tracks" id="tracks"></ol>
+    </section>
+
+    <section class="block" aria-labelledby="perf-h">
+      <div class="perf-head">
+        <h2 id="perf-h">How your music is doing</h2>
+        <div class="range" role="group" aria-label="Period" hidden>
+          <button type="button" data-days="7" aria-pressed="false">7 days</button>
+          <button type="button" data-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-days="90" aria-pressed="false">90 days</button>
+        </div>
+      </div>
+      <div id="perf"></div>
+      <p class="recap-link" id="recap-link" hidden><a class="btn btn-line" href="#recap">See your recap</a></p>
+    </section>
+  </section>
+
+  <!-- ============ recap: a month or a year, from the artist's own recorded numbers -->
+  <section class="view view-narrow" id="v-recap" hidden aria-labelledby="rc-h">
+    <a class="back" href="#">← Studio</a>
+    <h1 id="rc-h" tabindex="-1">Your recap</h1>
+    <p class="lede-s">Only what SONVORA recorded. Nothing estimated, nothing rounded up.</p>
+    <div class="fd-periods" id="rc-periods" role="group" aria-label="Period"></div>
+    <div class="recap-card" id="rc-card"></div>
+    <div class="recap-actions">
+      <button class="btn" type="button" id="rc-share">Share the card</button>
+      <button class="btn btn-line" type="button" id="rc-save">Save as image</button>
+    </div>
+    <p class="form-status" id="rc-status" role="status"></p>
+  </section>
+
+  <!-- ============ upload -->
+  <section class="view view-narrow" id="v-upload" hidden aria-labelledby="u-h">
+    <a class="back" href="#">← Studio</a>
+
+    <!-- uploading needs an artist aged 18+, or 16-17 with a guardian's authorisation (20261208150000) -->
+    <div class="u-step" id="u-age" hidden>
+      <h1 id="u-age-h" tabindex="-1">Before your first upload</h1>
+      <div id="u-age-body"></div>
+    </div>
+
+    <div class="u-step" id="u-pick">
+      <h1 id="u-h" tabindex="-1">Upload a song</h1>
+      <p class="lede-s">One finished recording you wrote or own. We read what we can from the file, so you only check it.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr">
+        <span class="drop-big">Choose a recording</span>
+        <span class="drop-small">or drop it here · WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB</span>
+      </label>
+      <p class="form-status" id="pick-status" role="status"></p>
+    </div>
+
+    <form class="u-step form" id="u-details" novalidate hidden>
+      <div class="filebar" aria-live="polite">
+        <div class="filebar-top"><span id="fb-name"></span><span id="fb-state">Uploading…</span></div>
+        <div class="meter" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="fb-meter"></span></div>
+        <button class="link" type="button" id="fb-retry" hidden>Choose the file again</button>
+      </div>
+
+      <h1 id="u-h2" tabindex="-1">Check the details</h1>
+      <p class="lede-s">Read from your file. Fix anything that's wrong.</p>
+      <div class="field"><label for="d-title">Song title</label><input id="d-title" name="title" required maxlength="120"></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="field"><label for="d-genre">Genre <span class="opt">optional</span></label>
+        <select id="d-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
+      </div>
+
+      <fieldset class="group">
+        <legend>Your rights</legend>
+        <p class="hint">You keep every right in your song. <a href="../artist-agreement.html" target="_blank" rel="noopener">What you agree to</a></p>
+        <label class="check"><input type="checkbox" name="writes_composition"><span>I wrote this song, or have the songwriters' permission to share it.</span></label>
+        <label class="check"><input type="checkbox" name="owns_recording"><span>I own this recording, or have the owner's permission to share it.</span></label>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Did you use AI to make this song?</legend>
+        <p class="hint">Any answer is fine. Creators see it, so they can choose.</p>
+        <label class="radio"><input type="radio" name="ai_use" value="none"><span>No</span></label>
+        <label class="radio"><input type="radio" name="ai_use" value="assisted"><span>For some parts, such as mixing or a sound</span></label>
+        <label class="radio"><input type="radio" name="ai_use" value="generated"><span>Most of it was generated</span></label>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Usage rights: your music, your rules</legend>
+        <p class="hint">Choose how creators may use this recording. Nothing is allowed until you tick it, and you can change it later. <span id="u-defaults-note" hidden>Ticked from your <a href="#settings/rights">default usage rights</a>.</span></p>
+        <div class="rights-pick" id="u-rights"></div>
+        <div class="rights-fixed">
+          <p class="rights-fixed-h">Never allowed through SONVORA</p>
+          <p class="hint">AI model training, voice cloning, and redistributing the recording on its own. No licence SONVORA issues allows them.</p>
+        </div>
+        <label class="check"><input type="checkbox" name="attribution_ok"><span>I agree that every licence SONVORA issues for this song requires creators to credit me and SONVORA, and that I control or have permission to license the rights to this recording and its composition. <a href="../artist-agreement.html#credit" target="_blank" rel="noopener">The terms</a></span></label>
+      </fieldset>
+
+      <button class="btn btn-wide" type="submit" id="submit-track">Submit song</button>
+      <p class="form-status" id="details-status" role="status"></p>
+      <p class="hint">It's screened privately, then a person reviews it. Nothing goes public until you decide.</p>
+    </form>
+  </section>
+
+  <!-- ============ one song -->
+  <section class="view view-narrow" id="v-song" hidden aria-labelledby="s-h">
+    <a class="back" href="#">← Studio</a>
+    <div class="song-top">
+      <div>
+        <p class="song-id" id="s-id"></p>
+        <h1 id="s-h" tabindex="-1"></h1>
+      </div>
+      <span class="seal seal-lg" id="s-seal" hidden>Heard by a person</span>
+    </div>
+    <p class="song-stage" id="s-stage"></p>
+
+    <div class="cover-edit" id="s-cover-edit">
+      <span class="cover-box art" id="s-cover" aria-hidden="true"></span>
+      <div class="cover-text">
+        <p class="cover-h">Cover art</p>
+        <p class="hint">Your own artwork. Drop a picture on the square, or choose one; you place and zoom it before anything uploads. JPG, PNG or WebP, ideally 1200 pixels or more.</p>
+        <div class="cover-actions">
+          <label class="btn btn-small btn-outline file-btn"><span id="s-cover-label">Add cover</span><input type="file" id="s-cover-file" accept="image/jpeg,image/png,image/webp"></label>
+          <button class="link" type="button" id="s-cover-remove" hidden>Remove</button>
+        </div>
+        <p class="form-status" id="s-cover-status" role="status"></p>
+      </div>
+    </div>
+
+    <div class="now" id="s-now"></div>
+
+    <h2 class="sub-h">Its journey</h2>
+    <ol class="journey" id="s-journey"></ol>
+
+    <h2 class="sub-h">Details and permissions</h2>
+    <form class="form card" id="s-form" novalidate>
+      <div class="field"><label for="s-title">Song title</label><input id="s-title" name="title" required maxlength="120"></div>
+      <div class="field"><label for="s-genre">Genre <span class="opt">optional</span></label>
+        <select id="s-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
+      </div>
+      <fieldset class="group">
+        <legend>Usage rights</legend>
+        <div class="rights-pick" id="s-rights"></div>
+        <p class="hint">Credit to you and SONVORA is part of every licence. AI model training, voice cloning and redistributing the recording on its own are never allowed.</p>
+        <p class="hint" id="s-licence-note" hidden>Changes apply to new downloads. Licences already issued keep the terms they were given.</p>
+      </fieldset>
+      <!-- the artist's pick for HIGHLIGHTS; shown once the database has the column (20261208100000) -->
+      <div class="field" id="s-pick-field" hidden>
+        <label for="s-pick">Your favourite moment <span class="opt">optional</span></label>
+        <input id="s-pick" name="pick" inputmode="numeric" placeholder="1:05" maxlength="5" pattern="[0-9]{1,2}:[0-5][0-9]" aria-describedby="s-pick-hint">
+        <p class="hint" id="s-pick-hint">Where the part you would pick starts, in minutes and seconds. Creators see it first as "Artist's pick" when they choose a part of your song.</p>
+      </div>
+      <button class="btn btn-outline" type="submit" id="s-save">Save changes</button>
+      <p class="form-status" id="s-form-status" role="status"></p>
+    </form>
+    <dl class="facts" id="s-facts"></dl>
+
+    <!-- TRACE: the recording's history, written by the database (20261208160000_trace_history.sql) -->
+    <section class="trace" id="s-trace" hidden aria-labelledby="s-trace-h">
+      <h2 class="sub-h" id="s-trace-h">Recording history</h2>
+      <p class="hint">Every change to this recording, timed by SONVORA's server in UTC. Nobody can edit it, including you and us. It is evidence of when SONVORA received this exact file, not proof of who created it, and uploading never transfers your copyright.</p>
+      <dl class="trace-id" id="s-trace-id"></dl>
+      <ol class="trace-log" id="s-trace-log"></ol>
+      <p class="trace-check" id="s-trace-check"></p>
+      <button class="btn btn-outline" type="button" id="s-trace-get">Download proof of submission</button>
+      <p class="form-status" role="status" id="s-trace-status"></p>
+    </section>
+
+    <div class="quiet-actions">
+      <button class="link" type="button" id="s-withdraw">Withdraw this song</button>
+      <button class="link link-danger" type="button" id="s-delete">Delete this song</button>
+    </div>
+    <div class="confirm" id="s-confirm" role="alertdialog" aria-labelledby="s-confirm-h" hidden>
+      <p class="confirm-h" id="s-confirm-h"></p>
+      <p id="s-confirm-p"></p>
+      <div class="confirm-row">
+        <button class="btn btn-small btn-danger" type="button" id="s-confirm-yes"></button>
+        <button class="link" type="button" id="s-confirm-no">Keep it</button>
+      </div>
+    </div>
+    <p class="form-status" id="s-status" role="status"></p>
+  </section>
+
+  <!-- ============ settings: profile, links, account -->
+  <section class="view view-narrow" id="v-settings" hidden aria-labelledby="set-h">
+    <h1 id="set-h" tabindex="-1">Settings</h1>
+    <nav class="tabs" aria-label="Settings">
+      <a href="#settings/profile" data-tab="profile">Edit profile</a>
+      <a href="#settings/links" data-tab="links">Links</a>
+      <a href="#settings/rights" data-tab="rights">Usage rights</a>
+      <a href="#settings/account" data-tab="account">Account</a>
+    </nav>
+
+    <div class="pane" id="set-profile" hidden>
+      <div class="ep-top">
+        <p class="pane-note">This is your public page, as people see it. Change the banner and photo right on it.</p>
+        <a class="btn btn-small btn-outline" id="set-public" target="_blank" rel="noopener" hidden>Preview your page ↗</a>
+        <span class="hint" id="set-public-none" hidden>Your page appears once a song is live.</span>
+      </div>
+
+      <!-- the page itself, dark as it is in public: banner, photo, name -->
+      <div class="ep-card" id="ep-card">
+        <div class="ep-banner" id="ep-banner">
+          <div class="ep-banner-img" id="ep-banner-img" aria-hidden="true"></div>
+          <div class="ep-banner-actions" id="ep-banner-actions">
+            <label class="ep-btn file-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="set-banner-label">Add a banner</span><input type="file" id="set-banner-file" accept="image/jpeg,image/png,image/webp"></label>
+            <button class="ep-btn" type="button" id="set-banner-remove" hidden>Remove</button>
+          </div>
+        </div>
+        <div class="ep-who">
+          <div class="ep-pic-wrap">
+            <span class="me-pic me-pic-lg ep-pic" id="set-pic" aria-hidden="true"></span>
+            <label class="ep-pic-btn file-btn" title="Change photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="sr">Change photo</span><input type="file" id="set-pic-file" accept="image/jpeg,image/png,image/webp"></label>
+          </div>
+          <div class="ep-id">
+            <p class="ep-kind">Artist</p>
+            <p class="ep-name" id="ep-name"></p>
+            <p class="ep-meta" id="ep-meta"></p>
+          </div>
+        </div>
+        <div class="ep-feat" id="ep-feat" hidden><span class="ep-feat-k">Pinned</span> <span id="ep-feat-name"></span></div>
+      </div>
+      <p class="form-status ep-status" id="set-banner-status" role="status"></p>
+      <p class="form-status ep-status" id="set-pic-status" role="status"></p>
+      <div class="ep-notes">
+        <p class="hint"><b>Banner</b>: a wide picture across the top of your page, 3 to 1, ideally 1500 pixels wide or more. It is separate from your photo. <span id="ep-banner-off" hidden>Banners switch on after the next database update.</span></p>
+        <p class="hint"><b>Photo</b>: you or your project, placed in a circle. Drop a picture on either, or use the camera buttons. <button class="link" type="button" id="set-pic-remove" hidden>Remove photo</button></p>
+      </div>
+
+      <form class="form" id="profile-settings" novalidate>
+        <div class="field"><label for="st-artist">Artist name</label><input id="st-artist" name="artist_name" required maxlength="80" autocomplete="nickname"></div>
+        <div class="pair">
+          <div class="field"><label for="st-genre">Genre <span class="opt">optional</span></label><input id="st-genre" name="genre" maxlength="40" list="genres" autocomplete="off"></div>
+          <div class="field"><label for="st-loc">Location <span class="opt">optional</span></label><input id="st-loc" name="location" maxlength="80" placeholder="City, country" autocomplete="off"></div>
+        </div>
+        <datalist id="genres"><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option></datalist>
+        <div class="field"><label for="st-bio">About you <span class="opt">optional</span></label><textarea id="st-bio" name="bio" maxlength="300" rows="4"></textarea><p class="hint" id="st-bio-count" aria-live="polite"></p></div>
+        <div class="field" id="st-feat-field" hidden><label for="st-feat">Pinned song <span class="opt">optional</span></label><select id="st-feat" name="featured_track"></select><p class="hint">Shown first on your page. Your choice: never decided by payment or popularity.</p></div>
+        <button class="btn" type="submit">Save profile</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+
+    <div class="pane" id="set-links" hidden>
+      <p class="pane-note">Shown on your page and in credits, so people who hear you can follow you. We count clicks on them for you, never who clicked.</p>
+      <form class="form" id="links-settings" novalidate>
+        <div class="field"><label for="sl-ig">Instagram <span class="opt">optional</span></label><input id="sl-ig" name="instagram" maxlength="31" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="sl-tt">TikTok <span class="opt">optional</span></label><input id="sl-tt" name="tiktok" maxlength="31" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="sl-yt">YouTube <span class="opt">optional</span></label><input id="sl-yt" name="youtube" maxlength="61" placeholder="@" autocomplete="off"></div>
+        <div class="field"><label for="sl-sp">Spotify artist link <span class="opt">optional</span></label><input id="sl-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
+        <div class="field"><label for="sl-web">Website <span class="opt">optional</span></label><input id="sl-web" name="website" maxlength="200" inputmode="url" placeholder="https://" autocomplete="off"></div>
+        <button class="btn" type="submit">Save links</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+
+    <div class="pane" id="set-rights" hidden>
+      <p class="pane-note">Your preferred permissions for new uploads. They fill in the form each time you upload; you can still change them per song. Changing them here never changes songs you have already uploaded, or any licence already issued.</p>
+      <form class="form" id="rights-settings" novalidate>
+        <fieldset class="group">
+          <legend>Default usage rights</legend>
+          <div class="rights-pick" id="set-rights-pick"></div>
+        </fieldset>
+        <div class="rights-fixed">
+          <p class="rights-fixed-h">Always part of a SONVORA licence</p>
+          <p class="hint">Creators credit you and SONVORA wherever they publish. AI model training, voice cloning and redistributing your recordings on their own are never allowed. You keep ownership.</p>
+        </div>
+        <button class="btn" type="submit">Save defaults</button>
+        <p class="form-status" role="status"></p>
+      </form>
+      <p class="pane-note" id="set-rights-off" hidden>Default usage rights switch on once SONVORA's database has the usage-rights update. Until then, choose permissions for each song as you upload it.</p>
+    </div>
+
+    <div class="pane" id="set-account" hidden>
+      <dl class="acct">
+        <div><dt>Email</dt><dd id="ac-email"></dd></div>
+        <div><dt>Signed in with</dt><dd id="ac-provider"></dd></div>
+      </dl>
+      <section class="acct-block" aria-labelledby="exp-h">
+        <h2 id="exp-h">Your data</h2>
+        <p>Download everything we hold about you and your songs, as one file.</p>
+        <button class="btn btn-small btn-outline" type="button" id="ac-export">Download my data</button>
+        <p class="form-status" id="ac-export-status" role="status"></p>
+      </section>
+      <section class="acct-block">
+        <button class="link" type="button" id="sign-out">Sign out</button>
+      </section>
+      <section class="danger" aria-labelledby="d-h">
+        <h2 id="d-h">Delete your account</h2>
+        <p>This deletes every recording you uploaded, your photo and covers, every song and your profile. Licences already given to creators keep their terms. It cannot be undone.</p>
+        <form class="form" id="delete-form" novalidate>
+          <div class="field"><label for="d-confirm">Type DELETE to confirm</label><input id="d-confirm" autocomplete="off" spellcheck="false"></div>
+          <button class="btn btn-danger-outline" type="submit">Delete my account</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </section>
+</main>
+
+<script src="../vendor/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="client.js"></script>
+<script src="../rights.js"></script>
+<script src="../pulse/pulse.js"></script>
+<script src="charts.js"></script>
+<script src="cover.js"></script>
+<script src="audio.js"></script>
+<script src="studio.js"></script>
+
+</body>
+</html>

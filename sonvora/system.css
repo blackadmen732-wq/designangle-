@@ -1,0 +1,280 @@
+/* SONVORA system: restrained, so the artist is the picture.
+   Paper, ink and hairlines. No backgrounds, no generated art, no torn edges, no glass, no heavy
+   shadows. The only images are the artist's own photo and the covers they upload; without them
+   the page shows a plain placeholder. The owner's stamp stays, small, in the footer: it is their
+   maker's mark, not decoration. Loaded after style.css (and studio.css in the studio). */
+
+/* ---------- ground */
+body { background: var(--paper); }
+.bar { background: rgba(245, 245, 245, .94); }
+
+/* torn paper, cut corners and drop shadows are gone everywhere */
+.ink::before, .ink + .sec::before, .foot::before, .foot:not(.ink + .foot)::before { content: none; display: none; }
+.sheet { clip-path: none; border-radius: var(--radius-l); box-shadow: 0 0 0 1px var(--line); }
+.sheet-wrap { filter: none; }
+.hero-in { padding-bottom: var(--space-16); }
+.ink.sec { padding-bottom: var(--space-16); }
+@media (min-width: 1000px) { .hero-in { padding-bottom: var(--space-24); } }
+
+/* "heard by a person" is a fact, said plainly */
+.seal, .seal-lg {
+  width: auto; height: auto; white-space: nowrap; transform: none; -webkit-mask: none; mask: none;
+  color: var(--ink); border: 1.5px solid var(--ink); border-radius: var(--radius-pill);
+  padding: 6px 10px; font: 500 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; background: transparent;
+}
+.js .seal.is-waiting { opacity: 1; transform: none; }
+
+/* ---------- artwork: the artist's own, or a plain placeholder */
+.art { position: relative; background: #e6e6e6; overflow: hidden; }
+.art img { width: 100%; height: 100%; object-fit: cover; }
+.art.is-empty::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 34%; height: 34%; opacity: .38;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23080808' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E");
+}
+.song-art { background: #e6e6e6; }
+
+/* ---------- lists of songs: rows on hairlines, not floating cards */
+.songs { gap: 0; margin-top: var(--space-6); border-top: 1px solid var(--line); }
+.song-row {
+  background: transparent; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line);
+  padding: var(--space-3) var(--space-2) var(--space-3) 0; grid-template-columns: 56px 1fr auto;
+}
+.song-row .song-art { width: 56px; height: 56px; border-radius: var(--radius-s); }
+.song-row:hover { box-shadow: none; background: rgba(8, 8, 8, .03); }
+.song-row.is-current { box-shadow: none; }
+.song-row.is-current .song-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.song-main::after { inset: 0 0 0 68px; }
+.play-btn { background: rgba(8, 8, 8, .45); }
+
+/* ---------- song page */
+.song-cover { background: #e6e6e6; }
+.song-facts div { box-shadow: none; border: 1px solid var(--line); background: transparent; }
+@media (min-width: 1000px) {
+  .song { display: grid; grid-template-columns: 460px 1fr; column-gap: var(--space-12); align-items: start; }
+  .song-hero { display: contents; }
+  .song-cover { grid-row: 1 / span 2; position: sticky; top: 84px; }
+  .song-head { grid-column: 2; }
+  .get { grid-column: 2; margin: var(--space-10) 0 0; max-width: none; }
+  .more-by { grid-column: 1 / -1; }
+}
+.get .form-status:empty { min-height: 0; margin: 0; }
+.get form > .hint:last-child { margin: 0; }
+
+/* ---------- the docked player: plain ink, a soft edge only */
+.dock { box-shadow: 0 8px 24px rgba(8, 8, 8, .18); }
+
+/* ---------- artist profile: the artist is the picture */
+.sk-avatar { width: 112px; height: 112px; border-radius: 50%; }
+.profile { display: grid; gap: var(--space-8); }
+.profile-head { display: grid; gap: var(--space-5); justify-items: start; }
+.profile-pic {
+  width: 112px; height: 112px; border-radius: 50%; overflow: hidden; flex: none;
+  display: grid; place-items: center; background: #e6e6e6; color: var(--ink); font-size: 44px; font-weight: 500;
+}
+.profile-pic img { width: 100%; height: 100%; object-fit: cover; }
+.profile-kind { font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-quiet); }
+.profile h1 { margin-top: var(--space-2); font-size: clamp(44px, 8vw, 88px); line-height: .95; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.profile-meta { margin-top: var(--space-3); font-size: 18px; color: var(--ink-2); }
+.profile .stats { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.profile .stats div { display: grid; }
+.profile .stats dt { order: 2; font-size: 14px; color: var(--ink-quiet); }
+.profile .stats dd { order: 1; margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.profile-actions .btn { min-height: var(--tap); padding: 0 var(--space-5); font-size: 15px; }
+.profile-actions .i-play { margin-right: 2px; border-width: 6px 0 6px 10px; }
+.profile-actions + .form-status { margin-top: calc(var(--space-6) * -1); }
+.profile-actions + .form-status:empty { display: none; }
+.links { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.links li { display: flex; }
+.link-out { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 15px; font-weight: 500; text-underline-offset: 4px; }
+.link-out::after { content: "↗"; margin-left: 4px; font-weight: 400; color: var(--ink-quiet); }
+.music .list-head h2, .about h2 { font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -0.03em; }
+.music > .btn { margin-top: var(--space-5); }
+.about { display: grid; gap: var(--space-3); max-width: 60ch; padding-top: var(--space-8); border-top: 1px solid var(--line); }
+.about p:not(.hint) { font-size: 18px; color: var(--ink-2); }
+/* wide screens: the music is the page; about sits beside it */
+@media (min-width: 1000px) {
+  .profile { grid-template-columns: minmax(0, 1fr) 320px; column-gap: var(--space-16); }
+  .profile > :not(.music):not(.about) { grid-column: 1 / -1; }
+  .music { grid-column: 1; grid-row: span 2; }
+  .about { grid-column: 2; align-self: start; position: sticky; top: 92px; padding-top: 0; border-top: 0; }
+  .about h2 { padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+}
+@media (min-width: 720px) {
+  .profile-head { grid-template-columns: 168px 1fr; align-items: end; gap: var(--space-8); }
+  .profile-pic { width: 168px; height: 168px; font-size: 64px; }
+  .sk-avatar { width: 168px; height: 168px; }
+}
+
+/* a two-way switch: latest or popular */
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg button {
+  min-height: 38px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: transparent;
+  font: 500 14px var(--sans); color: var(--ink-2); cursor: pointer;
+}
+.seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- footer: one quiet line */
+.foot { background: transparent; color: var(--ink-quiet); border-top: 1px solid var(--line); }
+.foot-in { padding-top: var(--space-6); padding-bottom: var(--space-6); gap: var(--space-3) var(--space-6); font-size: 14px; }
+.foot img { filter: none; }
+.foot-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--ink); font-weight: 500; text-decoration: none; }
+.foot-line { color: var(--ink-quiet); }
+.foot-nav { display: flex; gap: var(--space-4); margin-left: auto; }
+.foot-nav a, .foot-link { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); }
+.maker { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink-quiet); font-size: 13px; }
+.maker img { width: 20px; height: auto; transform: rotate(-4deg); filter: none; }
+.ink + .foot { border-top: 0; }
+@media (max-width: 719px) { .foot-nav { margin-left: 0; } }
+.song-cover-art { position: absolute; inset: 0; }
+
+/* ======================================================================
+   Studio: the same system. Hairlines, no shadows, the artist's own images.
+   ====================================================================== */
+.card { box-shadow: 0 0 0 1px var(--line); }
+.now { box-shadow: 0 0 0 1px var(--line); }
+.now.is-needs { box-shadow: 0 0 0 2px var(--ink); }
+.track-art { background: #e6e6e6; }
+.who-pic, .me-pic { background: #e6e6e6; color: var(--ink); }
+
+/* the studio's own bar: Music and Settings */
+.studio-nav { display: flex; gap: var(--space-1); margin-right: var(--space-2); }
+.studio-nav a {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3);
+  border-radius: var(--radius-pill); color: var(--ink-2); text-decoration: none; font-size: 15px; font-weight: 500;
+}
+.studio-nav a:hover { color: var(--ink); }
+.studio-nav a[aria-current=page] { color: var(--ink); background: rgba(8, 8, 8, .07); }
+
+/* settings: three pages under one heading */
+.tabs { display: flex; gap: var(--space-6); margin: var(--space-6) 0 var(--space-8); border-bottom: 1px solid var(--line); }
+.tabs a {
+  display: inline-flex; align-items: center; min-height: var(--tap); margin-bottom: -1px;
+  color: var(--ink-2); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current=page] { color: var(--ink); border-bottom-color: var(--ink); }
+.pane { display: grid; gap: var(--space-8); }
+.pane-note { color: var(--ink-2); max-width: 56ch; }
+.pane-note a { color: var(--ink); font-weight: 500; }
+.pane .form > .btn { justify-self: start; }
+
+/* a picture and what it is for: the photo, a song's cover */
+.photo-row, .cover-edit { display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); align-items: start; }
+.me-pic-lg { width: 96px; height: 96px; font-size: 36px; }
+.cover-edit { margin-top: var(--space-6); padding: var(--space-5) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cover-box { width: 96px; height: 96px; border-radius: var(--radius-s); }
+.cover-h { font-weight: 500; }
+.cover-text .hint, .photo-text .hint { margin-top: var(--space-1); max-width: 46ch; }
+.cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.file-btn:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cover-text .form-status:empty, .photo-text .form-status:empty { display: none; }
+.cover-text .form-status, .photo-text .form-status { margin-top: var(--space-2); }
+
+/* account */
+.acct { margin: 0; display: grid; border-top: 1px solid var(--line); }
+.acct div { display: grid; gap: var(--space-1); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+.acct dt { font-size: 14px; color: var(--ink-quiet); }
+.acct dd { margin: 0; overflow-wrap: anywhere; }
+.acct-block { display: grid; gap: var(--space-3); justify-items: start; }
+.acct-block h2 { font-size: 22px; letter-spacing: -0.02em; }
+.acct-block p { color: var(--ink-2); }
+.danger { margin-top: 0; border-top: 1px solid var(--line); }
+@media (min-width: 720px) {
+  .acct div { grid-template-columns: 200px 1fr; }
+}
+@media (max-width: 479px) {
+  .studio-nav a { padding: 0 var(--space-2); }
+  .brand img { width: 110px; }
+}
+.song-cover-art.is-empty::before { width: 16%; height: 16%; opacity: .28; }
+.acct-block .form-status:empty { display: none; }
+.song-stage { white-space: nowrap; max-width: 100%; }
+.bar-links a:not(.btn) { min-width: var(--tap); justify-content: center; }
+.seg button { min-height: var(--tap); }
+
+/* ---------- legal pages: the text in one readable column; on a phone the contents fold away,
+   on a wide screen they stay beside the text and mark where you are */
+.doc-wrap { max-width: 1120px; margin: 0 auto; }
+.doc-kicker { font: 500 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-quiet); margin-bottom: var(--space-3); }
+.doc .doc-draft { border-left: 2px solid var(--ink); padding: var(--space-1) 0 var(--space-1) var(--space-4); color: var(--ink); }
+.doc-contact { font-size: 15px; }
+.doc-contact .is-missing { color: var(--ink); font-weight: 500; }
+.doc-contact a { color: var(--ink); }
+details.doc-toc { padding: 0; }
+details.doc-toc > summary { list-style: none; cursor: pointer; min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-5); font-weight: 500; }
+details.doc-toc > summary::-webkit-details-marker { display: none; }
+details.doc-toc > summary::after { content: ""; width: 8px; height: 8px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg) translateY(-2px); transition: transform var(--t-quick) var(--ease-out); }
+details.doc-toc[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+details.doc-toc ol { padding: 0 var(--space-5) var(--space-4) calc(var(--space-5) + 1.4em); }
+.doc-toc a[aria-current] { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.legal-list { list-style: none; padding: 0 !important; margin-top: var(--space-6) !important; border-top: 1px solid var(--line); }
+.legal-list li { border-bottom: 1px solid var(--line); margin: 0 !important; }
+.legal-list a { display: grid; gap: var(--space-1); padding: var(--space-4) 0; color: var(--ink); text-decoration: none; min-height: var(--tap); }
+.legal-list a:hover strong { text-decoration: underline; }
+.legal-list span { color: var(--ink-quiet); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { details.doc-toc > summary::after { transition: none; } }
+@media (min-width: 1000px) {
+  .doc-wrap { padding: 0 var(--space-8); }
+  .doc-wrap .doc { max-width: none; display: grid; grid-template-columns: minmax(0, 720px) 240px; justify-content: space-between; column-gap: var(--space-12); padding-left: 0; padding-right: 0; }
+  .doc-head, .doc-body { grid-column: 1; }
+  .doc-wrap details.doc-toc { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(60px + var(--space-6)); max-height: calc(100vh - 60px - var(--space-12)); overflow-y: auto; align-self: start; margin-top: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; }
+  .doc-wrap details.doc-toc > summary { pointer-events: none; font: 500 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-quiet); min-height: 0; padding-bottom: var(--space-2); }
+  .doc-wrap details.doc-toc > summary::after { display: none; }
+  .doc-wrap details.doc-toc ol { columns: auto; padding-left: var(--space-5); list-style: none; font-size: 14px; }
+  .doc-wrap details.doc-toc a { min-height: 0; line-height: 1.4; padding: 5px 0; }
+}
+.credit-sample { margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-m); font: 400 15px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- find music: search, uses, genres and order over the live songs */
+.songs:empty { display: none; }
+.finder { display: grid; gap: var(--space-4); margin-top: var(--space-8); }
+.find-search { position: relative; display: block; }
+.find-search input { width: 100%; min-height: var(--control); padding: 0 var(--space-5) 0 var(--space-12); border: 0; border-radius: var(--radius-pill); font: inherit; font-size: 18px; color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.find-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.find-search input::placeholder { color: var(--ink-2); }
+.i-search { position: absolute; left: var(--space-5); top: 50%; width: 16px; height: 16px; margin-top: -9px; border: 2px solid var(--ink); border-radius: 50%; pointer-events: none; z-index: 1; }
+.i-search::after { content: ""; position: absolute; width: 2px; height: 7px; background: var(--ink); left: 13px; top: 11px; transform: rotate(-45deg); border-radius: 1px; }
+.find-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.picks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pick { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font: inherit; font-size: 15px; color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); cursor: pointer; transition: background var(--t-quick) var(--ease-out), color var(--t-quick) var(--ease-out); }
+.pick[aria-pressed=true] { background: var(--ink); color: #fff; box-shadow: none; }
+.pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pick:active { transform: scale(.97); }
+.find-count { margin: 0; font: 400 14px var(--mono); color: var(--ink-2); }
+.find .songs { margin-top: var(--space-4); }
+.find-empty { display: grid; gap: var(--space-2); justify-items: start; margin-top: var(--space-8); padding: var(--space-6); border-radius: var(--radius-l); box-shadow: inset 0 0 0 1px var(--line-strong); max-width: 640px; }
+.find-empty p { margin: 0; color: var(--ink-2); }
+.find-empty .find-empty-h { color: var(--ink); font-size: 22px; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: reduce) { .pick { transition: none; } .pick:active { transform: none; } }
+
+/* ---------- scroll: section heads rise into place as they enter, where the browser can tie it to scroll.
+   Progressive: browsers without scroll-driven animation, and anyone asking for less motion, see them still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .js .landing .sec-head, .js .landing #promise-h {
+      animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  }
+}
+
+/* ---------- waveforms: bars measured on the artist's device at upload; the played part fills in ink */
+.peaks { position: relative; height: 40px; }
+.peaks svg { display: block; width: 100%; height: 100%; }
+.peaks-base svg { fill: rgba(8, 8, 8, .2); }
+.peaks-played { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0); }
+.peaks-played svg { fill: var(--ink); }
+.peaks-row { display: none; }
+@media (min-width: 800px) {
+  .song-row { grid-template-columns: 56px minmax(0, 1fr) minmax(120px, 240px) auto; }
+  .peaks-row { display: block; height: 32px; }
+}
+.t-wave { margin: var(--space-6) 0 0; }
+.peaks-big { height: 64px; }
+.peaks.is-seekable { cursor: pointer; }
+.wave-cap { margin: var(--space-2) 0 0; font: 400 13px var(--mono); color: var(--ink-2); }
+@media (hover: none) { .wave-cap { display: none; } }

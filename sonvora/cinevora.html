@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CINEVORA · SONVORA</title>
+<meta name="description" content="CINEVORA, the creative production workspace from SONVORA. Make it exist: from the first idea to the final frame, with your sound.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="cinevora.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('sonvora.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+</head>
+<body class="public dark cv">
+
+<header class="bar">
+  <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <nav class="bar-links" aria-label="Main">
+    <a class="hide-phone" href="discover.html">Discover</a>
+    <a class="hide-phone" href="cinevora.html" aria-current="page">CINEVORA</a>
+    <a class="hide-phone" href="./#travel">For artists</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- one promise, one action -->
+  <section class="cv-hero" aria-labelledby="cv-h">
+    <img class="cv-mark" src="brand/cinevora-wordmark.svg" alt="CINEVORA" width="1785" height="246">
+    <p class="cv-kicker">The creative production workspace</p>
+    <h1 class="cv-h" id="cv-h">Make it exist.</h1>
+    <p class="cv-lede">From the first idea to the final frame.</p>
+    <!-- real footage made in CINEVORA only (config.js cinevora.reel); hidden until there is some -->
+    <figure class="cv-reel" id="cv-reel" hidden>
+      <video id="cv-reel-v" playsinline muted loop preload="metadata" aria-label="Made in CINEVORA"></video>
+      <figcaption class="cv-reel-cap" id="cv-reel-cap">Made in CINEVORA</figcaption>
+    </figure>
+    <a class="btn btn-wide cv-go" id="cv-go" href="#early">Get early access</a>
+    <p class="cv-state" id="cv-state">CINEVORA is not open yet. It is an early, working prototype.</p>
+  </section>
+
+  <!-- the song someone came with, so they never have to find it twice -->
+  <section class="cv-carry" id="cv-carry" hidden aria-labelledby="cv-carry-h">
+    <div class="cv-carry-art" id="cv-carry-art"></div>
+    <div class="cv-carry-main">
+      <p class="cv-carry-k" id="cv-carry-h">Your sound comes with you</p>
+      <p class="cv-carry-t"><b id="cv-carry-title"></b> <span id="cv-carry-artist"></span></p>
+      <p class="cv-carry-part" id="cv-carry-part" hidden>Your part <b id="cv-carry-times"></b></p>
+      <p class="cv-carry-note" id="cv-carry-note">We keep this song with your sign-up, so you can start your first project with it.</p>
+    </div>
+  </section>
+
+  <section class="cv-band" aria-labelledby="cv-one-h">
+    <h2 class="cv-h2" id="cv-one-h">One creative workspace.</h2>
+    <ul class="cv-grid">
+      <li><svg class="cv-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><h3>Scene creation</h3><p>Describe a scene, or build one from a few settings: who is in it, where, and what happens.</p></li>
+      <li><svg class="cv-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><h3>Cinematography</h3><p>A camera that follows its subject and keeps the shot framed.</p></li>
+      <li><svg class="cv-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><h3>Lighting</h3><p>Sets, materials and lights, built for the scene.</p></li>
+      <li><svg class="cv-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><h3>Sound design</h3><p>Every sound placed on its moment, and checked on the finished file: no more than 5 ms early or 15 ms late.</p></li>
+      <li><svg class="cv-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></svg><h3>Animation</h3><p>Bodies that walk and move, with their own checks on how they move.</p></li>
+      <li><svg class="cv-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6M12 17v3"/></svg><h3>Rendering</h3><p>One production from scene to MP4, then watched back and checked before it counts as done.</p></li>
+    </ul>
+    <p class="cv-fine">Each of these is built and tested in CINEVORA's engine today. They are not yet open to the public as one product.</p>
+  </section>
+
+  <section class="cv-band" aria-labelledby="cv-sound-h">
+    <h2 class="cv-h2" id="cv-sound-h">Your sound. Your vision.</h2>
+    <p class="cv-sub">Connected with SONVORA.</p>
+    <ol class="cv-steps">
+      <li><b>Find your sound</b><span>Search SONVORA for the right song. Free, with the credit written for you.</span></li>
+      <li><b>Choose your moment</b><span>Slide the song under the window and keep the part you want.</span></li>
+      <li><b>Create with it</b><span>The song, your part and its credit come with you into CINEVORA.</span></li>
+    </ol>
+    <a class="link" href="discover.html">Find a song on SONVORA</a>
+  </section>
+
+  <!-- the destination of the one action: early access before launch, the door after -->
+  <section class="cv-early" id="early" aria-labelledby="cv-early-h" tabindex="-1">
+    <h2 class="cv-h2" id="cv-early-h">Be first in.</h2>
+    <p class="cv-sub" id="cv-early-sub">One email when CINEVORA opens. Nothing else.</p>
+    <form class="cv-form" id="cv-form" novalidate hidden>
+      <label class="cv-field"><span class="sr">Your email address</span>
+        <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="Your email address" required></label>
+      <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="check"><input type="checkbox" name="consent" required><span>Email me about CINEVORA. Nothing else, and I can leave any time. <a href="privacy.html">Privacy</a></span></label>
+      <button class="btn btn-wide" type="submit">Get early access</button>
+      <p class="form-status" role="status" id="cv-status"></p>
+    </form>
+    <p class="cv-closed" id="cv-closed">Early access opens here soon.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="foot-brand" href="./"><img src="brand/mark.svg" alt="" width="22" height="19"> SONVORA</a>
+    <p class="foot-line">Made to be heard.</p>
+    <nav class="foot-nav" aria-label="Site"><a href="cinevora.html">CINEVORA</a><a href="legal.html">Terms and policies</a><a href="privacy.html">Privacy</a></nav>
+    <span class="maker"><img src="brand/stamp.webp" alt="" width="20" height="28"> Made by SONVORA</span>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="catalog.js"></script>
+<script src="rights.js"></script>
+<script src="cinevora.js"></script>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id), C = window.SVCatalog, X = window.SVCine, cfg = (window.SONVORA || {}).cinevora || {};
+  const q = new URLSearchParams(location.search);
+  const track = /^[A-Z]{2,5}-\d{1,8}$/.test(q.get('track') || '') ? q.get('track') : null;
+  const place = ['download', 'highlight', 'menu'].includes(q.get('place')) ? q.get('place') : 'page';
+  const start = /^\d{1,5}$/.test(q.get('start') || '') ? +q.get('start') : null, end = /^\d{1,5}$/.test(q.get('end') || '') ? +q.get('end') : null;
+  const part = start != null && end != null && end > start ? [start, end] : null;
+  X.count('seen', 'page', track);
+
+  // after launch the one action is the door, carrying whatever the person brought
+  if (X.launched()) {
+    $('cv-go').textContent = 'Start creating'; $('cv-go').href = X.handoff(track ? { id: track } : null, { from: part && part[0], to: part && part[1], licence: q.get('licence'), place });
+    $('cv-go').rel = 'noopener'; $('cv-state').hidden = true; $('early').hidden = true;
+  }
+  $('cv-go').addEventListener('click', () => X.count('click', 'page', track));
+
+  // the song they came with
+  if (track) {
+    try {
+      const s = (await C.rpc('public_song', { p_id: track }))[0];
+      // the artist must allow AI-generated visuals for their song to come into CINEVORA
+      if (s && !X.allowed(s)) {
+        $('cv-carry-h').textContent = "This song can't come with you";
+        $('cv-carry-title').textContent = s.title; $('cv-carry-artist').textContent = '— ' + s.artist_name;
+        $('cv-carry-art').append(C.cover(s));
+        $('cv-carry-note').textContent = "Its artist hasn't allowed AI-generated visuals, so CINEVORA won't use it. Choose a song that allows them on Discover.";
+        $('cv-carry').hidden = false;
+      } else if (s) {
+        $('cv-carry-title').textContent = s.title; $('cv-carry-artist').textContent = '— ' + s.artist_name;
+        $('cv-carry-art').append(C.cover(s));
+        if (part && part[1] <= (s.duration_sec || Infinity) + 1) { $('cv-carry-times').textContent = X.mmss(part[0]) + ' – ' + X.mmss(part[1]); $('cv-carry-part').hidden = false; }
+        if (X.launched()) $('cv-carry-note').textContent = 'Start creating and it opens on your first timeline.';
+        $('cv-carry').hidden = false;
+      }
+    } catch {}
+  }
+
+  // real footage only, named in config.js; nothing is shown until it exists
+  // a video (mp4, webm) or a still (jpg, png, webp) rendered in CINEVORA
+  if (cfg.reel && /^(https:\/\/|media\/)[\w./-]+\.(mp4|webm|jpe?g|png|webp)$/.test(cfg.reel)) {
+    if (cfg.reelCaption) $('cv-reel-cap').textContent = cfg.reelCaption;
+    if (/\.(mp4|webm)$/.test(cfg.reel)) {
+      const v = $('cv-reel-v'); v.src = cfg.reel;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); else v.controls = true;
+    } else {
+      const img = document.createElement('img'); img.src = cfg.reel; img.alt = cfg.reelAlt || 'A frame made in CINEVORA'; img.className = 'cv-still';
+      $('cv-reel-v').replaceWith(img);
+    }
+    $('cv-reel').hidden = false;
+  }
+
+  // early access: only when the database takes CINEVORA sign-ups
+  if (!X.launched() && cfg.waitlist && window.SONVORA.joinEndpoint) {
+    $('cv-form').hidden = false; $('cv-closed').hidden = true;
+    $('cv-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, st = $('cv-status'), btn = f.querySelector('button[type=submit]');
+      const fail = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } };
+      st.classList.remove('err'); st.textContent = '';
+      f.email.setAttribute('aria-invalid', 'false'); f.consent.setAttribute('aria-invalid', 'false');
+      if (!f.email.checkValidity() || !f.email.value.trim()) return fail('Please enter a working email address.', f.email);
+      if (!f.consent.checked) return fail('Please tick the box so we can email you.', f.consent);
+      if (navigator.onLine === false) return fail("You're offline. Connect and try again.");
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const res = await fetch(window.SONVORA.joinEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'cinevora', email: f.email.value.trim(), consent: true, source_track: track, source_place: place,
+            source_start: part && part[0], source_end: part && part[1], website: f.website.value }) });
+        if (res.status === 429) return fail('Too many tries from here. Please wait a few minutes.');
+        if (res.status === 422) return fail('Please enter a working email address.', f.email);
+        if (!res.ok) throw new Error();
+        f.hidden = true; $('cv-early-h').textContent = "You're on the list."; $('cv-early-h').setAttribute('tabindex', '-1'); $('cv-early-h').focus();
+        $('cv-early-sub').textContent = track ? "We'll email you once when CINEVORA opens, and your song will be waiting." : "We'll email you once when CINEVORA opens.";
+      } catch { fail('That did not send. Please try again.'); }
+      finally { btn.disabled = false; btn.textContent = 'Get early access'; }
+    });
+  }
+})();
+</script>
+<script src="menu.js"></script>
+</body>
+</html>

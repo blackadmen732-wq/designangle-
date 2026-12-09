@@ -55,6 +55,7 @@ const srv = http.createServer((q, r) => {
   const port = srv.address().port, b = await chromium.launch(); let failed = 0;
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const run = async (name, url, sc, expect) => {
+    if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
     for (const w of [400, 1280]) {
       const ctx = await b.newContext({ viewport: { width: w, height: w === 400 ? 860 : 900 } }), t = await ctx.newPage();
       const errs = []; t.on('pageerror', (e) => errs.push(e.message));
@@ -98,6 +99,29 @@ const srv = http.createServer((q, r) => {
   // age: asked once at profile setup or before the first upload; 16-17 waits for a guardian process
   const aged = (band, extra) => ({ ...profile, age_band: band, age_confirmed_at: band ? ago(1) : null, guardian_authorized_at: null, ...extra });
   await run('new-artist-age', 'studio/#profile', { profile: { ...aged(null), artist_name: '', onboarded_at: null } }, '#p-age input[value="18+"]');
+  // collaborations: list, a conversation in production, final approval offers publishing, the send form
+  const col = { id: 'c1', title: 'Night Drive', artist_name: 'Test Artist', file_path: 'u/abc.wav', file_sha256: 'a'.repeat(64), original_filename: 'night-drive.wav', mime: 'audio/wav', size_bytes: 4000000, about: 'A late-night demo. I hear strings in the second half.', created_at: ago(9), stage: 'production', release_date: null, track_id: null };
+  const notes = [
+    { id: 1, collab_id: 'c1', from_team: true, kind: 'stage', body: 'creative_review', created_at: ago(8) },
+    { id: 2, collab_id: 'c1', from_team: true, kind: 'stage', body: 'production', created_at: ago(5) },
+    { id: 3, collab_id: 'c1', from_team: true, kind: 'message', body: 'Love the hook. Could the second verse breathe a little more before the drop?', created_at: ago(5) },
+    { id: 4, collab_id: 'c1', from_team: false, kind: 'recording', body: 'Here is a version with more space.', file_path: 'u/v2.wav', created_at: ago(3) },
+    { id: 5, collab_id: 'c1', from_team: true, kind: 'preview', link: 'https://example.test/preview', created_at: ago(1) }];
+  await run('collabs-list', 'studio/#collabs', { profile, tracks: [base], collabs: [col, { ...col, id: 'c2', title: 'Glass', stage: 'received', created_at: ago(1) }] }, '#cl-list li');
+  await run('collab-production', 'studio/#collab/c1', { profile, tracks: [base], collabs: [col], notes }, '#cv-notes .is-team');
+  await run('collab-ready', 'studio/#collab/c1', { profile, tracks: [base], collabs: [{ ...col, stage: 'final_approval', release_date: '2027-01-15' }], notes }, '#cv-publish:not([hidden]) #cv-publish-btn');
+  await run('collab-send', 'studio/#collaborate', { profile, tracks: [], collabs: [] }, '#cn-form');
+  await run('review-collabs', 'studio/review.html#collabs', { rpc: reviewer, collabs: [col, { ...col, id: 'c2', title: 'Glass', stage: 'received' }, { ...col, id: 'c3', title: 'Dawn', stage: 'final_approval', release_date: '2027-01-15' }], notes }, '#rv-collab-groups .rv-card select');
+  await run('collab-hidden-before-migration', 'studio/#collabs', { profile, tracks: [base] }, '#h-h');
+  // recap: a year from the artist's own events, with the Founding Artist 2027 mark; the founder dashboard
+  const liveSong = { ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', live_at: '2027-02-03T10:00:00Z' };
+  await run('recap-year', 'studio/#recap/2027', { profile, tracks: [liveSong], events: [
+    { type: 'download', at: '2027-03-01T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L1', creatorId: 'c1', uses: ['online_video', 'film'] } },
+    { type: 'download', at: '2027-04-01T10:00:00Z', track_id: 'SV-1002', payload: { licenseId: 'L2', creatorId: 'c2', uses: ['online_video'] } }] }, '#rc-card .rc-badge');
+  const stats = { from: '2026-01-01', to: '2028-01-01', registrations: 42, registrations_total: 42, artists_active: 17, songs_submitted: 31, songs_published: 24, songs_live: 22, downloads: 380, placements_verified: 12, placements_reported: 5, cinevora_seen: 900, cinevora_clicks: 61, cinevora_signups: 19, collaborations: 5, founding_artists: 14,
+    months: [{ month: '2026-12', registrations: 12, published: 6, downloads: 40 }, { month: '2027-01', registrations: 30, published: 18, downloads: 340 }] };
+  await run('founder', 'studio/founder.html', { rpc: { founder_stats: { data: stats, error: null } } }, '#fd-music .fd-tile');
+  await run('founder-not-founder', 'studio/founder.html', { rpc: { founder_stats: { data: null, error: { code: '42501', message: 'founders only' } } } }, '#fd-gate');
   // Google sign-in: name and photo come from the account, so the first visit opens the studio itself
   await run('google-first-visit', 'studio/', { profile: { ...profile, onboarded_at: null, avatar_url: null } }, '#welcome:not([hidden])');
   await run('upload-asks-age', 'studio/#upload', { profile: aged(null), tracks: [base] }, '#u-age-body input[name=age_band]');

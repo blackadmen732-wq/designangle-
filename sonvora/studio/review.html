@@ -19,6 +19,7 @@
   <nav class="studio-nav" id="rv-nav" aria-label="Review" hidden>
     <a href="#songs" data-tab="songs">Songs <span class="rv-n" id="rv-n-songs"></span></a>
     <a href="#appeals" data-tab="appeals">Appeals <span class="rv-n" id="rv-n-appeals"></span></a>
+    <a href="#collabs" data-tab="collabs" id="rv-tab-collabs" hidden>Collaborations <span class="rv-n" id="rv-n-collabs"></span></a>
   </nav>
 </header>
 
@@ -46,6 +47,13 @@
     <p class="lede">An artist asked for a declined song to be looked at again. Listen again, read their message, and answer. Overturning approves the song; the artist chooses when it goes live.</p>
     <p class="rv-empty" id="rv-appeals-none" hidden>No open appeals.</p>
     <ul class="rv-list" id="rv-appeals-list"></ul>
+  </section>
+
+  <!-- collaborations (SESSIONS): their own progress, apart from screening and from what is public -->
+  <section class="view" id="rv-collabs" hidden aria-labelledby="rv-collabs-h">
+    <h1 id="rv-collabs-h" tabindex="-1">Collaborations</h1>
+    <p class="lede">Songs artists sent to make with SONVORA. Private to them and to you. Moving a collaboration along never publishes anything: the artist publishes from their Studio, through the usual check.</p>
+    <div class="rv-groups" id="rv-collab-groups"></div>
   </section>
 </main>
 

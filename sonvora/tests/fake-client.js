@@ -10,13 +10,17 @@
     tracks: sc.tracks || [],
     appeals: sc.appeals || [],
     pulse_events: sc.events || [],
-    trace_events: sc.trace || []
+    trace_events: sc.trace || [],
+    collaborations: sc.collabs || [],
+    collab_notes: sc.notes || []
   };
+  // before 20261208170000_collaborations.sql the table does not exist: a scenario without collabs acts so
+  if (!sc.collabs) { sc.fail = sc.fail || {}; sc.fail.collaborations = sc.fail.collaborations || { code: 'PGRST205', message: 'relation does not exist' }; }
   var wait = function (v) { return new Promise(function (r) { setTimeout(function () { r(v); }, sc.delay || 30); }); };
   function query(table) {
     var rows = (db[table] || []).slice(), single = false, maybe = false, op = 'select', patch = null;
     var q = {
-      select: function () { return q; }, order: function () { return q; }, limit: function () { return q; }, gte: function () { return q; },
+      select: function () { return q; }, order: function () { return q; }, limit: function () { return q; }, gte: function () { return q; }, lte: function () { return q; }, lt: function () { return q; },
       eq: function (k, v) { rows = rows.filter(function (r) { return r[k] === v; }); return q; },
       in: function (k, vs) { rows = rows.filter(function (r) { return vs.indexOf(r[k]) >= 0; }); return q; },
       maybeSingle: function () { maybe = true; return q; }, single: function () { single = true; return q; },

@@ -38,7 +38,7 @@
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace('../start.html' + (/error/.test(location.hash) ? location.hash : '')); return; }
   const user = session.user;
-  let profile = null, tracks = [], jobs = {}, appeals = {}, events = [];
+  let profile = null, tracks = [], jobs = {}, appeals = {}, events = [], collabs = null;
 
   async function load() {
     const [p, t, j, a] = await Promise.all([
@@ -50,6 +50,9 @@
     const bad = [p, t, j, a].find((r) => r.error);
     if (bad) throw bad.error;
     profile = p.data; tracks = t.data || [];
+    // collaborations arrive with 20261208170000_collaborations.sql; until then the tab stays hidden
+    const c = await sb.from('collaborations').select('*').order('created_at', { ascending: false });
+    collabs = c.error ? null : (c.data || []);
     jobs = Object.fromEntries((j.data || []).map((x) => [x.track_id, x]));
     appeals = Object.fromEntries((a.data || []).map((x) => [x.track_id, x]));
     const since = new Date(Date.now() - 91 * 864e5).toISOString();
@@ -113,7 +116,7 @@
     const inSettings = h.startsWith('#settings');
     const onProfile = h === '#settings' || h === '#settings/profile';
     document.querySelectorAll('#studio-nav a').forEach((a) => {
-      const which = onProfile ? 'profile' : inSettings ? 'settings' : 'music', on = a.dataset.nav === which;
+      const which = onProfile ? 'profile' : inSettings ? 'settings' : /^#collab/.test(h) ? 'collabs' : 'music', on = a.dataset.nav === which;
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (!profile.onboarded_at) return showProfile();
@@ -121,6 +124,10 @@
     if (h === '#account') { location.replace('#settings/account'); return; }
     if (h === '#settings' || h.startsWith('#settings/')) return showSettings(h.split('/')[1] || 'profile');
     if (h === '#upload') return showUpload();
+    if (h === '#collaborate') return showCollabNew();
+    if (h === '#collabs') return showCollabs();
+    if (h === '#recap' || h.startsWith('#recap/')) return showRecap(h.split('/')[1]);
+    if (h.startsWith('#collab/')) return showCollab(decodeURIComponent(h.slice(8)));
     if (h.startsWith('#song/') || h.startsWith('#track/')) return showSong(decodeURIComponent(h.slice(h.indexOf('/') + 1)));
     showHome();
   }
@@ -284,6 +291,7 @@
   const PLATFORM = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
   function renderPerformance() {
     const box = $('#perf'); box.textContent = '';
+    $('#recap-link').hidden = !tracks.some((t) => t.live_at);
     $('.range').hidden = !events.length;   // a period switch over nothing is noise
     if (!events.length) {
       const p = el('div', 'empty');
@@ -531,6 +539,7 @@
     pending = null; status.textContent = '';
     try { sessionStorage.removeItem(DRAFT); } catch {}
     tracks.unshift(r.data);
+    if (p.collab) { await net(() => sb.rpc('collab_link_track', { p_collab: p.collab, p_track: r.data.id })); const c = (collabs || []).find((x) => x.id === p.collab); if (c) c.track_id = r.data.id; }
     const j = await sb.rpc('my_screening_state');
     if (!j.error) jobs = Object.fromEntries((j.data || []).map((x) => [x.track_id, x]));
     location.hash = '#song/' + encodeURIComponent(r.data.id);
@@ -745,7 +754,7 @@
     st.textContent = out.signed ? 'Downloaded, signed by SONVORA.' : 'Downloaded. Not signed yet: SONVORA has not switched signing on.';
   });
   function saveFile(name, text) {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const url = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type: 'text/plain' }));
     const a = el('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
@@ -1026,6 +1035,247 @@
     location.replace('../start.html?deleted=1');
   });
 
+  // ---------------- recap: a month or a year, from the artist's own recorded numbers. Shareable as a card.
+  // Launch: 1 January 2027. A song live during 2027 makes the artist a Founding Artist 2027.
+  const founding = () => tracks.some((t) => t.live_at && Date.parse(t.live_at) < Date.UTC(2028, 0, 1));
+  function recapPeriods() {
+    const now = new Date(), y = now.getUTCFullYear(), m = now.getUTCMonth(), list = [];
+    const first = tracks.reduce((a, t) => (t.live_at && (!a || t.live_at < a) ? t.live_at : a), null);
+    const y0 = first ? new Date(first).getUTCFullYear() : y;
+    list.push({ key: 'month', label: now.toLocaleDateString(undefined, { month: 'long' }), title: now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), from: Date.UTC(y, m, 1), to: Date.UTC(y, m + 1, 1) });
+    if (m > 0 || y > y0) { const pm = new Date(Date.UTC(y, m - 1, 1)); list.push({ key: 'last-month', label: pm.toLocaleDateString(undefined, { month: 'long' }), title: pm.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), from: pm.getTime(), to: Date.UTC(y, m, 1) }); }
+    for (let yy = y; yy >= y0; yy--) list.push({ key: String(yy), label: String(yy), title: `${yy}`, from: Date.UTC(yy, 0, 1), to: Date.UTC(yy + 1, 0, 1) });
+    return list;
+  }
+  let recapData = null;
+  async function showRecap(key) {
+    const periods = recapPeriods(), p = periods.find((x) => x.key === key) || periods[periods.length > 2 && new Date().getUTCMonth() < 1 ? 2 : 0];
+    const bar = $('#rc-periods'); bar.textContent = '';
+    for (const x of periods) { const b = el('a', 'chip', x.label); b.href = '#recap/' + x.key; b.setAttribute('aria-pressed', String(x === p)); if (x === p) b.setAttribute('aria-current', 'true'); bar.append(b); }
+    show('v-recap');
+    const st = $('#rc-status'); st.classList.remove('err'); st.textContent = 'Counting…';
+    const r = await net(() => sb.from('pulse_events').select('type,at,track_id,payload').lte('at', new Date(p.to).toISOString()).order('at').limit(50000));
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    st.textContent = '';
+    const evs = (r.data || []).map((x) => ({ ...x.payload, type: x.type, at: x.at, trackId: x.track_id }));
+    const titles = Object.fromEntries(tracks.map((t) => [t.id, { title: t.title }]));
+    const sum = window.Pulse.summarize(evs, { from: p.from, to: Math.min(p.to, Date.now()), tracks: titles });
+    const published = tracks.filter((t) => t.live_at && Date.parse(t.live_at) >= p.from && Date.parse(t.live_at) < p.to);
+    const verified = sum.placements.filter((x) => x.verified && x.firstAt > p.from).length;
+    const top = sum.songs.slice().sort((a, b) => b.downloads - a.downloads || b.views - a.views)[0];
+    const topDl = (() => { const c = {}; evs.filter((e) => e.type === 'download' && Date.parse(e.at) > p.from && Date.parse(e.at) <= p.to).forEach((e) => { c[e.trackId] = (c[e.trackId] || 0) + 1; }); const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return k ? { title: (titles[k] || {}).title || k, n: c[k] } : null; })();
+    const uses = sum.licensedFor.uses.slice(0, 3).map((u) => (R.byKey(u.key) || { label: u.key }).label);
+    recapData = {
+      name: nameOf(), period: p.title, year: p.key.length === 4,
+      rows: [
+        ['Songs published', published.length],
+        ['Downloads', sum.using.downloads],
+        ['Creators who downloaded', sum.using.downloaders],
+        ['Verified videos', verified],
+        ['Views on verified videos', sum.exposure.verifiedViews],
+      ].filter(([, v], i) => i < 3 || v > 0),
+      top: topDl || (top && top.downloads ? { title: top.title, n: top.downloads } : null),
+      uses, founding: founding() && (p.key === '2027' || p.key.length !== 4 || Number(p.key) >= 2027),
+    };
+    drawRecap($('#rc-card'), recapData);
+  }
+  function drawRecap(host, d) {
+    host.textContent = '';
+    const c = el('div', 'rc');
+    c.append(el('p', 'rc-brand', 'SONVORA · ' + (d.year ? 'Year in music' : 'Month in music')), el('p', 'rc-period', d.period), el('p', 'rc-name', d.name || 'Your music'));
+    if (d.founding) c.append(el('p', 'rc-badge', 'Founding Artist 2027'));
+    const dl = el('dl', 'rc-rows');
+    d.rows.forEach(([k, v]) => { const x = el('div'); x.append(el('dt', null, k), el('dd', null, Number(v).toLocaleString())); dl.append(x); });
+    c.append(dl);
+    if (d.top) c.append(el('p', 'rc-line', `Most downloaded: ${d.top.title} (${d.top.n.toLocaleString()})`));
+    if (d.uses.length) c.append(el('p', 'rc-line', `Licensed most for: ${d.uses.join(', ')}`));
+    if (!d.rows.some(([, v]) => v > 0)) c.append(el('p', 'rc-line', 'A quiet stretch. Every number here starts at your first download.'));
+    host.append(c);
+  }
+  // the card as a picture, drawn from the same numbers: 1080 × 1350, for a feed post or a story
+  function recapCanvas(d) {
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = '#080808'; g.fillRect(0, 0, W, H); g.fillStyle = '#f5f5f5';
+    let y = 130; const line = (t, size, weight, gap, color) => { g.fillStyle = color || '#f5f5f5'; g.font = `${weight} ${size}px ${font}`; g.fillText(t, 96, y); y += gap; };
+    line('SONVORA · ' + (d.year ? 'YEAR IN MUSIC' : 'MONTH IN MUSIC'), 30, 500, 90, 'rgba(245,245,245,.6)');
+    line(d.period, 92, 500, 110);
+    line(d.name || 'Your music', 56, 400, d.founding ? 90 : 110);
+    if (d.founding) { g.strokeStyle = '#f5f5f5'; g.lineWidth = 3; g.strokeRect(96, y - 54, 520, 76); line('  FOUNDING ARTIST 2027', 32, 500, 120); }
+    for (const [k, v] of d.rows) { line(Number(v).toLocaleString(), 84, 500, 52); line(k, 32, 400, 70, 'rgba(245,245,245,.7)'); }
+    if (d.top) line(`Most downloaded: ${d.top.title}`.slice(0, 48), 32, 400, 52, 'rgba(245,245,245,.85)');
+    if (d.uses.length) line(`Licensed for: ${d.uses.join(', ')}`.slice(0, 52), 32, 400, 52, 'rgba(245,245,245,.85)');
+    g.fillStyle = 'rgba(245,245,245,.6)'; g.font = `400 26px ${font}`; g.fillText('Counted by SONVORA PULSE', 96, H - 80);
+    return cv;
+  }
+  const recapBlob = () => new Promise((res) => recapCanvas(recapData).toBlob(res, 'image/png'));
+  $('#rc-save').addEventListener('click', async () => {
+    if (!recapData) return;
+    const b = await recapBlob(); saveFile(`sonvora-recap-${recapData.period.replace(/\s+/g, '-').toLowerCase()}.png`, b);
+  });
+  $('#rc-share').addEventListener('click', async () => {
+    if (!recapData) return;
+    const st = $('#rc-status'); st.classList.remove('err'); st.textContent = '';
+    const b = await recapBlob(), file = new File([b], 'sonvora-recap.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `${recapData.name} on SONVORA` }); } catch {} return; }
+    saveFile('sonvora-recap.png', b); st.textContent = 'Saved as an image. Post it wherever you like.';
+  });
+
+  // ---------------- collaborations (SESSIONS). Same account, same private storage, same team.
+  // Kept apart from screening and from what is public: a collaboration never makes a song public;
+  // publishing goes through the usual upload form, using the recording already sent.
+  const STAGES = [
+    ['received', 'Music received', "We have it. Nobody else can hear it."],
+    ['creative_review', 'Creative review', 'We are listening and thinking about what it could become.'],
+    ['production', 'Production and feedback', 'Ideas, changes and new versions go back and forth here.'],
+    ['final_approval', 'Final approval', 'The version you are both happy with. You have the final word.'],
+    ['released', 'Release', 'Out in the world, on a date you agreed.'],
+  ];
+  const stageName = (k) => (STAGES.find((x) => x[0] === k) || [k, k === 'closed' ? 'Closed' : k])[1];
+  function syncCollabNav() { $('#nav-collabs').hidden = !(collabs && collabs.length); }
+  const dayOf = (d) => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+
+  async function putRecording(file) {
+    const info = await window.SonvoraAudio.inspect(file);
+    const path = `${user.id}/${info.hash}.${info.ext}`;
+    const up = await net(() => sb.storage.from('recordings').upload(path, file, { contentType: info.mime, upsert: false }));
+    if (up.error && !/exist|duplicate/i.test((up.error && up.error.message) || '') && up.error.statusCode !== '409') return { error: up.message };
+    return { info, path };
+  }
+  const audioError = (e) => e && e.code === 'too_big' ? 'That file is over 50 MB. Please export a smaller copy, such as a 320 kbps MP3.' : e && e.code === 'not_audio' ? "That doesn't look like an audio file." : 'We could not read that file. Please try another copy.';
+
+  let collabFile = null;
+  function showCollabNew() {
+    if (!collabs) { location.replace('#'); return; }
+    const f = $('#cn-form');
+    if (!f.dataset.filled) {
+      f.artist_name.value = nameOf(); f.contact_email.value = user.email || '';
+      f.links.value = profile.instagram ? '@' + profile.instagram.replace(/^@/, '') : '';
+      f.dataset.filled = '1';
+    }
+    show('v-collab-new');
+  }
+  $('#cn-file').addEventListener('change', () => { collabFile = $('#cn-file').files[0] || null; $('#cn-file-name').textContent = collabFile ? collabFile.name : 'Choose the recording'; });
+  $('#cn-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, st = $('#cn-status'), btn = f.querySelector('button[type=submit]');
+    st.classList.remove('err'); st.textContent = '';
+    const bad = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) input.focus(); };
+    const artist = f.artist_name.value.trim(), title = f.title.value.trim();
+    if (!artist) return bad('Please add your artist name.', f.artist_name);
+    if (!title) return bad('Please add the song title.', f.title);
+    if (f.contact_email.value && !f.contact_email.checkValidity()) return bad('Please check the email address.', f.contact_email);
+    if (!collabFile) return bad('Please choose the recording.', $('#cn-file'));
+    btn.disabled = true; st.textContent = 'Sending privately…';
+    let up; try { up = await putRecording(collabFile); } catch (x) { btn.disabled = false; return bad(audioError(x)); }
+    if (up.error) { btn.disabled = false; return bad(up.error); }
+    const row = { artist_name: artist, title, contact_email: f.contact_email.value.trim() || null, links: f.links.value.trim() || null, about: f.about.value.trim() || null,
+      file_path: up.path, file_sha256: up.info.hash, original_filename: up.info.name.slice(0, 255), mime: up.info.mime, size_bytes: up.info.size, duration_sec: up.info.duration || null };
+    const r = await net(() => sb.from('collaborations').insert(row).select().single());
+    btn.disabled = false;
+    if (r.error) return bad(r.message);
+    collabs.unshift(r.data); syncCollabNav();
+    f.reset(); delete f.dataset.filled; collabFile = null; $('#cn-file-name').textContent = 'Choose the recording'; st.textContent = '';
+    location.hash = '#collab/' + r.data.id;
+  });
+
+  function showCollabs() {
+    if (!collabs) { location.replace('#'); return; }
+    const list = $('#cl-list'); list.textContent = '';
+    for (const c of collabs) {
+      const li = el('li'), a = el('a', 'track'); a.href = '#collab/' + c.id;
+      const txt = el('span', 'track-text'); txt.append(el('span', 'track-title', c.title), el('span', 'track-label', stageName(c.stage) + (c.release_date ? ' · release ' + dayOf(c.release_date) : '')));
+      a.append(txt); li.append(a); list.append(li);
+    }
+    $('#cl-empty').hidden = !!collabs.length;
+    show('v-collabs');
+  }
+
+  let collab = null, replyFile = null;
+  async function showCollab(id) {
+    const c = (collabs || []).find((x) => x.id === id);
+    if (!c) { location.replace('#collabs'); return; }
+    collab = c;
+    $('#cv-h').textContent = c.title;
+    $('#cv-sub').textContent = `Sent ${dayOf(c.created_at)} · private to you and the SONVORA team`;
+    const steps = $('#cv-steps'); steps.textContent = '';
+    const at = STAGES.findIndex((x) => x[0] === c.stage);
+    STAGES.forEach(([k, name, hint], i) => {
+      const li = el('li', 'step' + (i < at ? ' is-done' : i === at ? ' is-now' : ''));
+      if (i === at) li.setAttribute('aria-current', 'step');
+      li.append(el('b', null, name)); if (i === at) li.append(el('span', 'hint', hint));
+      steps.append(li);
+    });
+    steps.hidden = c.stage === 'closed';
+    if (c.stage === 'closed') $('#cv-sub').textContent = 'This collaboration is closed. Your recording stays yours.';
+    $('#cv-release').hidden = !c.release_date;
+    if (c.release_date) $('#cv-release').textContent = 'Planned release: ' + dayOf(c.release_date);
+    const pub = $('#cv-publish');
+    pub.hidden = !(['final_approval', 'released'].includes(c.stage) && !c.track_id);
+    if (c.track_id) { pub.hidden = false; pub.textContent = ''; const a = el('a', 'btn btn-line', 'Open the published song'); a.href = '#song/' + encodeURIComponent(c.track_id); pub.append(el('p', null, 'Published through your Studio.'), a); }
+    $('#cv-reply').hidden = $('#cv-withdraw').hidden = ['closed', 'released'].includes(c.stage);
+    show('v-collab');
+    const notes = $('#cv-notes'); notes.textContent = '';
+    const first = el('li', 'cv-note'); first.append(el('span', 'cv-who', 'You · ' + dayOf(c.created_at)), el('p', null, c.about || 'Sent the recording.'));
+    const pl = await recordingPlayer(c.file_path, c.original_filename); if (pl) first.append(pl);
+    notes.append(first);
+    const r = await net(() => sb.from('collab_notes').select('*').eq('collab_id', c.id).order('created_at'));
+    if (collab !== c) return;
+    for (const n of r.data || []) {
+      const li = el('li', 'cv-note' + (n.from_team ? ' is-team' : ''));
+      li.append(el('span', 'cv-who', (n.from_team ? 'SONVORA team' : 'You') + ' · ' + dayOf(n.created_at)));
+      if (n.kind === 'stage') li.append(el('p', 'cv-stage', n.body === 'closed' ? 'Closed' : 'Moved to ' + stageName(n.body)));
+      else if (n.kind === 'release_date') li.append(el('p', 'cv-stage', n.body === 'cleared' ? 'Release date cleared' : 'Proposed release date: ' + dayOf(n.body)));
+      else if (n.body) li.append(el('p', null, n.body));
+      if (n.link) { const a = el('a', 'link', 'Watch the preview'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); }
+      if (n.file_path) { const p2 = await recordingPlayer(n.file_path, 'Updated recording'); if (p2) li.append(p2); }
+      notes.append(li);
+    }
+  }
+  async function recordingPlayer(path, label) {
+    const u = await net(() => sb.storage.from('recordings').createSignedUrl(path, 3600));
+    if (u.error || !u.data) return null;
+    const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = u.data.signedUrl; a.setAttribute('aria-label', label || 'Recording');
+    a.className = 'cv-audio'; return a;
+  }
+  $('#cv-file').addEventListener('change', () => { replyFile = $('#cv-file').files[0] || null; $('#cv-file-name').textContent = replyFile ? replyFile.name : 'Attach an updated recording'; });
+  $('#cv-reply').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, st = $('#cv-status'), btn = f.querySelector('button[type=submit]');
+    st.classList.remove('err'); st.textContent = '';
+    const body = f.body.value.trim();
+    if (!body && !replyFile) { st.classList.add('err'); st.textContent = 'Write a reply or attach a recording.'; f.body.focus(); return; }
+    btn.disabled = true; st.textContent = replyFile ? 'Uploading privately…' : 'Sending…';
+    let path = null;
+    if (replyFile) {
+      let up; try { up = await putRecording(replyFile); } catch (x) { btn.disabled = false; st.classList.add('err'); st.textContent = audioError(x); return; }
+      if (up.error) { btn.disabled = false; st.classList.add('err'); st.textContent = up.error; return; }
+      path = up.path;
+    }
+    const r = await net(() => sb.rpc('collab_note', { p_collab: collab.id, p_body: body, p_file_path: path }));
+    btn.disabled = false;
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    f.reset(); replyFile = null; $('#cv-file-name').textContent = 'Attach an updated recording'; st.textContent = 'Sent.';
+    showCollab(collab.id);
+  });
+  $('#cv-withdraw').addEventListener('click', async () => {
+    if (!confirm('Withdraw this collaboration? The team stops working on it. Your recording stays yours.')) return;
+    const r = await net(() => sb.rpc('collab_withdraw', { p_collab: collab.id }));
+    if (r.error) { $('#cv-status').classList.add('err'); $('#cv-status').textContent = r.message; return; }
+    Object.assign(collab, r.data); showCollab(collab.id);
+  });
+  // publish: the usual upload form, with the recording already sent, so nothing is uploaded twice
+  $('#cv-publish-btn').addEventListener('click', () => {
+    const c = collab, dup = tracks.find((t) => t.file_sha256 && t.file_sha256 === c.file_sha256);
+    if (dup) { location.hash = '#song/' + encodeURIComponent(dup.id); return; }
+    const name = c.original_filename || c.title, ext = (c.file_path.split('.').pop() || '').toLowerCase();
+    const info = { name, title: c.title, hash: c.file_sha256, mime: c.mime, size: c.size_bytes, ext, duration: c.duration_sec ? Number(c.duration_sec) : null };
+    pending = { info, file: null, path: c.file_path, progress: 1, done: true, error: null, collab: c.id };
+    fillDetails(info);
+    $('#u-pick').hidden = true; $('#u-details').hidden = false;
+    location.hash = '#upload';
+  });
+
   // ---------------- go
   try { await load(); }
   catch (e) {
@@ -1046,6 +1296,7 @@
   }
   pic($('#who-pic'), profile.avatar_url, nameOf());
   $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at;
+  syncCollabNav();
   route();
   // keep a moving song's stage fresh without a reload, and without moving the page
   setInterval(async () => {

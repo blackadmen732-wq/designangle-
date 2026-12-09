@@ -19,6 +19,7 @@
   <a class="brand" href="#" aria-label="Artist Studio home"><img src="../brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="studio-nav" id="studio-nav" aria-label="Studio" hidden>
     <a href="#" data-nav="music">Music</a>
+    <a href="#collabs" data-nav="collabs" id="nav-collabs" hidden>Collaborations</a>
     <a href="#settings/profile" data-nav="profile">My profile</a>
     <a href="#settings/account" data-nav="settings">Settings</a>
   </nav>
@@ -64,6 +65,61 @@
     </form>
   </section>
 
+  <!-- ============ collaborations (SESSIONS): private, apart from screening and from what is public -->
+  <section class="view view-narrow" id="v-collab-new" hidden aria-labelledby="cn-h">
+    <a class="back" href="#collabs">← Collaborations</a>
+    <h1 id="cn-h" tabindex="-1">Send us a song to make together</h1>
+    <p class="lede-s">It stays private: only you and the SONVORA team hear it. You keep every right in your music, and nothing is published unless you choose to.</p>
+    <form class="form card" id="cn-form" novalidate>
+      <div class="field"><label for="cn-artist">Artist name</label><input id="cn-artist" name="artist_name" required maxlength="80" autocomplete="nickname"></div>
+      <div class="field"><label for="cn-title">Song title</label><input id="cn-title" name="title" required maxlength="120" autocomplete="off"></div>
+      <div class="field"><label for="cn-email">Email for replies</label><input id="cn-email" name="contact_email" type="email" maxlength="200" autocomplete="email"></div>
+      <div class="field"><label for="cn-links">Instagram or SoundCloud <span class="opt">optional</span></label><input id="cn-links" name="links" maxlength="400" placeholder="@yourname or a link" autocomplete="off"></div>
+      <label class="drop drop-s" id="cn-drop">
+        <input type="file" id="cn-file" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg" class="sr">
+        <span class="drop-big" id="cn-file-name">Choose the recording</span>
+        <span class="drop-small">A demo is fine · WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB</span>
+      </label>
+      <div class="field"><label for="cn-about">Tell us about your music <span class="opt">optional</span></label><textarea id="cn-about" name="about" maxlength="2000" rows="5" placeholder="What it is, what you hear in it, what you'd like it to become"></textarea></div>
+      <button class="btn btn-wide" type="submit">Send privately</button>
+      <p class="form-status" id="cn-status" role="status"></p>
+    </form>
+  </section>
+
+  <section class="view view-narrow" id="v-collabs" hidden aria-labelledby="cl-h">
+    <a class="back" href="#">← Studio</a>
+    <div class="home-head">
+      <div>
+        <h1 id="cl-h" tabindex="-1">Collaborations</h1>
+        <p class="lede-s">Songs you sent to make with the SONVORA team. Private until you decide to release.</p>
+      </div>
+      <a class="btn" href="#collaborate">Send a song</a>
+    </div>
+    <ol class="tracks" id="cl-list"></ol>
+    <div class="empty" id="cl-empty" hidden><p class="empty-h">Nothing sent yet.</p><p>Send a demo or a finished song. We listen, reply with ideas, and you decide every step.</p></div>
+  </section>
+
+  <section class="view view-narrow" id="v-collab" hidden aria-labelledby="cv-h">
+    <a class="back" href="#collabs">← Collaborations</a>
+    <h1 id="cv-h" tabindex="-1"></h1>
+    <p class="lede-s" id="cv-sub"></p>
+    <ol class="steps" id="cv-steps" aria-label="Progress"></ol>
+    <p class="cv-release" id="cv-release" hidden></p>
+    <div class="cv-publish card" id="cv-publish" hidden>
+      <p><b>Ready to release?</b> Publish it on SONVORA with the recording you already sent. It goes through the usual check, with your usage rights and credits.</p>
+      <button class="btn" type="button" id="cv-publish-btn">Publish this song</button>
+    </div>
+    <h2 class="cv-h2">Conversation</h2>
+    <ol class="cv-notes" id="cv-notes"></ol>
+    <form class="form cv-reply" id="cv-reply" novalidate>
+      <div class="field"><label for="cv-msg">Reply</label><textarea id="cv-msg" name="body" maxlength="2000" rows="3"></textarea></div>
+      <label class="link cv-attach"><input type="file" id="cv-file" class="sr" accept="audio/*,.mp3,.wav,.flac,.aac,.m4a,.aif,.aiff,.ogg"><span id="cv-file-name">Attach an updated recording</span></label>
+      <button class="btn" type="submit">Send</button>
+      <p class="form-status" id="cv-status" role="status"></p>
+    </form>
+    <p class="quiet-actions"><button class="link" type="button" id="cv-withdraw">Withdraw this collaboration</button></p>
+  </section>
+
   <!-- ============ home: the context is the headline -->
   <section class="view" id="v-home" hidden aria-labelledby="h-h">
     <div class="home-head">
@@ -101,7 +157,22 @@
         </div>
       </div>
       <div id="perf"></div>
+      <p class="recap-link" id="recap-link" hidden><a class="btn btn-line" href="#recap">See your recap</a></p>
     </section>
+  </section>
+
+  <!-- ============ recap: a month or a year, from the artist's own recorded numbers -->
+  <section class="view view-narrow" id="v-recap" hidden aria-labelledby="rc-h">
+    <a class="back" href="#">← Studio</a>
+    <h1 id="rc-h" tabindex="-1">Your recap</h1>
+    <p class="lede-s">Only what SONVORA recorded. Nothing estimated, nothing rounded up.</p>
+    <div class="fd-periods" id="rc-periods" role="group" aria-label="Period"></div>
+    <div class="recap-card" id="rc-card"></div>
+    <div class="recap-actions">
+      <button class="btn" type="button" id="rc-share">Share the card</button>
+      <button class="btn btn-line" type="button" id="rc-save">Save as image</button>
+    </div>
+    <p class="form-status" id="rc-status" role="status"></p>
   </section>
 
   <!-- ============ upload -->

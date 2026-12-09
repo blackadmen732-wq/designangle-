@@ -125,7 +125,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .field { display: grid; gap: var(--space-2); align-content: start; }
 .field label { font-size: 15px; font-weight: 500; }
 .opt { font-weight: 400; color: var(--ink-quiet); }
-input[type=email], input[type=text], input[type=search], input:not([type]), select, textarea {
+input[type=email], input[type=url], input[type=date], input[type=text], input[type=search], input:not([type]), select, textarea {
   width: 100%; min-height: var(--control); padding: 0 var(--space-4);
   border: 1.5px solid rgba(8, 8, 8, .22); border-radius: var(--radius-m);
   background: #fff; color: var(--ink); font: 400 17px var(--sans);

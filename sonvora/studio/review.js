@@ -162,11 +162,75 @@
   $('rv-songs-none').hidden = songs.length > 0; $('rv-appeals-none').hidden = appeals.length > 0;
   counts();
 
+  // ---------------- collaborations (20261208170000_collaborations.sql; the tab stays hidden until applied)
+  const STAGES = [['received', 'Music received'], ['creative_review', 'Creative review'], ['production', 'Production and feedback'], ['final_approval', 'Final approval'], ['released', 'Released'], ['closed', 'Closed']];
+  const GROUPS = [['New', ['received']], ['In progress', ['creative_review', 'production']], ['Ready', ['final_approval']], ['Released', ['released']], ['Closed', ['closed']]];
+  const c = await sb.from('collaborations').select('*').order('updated_at', { ascending: false });
+  const collabs = c.error ? null : (c.data || []);
+  function collabCard(x) {
+    const li = el('li', 'rv-card card');
+    const head = el('div', 'rv-head');
+    head.append(el('h2', 'rv-title', x.title), el('p', 'rv-meta', [x.artist_name, x.duration_sec ? mmss(x.duration_sec) : null].filter(Boolean).join(' · ')),
+      el('p', 'hint', `Sent ${when(x.created_at)}${x.release_date ? ` · release ${when(x.release_date + 'T12:00:00')}` : ''}${x.track_id ? ` · published as ${x.track_id}` : ''}`));
+    li.append(head, player(x.file_path));
+    li.append(facts([['Email', x.contact_email], ['Instagram / SoundCloud', x.links], ['About the music', x.about]]));
+    const log = el('ol', 'rv-log'); li.append(log);
+    (async () => {
+      const n = await sb.from('collab_notes').select('*').eq('collab_id', x.id).order('created_at');
+      for (const m of n.data || []) {
+        const r = el('li', m.from_team ? 'is-team' : '');
+        const what = m.kind === 'stage' ? `Moved to ${(STAGES.find((s) => s[0] === m.body) || [0, m.body])[1]}` : m.kind === 'release_date' ? `Release date: ${m.body}` : m.body || '';
+        r.append(el('span', 'hint', `${m.from_team ? 'Team' : 'Artist'} · ${when(m.created_at)}`), el('span', null, ' ' + what));
+        if (m.link) { const a = el('a', 'link', ' preview'); a.href = m.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; r.append(a); }
+        if (m.file_path) r.append(player(m.file_path));
+        log.append(r);
+      }
+    })();
+    // the team's controls: stage, a message the artist reads, a preview link, a release date
+    const form = el('form', 'form rv-decide'); form.noValidate = true;
+    const uid = Math.random().toString(36).slice(2, 8);
+    const fld = (label, input) => { const f = el('div', 'field'), l = el('label', null, label); input.id = label.replace(/\W/g, '') + uid; l.htmlFor = input.id; f.append(l, input); return f; };
+    const sel = document.createElement('select'); STAGES.forEach(([k, n]) => { const o = el('option', null, n); o.value = k; if (k === x.stage) o.selected = true; sel.append(o); });
+    const msg = document.createElement('textarea'); msg.rows = 3; msg.maxLength = 2000;
+    const link = document.createElement('input'); link.type = 'url'; link.placeholder = 'https://… (a private video or audio preview)';
+    const date = document.createElement('input'); date.type = 'date'; if (x.release_date) date.value = x.release_date;
+    const b = el('button', 'btn', 'Save'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
+    form.append(fld('Stage', sel), fld('Message to the artist', msg), fld('Preview link', link), fld('Release date', date), b, st);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); st.classList.remove('err'); st.textContent = '';
+      if (link.value && !/^https:\/\//.test(link.value)) { st.classList.add('err'); st.textContent = 'A preview link starts with https://'; link.focus(); return; }
+      b.disabled = true;
+      const calls = [];
+      if (sel.value !== x.stage) calls.push(() => sb.rpc('collab_set_stage', { p_collab: x.id, p_stage: sel.value, p_note: msg.value.trim() || null }));
+      else if (msg.value.trim() && !link.value) calls.push(() => sb.rpc('collab_note', { p_collab: x.id, p_body: msg.value.trim() }));
+      if (link.value) calls.push(() => sb.rpc('collab_note', { p_collab: x.id, p_body: sel.value !== x.stage ? '' : msg.value.trim(), p_link: link.value }));
+      if ((date.value || null) !== (x.release_date || null)) calls.push(() => sb.rpc('collab_set_release', { p_collab: x.id, p_date: date.value || null }));
+      if (!calls.length) { b.disabled = false; st.textContent = 'Nothing changed.'; return; }
+      for (const call of calls) { const { error } = await call(); if (error) { b.disabled = false; st.classList.add('err'); st.textContent = 'That did not save. Try again.'; return; } }
+      b.disabled = false; st.textContent = 'Saved. The artist sees it in their Studio.';
+      x.stage = sel.value; x.release_date = date.value || null; msg.value = ''; link.value = '';
+    });
+    li.append(form); return li;
+  }
+  if (collabs) {
+    $('rv-tab-collabs').hidden = false;
+    const fresh = collabs.filter((x) => x.stage === 'received').length;
+    $('rv-n-collabs').textContent = fresh ? String(fresh) : '';
+    for (const [name, stages] of GROUPS) {
+      const list = collabs.filter((x) => stages.includes(x.stage));
+      if (!list.length && name !== 'New') continue;
+      const sec = el('section', 'rv-group'); sec.append(el('h2', 'rv-group-h', `${name} · ${list.length}`));
+      if (!list.length) sec.append(el('p', 'rv-empty', 'No new collaborations. Share the collaboration page link in your Instagram bio: /collaborate.html'));
+      const ul = el('ul', 'rv-list'); list.forEach((x) => ul.append(collabCard(x))); sec.append(ul);
+      $('rv-collab-groups').append(sec);
+    }
+  }
+
   function route() {
-    const tab = location.hash === '#appeals' ? 'appeals' : 'songs';
-    $('rv-songs').hidden = tab !== 'songs'; $('rv-appeals').hidden = tab !== 'appeals';
+    const tab = location.hash === '#appeals' ? 'appeals' : location.hash === '#collabs' && collabs ? 'collabs' : 'songs';
+    $('rv-songs').hidden = tab !== 'songs'; $('rv-appeals').hidden = tab !== 'appeals'; $('rv-collabs').hidden = tab !== 'collabs';
     document.querySelectorAll('#rv-nav a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
-  addEventListener('hashchange', () => { route(); $(location.hash === '#appeals' ? 'rv-appeals-h' : 'rv-songs-h').focus(); });
+  addEventListener('hashchange', () => { route(); $({ '#appeals': 'rv-appeals-h', '#collabs': 'rv-collabs-h' }[location.hash] || 'rv-songs-h').focus(); });
   route();
 })();

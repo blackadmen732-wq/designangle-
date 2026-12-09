@@ -10,6 +10,16 @@
 #   VERISOUND_READ_TOKEN       a fine-grained GitHub token with read access to blackadmen732-wq/verisound
 # Until they are set, the run says which one is missing and does nothing else.
 # The logs are public here: they show job numbers and song ids only, never audio or reports.
+#
+# Credential boundary. The database key goes to exactly two steps, both running SONVORA's own
+# screening_worker.py: "Look at the queue" and "Screen every waiting song". No other step, action,
+# package install, VERISOUND process or model process receives it:
+#   - secrets are set per step, never for the whole job;
+#   - VERISOUND runs as a separate system user ("verisound") started with an empty environment, so
+#     it cannot read the runner user's files or /proc/<pid>/environ;
+#   - VERISOUND starts every model process inside Bubblewrap: no network, a read-only view of /usr,
+#     Python and the model directory, no view of other processes, none of VERISOUND's variables;
+#   - actions are pinned to commit SHAs and never keep the GitHub token in .git/config.
 name: SONVORA screening
 on:
   schedule:
@@ -25,17 +35,19 @@ concurrency:
 
 jobs:
   screen:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      HAS_VERISOUND: ${{ secrets.VERISOUND_READ_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Look at the queue
         id: queue
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          HAS_VERISOUND: ${{ secrets.VERISOUND_READ_TOKEN != '' }}
         run: |
           missing=""
           [ -n "$SUPABASE_URL" ] || missing="$missing SUPABASE_URL"
@@ -54,30 +66,40 @@ jobs:
 
       - name: Get VERISOUND
         if: steps.queue.outputs.work == 'yes'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: blackadmen732-wq/verisound
           token: ${{ secrets.VERISOUND_READ_TOKEN }}
           path: verisound
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         if: steps.queue.outputs.work == 'yes'
         with:
           python-version: '3.12'
 
+      - name: Prepare a model directory outside the runner's home
+        if: steps.queue.outputs.work == 'yes'
+        run: sudo install -d -o "$USER" -m 0755 /opt/sonics
+
       - name: Reuse the model and its environment
         if: steps.queue.outputs.work == 'yes'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ~/sonics
-          key: sonics-${{ hashFiles('verisound/workers/sonics/requirements-linux-py312-cpu.lock') }}-a349d42-094b32a
+          path: /opt/sonics
+          key: sonics-opt-${{ hashFiles('verisound/workers/sonics/requirements-linux-py312-cpu.lock') }}-a349d42-094b32a
 
-      - name: Install VERISOUND and the SONICS model
+      # No secrets in this step: pip and the model downloads run third-party code.
+      - name: Install VERISOUND, the sandbox and the SONICS model
         if: steps.queue.outputs.work == 'yes'
         run: |
-          sudo apt-get install -y -q ffmpeg >/dev/null || true
-          python -m pip install -q -c verisound/requirements-linux-py312.lock -e './verisound[api]'
-          S=~/sonics
+          sudo apt-get install -y -q ffmpeg bubblewrap >/dev/null
+          # Ubuntu 24.04 blocks unprivileged user namespaces through AppArmor and Bubblewrap needs them.
+          # This runner is a fresh virtual machine discarded after the job. If the sandbox still cannot
+          # start, VERISOUND runs no model: the song stays unverified and goes to a person.
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          python -m pip install -q -c verisound/requirements-linux-py312.lock './verisound[api]'
+          S=/opt/sonics
           if [ ! -x $S/venv/bin/python ]; then
             python -m venv $S/venv
             $S/venv/bin/pip install -q --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1' 'torchaudio==2.7.1' 'torchvision==0.22.1'
@@ -89,14 +111,37 @@ jobs:
             set -- $m; mkdir -p $S/$1
             for f in config.json pytorch_model.bin; do [ -s $S/$1/$f ] || curl -fsSL -o $S/$1/$f "https://huggingface.co/awsaf49/$2/resolve/$3/$f"; done
           done
+          rm -rf $S/worker && cp -r verisound/workers/sonics $S/worker
+          chmod -R a+rX,go-w $S
+
+      # No secrets in this step. VERISOUND gets an empty environment plus its own settings, runs as
+      # its own user, and starts each model process in Bubblewrap.
+      - name: Start VERISOUND without the database key
+        if: steps.queue.outputs.work == 'yes'
+        run: |
+          S=/opt/sonics
+          PY=$(command -v python)
+          PYROOT=$(python -c 'import sys; print(sys.base_prefix)')
+          sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin verisound
+          token=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+          echo "::add-mask::$token"
+          (umask 077; printf '%s' "$token" > "$RUNNER_TEMP/verisound-token")
+          sudo install -d -o verisound -m 0700 /var/tmp/verisound-home
+          sudo -u verisound env -i --chdir=/var/tmp/verisound-home \
+            PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TMPDIR=/var/tmp/verisound-home HOME=/var/tmp/verisound-home \
+            VERISOUND_API_TOKEN="$token" \
+            VERISOUND_WORKER_READ_PATHS="$S:$PYROOT" \
+            VERISOUND_SCREENING_WORKER="$S/venv/bin/python $S/worker/worker.py --checkpoint $S/gamma --full-track" \
+            VERISOUND_SCREENING_CROSS_CHECK="$S/venv/bin/python $S/worker/worker.py --checkpoint $S/alpha --variant alpha-120s" \
+            "$PY" -m uvicorn verisound.api:app --host 127.0.0.1 --port 3000 > "$RUNNER_TEMP/verisound.log" 2>&1 &
+          for i in $(seq 60); do curl -fs http://127.0.0.1:3000/health >/dev/null && exit 0; sleep 1; done
+          echo "::error::VERISOUND did not start."; exit 1
 
       - name: Screen every waiting song
         if: steps.queue.outputs.work == 'yes'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VERISOUND_URL: http://127.0.0.1:3000
         run: |
-          S=~/sonics
-          export VERISOUND_API_TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
-          export VERISOUND_SCREENING_WORKER="$S/venv/bin/python $PWD/verisound/workers/sonics/worker.py --checkpoint $S/gamma --full-track"
-          export VERISOUND_SCREENING_CROSS_CHECK="$S/venv/bin/python $PWD/verisound/workers/sonics/worker.py --checkpoint $S/alpha --variant alpha-120s"
-          (cd verisound && python -m uvicorn verisound.api:app --host 127.0.0.1 --port 3000 > ../verisound.log 2>&1 &)
-          for i in $(seq 60); do curl -fs http://127.0.0.1:3000/health >/dev/null && break; sleep 1; done
-          VERISOUND_URL=http://127.0.0.1:3000 python sonvora/workers/screening_worker.py --drain
+          VERISOUND_API_TOKEN=$(cat "$RUNNER_TEMP/verisound-token") python3 sonvora/workers/screening_worker.py --drain

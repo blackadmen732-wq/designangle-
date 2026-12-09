@@ -89,6 +89,7 @@
     if (url) { const i = el('img'); i.src = url; i.alt = ''; i.referrerPolicy = 'no-referrer'; node.append(i); }
     else node.textContent = (name || user.email || '?').trim().charAt(0).toUpperCase();
   }
+  let welcome = false;
   const nameOf = () => (profile && (profile.artist_name || profile.display_name)) || '';
 
   // ---------------- views
@@ -250,6 +251,7 @@
   function showHome() {
     const name = nameOf();
     $('#h-h').textContent = name || 'Your studio';
+    $('#welcome').hidden = !welcome;
     const needs = tracks.filter((t) => stage(t).needs);
     const live = tracks.filter((t) => t.status === 'live').length;
     $('#h-sub').textContent = !tracks.length ? 'Start with one song. It stays private until you decide.'
@@ -1034,6 +1036,14 @@
     return;
   }
   if (!profile) { $('#loading').hidden = true; const f = $('#load-fail'); f.hidden = false; f.textContent = 'Your profile is still being set up. Please refresh in a moment.'; return; }
+  // One step, like any app you sign into with Google: the name and photo come from the account,
+  // so there is nothing to fill in. Only a sign-in with no name (an email link) asks for one.
+  if (!profile.onboarded_at && nameOf()) {
+    const changes = { onboarded_at: new Date().toISOString() };
+    if (!profile.artist_name) changes.artist_name = nameOf().slice(0, 80);
+    const r = await net(() => sb.from('profiles').update(changes).eq('id', user.id).select().single()).catch(() => ({ error: true }));
+    if (!r.error && r.data) { profile = r.data; welcome = true; }
+  }
   pic($('#who-pic'), profile.avatar_url, nameOf());
   $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at;
   route();

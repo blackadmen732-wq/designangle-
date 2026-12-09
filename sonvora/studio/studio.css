@@ -425,3 +425,7 @@ li:not(.is-done):not(.is-now) .j-h { color: var(--ink-quiet); }
 .rv-match { padding: var(--space-4); border-radius: var(--radius-m); background: #fff4e5; box-shadow: 0 0 0 1px #e8c38a; }
 .rv-match p { margin: 0; }
 .rv-match p + p { margin-top: var(--space-2); }
+
+/* first visit after a one-tap Google sign-in */
+.welcome { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); max-width: 62ch; }
+.welcome a { color: inherit; }

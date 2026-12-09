@@ -678,6 +678,74 @@
 
     $('#s-withdraw').hidden = !['submitted', 'screening', 'in_review', 'changes_requested', 'approved'].includes(t.status);
     show('v-song');
+    trace(t);
+  }
+
+  // ---------------- TRACE: the recording's history, written by the database; shown once it exists
+  const utc = (d) => new Date(d).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  const short = (h) => h ? h.slice(0, 8) + '…' + h.slice(-8) : '—';
+  const STATUS_WORDS = { screening: 'Screening started', in_review: 'Waiting for a reviewer', changes_requested: 'A reviewer asked for changes', approved: 'Approved by a reviewer', live: 'Made live', declined: 'Declined by a reviewer', withdrawn: 'Withdrawn', submitted: 'Back to submitted' };
+  function traceLine(e) {
+    const d = e.data || {};
+    if (e.kind === 'submitted') return [d.backfilled ? 'Uploaded (history began later)' : 'Submitted', `SHA-256 ${short(d.sha256)}`];
+    if (e.kind === 'permissions') {
+      const b = d.before || {}, a = d.after || {}, on = [], off = [];
+      for (const u of R.USES) { if (a[u.col] && !b[u.col]) on.push(u.label); if (!a[u.col] && b[u.col]) off.push(u.label); }
+      return ['Usage rights changed', [on.length ? 'Allowed: ' + on.join(', ') : '', off.length ? 'Removed: ' + off.join(', ') : ''].filter(Boolean).join(' · ')];
+    }
+    if (e.kind === 'credit_terms') return ['Credit terms accepted', d.accepted || ''];
+    if (e.kind === 'details') return ['Details changed', d.title ? `Title: ${d.title}` : ''];
+    if (e.kind === 'status') return [STATUS_WORDS[d.to] || 'Status changed', ''];
+    if (e.kind === 'cover') return ['Cover changed', ''];
+    return [e.kind, ''];
+  }
+  let traceFor = null;
+  async function trace(t) {
+    const box = $('#s-trace'); traceFor = t.id;
+    const r = await sb.from('trace_events').select('id,kind,at,data,prev_hash,hash').eq('track_id', t.id).order('id');
+    if (traceFor !== t.id) return;
+    if (r.error || !(r.data || []).length) { box.hidden = true; return; }
+    const ev = r.data, first = ev[0];
+    const id = $('#s-trace-id'); id.textContent = '';
+    for (const [k, v] of [['Recording ID', t.id], ['First received', utc(first.at)], ['SHA-256', short(first.data && first.data.sha256)], ['Copyright transfer', 'None']]) {
+      const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); id.append(d);
+    }
+    const ol = $('#s-trace-log'); ol.textContent = '';
+    for (const e of ev.slice().reverse()) {
+      const [h, sub] = traceLine(e), li = el('li');
+      li.append(el('span', 'trace-h', h), el('span', 'trace-t', utc(e.at)));
+      if (sub) li.append(el('span', 'trace-sub', sub));
+      ol.append(li);
+    }
+    const v = await sb.rpc('trace_verify', { p_track: t.id });
+    const row = v.data && v.data[0];
+    $('#s-trace-check').textContent = row ? (row.intact ? `History intact: all ${row.entries} entries check out.` : 'This history does not check out. Contact SONVORA.') : '';
+    $('#s-trace-status').textContent = '';
+    box.hidden = false;
+  }
+  $('#s-trace-get').addEventListener('click', async () => {
+    const t = tracks.find((x) => x.id === song), st = $('#s-trace-status'); if (!t) return;
+    st.classList.remove('err'); st.textContent = 'Preparing…';
+    const { data: { session } } = await sb.auth.getSession();
+    let out = null;
+    try {
+      const res = await fetch(`${window.SONVORA.supabaseUrl}/functions/v1/trace-receipt`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (session && session.access_token), apikey: window.SONVORA.supabaseKey }, body: JSON.stringify({ track: t.id }) });
+      if (res.ok) out = await res.json();
+    } catch {}
+    if (!out) { st.classList.add('err'); st.textContent = "The proof of submission isn't available yet. It needs SONVORA's receipt service switched on."; return; }
+    const r = out.receipt;
+    const text = ['SONVORA TRACE: PROOF OF SUBMISSION', '', `Recording: ${r.recording.title}`, `Recording ID: ${r.recording.id}   Reference: ${r.recording.reference}`,
+      `Submitted by: ${r.submitted_by || '—'}`, `Received: ${utc(r.received_at)}`, `SHA-256: ${r.recording.sha256 || '—'}`, `Copyright transfer: ${r.copyright_transfer}`, '',
+      r.notice, '', 'HISTORY', ...r.history.map((e) => `  ${utc(e.at)}  ${traceLine(e).filter(Boolean).join(' · ')}`), '',
+      out.signed ? `Signed by SONVORA (${out.alg}). Public key: ${out.public_key}\nSignature: ${out.signature}\nThe signature covers the JSON below with its keys sorted.` : 'NOT SIGNED: SONVORA has not switched on receipt signing yet. The history hashes below still let anyone check the chain.',
+      '', '---- machine-readable ----', JSON.stringify(out, null, 2)].join('\n');
+    saveFile(`SONVORA TRACE ${t.id}.txt`, text);
+    st.textContent = out.signed ? 'Downloaded, signed by SONVORA.' : 'Downloaded. Not signed yet: SONVORA has not switched signing on.';
+  });
+  function saveFile(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const a = el('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function action(label, fn) { const b = el('button', 'btn', label); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function say(text, err) { const s = $('#s-status'); s.classList.toggle('err', !!err); s.textContent = text; }

@@ -223,6 +223,17 @@
     </form>
     <dl class="facts" id="s-facts"></dl>
 
+    <!-- TRACE: the recording's history, written by the database (20261208160000_trace_history.sql) -->
+    <section class="trace" id="s-trace" hidden aria-labelledby="s-trace-h">
+      <h2 class="sub-h" id="s-trace-h">Recording history</h2>
+      <p class="hint">Every change to this recording, timed by SONVORA's server in UTC. Nobody can edit it, including you and us. It is evidence of when SONVORA received this exact file, not proof of who created it, and uploading never transfers your copyright.</p>
+      <dl class="trace-id" id="s-trace-id"></dl>
+      <ol class="trace-log" id="s-trace-log"></ol>
+      <p class="trace-check" id="s-trace-check"></p>
+      <button class="btn btn-outline" type="button" id="s-trace-get">Download proof of submission</button>
+      <p class="form-status" role="status" id="s-trace-status"></p>
+    </section>
+
     <div class="quiet-actions">
       <button class="link" type="button" id="s-withdraw">Withdraw this song</button>
       <button class="link link-danger" type="button" id="s-delete">Delete this song</button>

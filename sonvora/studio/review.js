@@ -25,11 +25,14 @@
   }
   if (me.data !== true) return gate('This page is for reviewers', "Your account isn't a reviewer. If it should be, ask the owner to add you.", ['./', 'Go to your studio']);
 
-  let songs = [], appeals = [];
+  let songs = [], appeals = [], matches = [];
   async function load() {
     const [q, a] = await Promise.all([sb.rpc('review_queue'), sb.rpc('review_appeals')]);
     if (q.error || a.error) throw new Error((q.error || a.error).message);
     songs = q.data || []; appeals = a.data || [];
+    // TRACE: the same file already submitted by another account (20261208160000); absent until applied
+    const m = await sb.rpc('review_matches');
+    matches = m.error ? [] : (m.data || []);
   }
   try { await load(); } catch { return gate('This did not load', 'Please refresh the page to try again.'); }
   ready(); $('rv-nav').hidden = false;
@@ -105,6 +108,13 @@
     head.append(el('h2', 'rv-title', s.title), el('p', 'rv-meta', [s.artist_name, s.genre, s.duration_sec ? mmss(s.duration_sec) : null, s.bpm ? `${s.bpm} BPM` : null].filter(Boolean).join(' · ')));
     head.append(el('p', 'hint', `Sent ${when(s.created_at)}${s.resubmitted ? '. Sent again after changes were asked for.' : ''}`));
     li.append(head, player(s.file_path), evidence(s));
+    for (const m of matches.filter((x) => x.track_id === s.id)) {
+      const w = el('div', 'rv-match');
+      w.append(el('p', 'rv-evidence-h', 'TRACE: identical file found'));
+      w.append(el('p', null, `The exact same file was submitted earlier by another account: "${m.earlier_title}" by ${m.earlier_artist} (${m.earlier_track_id}), received ${when(m.earlier_received)}.`));
+      w.append(el('p', 'hint', 'Uploading first is evidence, not proof of who made it. Ask both artists for their sessions, stems or registrations before deciding. Both histories are kept.'));
+      li.append(w);
+    }
     li.append(el('p', 'rv-evidence-h', 'What the artist declared'));
     li.append(facts([
       ['Wrote the music', s.writes_composition ? 'Yes' : 'No'],

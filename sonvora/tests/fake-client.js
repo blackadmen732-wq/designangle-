@@ -9,7 +9,8 @@
     profiles: sc.profile ? [Object.assign({ id: user && user.id }, sc.profile)] : [],
     tracks: sc.tracks || [],
     appeals: sc.appeals || [],
-    pulse_events: sc.events || []
+    pulse_events: sc.events || [],
+    trace_events: sc.trace || []
   };
   var wait = function (v) { return new Promise(function (r) { setTimeout(function () { r(v); }, sc.delay || 30); }); };
   function query(table) {

@@ -104,6 +104,7 @@
 
 <script src="config.js"></script>
 <script src="catalog.js"></script>
+<script src="rights.js"></script>
 <script src="cinevora.js"></script>
 <script>
 (async () => {
@@ -126,7 +127,14 @@
   if (track) {
     try {
       const s = (await C.rpc('public_song', { p_id: track }))[0];
-      if (s) {
+      // the artist must allow AI-generated visuals for their song to come into CINEVORA
+      if (s && !X.allowed(s)) {
+        $('cv-carry-h').textContent = "This song can't come with you";
+        $('cv-carry-title').textContent = s.title; $('cv-carry-artist').textContent = '— ' + s.artist_name;
+        $('cv-carry-art').append(C.cover(s));
+        $('cv-carry-note').textContent = "Its artist hasn't allowed AI-generated visuals, so CINEVORA won't use it. Choose a song that allows them on Discover.";
+        $('cv-carry').hidden = false;
+      } else if (s) {
         $('cv-carry-title').textContent = s.title; $('cv-carry-artist').textContent = '— ' + s.artist_name;
         $('cv-carry-art').append(C.cover(s));
         if (part && part[1] <= (s.duration_sec || Infinity) + 1) { $('cv-carry-times').textContent = X.mmss(part[0]) + ' – ' + X.mmss(part[1]); $('cv-carry-part').hidden = false; }

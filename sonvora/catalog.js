@@ -300,9 +300,15 @@
     });
   }
   function licenceText(l) {
+    var R = window.SVRights, never = R ? R.PROTECTED.map(function (p) { return '  - ' + p.label; }).join('\n') : '';
+    var cr = l.credits || {}, plats = R ? R.PLATFORMS : [];
     return ['SONVORA LICENCE RECEIPT', '', 'Licence: ' + l.id, 'Issued: ' + new Date(l.issued_at).toUTCString(), 'Song: ' + l.title + ' (' + l.track + ')', 'Artist: ' + l.artist,
-      l.artist_page ? 'Artist page: ' + l.artist_page : null, '', 'The artist allows you to:', l.uses.map(function (u) { return '  - ' + u; }).join('\n'), '',
-      'Credit the artist wherever the music is used. Copy this credit:', '', l.credit, '',
+      l.artist_page ? 'Artist page: ' + l.artist_page : null, l.terms_version ? 'Terms: ' + l.terms_version : null, '', 'The artist allows you to use it for:', l.uses.map(function (u) { return '  - ' + u; }).join('\n'), '',
+      never ? 'Never allowed under a SONVORA licence:' : null, never || null, never ? '' : null,
+      'REQUIRED CREDITS. Credit both the artist and SONVORA wherever you publish: in the caption or',
+      'description, or for a film or game in its end credits. This cannot be waived.', '',
+      plats.length ? plats.map(function (p) { return p[1] + ':\n' + (cr[p[0]] || l.credit); }).join('\n\n') : l.credit, '',
+      'The artist and other rights holders keep ownership of the song and the recording.',
       'These terms were the ones the artist set when you downloaded. They stay with this licence if the artist changes them later.'].filter(function (x) { return x !== null; }).join('\n');
   }
   function saveText(name, text) {

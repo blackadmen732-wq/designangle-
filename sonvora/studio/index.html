@@ -147,11 +147,14 @@
       </fieldset>
 
       <fieldset class="group">
-        <legend>What creators may do with it</legend>
-        <p class="hint">Nothing is allowed until you tick it. You can change this later, and creators always credit you by name.</p>
-        <label class="check"><input type="checkbox" name="allow_online_video"><span>Use it in online videos</span></label>
-        <label class="check"><input type="checkbox" name="allow_monetized"><span>Use it in videos that earn money from views</span></label>
-        <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
+        <legend>Usage rights: your music, your rules</legend>
+        <p class="hint">Choose how creators may use this recording. Nothing is allowed until you tick it, and you can change it later. <span id="u-defaults-note" hidden>Ticked from your <a href="#settings/rights">default usage rights</a>.</span></p>
+        <div class="rights-pick" id="u-rights"></div>
+        <div class="rights-fixed">
+          <p class="rights-fixed-h">Never allowed through SONVORA</p>
+          <p class="hint">AI model training, voice cloning, and redistributing the recording on its own. No licence SONVORA issues allows them.</p>
+        </div>
+        <label class="check"><input type="checkbox" name="attribution_ok"><span>I agree that every licence SONVORA issues for this song requires creators to credit me and SONVORA, and that I control or have permission to license the rights to this recording and its composition. <a href="../artist-agreement.html#credit" target="_blank" rel="noopener">The terms</a></span></label>
       </fieldset>
 
       <button class="btn btn-wide" type="submit" id="submit-track">Submit song</button>
@@ -197,10 +200,9 @@
         <select id="s-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
       </div>
       <fieldset class="group">
-        <legend>What creators may do with it</legend>
-        <label class="check"><input type="checkbox" name="allow_online_video"><span>Use it in online videos</span></label>
-        <label class="check"><input type="checkbox" name="allow_monetized"><span>Use it in videos that earn money from views</span></label>
-        <label class="check"><input type="checkbox" name="allow_commercial"><span>Use it in adverts and paid client work</span></label>
+        <legend>Usage rights</legend>
+        <div class="rights-pick" id="s-rights"></div>
+        <p class="hint">Credit to you and SONVORA is part of every licence. AI model training, voice cloning and redistributing the recording on its own are never allowed.</p>
         <p class="hint" id="s-licence-note" hidden>Changes apply to new downloads. Licences already issued keep the terms they were given.</p>
       </fieldset>
       <!-- the artist's pick for HIGHLIGHTS; shown once the database has the column (20261208100000) -->
@@ -235,6 +237,7 @@
     <nav class="tabs" aria-label="Settings">
       <a href="#settings/profile" data-tab="profile">Edit profile</a>
       <a href="#settings/links" data-tab="links">Links</a>
+      <a href="#settings/rights" data-tab="rights">Usage rights</a>
       <a href="#settings/account" data-tab="account">Account</a>
     </nav>
 
@@ -301,6 +304,23 @@
       </form>
     </div>
 
+    <div class="pane" id="set-rights" hidden>
+      <p class="pane-note">Your preferred permissions for new uploads. They fill in the form each time you upload; you can still change them per song. Changing them here never changes songs you have already uploaded, or any licence already issued.</p>
+      <form class="form" id="rights-settings" novalidate>
+        <fieldset class="group">
+          <legend>Default usage rights</legend>
+          <div class="rights-pick" id="set-rights-pick"></div>
+        </fieldset>
+        <div class="rights-fixed">
+          <p class="rights-fixed-h">Always part of a SONVORA licence</p>
+          <p class="hint">Creators credit you and SONVORA wherever they publish. AI model training, voice cloning and redistributing your recordings on their own are never allowed. You keep ownership.</p>
+        </div>
+        <button class="btn" type="submit">Save defaults</button>
+        <p class="form-status" role="status"></p>
+      </form>
+      <p class="pane-note" id="set-rights-off" hidden>Default usage rights switch on once SONVORA's database has the usage-rights update. Until then, choose permissions for each song as you upload it.</p>
+    </div>
+
     <div class="pane" id="set-account" hidden>
       <dl class="acct">
         <div><dt>Email</dt><dd id="ac-email"></dd></div>
@@ -331,6 +351,7 @@
 <script src="../vendor/supabase.js"></script>
 <script src="../config.js"></script>
 <script src="client.js"></script>
+<script src="../rights.js"></script>
 <script src="../pulse/pulse.js"></script>
 <script src="cover.js"></script>
 <script src="audio.js"></script>

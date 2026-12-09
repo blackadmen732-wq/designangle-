@@ -112,3 +112,16 @@ test('downloads without a creator code count as downloads, not as one shared cre
   const u = summarize(ev, range).using;
   assert.deepStrictEqual([u.downloads, u.downloaders], [3, 1]);
 });
+
+test('what creators licensed it for: shares of downloads, a download counted once per use', () => {
+  const ev = [
+    { type: 'download', at: D(2), trackId: 'T', creatorId: 'a', licenseId: 'L1', uses: ['online_video', 'ai_visuals'] },
+    { type: 'download', at: D(2), trackId: 'T', creatorId: 'b', licenseId: 'L2', uses: ['online_video', 'online_video'] },
+    { type: 'download', at: D(2), trackId: 'T', creatorId: 'c', licenseId: 'L3', uses: ['film'] },
+    { type: 'download', at: D(2), trackId: 'T', creatorId: 'd', licenseId: 'L4' },
+  ];
+  const l = summarize(ev, range).licensedFor;
+  assert.strictEqual(l.downloads, 3);
+  assert.deepStrictEqual(l.uses.map((u) => [u.key, u.downloads]), [['online_video', 2], ['ai_visuals', 1], ['film', 1]]);
+  assert.strictEqual(l.uses[0].share, 2 / 3);
+});

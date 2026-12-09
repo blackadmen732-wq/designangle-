@@ -17,7 +17,7 @@ const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
 const fakePeaks = (seed) => Array.from({ length: 96 }, (_, i) => Math.round(30 + 60 * Math.abs(Math.sin(i * 0.21 + seed) * Math.cos(i * 0.057 + seed * 2))));
 const song = (id, title, more) => ({ peaks: fakePeaks(id.length + Number(id.slice(-1))), id, title, artist_name: 'Test Artist', artist_slug: 'test-artist', duration_sec: 187, bpm: 96, genre: 'Electronic', ai_use: 'none',
   allow_online_video: true, allow_monetized: true, allow_commercial: false, live_at: ago(3), reviewed_at: ago(4), ...more });
-const songs = [song('SON-00003', 'Fixture Song Three'), song('SON-00002', 'Fixture Song Two', { genre: 'Ambient', bpm: 72 }), song('SON-00001', 'A Fixture Song With A Much Longer Title Than Usual', { genre: null, bpm: null, peaks: null })];
+const songs = [song('SON-00003', 'Fixture Song Three', { allow_film: true, allow_ai_visuals: true, instagram: 'testartist' }), song('SON-00002', 'Fixture Song Two', { genre: 'Ambient', bpm: 72 }), song('SON-00001', 'A Fixture Song With A Much Longer Title Than Usual', { genre: null, bpm: null, peaks: null })];
 const artist = { artist_name: 'Test Artist', slug: 'test-artist', avatar_url: null, instagram: '@testartist', tiktok: 'testartist', spotify: null, youtube: null,
   website: 'https://example.com', bio: 'A fixture artist who exists only in this test.', genre: 'Electronic', location: 'Test City', live_songs: 3, downloads: 12, confirmed_videos: 0, since: ago(30) };
 // an artist with nothing optional filled in, and one with more songs than a page holds
@@ -109,12 +109,29 @@ const cases = [
   { name: 'artist-playing', url: 'artist.html?a=test-artist', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.click('#a-play'); } },
   { name: 'song-download-refused', url: 'track.html?id=SON-00003', mode: 'live', expect: '#get-status.err', act: async (t) => { await t.click('#get-btn'); } },
   { name: 'song-downloaded', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt', act: async (t) => {
-    await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); if (!(await dl)) throw new Error('no download started'); } },
+    await t.check('input[name=use][value=online_video]'); await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); if (!(await dl)) throw new Error('no download started');
+    const c = await t.textContent('#r-credit'); if (!/^Music: Fixture Song Three — @testartist\nMusic provided by SONVORA\n#SONVORA #SON00003$/.test(c)) throw new Error('credit was: ' + JSON.stringify(c));
+    if (await t.$('.cine-moment')) throw new Error('CINEVORA offered on a licence without AI-generated visuals');
+    await t.click('.r-platform[data-p=youtube]'); const y = await t.textContent('#r-credit'); if (!/— Test Artist\n/.test(y)) throw new Error('YouTube credit used a handle the artist never gave: ' + y); } },
+  // usage rights: all eight uses said plainly, the protected three, and credit always required
+  { name: 'song-rights', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-rights .right.is-ok', act: async (t) => {
+    const n = await t.$$eval('#t-rights .right', (x) => x.length), ok = await t.$$eval('#t-rights .right.is-ok', (x) => x.map((e) => e.querySelector('b').textContent));
+    const never = await t.$$eval('#t-never li', (x) => x.length), uses = await t.$$eval('input[name=use]', (x) => x.map((i) => i.value));
+    if (n !== 8 || never !== 3) throw new Error(`rows ${n}, protected ${never}`);
+    if (ok.join() !== 'Social media videos,Films and animations,Monetized content,AI-generated visuals') throw new Error('allowed shown: ' + ok);
+    if (uses.join() !== 'online_video,film,monetized,ai_visuals') throw new Error('offered: ' + uses);
+    if (await t.$('input[name=use]:checked')) throw new Error('a use was ticked for the creator'); } },
+  { name: 'song-ai-not-shown-allowed', url: 'track.html?id=SON-00002', mode: 'live', extra: '', expect: '#t-rights .right', act: async (t) => {
+    if (await t.$('.right.is-ok .right-v')) { const a = await t.$$eval('.right.is-ok b', (x) => x.map((e) => e.textContent)); if (a.some((x) => /AI-generated/.test(x))) throw new Error('AI visuals shown allowed'); } } },
+  { name: 'song-cinevora-not-allowed', url: 'track.html?id=SON-00002', mode: 'live', expect: '#hl:not([hidden])', act: async (t) => {
+    await t.click('#hl-copy'); await t.waitForTimeout(300); if (await t.$('.cine-line:not([hidden])')) throw new Error('CINEVORA offered for a song whose artist does not allow AI-generated visuals'); } },
+  { name: 'cinevora-carry-not-allowed', url: 'cinevora.html?track=SON-00002', mode: 'live', extra: 'window.SONVORA.cinevora = { waitlist: true };', expect: '#cv-carry:not([hidden])', act: async (t) => {
+    const h = await t.textContent('#cv-carry-h'); if (!/can't come with you/.test(h)) throw new Error('carried a song without AI-visuals permission: ' + h); } },
   // CINEVORA: only at the moments someone is about to make something, never before or during
   { name: 'song-cinevora-not-yet', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-facts div', act: async (t) => {
     if (await t.$('.cine-moment, .cine-line:not([hidden])')) throw new Error('CINEVORA showed before anyone downloaded or chose a part'); } },
   { name: 'song-cinevora-after-download', url: 'track.html?id=SON-00003', mode: 'live', expect: '#receipt .cine-moment a.btn[href*="track=SON-00003"][href*="licence=LIC-"][href*="place=download"]', act: async (t) => {
-    await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); await dl; } },
+    await t.check('input[name=use][value=ai_visuals]'); await t.check('input[name=credit]'); const dl = t.waitForEvent('download', { timeout: 4000 }).catch(() => null); await t.click('#get-btn'); await dl; } },
   { name: 'song-cinevora-after-highlight', url: 'track.html?id=SON-00003', mode: 'live', expect: '#hl-cine .cine-line[href*="place=highlight"][href*="start="]', act: async (t) => { await t.click('#hl-copy'); } },
   { name: 'song-cinevora-launched', url: 'track.html?id=SON-00003', mode: 'live', extra: "window.SONVORA.cinevora = { url: 'https://cinevora.example' };", expect: '#hl-cine a[href^="https://cinevora.example/?source=sonvora&track=SON-00003"]', act: async (t) => { await t.click('#hl-copy'); } },
   { name: 'cinevora', url: 'cinevora.html', mode: 'live', expect: '#cv-closed:not([hidden])' },

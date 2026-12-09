@@ -16,7 +16,8 @@
   var songs = TITLES.map(function (t, i) {
     var a = ARTISTS[i % ARTISTS.length], n = String(101 + i);
     return { id: 'SON-00' + n, title: t, artist_name: a[0], artist_slug: a[1], genre: a[2], bpm: BPM[a[2]] + (i % 3) * 2, duration_sec: 30,
-      ai_use: 'none', allow_online_video: true, allow_monetized: i % 4 !== 3, allow_commercial: i % 3 === 0, live_at: new Date(now - i * day).toISOString(),
+      ai_use: 'none', allow_online_video: true, allow_monetized: i % 4 !== 3, allow_commercial: i % 3 === 0,
+      allow_film: i % 2 === 0, allow_games: i % 5 !== 4, allow_ai_assisted: i % 3 !== 2, allow_ai_visuals: i % 4 === 0, allow_modifications: i % 6 === 0, instagram: a[1].replace(/-/g, ''), live_at: new Date(now - i * day).toISOString(),
       reviewed_at: new Date(now - i * day - day).toISOString(), downloads: (i * 37) % 211,
       peaks: Array.from({ length: 96 }, function (_, k) { return Math.round(28 + 62 * Math.abs(Math.sin(k * 0.17 + i) * Math.cos(k * 0.05 + i * 0.7))); }) };
   });

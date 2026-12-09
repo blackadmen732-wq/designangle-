@@ -3,6 +3,7 @@
 (async () => {
   'use strict';
   const sb = window.sonvoraClient;
+  const R = window.SVRights, LEGACY = ['online_video', 'monetized', 'commercial'];   // usage rights (../rights.js)
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fmt = new Intl.NumberFormat('en');
@@ -284,6 +285,19 @@
       }
       sec.append(ol); box.append(sec);
     }
+    // what creators licensed the music for: from the uses each download covered
+    if (s.licensedFor.downloads) {
+      const sec = el('div', 'perf-sec'); sec.append(el('h3', null, 'What creators licensed it for'));
+      for (const u of s.licensedFor.uses) {
+        const r = el('div', 'bar-row bar-row-wide');
+        const track = el('span', 'bar-track'), fill = el('span', 'bar-fill'); fill.style.transform = `scaleX(${u.share})`; track.append(fill);
+        r.append(el('span', null, (R.byKey(u.key) || { label: u.key }).label), track, el('span', 'num', Math.round(u.share * 100) + '%'));
+        sec.append(r);
+      }
+      sec.append(el('p', 'hint', `Of ${n(s.licensedFor.downloads)} ${s.licensedFor.downloads === 1 ? 'download' : 'downloads'} in this period. One download can cover several uses, so these don't add up to 100%. It is what creators chose, not proof of what they published.`));
+      sec.lastChild.classList.add('perf-note');
+      box.append(sec);
+    }
     if (s.exposure.platforms.length > 1) {
       const sec = el('div', 'perf-sec'); sec.append(el('h3', null, 'Views by platform'));
       const max = Math.max(...s.exposure.platforms.map((p) => p.views), 1);
@@ -337,9 +351,30 @@
     upload();
   }
 
+  // ---------------- usage rights (../rights.js). The five newer permissions switch on by themselves
+  // once the database has them (20261208140000_usage_rights.sql); until then only the first three
+  // are offered, so nothing is shown that cannot be saved.
+  const rightsReady = () => !!profile && 'default_uses' in profile;
+  const offered = () => R.USES.filter((u) => rightsReady() || LEGACY.includes(u.key));
+  function rightsPick(host) {
+    host.textContent = '';
+    for (const u of offered()) {
+      const l = el('label', 'check check-rich'), i = document.createElement('input');
+      i.type = 'checkbox'; i.name = u.col;
+      const t = el('span'); t.append(el('b', null, u.label), el('span', 'hint', u.hint));
+      l.append(i, t); host.append(l);
+    }
+  }
+  const rightCols = (f) => R.USES.map((u) => u.col).filter((k) => f[k]);
+
   function fillDetails(info) {
     const f = $('#u-details');
     f.reset();
+    rightsPick($('#u-rights'));
+    // the artist's defaults fill the form; they never reach a song already uploaded
+    const defs = rightsReady() ? (profile.default_uses || []) : [];
+    defs.forEach((k) => { const u = R.byKey(k); if (u && f[u.col]) f[u.col].checked = true; });
+    $('#u-defaults-note').hidden = !defs.length;
     $('#fb-name').textContent = info.name;
     f.title.value = info.title || '';
     if (info.tags && info.tags.genre) { const o = [...f.genre.options].find((x) => x.text.toLowerCase() === info.tags.genre.toLowerCase()); if (o) f.genre.value = o.value; }
@@ -349,7 +384,7 @@
       if (d && d.hash === info.hash) {
         if (d.title) f.title.value = d.title;
         if (d.genre) f.genre.value = d.genre;
-        ['writes_composition', 'owns_recording', 'allow_online_video', 'allow_monetized', 'allow_commercial'].forEach((k) => { f[k].checked = !!d[k]; });
+        ['writes_composition', 'owns_recording', 'attribution_ok', ...rightCols(f)].forEach((k) => { if (k in d) f[k].checked = !!d[k]; });
         if (d.ai_use) { const r = f.querySelector(`input[name=ai_use][value="${d.ai_use}"]`); if (r) r.checked = true; }
       }
     } catch {}
@@ -368,7 +403,7 @@
     if (!pending) return;
     const f = $('#u-details'), ai = f.querySelector('input[name=ai_use]:checked');
     const d = { hash: pending.info.hash, title: f.title.value, genre: f.genre.value, ai_use: ai && ai.value };
-    ['writes_composition', 'owns_recording', 'allow_online_video', 'allow_monetized', 'allow_commercial'].forEach((k) => { d[k] = f[k].checked; });
+    ['writes_composition', 'owns_recording', 'attribution_ok', ...rightCols(f)].forEach((k) => { d[k] = f[k].checked; });
     try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch {}
   });
 
@@ -423,6 +458,7 @@
     if (!f.writes_composition.checked || !f.owns_recording.checked) return fail('We can only accept songs you have the rights to share. Please confirm both, or ask the rights holders first.', !f.writes_composition.checked ? f.writes_composition : f.owns_recording);
     const ai = f.querySelector('input[name=ai_use]:checked');
     if (!ai) return fail('Please tell us whether AI was used. Any answer is fine.', f.querySelector('input[name=ai_use]'));
+    if (!f.attribution_ok.checked) return fail('Every SONVORA licence requires credit to you and to SONVORA. Please agree to share through SONVORA.', f.attribution_ok);
     if (!p) return fail('Please choose the file again.');
     if (p.error) return fail('The upload has not finished. Use "Try the upload again" above; your answers are kept.');
     const btn = $('#submit-track'); btn.disabled = true;
@@ -437,7 +473,8 @@
       duration_sec: p.info.duration || null, channels: p.info.channels || null, sample_rate: p.info.sampleRate || null,
       peaks: p.info.peaks || null, bpm: p.info.bpm ? p.info.bpm.value : null, musical_key: p.info.key || null, genre: f.genre.value || null,
       writes_composition: true, owns_recording: true, ai_use: ai.value,
-      allow_online_video: f.allow_online_video.checked, allow_monetized: f.allow_monetized.checked, allow_commercial: f.allow_commercial.checked,
+      ...Object.fromEntries(rightCols(f).map((k) => [k, f[k].checked])),
+      ...(rightsReady() ? { attribution_terms: R.TERMS } : {}),
     };
     const r = await net(() => sb.from('tracks').insert(row).select().single());
     btn.disabled = false;
@@ -524,9 +561,26 @@
     } else if (t.status === 'declined') {
       now.append(el('p', 'hint', `Appeal sent on ${day(appeals[t.id].created_at)}.`));
     } else if (t.status === 'approved') {
-      const allowed = t.allow_online_video || t.allow_monetized || t.allow_commercial;
-      if (!allowed) now.append(el('p', 'hint', 'Tick at least one use under permissions first, so creators know what they may do.'));
-      const b = action('Make it live', () => rpc('make_live', { p_track: t.id }, 'Live. Creators can find it now.'));
+      const allowed = R.allowed(t).length > 0;
+      if (!allowed) now.append(el('p', 'hint', 'Tick at least one use under usage rights first, so creators know what they may do.'));
+      // songs uploaded before the credit terms existed accept them here, once
+      const needsTerms = 'attribution_terms' in t && !t.attribution_terms;
+      let ok = null;
+      if (needsTerms) {
+        const l = el('label', 'check'); ok = document.createElement('input'); ok.type = 'checkbox';
+        const tx = el('span', null, 'I agree that every licence SONVORA issues for this song requires creators to credit me and SONVORA. ');
+        const a = el('a', null, 'The terms'); a.href = '../artist-agreement.html#credit'; a.target = '_blank'; a.rel = 'noopener'; tx.append(a);
+        l.append(ok, tx); now.append(l);
+      }
+      const b = action('Make it live', async () => {
+        if (ok && !ok.checked) { ok.focus(); say('Please agree to the credit terms first.', true); return; }
+        if (ok) {
+          const r = await net(() => sb.from('tracks').update({ attribution_terms: R.TERMS }).eq('id', t.id).select().single());
+          if (r.error) { say(r.message, true); return; }
+          Object.assign(t, r.data);
+        }
+        return rpc('make_live', { p_track: t.id }, 'Live. Creators can find it now.');
+      });
       b.disabled = !allowed;
       now.append(b);
     } else if (t.status === 'live') {
@@ -559,7 +613,8 @@
     // details and permissions
     const f = $('#s-form'); const locked = ['declined', 'withdrawn'].includes(t.status);
     f.title.value = t.title; f.genre.value = t.genre || '';
-    f.allow_online_video.checked = t.allow_online_video; f.allow_monetized.checked = t.allow_monetized; f.allow_commercial.checked = t.allow_commercial;
+    rightsPick($('#s-rights'));
+    rightCols(f).forEach((k) => { f[k].checked = !!t[k]; });
     // the artist's pick, once the database has it
     const canPick = 'highlight_start' in t;
     $('#s-pick-field').hidden = !canPick;
@@ -595,7 +650,7 @@
     status.classList.remove('err'); status.textContent = '';
     const title = f.title.value.trim();
     if (!title) { f.title.setAttribute('aria-invalid', 'true'); f.title.focus(); status.classList.add('err'); status.textContent = 'Please add the song title.'; return; }
-    const changes = { title, genre: f.genre.value || null, allow_online_video: f.allow_online_video.checked, allow_monetized: f.allow_monetized.checked, allow_commercial: f.allow_commercial.checked };
+    const changes = { title, genre: f.genre.value || null, ...Object.fromEntries(rightCols(f).map((k) => [k, f[k].checked])) };
     const t0 = tracks.find((x) => x.id === song);
     if (t0 && 'highlight_start' in t0) {
       const v = f.pick.value.trim(), m = /^(\d{1,2}):([0-5]\d)$/.exec(v), sec = m ? +m[1] * 60 + +m[2] : null;
@@ -630,7 +685,7 @@
   }));
 
   // ---------------- settings: profile, links, account
-  const tabs = ['profile', 'links', 'account'];
+  const tabs = ['profile', 'links', 'rights', 'account'];
   function showSettings(tab) {
     if (!tabs.includes(tab)) tab = 'profile';
     document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -639,6 +694,7 @@
     $('#set-h').textContent = tab === 'profile' ? 'My profile' : 'Settings';
     if (tab === 'profile') fillProfile();
     if (tab === 'links') fillLinks();
+    if (tab === 'rights') fillRights();
     if (tab === 'account') fillAccount();
     show('v-settings');
   }
@@ -682,6 +738,24 @@
   }
   function bioCount() { const v = $('#st-bio').value.length; $('#st-bio-count').textContent = `${v} of 300`; }
   $('#st-bio').addEventListener('input', bioCount);
+  // default usage rights: they fill in the upload form, never a song already uploaded
+  function fillRights() {
+    const f = $('#rights-settings'), ready = rightsReady();
+    f.hidden = !ready; $('#set-rights-off').hidden = ready;
+    if (!ready) return;
+    rightsPick($('#set-rights-pick'));
+    (profile.default_uses || []).forEach((k) => { const u = R.byKey(k); if (u && f[u.col]) f[u.col].checked = true; });
+  }
+  $('#rights-settings').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, st = f.querySelector('.form-status'); st.classList.remove('err'); st.textContent = 'Saving…';
+    const uses = R.USES.filter((u) => f[u.col] && f[u.col].checked).map((u) => u.key);
+    const r = await net(() => sb.from('profiles').update({ default_uses: uses }).eq('id', user.id).select().single());
+    if (r.error) { st.classList.add('err'); st.textContent = r.message; return; }
+    Object.assign(profile, r.data);
+    st.textContent = uses.length ? 'Saved. New uploads start with these ticked.' : 'Saved. New uploads start with nothing ticked.';
+  });
+
   function fillLinks() {
     const f = $('#links-settings');
     for (const k of ['instagram', 'tiktok', 'youtube', 'spotify', 'website']) f[k].value = profile[k] || '';

@@ -42,9 +42,13 @@
 
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+  // CINEVORA makes AI-generated video, so it is offered only for songs whose artist allows that use
+  function allowed(song) { return !window.SVRights || window.SVRights.permits(song, ['ai_visuals']); }
+
   // after a download: the person has their music and is about to make something
   function afterDownload(host, song, opts) {
     opts = opts || {};
+    if (!allowed(song)) return null;
     var box = el('section', 'cine-moment'); box.setAttribute('aria-labelledby', 'cm-h');
     box.append(el('p', 'eyebrow', 'CINEVORA'));
     var h = el('h3', 'cine-moment-h', "You've found your sound. Now create."); h.id = 'cm-h'; box.append(h);
@@ -65,6 +69,7 @@
 
   // after choosing and hearing a part: one quiet line, never a card
   function afterHighlight(host, song, from, to) {
+    if (!allowed(song)) return null;
     var a = host.querySelector('.cine-line');
     if (!a) { a = el('a', 'cine-line'); a.append(el('span', 'cine-line-k', 'CINEVORA'), el('span', null, 'Bring this moment to life')); host.append(a);
       a.addEventListener('click', function () { count('click', 'highlight', song.id); }); }
@@ -75,5 +80,5 @@
     return a;
   }
 
-  window.SVCine = { launched: launched, handoff: handoff, count: count, afterDownload: afterDownload, afterHighlight: afterHighlight, mmss: mmss };
+  window.SVCine = { launched: launched, handoff: handoff, count: count, afterDownload: afterDownload, afterHighlight: afterHighlight, allowed: allowed, mmss: mmss };
 })();

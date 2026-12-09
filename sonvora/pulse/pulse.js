@@ -17,7 +17,7 @@
  * and the backend port (FastAPI/PostgreSQL) must pass the same tests.
  *
  * Events (all have `type` and `at`, an ISO time):
- *   download   { trackId, creatorId, licenseId }
+ *   download   { trackId, creatorId, licenseId, uses: ['online_video', 'film', ...] }   the uses the licence covers
  *   export     { trackId, creatorId, projectId, licenseId, segment: [startSec, endSec] }   CINEVORA
  *   placement  { trackId, creatorId, platform, videoId, handle, title, category, evidence }
  *   snapshot   { platform, videoId, views, likes, comments, shares }                       cumulative
@@ -189,6 +189,13 @@
         byTarget: Object.fromEntries(Object.entries(byTarget).map(([k, v]) => [k, { clicks: v.clicks }])),
         followers: Object.fromEntries(Object.entries(followers).map(([k, v]) => [k, { start: v.start ?? null, end: v.end ?? null, change: v.start != null && v.end != null ? v.end - v.start : null }])),
       },
+      // what creators licensed the music for, from the uses each download covers. One download can
+      // cover several uses, so these are shares of downloads and do not add up to 100%.
+      licensedFor: (() => {
+        const withUses = downloads.filter((e) => Array.isArray(e.uses) && e.uses.length), c = {};
+        for (const e of withUses) for (const u of new Set(e.uses)) c[u] = (c[u] || 0) + 1;
+        return { downloads: withUses.length, uses: Object.entries(c).map(([key, n]) => ({ key, downloads: n, share: n / withUses.length })).sort((a, b) => b.downloads - a.downloads || (a.key < b.key ? -1 : 1)) };
+      })(),
       songs, categories, hotSections,
       creators: [...creators.values()].map((c) => ({ ...c, platforms: [...c.platforms] })).sort((a, b) => b.views - a.views),
       placements: placements.filter((p) => p.viewsGained > 0 || p.firstAt > from).sort((a, b) => b.firstAt - a.firstAt),

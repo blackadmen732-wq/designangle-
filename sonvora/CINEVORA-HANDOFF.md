@@ -82,3 +82,19 @@ permission. Anyone can edit a link.
   has no project creation).
 - Import from `url` into a project's audio timeline, with the credit and terms attached.
 - Report activations back to SONVORA.
+
+## Usage rights and credits (added 9 December 2026)
+
+- **Permission is a filter.** CINEVORA makes AI-generated video, so it may only import a song whose
+  artist allows *AI-generated visuals* (`allow_ai_visuals`, see `rights.js`). SONVORA only offers the
+  CINEVORA moment after a download whose licence covers `ai_visuals`, and the page's carried song
+  says so when it is not allowed. CINEVORA must check again itself: call `listen` with
+  `{ action: "licence", licence }` and import only if `terms.uses` includes `ai_visuals`. Never
+  rank around it: a perfect match without the permission is excluded, not demoted. The same rule
+  applies to any future recommender (RESONANCE is not in this repository yet).
+- **Credits travel with the export.** The `licence` reply now carries `credits` (Instagram,
+  YouTube, TikTok lines) and `attribution_required: true`. CINEVORA writes them into every export's
+  description or end card. They name the artist and SONVORA and end with the song's tag
+  (`#SON00421`). They cannot be removed by the artist or the creator.
+- **Never allowed:** AI model training, voice cloning, redistributing the recording on its own.
+  CINEVORA must not keep the audio beyond the project it was imported into.

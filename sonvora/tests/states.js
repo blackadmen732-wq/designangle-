@@ -84,6 +84,17 @@ const srv = http.createServer((q, r) => {
   await run('review-not-switched-on', 'studio/review.html', { rpc: { is_reviewer: { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } } } }, '#rv-gate');
   await run('review-signed-out', 'studio/review.html', { user: null }, '#rv-gate');
   await run('song-pick', 'studio/#song/SV-1002', { profile, tracks: [{ ...base, id: 'SV-1002', title: 'Glass Hours', status: 'live', highlight_start: 62, reviewed_at: ago(9), live_at: ago(8) }], screening: [] }, '#s-pick-field');
+  // usage rights: eight permissions once the database has them, three before; defaults; credit terms before live
+  const ready = { ...profile, default_uses: ['film', 'ai_visuals'] };
+  const full = { ...base, id: 'SV-1003', title: 'Low Tide', status: 'approved', reviewed_at: ago(2), allow_film: true, allow_games: false, allow_ai_assisted: false, allow_ai_visuals: true, allow_modifications: false, attribution_terms: null };
+  await run('song-rights-ready', 'studio/#song/SV-1003', { profile: ready, tracks: [full], screening: [] }, '#s-rights input[name=allow_ai_visuals]:checked');
+  await run('song-rights-legacy', 'studio/#song/SV-1003', { profile, tracks: [{ ...base, id: 'SV-1003', status: 'approved', reviewed_at: ago(2) }], screening: [] }, '#s-rights input[name=allow_commercial]');
+  await run('song-accept-credit-terms', 'studio/#song/SV-1003', { profile: ready, tracks: [full], screening: [] }, '#s-now input[type=checkbox]');
+  await run('settings-rights', 'studio/#settings/rights', { profile: ready }, '#set-rights-pick input[name=allow_film]:checked');
+  await run('pulse-licensed-for', 'studio/', { profile: ready, tracks: [{ ...base, status: 'live' }], events: [
+    { type: 'download', at: ago(2), track_id: 'SV-1001', payload: { licenseId: 'LIC-A', creatorId: 'c1', uses: ['online_video', 'ai_visuals'] } },
+    { type: 'download', at: ago(1), track_id: 'SV-1001', payload: { licenseId: 'LIC-B', creatorId: 'c2', uses: ['film'] } }] }, '#perf .perf-sec .bar-row');
+  await run('settings-rights-off', 'studio/#settings/rights', { profile }, '#set-rights-off');
   await run('sign-in', 'start.html', { user: null }, '#h-choose');
   await run('sign-in-expired-link', 'start.html#error_code=otp_expired', { user: null }, '#note');
   await b.close(); srv.close();

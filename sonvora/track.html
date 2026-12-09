@@ -88,12 +88,22 @@
     <section class="get sheet-wrap" id="get" aria-labelledby="get-h">
       <div class="sheet pad get-in">
         <div class="get-ask" id="get-ask">
-          <h2 id="get-h">Use it in your video</h2>
-          <p class="hint">Free. No account. Tick what you need; the artist allows these:</p>
+          <h2 id="get-h">Usage permissions</h2>
+          <p class="hint">Set by the artist for this recording. Read them before you download.</p>
+          <ul class="rights" id="t-rights" aria-label="What the artist allows"></ul>
+          <div class="rights-never">
+            <p class="rights-h">Never allowed through SONVORA</p>
+            <ul class="rights-never-list" id="t-never"></ul>
+          </div>
+          <p class="rights-own"><b>Credit required.</b> Credit <span id="t-credit-who"></span> and SONVORA wherever you publish. The artist keeps ownership.</p>
+
           <form class="form" id="get-form" novalidate>
-            <fieldset class="uses" id="t-uses"><legend class="sr">Uses</legend></fieldset>
-            <p class="not-allowed" id="t-not"></p>
-            <label class="check"><input type="checkbox" name="credit" required><span>I'll credit <b id="t-credit-name"></b> wherever I use it.</span></label>
+            <fieldset class="uses" id="t-uses">
+              <legend>What will you use it for?</legend>
+              <p class="hint">Free. No account. Tick what you need; your licence covers exactly these.</p>
+            </fieldset>
+            <p class="not-allowed" id="t-none" hidden>The artist has not allowed any use yet, so it cannot be downloaded.</p>
+            <label class="check"><input type="checkbox" name="credit" required><span>I'll credit <b id="t-credit-name"></b> and SONVORA wherever I publish it.</span></label>
             <button class="btn btn-wide" type="submit" id="get-btn">Download free</button>
             <p class="form-status" role="status" id="get-status"></p>
             <p class="hint">Each download is counted for the artist, who never sees who you are. <a href="privacy.html#downloads">How</a> · <a href="license.html">Licence terms</a></p>
@@ -102,14 +112,17 @@
 
         <div class="receipt" id="receipt" hidden tabindex="-1" aria-labelledby="r-h">
           <p class="eyebrow">Licence <span id="r-id"></span></p>
-          <h2 id="r-h">It's yours to use.</h2>
-          <p class="hint">Your download has started. Paste this credit under your video:</p>
-          <pre class="credit-box" id="r-credit"></pre>
+          <h2 id="r-h">Your download is ready.</h2>
+          <p class="r-song"><b id="r-title"></b><span id="r-artist"></span></p>
+          <p class="rights-h">Required credits</p>
+          <div class="r-platforms" role="tablist" aria-label="Where you'll publish" id="r-platforms"></div>
+          <pre class="credit-box" id="r-credit" role="tabpanel" aria-labelledby="r-credit"></pre>
           <div class="receipt-actions">
-            <button class="btn" type="button" id="r-copy">Copy credit</button>
+            <button class="btn" type="button" id="r-copy">Copy credits</button>
             <button class="btn btn-line" type="button" id="r-save">Save licence receipt</button>
           </div>
           <p class="form-status" role="status" id="r-status"></p>
+          <p class="hint">Put them in the caption or description. For a film or a game, the end credits or the credits page is the right place; no mark on the picture is needed.</p>
         </div>
       </div>
     </section>
@@ -134,6 +147,7 @@
 
 <script src="config.js"></script>
 <script src="catalog.js"></script>
+<script src="rights.js"></script>
 <script src="cinevora.js"></script>
 <script src="public.js"></script>
 <script>
@@ -342,17 +356,36 @@
     if (window.ResizeObserver) { let w0 = strip.clientWidth; new ResizeObserver(() => { if (strip.clientWidth !== w0) { w0 = strip.clientWidth; size(); paint(true); } }).observe(strip); }
   })();
 
-  // the uses the artist ticked, offered ticked; the ones they didn't, said plainly
-  const USES = [['online_video', 'allow_online_video', 'Online videos'], ['monetized', 'allow_monetized', 'Videos that earn money from views'], ['commercial', 'allow_commercial', 'Adverts and paid client work']];
-  const allowed = USES.filter((u) => s[u[1]]), not = USES.filter((u) => !s[u[1]]);
-  for (const [key, , label] of allowed) {
-    const l = C.el('label', 'check'), i = document.createElement('input');
-    i.type = 'checkbox'; i.name = 'use'; i.value = key; i.checked = true; l.append(i, C.el('span', null, label)); $('t-uses').append(l);
+  // the artist's permissions for this recording: every use, allowed or not, said plainly; the protected
+  // uses are never licensed whatever the artist ticks; credit to the artist and SONVORA always required
+  const R = window.SVRights;
+  for (const u of R.USES) {
+    const ok = !!s[u.col], li = C.el('li', 'right' + (ok ? ' is-ok' : ''));
+    const t = C.el('span', 'right-t'); t.append(C.el('b', null, u.label), C.el('span', 'right-hint', u.hint));
+    li.append(t, C.el('span', 'right-v', ok ? 'Allowed' : 'Not allowed')); $('t-rights').append(li);
   }
-  $('t-not').textContent = not.length ? 'Not allowed: ' + not.map((u) => u[2].toLowerCase()).join(', ') + '.' : '';
+  for (const p of R.PROTECTED) { const li = C.el('li'); li.append(C.el('b', null, p.label), C.el('span', 'right-hint', p.hint)); $('t-never').append(li); }
+  $('t-credit-who').textContent = s.artist_name;
+  const allowed = R.allowed(s);
+  for (const u of allowed) {
+    const l = C.el('label', 'check'), i = document.createElement('input');
+    i.type = 'checkbox'; i.name = 'use'; i.value = u.key; l.append(i, C.el('span', null, u.label)); $('t-uses').append(l);
+  }
+  if (!allowed.length) { $('t-uses').hidden = true; $('t-none').hidden = false; $('get-btn').disabled = true; }
   $('t-credit-name').textContent = s.artist_name;
 
-  let licence = null;
+  // credits for the platform they will publish on: the artist's own handle there, else their name
+  let licence = null, platform = 'instagram';
+  const creditFor = (p) => (licence.credits && licence.credits[p]) || R.credits({ ...s, ...licence, instagram: s.instagram, tiktok: s.tiktok, youtube: s.youtube, ...(licence.handles || {}) }, p);
+  const showCredit = () => {
+    $('r-credit').textContent = creditFor(platform);
+    $('r-platforms').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === platform)));
+  };
+  for (const [key, name] of R.PLATFORMS) {
+    const b = C.el('button', 'r-platform', name); b.type = 'button'; b.dataset.p = key; b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => { platform = key; showCredit(); $('r-status').textContent = ''; });
+    $('r-platforms').append(b);
+  }
   $('get-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, st = $('get-status'), btn = $('get-btn');
@@ -360,24 +393,29 @@
     const uses = [...f.querySelectorAll('input[name=use]:checked')].map((i) => i.value);
     const fail = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) input.focus(); };
     if (!uses.length) return fail('Tick at least one use.', f.querySelector('input[name=use]'));
-    if (!f.credit.checked) { f.credit.setAttribute('aria-invalid', 'true'); return fail('Please agree to credit the artist.', f.credit); }
+    if (!f.credit.checked) { f.credit.setAttribute('aria-invalid', 'true'); return fail('Credit to the artist and SONVORA is part of the licence. Please agree to it.', f.credit); }
     f.credit.setAttribute('aria-invalid', 'false');
     if (navigator.onLine === false) return fail("You're offline. Connect and try again.");
     btn.disabled = true; btn.textContent = 'Preparing…';
     try {
       licence = await C.download(s, uses);
-      $('r-id').textContent = licence.id; $('r-credit').textContent = licence.credit;
+      licence.track = licence.track || s.id;
+      licence.handles = licence.handles || { instagram: s.instagram, tiktok: s.tiktok, youtube: s.youtube };
+      licence.credits = licence.credits || Object.fromEntries(R.PLATFORMS.map(([p]) => [p, creditFor(p)]));
+      $('r-id').textContent = licence.id; $('r-title').textContent = s.title; $('r-artist').textContent = s.artist_name;
+      showCredit();
       $('get-ask').hidden = true; $('receipt').hidden = false; $('receipt').focus();
-      // CINEVORA, now that they have their music: below the credit, never before the download
-      if (window.SVCine && !$('receipt').querySelector('.cine-moment')) {
+      // CINEVORA, now that they have their music: below the credit, never before the download, and only
+      // when this licence covers AI-generated visuals (the artist's permission is a filter, not a hint)
+      if (window.SVCine && uses.includes('ai_visuals') && !$('receipt').querySelector('.cine-moment')) {
         const part = window.SVHighlight ? window.SVHighlight() : null;
         window.SVCine.afterDownload($('receipt'), s, part && part.chosen ? { from: part.from, to: part.to, licence: licence.id } : { licence: licence.id });
       }
     } catch (err) { fail(err.message); }
-    finally { btn.disabled = false; btn.textContent = 'Download free'; }
+    finally { btn.disabled = !allowed.length; btn.textContent = 'Download free'; }
   });
   $('r-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(licence.credit); $('r-status').textContent = 'Credit copied.'; }
+    try { await navigator.clipboard.writeText(creditFor(platform)); $('r-status').textContent = 'Credits copied.'; }
     catch { const r = document.createRange(); r.selectNodeContents($('r-credit')); getSelection().removeAllRanges(); getSelection().addRange(r); $('r-status').textContent = 'Selected. Copy it with your keyboard.'; }
   });
   $('r-save').addEventListener('click', () => C.saveText(`SONVORA ${licence.id}.txt`, C.licenceText(licence)));

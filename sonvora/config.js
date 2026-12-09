@@ -13,4 +13,7 @@ window.SONVORA = {
   // reel: real footage made in CINEVORA for its page (a video or a still, in sonvora/media/ or an https
   // address), with reelCaption and, for a still, reelAlt. Empty: the frame stays hidden. Never stock art.
   cinevora: { waitlist: false, url: '', reel: '' },
+  // SONVORA's own accounts, written into every credit creators copy ("Music provided by @…").
+  // Only handles SONVORA actually holds; empty: the credit says "SONVORA" by name.
+  handles: { instagram: '', youtube: '', tiktok: '' },
 };

@@ -20,13 +20,38 @@ const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9
 const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 }, visit: { n: 120, minutes: 60 }, out: { n: 120, minutes: 60 }, cinevora: { n: 240, minutes: 60 }, licence: { n: 60, minutes: 60 } };
 const STAGES = ["seen", "click"] as const, PLACES = ["download", "highlight", "page", "menu"] as const;
 const TARGETS = ["instagram", "tiktok", "youtube", "spotify", "website", "cinevora"] as const;
-const USES = { online_video: "allow_online_video", monetized: "allow_monetized", commercial: "allow_commercial" } as const;
+// SONVORA Usage Rights: the same keys as rights.js. A use is licensed only if the artist ticked it.
+// The five added in 20261208140000_usage_rights.sql read as not allowed until that update is applied.
+const USES = {
+  online_video: "allow_online_video", film: "allow_film", games: "allow_games", monetized: "allow_monetized",
+  commercial: "allow_commercial", ai_assisted: "allow_ai_assisted", ai_visuals: "allow_ai_visuals", modifications: "allow_modifications",
+} as const;
 type Use = keyof typeof USES;
 const USE_WORDS: Record<Use, string> = {
-  online_video: "use in online videos",
-  monetized: "use in videos that earn money from views",
-  commercial: "use in adverts and paid client work",
+  online_video: "social media videos (YouTube, Instagram, TikTok)",
+  film: "films and animations",
+  games: "games and interactive work",
+  monetized: "content that earns money for its creator",
+  commercial: "advertising, brand campaigns and paid client work",
+  ai_assisted: "AI-assisted production (editing, cutting and syncing to picture)",
+  ai_visuals: "projects with AI-generated visuals",
+  modifications: "remixes, speed changes and other changes to the audio",
 };
+// never licensed through SONVORA, whatever the artist ticks
+const PROHIBITED = ["AI model training", "voice cloning", "redistributing the recording on its own"];
+// the licence terms this function issues; credit to the artist and to SONVORA cannot be waived
+const TERMS_VERSION = "sonvora-2026-12-draft";
+// SONVORA's own accounts for the credit, set as function secrets; with none, the name is written plainly
+const OURS: Record<string, string> = { instagram: Deno.env.get("SONVORA_INSTAGRAM") || "", youtube: Deno.env.get("SONVORA_YOUTUBE") || "", tiktok: Deno.env.get("SONVORA_TIKTOK") || "" };
+const at = (v: unknown) => {
+  const h = String(v || "").trim().replace(/^https?:\/\/(www\.)?(instagram|tiktok|youtube)\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
+  return /^[A-Za-z0-9._-]{1,40}$/.test(h) ? "@" + h : "";
+};
+// the credit for one platform: the artist's handle there, else their name; never a handle they did not give
+function creditFor(platform: "instagram" | "youtube" | "tiktok", title: string, artist: string, id: string, p: Record<string, unknown> | null) {
+  const h = at(p?.[platform]);
+  return [`Music: ${title} \u2014 ${h || artist}`, `Music provided by ${at(OURS[platform]) || "SONVORA"}`, `#SONVORA #${id.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`].join("\n");
+}
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
@@ -94,14 +119,17 @@ Deno.serve(async (req) => {
     if (!ev || !ev.track_id) return reply(origin, 404, { error: "not_found" });
     const { data: t } = await db.from("tracks").select("id, owner, title, bpm, duration_sec, file_path, status").eq("id", ev.track_id).maybeSingle();
     if (!t || t.status !== "live") return reply(origin, 410, { error: "not_live" });
-    const { data: p } = await db.from("profiles").select("artist_name, display_name, slug").eq("id", t.owner).maybeSingle();
+    const { data: p } = await db.from("profiles").select("artist_name, display_name, slug, instagram, tiktok, youtube").eq("id", t.owner).maybeSingle();
     const { data: s } = await db.storage.from("recordings").createSignedUrl(t.file_path, 600);
+    const name = p?.artist_name || p?.display_name || "the artist";
+    // the credits CINEVORA writes into every export that uses this song
+    const credits = { instagram: creditFor("instagram", t.title, name, t.id, p), youtube: creditFor("youtube", t.title, name, t.id, p), tiktok: creditFor("tiktok", t.title, name, t.id, p) };
     if (!s) return reply(origin, 500, { error: "server" });
     const terms = (ev.payload as { terms?: unknown })?.terms ?? null;
     return reply(origin, 200, {
       licence: id, issued_at: ev.at, track: t.id, title: t.title, artist: p?.artist_name || p?.display_name || null,
       artist_page: p?.slug ? `https://sonvora.vercel.app/artist.html?a=${p.slug}` : null,
-      bpm: t.bpm, duration_sec: t.duration_sec, terms, url: s.signedUrl, expires_in: 600,
+      bpm: t.bpm, duration_sec: t.duration_sec, terms, credits, attribution_required: true, url: s.signedUrl, expires_in: 600,
     });
   }
 
@@ -135,7 +163,8 @@ Deno.serve(async (req) => {
 
   // the song, read with the server's key, and only if it is live at this moment
   const { data: t, error } = await db.from("tracks")
-    .select("id, owner, title, file_path, original_filename, mime, status, allow_online_video, allow_monetized, allow_commercial")
+    // every column, so permissions added later are read without changing this line
+    .select("*")
     .eq("id", track).eq("status", "live").maybeSingle();
   if (error) return reply(origin, 500, { error: "server" });
   if (!t) return reply(origin, 404, { error: "not_live" });
@@ -152,13 +181,18 @@ Deno.serve(async (req) => {
   const refused = asked.filter((u) => !t[USES[u]]);
   if (refused.length) return reply(origin, 403, { error: "use_not_allowed", refused });
 
-  const { data: p } = await db.from("profiles").select("artist_name, display_name, slug, instagram, tiktok").eq("id", t.owner).maybeSingle();
+  const { data: p } = await db.from("profiles").select("artist_name, display_name, slug, instagram, tiktok, youtube").eq("id", t.owner).maybeSingle();
   const artist = p?.artist_name || p?.display_name || "the artist";
-  const handle = p?.instagram || p?.tiktok || null;
-  const credit = `Music: ${t.title}\nArtist: ${artist}${handle ? " " + handle : ""}\nVia SONVORA\n#${artist.replace(/[^\p{L}\p{N}]+/gu, "")} #SONVORA`;
+  const credits = {
+    instagram: creditFor("instagram", t.title, artist, t.id, p),
+    youtube: creditFor("youtube", t.title, artist, t.id, p),
+    tiktok: creditFor("tiktok", t.title, artist, t.id, p),
+  };
+  const credit = credits.instagram;
   const licenseId = "LIC-" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const issuedAt = new Date().toISOString();
-  const terms = { uses: asked, attribution_required: true };
+  // the exact terms given, kept with the download: later changes by the artist never rewrite them
+  const terms = { version: TERMS_VERSION, uses: asked, prohibited: PROHIBITED, attribution: { artist: true, sonvora: true }, attribution_required: true };
 
   // an anonymous creator: a random token the browser keeps, stored only as a keyed hash
   const creatorId = creatorToken ? await hash("creator:" + creatorToken) : null;
@@ -178,7 +212,8 @@ Deno.serve(async (req) => {
     url: s.signedUrl, expires_in: 600,
     license: {
       id: licenseId, issued_at: issuedAt, track: t.id, title: t.title, artist, artist_page: p?.slug ? `https://sonvora.vercel.app/artist.html?a=${p.slug}` : null,
-      uses: asked.map((u) => USE_WORDS[u]), attribution_required: true, credit,
+      uses: asked.map((u) => USE_WORDS[u]), use_keys: asked, prohibited: PROHIBITED, terms_version: TERMS_VERSION,
+      attribution_required: true, credit, credits, handles: { instagram: at(p?.instagram), youtube: at(p?.youtube), tiktok: at(p?.tiktok) },
     },
   });
 });

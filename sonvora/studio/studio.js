@@ -127,7 +127,38 @@
 
   // ---------------- profile (filled from the account, confirmed by the artist)
   const handle = (v) => { v = (v || '').trim().replace(/\s+/g, ''); if (!v || v === '@') return null; return v.startsWith('@') ? v : '@' + v; };
+  // ---------------- age: one private question, asked once; no birth date is asked or kept.
+  // Switches on once the database has it (20261208150000_artist_age.sql).
+  const ageReady = () => !!profile && 'age_band' in profile;
+  const canPublish = () => !ageReady() || profile.age_band === '18+' || (profile.age_band === '16-17' && !!profile.guardian_authorized_at);
+  function ageField(host) {
+    host.textContent = '';
+    if (!ageReady() || profile.age_band) return;
+    const fs = el('fieldset', 'group age-ask'); fs.append(el('legend', null, 'How old are you?'));
+    fs.append(el('p', 'hint', 'Publishing music means licensing it, so artist accounts are for people 16 or older. Only SONVORA sees your answer; it is never shown on your page.'));
+    for (const [v, t] of [['18+', '18 or older'], ['16-17', '16 or 17'], ['under', 'Under 16']]) {
+      const l = el('label', 'radio'), i = document.createElement('input'); i.type = 'radio'; i.name = 'age_band'; i.value = v;
+      l.append(i, el('span', null, t)); fs.append(l);
+    }
+    host.append(fs);
+  }
+  // what an artist who cannot publish yet is told
+  function ageNote(band) {
+    if (band === 'under') return 'SONVORA artist accounts are for people 16 or older, so we can\'t set one up for you. We have not saved your answer. You can still listen and download without an account, and you can delete this account under Settings, Account.';
+    return "Because you're under 18, a parent or guardian needs to authorise licensing your music before you upload. That process is being prepared with a lawyer and isn't open yet. Your profile is ready, and uploading will open on this page when it does.";
+  }
+  async function saveAge(f, status) {
+    const r = f.querySelector('input[name=age_band]:checked');
+    if (!r) { status.classList.add('err'); status.textContent = 'Please tell us your age group.'; f.querySelector('input[name=age_band]').focus(); return false; }
+    if (r.value === 'under') { status.classList.add('err'); status.textContent = ageNote('under'); return false; }
+    const x = await sb.rpc('confirm_age', { p_band: r.value });
+    if (x.error) { status.classList.add('err'); status.textContent = 'That did not save. Please try again.'; return false; }
+    profile.age_band = r.value; profile.age_confirmed_at = new Date().toISOString();
+    return true;
+  }
+
   function showProfile() {
+    ageField($('#p-age'));
     const f = $('#profile-form');
     f.artist_name.value = nameOf();
     f.instagram.value = profile.instagram || ''; f.tiktok.value = profile.tiktok || ''; f.spotify.value = profile.spotify || '';
@@ -166,6 +197,8 @@
   }
   $('#profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const st = e.target.querySelector('.form-status'); st.classList.remove('err'); st.textContent = '';
+    if (e.target.querySelector('input[name=age_band]') && !(await saveAge(e.target, st))) return;
     if (!(await saveProfile(e.target))) return;
     $('#studio-nav').hidden = false;
     location.hash = tracks.length ? '' : '#upload';
@@ -315,6 +348,20 @@
   let pending = null;   // { info, file, path, progress, done, error }
   const DRAFT = 'sonvora.upload-draft';
   function showUpload() {
+    // not able to publish yet: ask the age once, or say plainly why uploading waits
+    if (!canPublish()) {
+      $('#u-pick').hidden = true; $('#u-details').hidden = true; $('#u-age').hidden = false;
+      const body = $('#u-age-body'); body.textContent = '';
+      if (!profile.age_band) {
+        const f = el('form', 'form u-age-form'); f.noValidate = true; const host = el('div'); ageField(host); f.append(host);
+        const b = el('button', 'btn btn-wide', 'Continue'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
+        f.append(b, st); body.append(f);
+        f.addEventListener('submit', async (e) => { e.preventDefault(); st.classList.remove('err'); st.textContent = ''; if (await saveAge(f, st)) showUpload(); });
+      } else body.append(el('p', 'lede-s', ageNote(profile.age_band)));
+      show('v-upload', '#u-age-h');
+      return;
+    }
+    $('#u-age').hidden = true;
     if (!pending) { $('#u-pick').hidden = false; $('#u-details').hidden = true; }
     show('v-upload', pending ? '#u-h2' : '#u-h');
   }

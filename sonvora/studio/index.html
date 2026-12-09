@@ -58,6 +58,7 @@
         <div class="field"><label for="pf-tt">TikTok</label><input id="pf-tt" name="tiktok" maxlength="40" placeholder="@" autocomplete="off"></div>
         <div class="field"><label for="pf-sp">Spotify artist link</label><input id="pf-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
       </details>
+      <div id="p-age"></div>
       <button class="btn btn-wide" type="submit">Looks right</button>
       <p class="form-status" role="status"></p>
     </form>
@@ -104,6 +105,12 @@
   <!-- ============ upload -->
   <section class="view view-narrow" id="v-upload" hidden aria-labelledby="u-h">
     <a class="back" href="#">← Studio</a>
+
+    <!-- uploading needs an artist aged 18+, or 16-17 with a guardian's authorisation (20261208150000) -->
+    <div class="u-step" id="u-age" hidden>
+      <h1 id="u-age-h" tabindex="-1">Before your first upload</h1>
+      <div id="u-age-body"></div>
+    </div>
 
     <div class="u-step" id="u-pick">
       <h1 id="u-h" tabindex="-1">Upload a song</h1>

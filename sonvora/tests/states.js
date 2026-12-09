@@ -94,6 +94,12 @@ const srv = http.createServer((q, r) => {
   await run('pulse-licensed-for', 'studio/', { profile: ready, tracks: [{ ...base, status: 'live' }], events: [
     { type: 'download', at: ago(2), track_id: 'SV-1001', payload: { licenseId: 'LIC-A', creatorId: 'c1', uses: ['online_video', 'ai_visuals'] } },
     { type: 'download', at: ago(1), track_id: 'SV-1001', payload: { licenseId: 'LIC-B', creatorId: 'c2', uses: ['film'] } }] }, '#perf .perf-sec .bar-row');
+  // age: asked once at profile setup or before the first upload; 16-17 waits for a guardian process
+  const aged = (band, extra) => ({ ...profile, age_band: band, age_confirmed_at: band ? ago(1) : null, guardian_authorized_at: null, ...extra });
+  await run('new-artist-age', 'studio/#profile', { profile: { ...aged(null), artist_name: '', onboarded_at: null } }, '#p-age input[value="18+"]');
+  await run('upload-asks-age', 'studio/#upload', { profile: aged(null), tracks: [base] }, '#u-age-body input[name=age_band]');
+  await run('upload-under-18', 'studio/#upload', { profile: aged('16-17'), tracks: [base] }, '#u-age-body .lede-s');
+  await run('upload-18', 'studio/#upload', { profile: aged('18+'), tracks: [base] }, '#u-h');
   await run('settings-rights-off', 'studio/#settings/rights', { profile }, '#set-rights-off');
   await run('sign-in', 'start.html', { user: null }, '#h-choose');
   await run('sign-in-expired-link', 'start.html#error_code=otp_expired', { user: null }, '#note');

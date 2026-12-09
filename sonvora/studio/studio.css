@@ -407,3 +407,4 @@ li:not(.is-done):not(.is-now) .j-h { color: var(--ink-quiet); }
 .tabs a { white-space: nowrap; flex: none; }
 .bar-row-wide { grid-template-columns: minmax(120px, 210px) 1fr auto; }
 .perf-note { margin-top: var(--space-3); }
+.u-age-form, #u-age-body .lede-s { margin-top: var(--space-6); }

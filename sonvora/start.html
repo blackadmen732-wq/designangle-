@@ -37,7 +37,7 @@
           <label for="a-email">Email</label>
           <input id="a-email" type="email" autocomplete="email" required maxlength="120">
         </div>
-        <button class="btn btn-wide" type="submit">Email me a sign-in link</button>
+        <button class="btn btn-wide" type="submit">Email me a code</button>
       </form>
     </div>
     <p class="form-status" id="status" role="status"></p>
@@ -46,7 +46,15 @@
   <!-- sent: say where it went and what to do if it does not come -->
   <section class="auth-step sheet-wrap" id="s-sent" aria-labelledby="h-sent" tabindex="-1" hidden><div class="auth-panel sheet">
     <h1 id="h-sent">Check your inbox.</h1>
-    <p class="auth-lede">We sent a sign-in link to <b class="auth-email-shown" id="sent-to"></b>. Open it on this device. It works once, for one hour.</p>
+    <p class="auth-lede">We sent a code to <b class="auth-email-shown" id="sent-to"></b>. Type it here, or open the link in the email on this device.</p>
+    <form class="auth-email" id="code-form" novalidate>
+      <div class="field">
+        <label for="a-code">Code from the email</label>
+        <input id="a-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
+      </div>
+      <button class="btn btn-wide" type="submit">Sign in</button>
+      <p class="form-status" id="code-status" role="status"></p>
+    </form>
     <ul class="auth-help">
       <li>Nothing after a minute? Look in spam or promotions.</li>
       <li>Wrong address? <button class="link" type="button" id="change">Use a different email</button></li>
@@ -137,8 +145,20 @@
     input.setAttribute('aria-invalid', 'false');
     if (!(await send(e.submitter || e.target.querySelector('button'), status))) return;
     $('sent-to').textContent = email;
-    $('s-choose').hidden = true; $('s-sent').hidden = false; $('s-sent').focus();
+    $('s-choose').hidden = true; $('s-sent').hidden = false; $('a-code').focus();
     countdown();
+  });
+  $('code-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const c = $('a-code'), out = $('code-status'), btn = e.target.querySelector('button');
+    clear(out);
+    const token = c.value.replace(/\D/g, '');
+    if (token.length < 6) { c.setAttribute('aria-invalid', 'true'); fail(out, 'Type the code from the email (numbers only).'); c.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Checking…';
+    const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    btn.disabled = false; btn.textContent = 'Sign in';
+    if (error) { c.setAttribute('aria-invalid', 'true'); fail(out, /expired/i.test(error.message) ? 'That code has expired. Send a new one below.' : 'That code is not right. Check the newest email and try again.'); c.select(); return; }
+    location.replace(next);
   });
   $('resend').addEventListener('click', async (e) => { if (await send(e.currentTarget, $('sent-status'))) { $('sent-status').textContent = 'Sent again. Use the newest email.'; countdown(); } });
   $('change').addEventListener('click', () => { $('s-sent').hidden = true; $('s-choose').hidden = false; note.hidden = true; input.select(); input.focus(); });

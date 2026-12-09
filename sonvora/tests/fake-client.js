@@ -47,6 +47,7 @@
       onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; },
       signOut: function () { return wait({ error: null }); },
       signInWithOtp: function () { return wait(sc.otpError ? { error: sc.otpError } : { error: null }); },
+      verifyOtp: function (o) { return wait(o.token === '123456' ? { data: {}, error: null } : { error: { message: 'Token has expired or is invalid' } }); },
       signInWithOAuth: function () { return wait({ error: { message: 'provider is not enabled' } }); }
     },
     from: query,

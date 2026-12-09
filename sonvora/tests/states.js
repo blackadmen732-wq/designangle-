@@ -160,6 +160,10 @@ const srv = http.createServer((q, r) => {
   await run('song-trace', 'studio/#song/SV-1001', { profile: ready, tracks: [{ ...base, status: 'live' }], screening: [], trace, rpc: { trace_verify: { data: [{ entries: 3, intact: true }], error: null } } }, '#s-trace .trace-log li');
   await run('settings-rights-off', 'studio/#settings/rights', { profile }, '#set-rights-off');
   await run('sign-in', 'start.html', { user: null }, '#google');
+  await run('sign-in-code-wrong', 'start.html', { user: null }, '#code-status.err', async (t) => {
+    await t.fill('#a-email', 'artist@example.test'); await t.click('#email-form button'); await t.waitForTimeout(300);
+    await t.fill('#a-code', '000000'); await t.click('#code-form button');
+  });
   await run('sign-in-email-only', 'start.html', { user: null, providers: { google: false, email: true } }, '#a-email', async (t) => {
     await t.waitForTimeout(200);
     if (await t.isVisible('#google') || await t.isVisible('#or')) throw new Error('Google offered while switched off');

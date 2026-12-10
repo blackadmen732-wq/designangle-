@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="../system.css">
 <link rel="stylesheet" href="../phone.css">
 <link rel="stylesheet" href="../art.css">
+<link rel="stylesheet" href="studio-dark.css">
+<script>try{if(localStorage.getItem('sonvora.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 </head>
 <body class="studio">
 
@@ -23,6 +25,7 @@
     <a href="#settings/profile" data-nav="profile">My profile</a>
     <a href="#settings/account" data-nav="settings">Settings</a>
   </nav>
+  <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch to light"></button>
   <a class="who" id="who" href="#settings/profile" hidden>
     <span class="who-pic" id="who-pic" aria-hidden="true"></span>
     <span class="sr">Your profile</span>
@@ -142,14 +145,31 @@
 
   <!-- ============ home: the context is the headline -->
   <section class="view" id="v-home" hidden aria-labelledby="h-h">
-    <div class="home-head">
-      <div>
-        <p class="eyebrow-s">Artist Studio</p>
-        <h1 id="h-h" tabindex="-1"></h1>
-        <p class="lede-s" id="h-sub"></p>
+    <!-- you, as people see you: your banner, your photo, your name -->
+    <div class="me-hero">
+      <div class="me-banner" id="me-banner" aria-hidden="true"></div>
+      <div class="me-row">
+        <span class="me-pic" id="me-hero-pic" aria-hidden="true"></span>
+        <div class="me-id">
+          <h1 id="h-h" tabindex="-1"></h1>
+          <p class="me-meta" id="h-meta" hidden></p>
+          <p class="lede-s" id="h-sub"></p>
+        </div>
       </div>
-      <a class="btn" href="#upload" id="upload-btn">Upload a song</a>
+      <div class="me-actions">
+        <a class="btn" href="#upload" id="upload-btn">Upload a song</a>
+        <a class="btn btn-line" id="me-page" target="_blank" rel="noopener" hidden>View your page ↗</a>
+        <a class="btn btn-line" href="#settings/profile">Edit profile</a>
+      </div>
+      <p class="me-note" id="me-page-none" hidden>Your public page appears when your first song goes live.</p>
     </div>
+
+    <!-- what is still missing from the profile, each one a link to the field -->
+    <section class="setup" id="setup" hidden aria-labelledby="setup-h">
+      <div class="setup-head"><h2 id="setup-h">Finish your profile</h2><p class="setup-count" id="setup-count"></p></div>
+      <span class="setup-meter" aria-hidden="true"><span id="setup-fill"></span></span>
+      <ul class="setup-list" id="setup-list"></ul>
+    </section>
 
     <p class="welcome" id="welcome" hidden>You're in. Your name and photo come from your Google account. Change them, or add your Instagram, any time in <a href="#settings/profile">your profile</a>.</p>
 
@@ -226,6 +246,7 @@
       <h1 id="u-h2" tabindex="-1">Check the details</h1>
       <p class="lede-s">Read from your file. Fix anything that's wrong.</p>
       <div class="field"><label for="d-title">Song title</label><input id="d-title" name="title" required maxlength="120"></div>
+      <div class="listen" id="u-listen" hidden></div>
       <dl class="facts" id="facts"></dl>
       <div class="field"><label for="d-genre">Genre <span class="opt">optional</span></label>
         <select id="d-genre" name="genre"><option value="">Choose…</option><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option><option>Other</option></select>
@@ -274,6 +295,7 @@
       <span class="seal seal-lg" id="s-seal" hidden>Heard by a person</span>
     </div>
     <p class="song-stage" id="s-stage"></p>
+    <div class="listen" id="s-listen" hidden></div>
 
     <div class="cover-edit" id="s-cover-edit">
       <span class="cover-box art" id="s-cover" aria-hidden="true"></span>
@@ -467,6 +489,7 @@
 <script src="charts.js"></script>
 <script src="cover.js"></script>
 <script src="audio.js"></script>
+<script src="player.js"></script>
 <script src="studio.js"></script>
 
 </body>

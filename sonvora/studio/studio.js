@@ -40,6 +40,16 @@
   const user = session.user;
   let profile = null, tracks = [], jobs = {}, appeals = {}, events = [], collabs = null;
 
+  // ---------------- the player (player.js): a stored recording plays from a short signed link to the
+  // artist's own private file; the link is never shown or kept beyond the session
+  const P = window.SVPlayer;
+  P.init(async (t) => {
+    if (!t.file_path) return null;
+    const u = await net(() => sb.storage.from('recordings').createSignedUrl(t.file_path, 3600));
+    return u.error || !u.data ? null : u.data.signedUrl;
+  });
+  const playable = (t) => ({ ...t, sub: [t.genre, t.duration_sec ? mmss(t.duration_sec) : null].filter(Boolean).join(' · ') });
+
   async function load() {
     const [p, t, j, a] = await Promise.all([
       sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
@@ -250,7 +260,10 @@
     main.append(el('span', 'track-title', t.title), el('span', 'track-meta', [t.id, t.duration_sec ? mmss(t.duration_sec) : null, t.genre].filter(Boolean).join(' · ')));
     const st = el('span', 'track-state' + (s.needs && !s.soft ? ' is-needs' : ''));
     st.append(segs(s), el('span', 'track-label', s.label));
-    a.append(art, main, st); li.append(a);
+    const w = t.file_path && P.wave(playable(t), 'sp-wave-row', 40);
+    if (w) w.setAttribute('aria-hidden', 'true');
+    a.append(art, main, w || el('span', 'sp-wave-row is-none'), st); li.append(a);
+    if (t.file_path) li.append(P.button(playable(t), 'sp-row-play'));
     return li;
   }
 
@@ -265,6 +278,8 @@
       : [`${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`, live ? `${live} live` : null, needs.length ? `${needs.length} ${needs.length === 1 ? 'needs' : 'need'} you` : null].filter(Boolean).join(' · ');
     $('#upload-btn').hidden = !tracks.length;
     $('#first-drop').hidden = !!tracks.length;
+    paintMe();
+    paintSetup();
 
     $('#needs').hidden = !needs.length;
     const nl = $('#needs-list'); nl.textContent = '';
@@ -273,6 +288,63 @@
     tracks.filter((t) => !needs.includes(t)).forEach((t) => list.append(row(t)));
     renderPerformance();
     show('v-home');
+  }
+
+  // ---------------- you, at the top of home: the banner and photo people see on your page
+  function paintMe() {
+    pic($('#me-hero-pic'), profile && profile.avatar_url, nameOf());
+    const b = $('#me-banner'); b.textContent = '';
+    // your own banner, else your photo stands in (as on your public page), else the plain ground
+    const src = (profile && profile.banner_url) || (profile && profile.avatar_url) || null;
+    b.className = 'me-banner' + (src ? ' has-img' : '') + (profile && !profile.banner_url && profile.avatar_url ? ' is-photo' : '');
+    if (src) { const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = src; i.onerror = () => { i.remove(); b.classList.remove('has-img'); }; b.append(i); }
+    const meta = [profile && profile.genre, profile && profile.location].filter(Boolean).join(' · ');
+    $('#h-meta').textContent = meta; $('#h-meta').hidden = !meta;
+    const live = tracks.some((t) => t.status === 'live');
+    const page = $('#me-page');
+    page.hidden = !(profile && profile.slug);
+    if (profile && profile.slug) page.href = '../artist.html?a=' + encodeURIComponent(profile.slug);
+    $('#me-page-none').hidden = !!(profile && profile.slug) || live;
+  }
+
+  // ---------------- finish your profile: only what is really missing, each one a link to its field
+  function paintSetup() {
+    const p = profile || {};
+    const steps = [
+      { done: !!p.avatar_url, label: 'Add a photo', href: '#settings/profile' },
+      'banner_url' in p ? { done: !!p.banner_url, label: 'Add a banner', href: '#settings/profile' } : null,
+      { done: !!(p.bio && p.bio.trim()), label: 'Write a few lines about you', href: '#settings/profile' },
+      { done: !!p.genre, label: 'Add your genre', href: '#settings/profile' },
+      { done: !!(p.instagram || p.tiktok || p.youtube || p.spotify || p.website), label: 'Link your Instagram, TikTok or website', href: '#settings/links' },
+      rightsReady() ? { done: !!(p.default_uses && p.default_uses.length), label: 'Choose how creators may use your songs', href: '#settings/rights' } : null,
+      { done: tracks.length > 0, label: 'Upload your first song', href: '#upload' },
+    ].filter(Boolean);
+    const n = steps.filter((x) => x.done).length;
+    $('#setup').hidden = n === steps.length;
+    if (n === steps.length) return;
+    $('#setup-count').textContent = `${n} of ${steps.length} done`;
+    $('#setup-fill').style.width = Math.round(n / steps.length * 100) + '%';
+    const ul = $('#setup-list'); ul.textContent = '';
+    steps.forEach((x) => {
+      const li = el('li', x.done ? 'is-done' : null);
+      if (x.done) li.append(el('span', 'setup-label', x.label), el('span', 'sr', ' (done)'));
+      else { const a = el('a', 'setup-label', x.label); a.href = x.href; li.append(a); }
+      ul.append(li);
+    });
+  }
+
+  // ---------------- light or dark: the same switch and the same choice as the music pages
+  {
+    const rootEl = document.documentElement, sw = $('#theme-btn');
+    const sun = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+    const moon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    const paint = () => { const light = rootEl.dataset.theme === 'light'; sw.innerHTML = light ? moon : sun; sw.setAttribute('aria-label', light ? 'Switch to dark' : 'Switch to light'); sw.title = light ? 'Dark' : 'Light'; };
+    sw.addEventListener('click', () => {
+      if (rootEl.dataset.theme === 'light') delete rootEl.dataset.theme; else rootEl.dataset.theme = 'light';
+      try { localStorage.setItem('sonvora.theme', rootEl.dataset.theme === 'light' ? 'light' : 'dark'); } catch {}
+      paint();
+    });
+    paint();
   }
 
   // ---------------- performance: the three questions, from recorded events only
@@ -433,6 +505,12 @@
     defs.forEach((k) => { const u = R.byKey(k); if (u && f[u.col]) f[u.col].checked = true; });
     $('#u-defaults-note').hidden = !defs.length;
     $('#fb-name').textContent = info.name;
+    const lis = $('#u-listen'); lis.textContent = '';
+    if (!info.undecodable && pending && pending.file) {
+      const lt = P.local(pending.file, info);
+      lis.append(P.button(lt, 'sp-big'), P.wave(lt, 'sp-wave-big') || el('p', 'listen-sub', 'Check it is the right take before you send it.'));
+    }
+    lis.hidden = !lis.childNodes.length;
     f.title.value = info.title || '';
     if (info.tags && info.tags.genre) { const o = [...f.genre.options].find((x) => x.text.toLowerCase() === info.tags.genre.toLowerCase()); if (o) f.genre.value = o.value; }
     // a draft kept from a lapsed session or a reload, for this same file
@@ -583,6 +661,17 @@
     $('#s-seal').hidden = !['approved', 'live'].includes(t.status);
     const st = $('#s-stage'); st.textContent = ''; st.className = 'song-stage' + (s.needs && !s.soft ? ' is-needs' : '');
     st.append(segs(s), el('span', null, s.label));
+
+    // listen: the recording itself, first
+    const lis = $('#s-listen'); lis.textContent = '';
+    lis.hidden = !t.file_path;
+    if (t.file_path) {
+      const w = P.wave(playable(t), 'sp-wave-big');
+      const info = el('div', 'listen-info');
+      info.append(el('p', 'listen-h', 'Listen'), el('p', 'listen-sub', [t.duration_sec ? mmss(t.duration_sec) : null, t.bpm ? t.bpm + ' BPM' : null, t.genre].filter(Boolean).join(' · ') || 'Your recording'));
+      lis.append(P.button(playable(t), 'sp-big'), w || info);
+      if (w) { w.setAttribute('role', 'img'); w.setAttribute('aria-label', 'Waveform of ' + t.title + '. Click a point to play from there.'); }
+    }
 
     // cover art: the artist's own, editable while the song can still be edited
     paintCover($('#s-cover'), t.cover_url);

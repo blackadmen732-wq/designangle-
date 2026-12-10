@@ -745,3 +745,25 @@ a.theme-btn { text-decoration: none; }
 .seg-pick span { display: grid; place-items: center; min-height: var(--tap); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font-size: 15px; }
 .seg-pick input:checked + span { background: var(--ink); color: var(--paper); box-shadow: none; }
 .seg-pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---- on a phone: the studio's places in a bar at the thumb, Upload in the middle (index.html #st-dock).
+   The bar at the top then keeps only the logo, light/dark and your picture. */
+.st-dock { display: none; }
+@media (max-width: 560px) {
+  .st-dock:not([hidden]) {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+    background: var(--paper, #fff); box-shadow: 0 -1px 0 var(--line, rgba(8, 8, 8, .1));
+  }
+  .st-dock a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 56px; color: var(--ink-2); text-decoration: none; font-size: 12px; }
+  .st-dock a[aria-current] { color: var(--ink); }
+  .st-dock a[aria-current] span:last-child { font-weight: 600; }
+  .st-dock a:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; border-radius: var(--radius-m); }
+  .st-dock-plus { display: grid; place-items: center; width: 44px; height: 32px; border-radius: var(--radius-pill); background: var(--ink); color: var(--paper, #fff); }
+  .st-dock a:active svg { transform: scale(.92); }
+  body:has(.st-dock:not([hidden])) .studio-nav { display: none; }
+  body:has(.st-dock:not([hidden])) .room { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body:has(.st-dock:not([hidden])) .sp-bar, body:has(.st-dock:not([hidden])) .player { bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+.me-stats[hidden] { display: none; }
+@media (max-width: 560px) { .st-dock a > svg { height: 32px; } }

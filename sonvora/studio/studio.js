@@ -124,8 +124,8 @@
     const h = location.hash;
     const inSettings = h.startsWith('#settings');
     const onProfile = h === '#settings' || h === '#settings/profile';
-    document.querySelectorAll('#studio-nav a').forEach((a) => {
-      const which = onProfile ? 'profile' : inSettings ? 'settings' : /^#collab/.test(h) ? 'collabs' : 'music', on = a.dataset.nav === which;
+    document.querySelectorAll('#studio-nav a, #st-dock a').forEach((a) => {
+      const which = onProfile ? 'profile' : inSettings ? 'settings' : /^#collab/.test(h) ? 'collabs' : h === '#upload' ? 'upload' : 'music', on = a.dataset.nav === which;
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (!profile.onboarded_at && h !== '#upload') return showProfile();
@@ -197,7 +197,7 @@
       const m = await chooseUser(u);
       if (m) return no(m + ' Everything else is saved.', f.username);
     }
-    $('#studio-nav').hidden = false; $('#bar-upload').hidden = false;
+    $('#studio-nav').hidden = false; $('#bar-upload').hidden = false; $('#st-dock').hidden = false;
     location.hash = tracks.length ? '' : '#upload';
     if (location.hash === '' || location.hash === '#') route();
   });
@@ -274,6 +274,9 @@
     const needs = tracks.filter((t) => stage(t).needs);
     $('#upload-btn').hidden = !tracks.length;
     $('#first-drop').hidden = !!tracks.length;
+    // before the first song, posting it is the first thing on the page; after, your music sits below the steps
+    const musicBlock = $('#music-h').parentElement, steps = $('#steps');
+    if (!tracks.length) steps.before(musicBlock); else if (musicBlock.nextElementSibling === steps) $('#needs').after(musicBlock);
     paintMe();
     paintSteps(needs);
     // nothing to report before a song is live: the section waits instead of explaining itself
@@ -310,6 +313,8 @@
      [s ? s.growth.profileVisits : 0, 'Page visits']].forEach(([v, k]) => {
       const d = el('div'); d.append(el('dd', null, n(v)), el('dt', null, k)); st.append(d);
     });
+    // before the first song, four zeros say nothing: the numbers arrive with the music
+    st.hidden = !tracks.length;
 
     $('#h-handle').hidden = !p.slug; if (p.slug) $('#h-handle').textContent = '@' + p.slug;
     const meta = [p.genre, p.location].filter(Boolean).join(' · ');
@@ -364,7 +369,8 @@
       rightsReady() && { done: !!(p.default_uses && p.default_uses.length), icon: 'rights', h: 'Set your usage rights', p: 'How creators may use your songs.', go: 'Set', href: '#settings/rights' },
     ].filter(Boolean);
     const left = profileSteps.filter((x) => !x.done), done = profileSteps.length - left.length;
-    const cards = [...now, ...left];
+    // with no song yet, the big "Upload your first song" box under Your music is the way in: no second card for it
+    const cards = [...now, ...left.filter((x) => !(x.icon === 'up' && !tracks.length))];
     $('#steps').hidden = !cards.length;
     if (!cards.length) return;
     $('#steps-h').textContent = left.length ? 'Complete your profile' : 'Next steps';
@@ -646,7 +652,7 @@
       const changes = { onboarded_at: profile.onboarded_at || new Date().toISOString(), ...(artist ? { artist_name: artist } : {}) };
       const pr = await net(() => sb.from('profiles').update(changes).eq('id', user.id).select().single()).catch(() => ({ error: true }));
       if (!pr.error && pr.data) profile = pr.data;
-      $('#studio-nav').hidden = false; $('#bar-upload').hidden = false;
+      $('#studio-nav').hidden = false; $('#bar-upload').hidden = false; $('#st-dock').hidden = false;
     }
     await agree();
     const row = {
@@ -972,7 +978,7 @@
     if (url) { const img = new Image(); img.alt = ''; img.src = url; box.append(img); }
     $('#set-banner-label').textContent = url ? 'Change banner' : 'Add a banner';
     $('#set-banner-remove').hidden = !url;
-    $('#ep-banner-actions').hidden = !canBanner();
+    $('#ep-banner-actions').hidden = !canBanner(); $('#ep-banner-hint').hidden = !canBanner();
   }
   // the card follows the form as you type, so the page is seen before it is saved
   function paintCard() {
@@ -1490,7 +1496,7 @@
     if (!r.error && r.data) { profile = r.data; }
   }
   pic($('#who-pic'), profile.avatar_url, nameOf());
-  $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at; $('#bar-upload').hidden = !profile.onboarded_at;
+  $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at; $('#bar-upload').hidden = !profile.onboarded_at; $('#st-dock').hidden = !profile.onboarded_at;
   syncCollabNav();
   route();
   // keep a moving song's stage fresh without a reload, and without moving the page

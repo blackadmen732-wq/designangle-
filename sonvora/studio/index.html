@@ -145,31 +145,40 @@
 
   <!-- ============ home: the context is the headline -->
   <section class="view" id="v-home" hidden aria-labelledby="h-h">
-    <!-- you, as people see you: your banner, your photo, your name -->
+    <!-- you, as people see you: banner, photo and your numbers, name, @username, about, then the buttons -->
     <div class="me-hero">
       <div class="me-banner" id="me-banner" aria-hidden="true"></div>
       <div class="me-row">
         <span class="me-pic" id="me-hero-pic" aria-hidden="true"></span>
-        <div class="me-id">
-          <h1 id="h-h" tabindex="-1"></h1>
-          <p class="me-meta" id="h-meta" hidden></p>
-          <p class="lede-s" id="h-sub"></p>
-        </div>
+        <dl class="me-stats" id="me-stats"></dl>
+      </div>
+      <div class="me-id">
+        <h1 id="h-h" tabindex="-1"></h1>
+        <p class="me-handle" id="h-handle" hidden></p>
+        <p class="me-meta" id="h-meta" hidden></p>
+        <p class="me-bio" id="h-bio" hidden></p>
+        <a class="me-link" id="h-link" target="_blank" rel="noopener" hidden></a>
       </div>
       <div class="me-actions">
+        <a class="btn btn-line" href="#settings/profile">Edit profile</a>
+        <button class="btn btn-line" type="button" id="me-share" hidden>Share profile</button>
         <a class="btn" href="#upload" id="upload-btn">Upload a song</a>
-        <a class="btn btn-line" id="me-page" target="_blank" rel="noopener" hidden>View your page ↗</a>
-        <a class="btn btn-line" href="#settings/profile" id="edit-btn">Edit profile<span class="dot" id="edit-dot" hidden></span></a>
       </div>
+      <p class="form-status" id="me-share-status" role="status"></p>
     </div>
 
-    <!-- one next step, never a list: what to do now -->
-    <section class="step-card" id="next" hidden aria-labelledby="next-h">
-      <div class="step-card-text"><p class="next-k" id="next-k"></p><h2 class="next-h" id="next-h"></h2></div>
-      <a class="btn" id="next-go"></a>
+    <!-- next steps: cards that slide sideways, like the music rows on the home page; a done card leaves -->
+    <section class="ns" id="steps" hidden aria-labelledby="steps-h">
+      <div class="ns-head">
+        <h2 id="steps-h">Complete your profile</h2>
+        <p class="ns-count" id="steps-count"></p>
+        <div class="ns-nav">
+          <button class="ns-btn" type="button" data-dir="-1" aria-label="Previous steps"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="ns-btn" type="button" data-dir="1" aria-label="More steps"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <ul class="ns-list" id="steps-list"></ul>
     </section>
-
-
 
     <section class="block needs" id="needs" hidden aria-labelledby="needs-h">
       <h2 id="needs-h">Needs you</h2>
@@ -367,18 +376,11 @@
     <h1 id="set-h" tabindex="-1">Settings</h1>
     <nav class="tabs" aria-label="Settings">
       <a href="#settings/profile" data-tab="profile">Edit profile</a>
-      <a href="#settings/links" data-tab="links">Links</a>
       <a href="#settings/rights" data-tab="rights">Usage rights</a>
       <a href="#settings/account" data-tab="account">Account</a>
     </nav>
 
     <div class="pane" id="set-profile" hidden>
-      <!-- what is still missing from the profile, each one a link to the field -->
-      <section class="setup" id="setup" hidden aria-labelledby="setup-h">
-        <div class="setup-head"><h2 id="setup-h">Finish your profile</h2><p class="setup-count" id="setup-count"></p></div>
-        <span class="setup-meter" aria-hidden="true"><span id="setup-fill"></span></span>
-        <ul class="setup-list" id="setup-list"></ul>
-      </section>
       <div class="ep-top">
                 <a class="btn btn-small btn-outline" id="set-public" target="_blank" rel="noopener" hidden>Preview your page ↗</a>
         <span class="hint" id="set-public-none" hidden>Your page appears once a song is live.</span>
@@ -414,31 +416,30 @@
       </div>
 
       <form class="form" id="profile-settings" novalidate>
-        <div class="field"><label for="st-artist">Artist name</label><input id="st-artist" name="artist_name" required maxlength="80" autocomplete="nickname"></div>
+        <div class="field"><label for="st-artist">Name</label><input id="st-artist" name="artist_name" required maxlength="80" autocomplete="nickname"></div>
+        <div class="field"><label for="st-user">Username</label>
+          <div class="at-field"><span aria-hidden="true">@</span><input id="st-user" name="username" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="st-user-hint"></div>
+          <p class="hint" id="st-user-hint">Your page: sonvoramusic.com/artist.html?a=<b id="st-user-preview">…</b></p>
+        </div>
+        <div class="field"><label for="st-bio">Bio</label><textarea id="st-bio" name="bio" maxlength="300" rows="3"></textarea><p class="hint" id="st-bio-count" aria-live="polite"></p></div>
         <div class="pair">
           <div class="field"><label for="st-genre">Genre <span class="opt">optional</span></label><input id="st-genre" name="genre" maxlength="40" list="genres" autocomplete="off"></div>
           <div class="field"><label for="st-loc">Location <span class="opt">optional</span></label><input id="st-loc" name="location" maxlength="80" placeholder="City, country" autocomplete="off"></div>
         </div>
         <datalist id="genres"><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option></datalist>
-        <div class="field"><label for="st-bio">About you <span class="opt">optional</span></label><textarea id="st-bio" name="bio" maxlength="300" rows="4"></textarea><p class="hint" id="st-bio-count" aria-live="polite"></p></div>
+        <fieldset class="group links-group" id="st-links"><legend>Links</legend>
+          <div class="field"><label for="sl-ig">Instagram <span class="opt">optional</span></label><input id="sl-ig" name="instagram" maxlength="31" placeholder="@" autocomplete="off"></div>
+          <div class="field"><label for="sl-tt">TikTok <span class="opt">optional</span></label><input id="sl-tt" name="tiktok" maxlength="31" placeholder="@" autocomplete="off"></div>
+          <div class="field"><label for="sl-yt">YouTube <span class="opt">optional</span></label><input id="sl-yt" name="youtube" maxlength="61" placeholder="@" autocomplete="off"></div>
+          <div class="field"><label for="sl-sp">Spotify artist link <span class="opt">optional</span></label><input id="sl-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
+          <div class="field"><label for="sl-web">Website <span class="opt">optional</span></label><input id="sl-web" name="website" maxlength="200" inputmode="url" placeholder="https://" autocomplete="off"></div>
+        </fieldset>
         <div class="field" id="st-feat-field" hidden><label for="st-feat">Pinned song <span class="opt">optional</span></label><select id="st-feat" name="featured_track"></select><p class="hint">Shown first on your page.</p></div>
-        <button class="btn" type="submit">Save profile</button>
+        <button class="btn" type="submit">Save</button>
         <p class="form-status" role="status"></p>
       </form>
     </div>
 
-    <div class="pane" id="set-links" hidden>
-      <p class="pane-note">Shown on your page and in credits, so people who hear you can follow you. We count clicks on them for you, never who clicked.</p>
-      <form class="form" id="links-settings" novalidate>
-        <div class="field"><label for="sl-ig">Instagram <span class="opt">optional</span></label><input id="sl-ig" name="instagram" maxlength="31" placeholder="@" autocomplete="off"></div>
-        <div class="field"><label for="sl-tt">TikTok <span class="opt">optional</span></label><input id="sl-tt" name="tiktok" maxlength="31" placeholder="@" autocomplete="off"></div>
-        <div class="field"><label for="sl-yt">YouTube <span class="opt">optional</span></label><input id="sl-yt" name="youtube" maxlength="61" placeholder="@" autocomplete="off"></div>
-        <div class="field"><label for="sl-sp">Spotify artist link <span class="opt">optional</span></label><input id="sl-sp" name="spotify" maxlength="200" inputmode="url" placeholder="https://open.spotify.com/artist/…" autocomplete="off"></div>
-        <div class="field"><label for="sl-web">Website <span class="opt">optional</span></label><input id="sl-web" name="website" maxlength="200" inputmode="url" placeholder="https://" autocomplete="off"></div>
-        <button class="btn" type="submit">Save links</button>
-        <p class="form-status" role="status"></p>
-      </form>
-    </div>
 
     <div class="pane" id="set-rights" hidden>
       <p class="pane-note">Your preferred permissions for new uploads. They fill in the form each time you upload; you can still change them per song. Changing them here never changes songs you have already uploaded, or any licence already issued.</p>

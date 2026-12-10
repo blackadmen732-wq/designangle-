@@ -655,46 +655,71 @@ body.has-player { padding-bottom: 96px; }
 .me-banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .me-banner.is-photo img { filter: blur(24px) saturate(1.1); transform: scale(1.2); opacity: .7; }
 .me-banner.has-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 8, 0) 30%, rgba(8, 8, 8, .55)); }
-.me-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--space-4); margin: -44px 0 0; padding: 0 var(--space-4); }
+
+/* picture and numbers on one line, as on every profile */
+.me-row { position: relative; display: flex; align-items: flex-end; gap: var(--space-5); margin: -44px 0 0; padding: 0 var(--space-4); }
 .me-row .me-pic { width: 96px; height: 96px; font-size: 38px; box-shadow: 0 0 0 4px var(--paper); }
-.me-id { padding-bottom: var(--space-1); min-width: 0; }
-.me-id h1 { font-size: clamp(34px, 6vw, 56px); overflow-wrap: anywhere; }
-.me-meta { font-size: 16px; color: var(--ink-2); }
-.me-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-.me-note { margin-top: var(--space-3); font-size: 15px; color: var(--ink-quiet); }
+.me-stats { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding-bottom: var(--space-1); max-width: 460px; }
+.me-stats div { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.me-stats dd { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.me-stats dt { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+
+.me-id { margin-top: var(--space-4); padding: 0 var(--space-1); min-width: 0; max-width: 60ch; }
+.me-id h1 { font-size: clamp(28px, 4.5vw, 40px); overflow-wrap: anywhere; }
+.me-handle { font-size: 15px; color: var(--ink-2); }
+.me-meta { font-size: 15px; color: var(--ink-quiet); }
+.me-bio { margin-top: var(--space-2); font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.me-link { display: inline-block; margin-top: var(--space-1); font-size: 15px; color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.me-link:hover { text-decoration: underline; }
+.me-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); margin-top: var(--space-4); max-width: 560px; }
+.me-actions .btn { width: 100%; justify-content: center; }
 @media (min-width: 720px) {
   .me-banner { height: 200px; }
   .me-row { margin-top: -56px; padding: 0 var(--space-6); }
   .me-row .me-pic { width: 120px; height: 120px; font-size: 46px; }
+  .me-id { padding: 0 var(--space-6); }
+  .me-actions { margin-left: var(--space-6); }
 }
 @media (max-width: 480px) {
-  .me-row { grid-template-columns: 1fr; margin-top: -48px; }
-  .me-row .me-pic { width: 88px; height: 88px; font-size: 34px; }
+  .me-row { gap: var(--space-3); margin-top: -32px; padding: 0 var(--space-2); }
+  .me-actions { grid-template-columns: 1fr 1fr; }
+  .me-actions #upload-btn { grid-column: 1 / -1; order: -1; }
+  .me-row .me-pic { width: 84px; height: 84px; font-size: 32px; }
+  .me-stats dd { font-size: 18px; }
+  .me-stats dt { font-size: 12px; }
 }
 
-/* ---------- finish your profile: inside Edit profile, only what is missing, as small chips */
-.setup { margin: 0 0 var(--space-5); padding: var(--space-4); border-radius: var(--radius-l); background: var(--sheet); box-shadow: 0 0 0 1px var(--line); }
-.setup-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
-.setup-head h2 { font-size: 17px; }
-.setup-count { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
-.setup-meter { display: block; height: 3px; margin: var(--space-3) 0; border-radius: 2px; background: var(--line); overflow: hidden; }
-.setup-meter span { display: block; height: 100%; background: var(--ink); transition: width var(--t-enter) var(--ease-out); }
-.setup-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.setup-list li.is-done { display: none; }
-.setup-list a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font-size: 15px; text-decoration: none; }
-.setup-list a::before { content: "+"; margin-right: var(--space-2); color: var(--ink-quiet); }
-.setup-list a:hover { background: var(--line); }
+/* ---------- next steps: a row of cards that slides sideways, like the music rows on the home page */
+.ns { margin-top: var(--space-6); min-width: 0; }
+.ns-head { display: flex; align-items: baseline; gap: var(--space-3); }
+.ns-head h2 { font-size: 20px; }
+.ns-count { font-size: 14px; color: var(--ink-2); margin-right: auto; }
+.ns-nav { display: none; gap: var(--space-2); align-self: center; }
+@media (hover: hover) and (pointer: fine) { .ns-nav { display: flex; } }
+.ns-btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: var(--sheet); color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.ns-btn:hover { background: var(--line); }
+.ns-list {
+  list-style: none; display: flex; gap: var(--space-3); margin: var(--space-3) 0 0; padding: 0 0 var(--space-2);
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+}
+.ns-list::-webkit-scrollbar { display: none; }
+.ns-card {
+  flex: 0 0 clamp(200px, 62vw, 232px); scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: var(--space-2); padding: var(--space-5) var(--space-4) var(--space-4); border-radius: var(--radius-l); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line);
+}
+.ns-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
+.ns-h { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.ns-p { font-size: 14px; color: var(--ink-2); line-height: 1.4; flex: 1; }
+.ns-go { margin-top: var(--space-2); width: 100%; justify-content: center; }
 
-/* ---------- the dot on Edit profile while something is missing */
-.dot { display: inline-block; width: 8px; height: 8px; margin-left: var(--space-2); border-radius: 50%; background: var(--ink); vertical-align: middle; }
-.dot[hidden] { display: none; }
-
-/* ---------- the one next step */
-.step-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); border-radius: var(--radius-l); background: var(--sheet); box-shadow: 0 0 0 1px var(--line); }
-.step-card[hidden] { display: none; }
-.next-k { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-quiet); }
-.next-h { font-size: 20px; margin-top: 2px; }
-@media (max-width: 480px) { .step-card { flex-direction: column; align-items: stretch; } }
+/* ---------- Edit profile: @ in front of the username, the links in the same form */
+.at-field { position: relative; }
+.at-field span { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--ink-2); pointer-events: none; }
+.at-field input { width: 100%; padding-left: calc(var(--space-4) + 16px); }
+.links-group { margin-top: var(--space-2); }
+.is-flash { animation: flash 1.4s var(--ease-out); }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--ink); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .is-flash { animation: none; } }
 
 .theme-btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); cursor: pointer; }
 .theme-btn:hover { background: var(--line); }

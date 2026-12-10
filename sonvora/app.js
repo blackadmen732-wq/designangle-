@@ -8,6 +8,8 @@
     cta.textContent = 'Upload your music'; cta.href = 'start.html?next=upload';
     const bar = document.getElementById('bar-cta'); bar.textContent = 'Upload'; bar.href = 'start.html?next=upload';
     document.getElementById('sign-in-link').hidden = true; // the bar button already leads there
+    // one way in for artists: the early-access list only made sense before sign-in opened
+    document.getElementById('join').hidden = true;
   }
 
   // ---- the credit builds itself from whatever the artist types, in the hero or in the form
@@ -45,6 +47,7 @@
   // the hero's button continues the same sign-up: the name is already in the form
   document.getElementById('hero-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (cfg.signInOpen) { location.href = 'start.html?next=upload'; return; }
     const join = document.getElementById('join');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     join.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -95,7 +98,7 @@
       return SVCatalog.rpc('public_songs', { p_limit: 100, p_sort: sort }).then((songs) => (all[sort] = songs || []));
     }
     load('latest').then((songs) => {
-      if (!songs.length) { showEmpty('No songs are live yet.', 'The first songs are with our reviewers. Nothing is shown here until an artist makes a song live, so this list is never padded.', true); return; }
+      if (!songs.length) { showEmpty('No songs are live yet.', 'We\'re inviting our first artists now. Nothing is shown here until an artist makes a song live, so this list is never padded.', true); return; }
       box.hidden = false;
       // genres come only from the songs that are live, most common first
       const tally = {}; songs.forEach((s) => { if (s.genre) tally[s.genre] = (tally[s.genre] || 0) + 1; });

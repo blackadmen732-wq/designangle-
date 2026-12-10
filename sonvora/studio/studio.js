@@ -1037,7 +1037,7 @@
     if (url) { const img = new Image(); img.alt = ''; img.src = url; box.append(img); }
     $('#set-banner-label').textContent = url ? 'Change banner' : 'Add a banner';
     $('#set-banner-remove').hidden = !url;
-    $('#ep-banner-actions').hidden = !canBanner(); $('#ep-banner-off').hidden = canBanner();
+    $('#ep-banner-actions').hidden = !canBanner();
   }
   // the card follows the form as you type, so the page is seen before it is saved
   function paintCard() {
@@ -1290,7 +1290,7 @@
     host.textContent = '';
     const c = el('div', 'rc');
     const head = el('div', 'rc-head'); head.append(el('p', 'rc-brand', 'SONVORA · ' + (d.year ? 'Year in music' : 'Month in music')));
-    if (d.founding) head.append(el('p', 'rc-badge', 'Founding Artist 2027'));
+    if (d.founding) head.append(el('p', 'rc-badge', 'Founding Artist'));
     c.append(head, el('p', 'rc-period', `${d.name || 'Your music'} · ${d.period}`));
     const hero = el('div', 'rc-hero'); hero.append(el('p', 'rc-num', C.compact(d.downloads)), el('p', 'rc-unit', d.downloads === 1 ? 'download' : 'downloads'));
     c.append(hero, C.columns(d.bins, { title: d.year ? 'By month' : 'By day' }));

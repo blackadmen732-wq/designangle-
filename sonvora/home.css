@@ -211,3 +211,16 @@ html[data-theme=light] .dark .ink {
   --text: #fff; --text-2: #b5b5b5; --text-3: #8f8f8f; --fg: #fff; --fg-rgb: 255 255 255; --fg-hover: #e6e6e6; --on-fg: #080808;
   --logo: invert(1); color: #fff; color-scheme: dark;
 }
+
+/* ---------- search in the bar, once songs are live: it leads to Discover with the words already in */
+.bar-search { flex: 1 1 auto; max-width: 520px; margin: 0 var(--space-6); position: relative; display: flex; align-items: center; }
+.bar-search[hidden] { display: none; }
+.bar-search svg { position: absolute; left: var(--space-4); color: var(--text-2); pointer-events: none; }
+.bar-search input { width: 100%; min-height: var(--tap); padding: 0 var(--space-4) 0 calc(var(--space-4) + 28px); border: 0; border-radius: var(--radius-pill); background: var(--tile-2); color: var(--fg); font: inherit; font-size: 15px; }
+.bar-search input::placeholder { color: var(--text-2); }
+.bar-search input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+@media (max-width: 719px) { .bar-search { display: none; } }
+/* the hero has its own search: the bar's only appears once the hero has scrolled away */
+.bar-search { visibility: hidden; opacity: 0; transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
+body.past-hero .bar-search { visibility: visible; opacity: 1; transition: opacity 200ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .bar-search, body.past-hero .bar-search { transition: none; } }

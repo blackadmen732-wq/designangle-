@@ -106,6 +106,7 @@
         return;
       }
       box.hidden = false; document.getElementById('listen').hidden = false;
+      document.getElementById('bar-search').hidden = false; // search from the bar, as soon as there is something to find
       // genres come only from the songs that are live, most common first
       const tally = {}; songs.forEach((s) => { if (s.genre) tally[s.genre] = (tally[s.genre] || 0) + 1; });
       const genres = Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y));

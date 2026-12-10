@@ -77,12 +77,43 @@
     else if (state.sort === 'short') hits = hits.slice().sort((x, y) => (x.duration_sec || 0) - (y.duration_sec || 0));
     return { hits, total: base.length, like };
   }
+  // ---- grid or list: a grid of covers of different heights by default, as on a moodboard; the
+  // choice is remembered on this device
+  let view = 'grid';
+  try { if (localStorage.getItem('sonvora.view') === 'list') view = 'list'; } catch {}
+  const views = document.querySelectorAll('.disc-view [data-view]');
+  const paintView = () => views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  views.forEach((b) => b.addEventListener('click', () => {
+    if (view === b.dataset.view) return;
+    view = b.dataset.view; paintView(); try { localStorage.setItem('sonvora.view', view); } catch {}
+    render();
+  }));
+  paintView();
+  // one cover, its height fixed by the song (so it never jumps between renders), save on the cover
+  const SHAPES = ['1 / 1', '4 / 5', '3 / 4', '4 / 5', '1 / 1', '2 / 3'];
+  function pin(s, hits) {
+    const card = C.songCard(s, { list: hits });
+    const n = Array.from(String(s.id)).reduce((a, c) => a + c.charCodeAt(0), 0);
+    card.style.setProperty('--shape', SHAPES[n % SHAPES.length]);
+    card.querySelector('.cs-top').append(C.saveBtn(s, 'song-save cs-save'));
+    // title and artist as one link to the song, so the whole caption is easy to tap (the artist's
+    // page is one tap further, on the song page and in the list view)
+    const t = card.querySelector('.cs-title'), by = card.querySelector('.cs-by');
+    const cap = document.createElement('a'); cap.className = 'cs-cap'; cap.href = t.href;
+    const b1 = document.createElement('span'); b1.className = 'cs-title'; b1.textContent = s.title;
+    const b2 = document.createElement('span'); b2.className = 'cs-by'; b2.textContent = s.artist_name;
+    cap.append(b1, b2); t.replaceWith(cap); by.remove();
+    card.append(C.moreBtn(s)); // download, share, songs like this: the same menu as in the list
+    return card;
+  }
+
   function render() {
     const { hits, total, like } = filtered();
     $('d-like').hidden = !like; if (like) $('d-like-name').textContent = like.title + ' by ' + like.artist_name;
     const shown = state.all ? hits : hits.slice(0, PAGE);
     // results change in place: no entrance animation is replayed while someone is filtering
-    list.replaceChildren(...shown.map((s) => C.songRow(s, { list: hits, get: true })));
+    list.classList.toggle('pins', view === 'grid');
+    list.replaceChildren(...shown.map((s) => view === 'grid' ? pin(s, hits) : C.songRow(s, { list: hits, get: true })));
     more.hidden = shown.length >= hits.length; more.textContent = 'Show all ' + hits.length + ' songs';
     const any = state.q || state.genre || state.tempo || state.len || state.uses.size || like;
     $('d-count').textContent = any ? hits.length + (hits.length === 1 ? ' result' : ' results') : total + (total === 1 ? ' song' : ' songs');

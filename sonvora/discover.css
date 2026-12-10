@@ -107,3 +107,63 @@
 @media (prefers-reduced-motion: reduce) { .skel-rows span { animation: none; } .disc-tabs a::after { transition: none; } }
 
 html[data-theme=light] .dark .disc-sort select {  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23080808' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E"); }
+
+/* ---------- grid or list */
+.disc-view { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); margin-left: auto; }
+.disc-view button { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); cursor: pointer; }
+.disc-view button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.disc-view button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* ---------- the grid: covers of a few heights in columns, the title under each, save and play on it */
+.pins { display: block; columns: 2; column-gap: var(--space-3); margin-top: var(--space-4); }
+@media (min-width: 720px) { .pins { columns: 3; column-gap: var(--space-4); } }
+@media (min-width: 1080px) { .pins { columns: 4; } }
+@media (min-width: 1200px) { .pins { columns: 5; } }
+.pins .card-song { display: grid; gap: 2px; break-inside: avoid; margin-bottom: var(--space-4); min-width: 0; }
+.pins .cs-top { position: relative; margin-bottom: var(--space-2); }
+.pins .cs-art { position: relative; display: block; width: 100%; aspect-ratio: var(--shape, 1 / 1); border-radius: var(--radius-l); overflow: hidden; background: var(--tile-2); }
+.pins .cs-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--ease-out); }
+.pins .cs-art.is-empty { background: hsl(0 0% var(--tone, 14%)); display: grid; place-items: center; }
+.pins .cs-art.is-empty::after { content: attr(data-letter); font-size: clamp(48px, 10vw, 72px); font-weight: 500; letter-spacing: -0.05em; color: rgb(var(--fg-rgb) / .85); }
+.pins .cs-art .cs-wave { position: absolute; left: 12%; right: 12%; top: 32%; bottom: 32%; }
+.pins .cs-wave .peaks-base, .pins .cs-wave .peaks-played { position: absolute; inset: 0; }
+.pins .cs-wave svg { width: 100%; height: 100%; }
+.pins .cs-wave .peaks-base svg { fill: rgb(var(--fg-rgb) / .32); }
+.pins .cs-wave .peaks-played svg { fill: var(--fg); }
+.pins .cs-play, .pins .cs-save {
+  position: absolute; display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; cursor: pointer;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.pins .cs-play { right: var(--space-2); bottom: var(--space-2); background: var(--fg); color: var(--bg); }
+.pins .cs-play .i-play { width: 0; height: 0; border-style: solid; border-color: transparent transparent transparent currentColor; border-width: 8px 0 8px 13px; margin-left: 3px; }
+.pins .cs-play.is-playing .i-play { width: 13px; height: 15px; margin: 0; border-width: 0 4px; border-color: currentColor; }
+.pins .cs-save { top: var(--space-2); right: var(--space-2); background: rgb(8 8 8 / .55); color: #fff; backdrop-filter: blur(8px); }
+.pins .cs-save[aria-pressed="true"] { color: #ff5a6e; }
+.pins .cs-save[aria-pressed="true"] path { fill: currentColor; }
+.pins .cs-play:active, .pins .cs-save:active { transform: scale(.92); }
+.pins .cs-play:focus-visible, .pins .cs-save:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; opacity: 1; }
+@media (hover: hover) {
+  .pins .cs-play, .pins .cs-save { opacity: 0; transform: translateY(6px); }
+  .pins .card-song:hover .cs-play, .pins .card-song:hover .cs-save, .pins .cs-play.is-playing, .pins .card-song.is-current .cs-play,
+  .pins .cs-save[aria-pressed="true"], .pins .card-song:focus-within .cs-play, .pins .card-song:focus-within .cs-save { opacity: 1; transform: none; }
+  .pins .card-song:hover .cs-art img { transform: scale(1.03); }
+}
+.pins .card-song.is-current .cs-art { box-shadow: 0 0 0 2px var(--fg); }
+.pins .cs-title, .pins .cs-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; display: block; padding: 0 2px; }
+.pins .cs-title { color: var(--fg); font-weight: 500; }
+.pins .cs-by { color: var(--text-2); font-size: 14px; min-height: 24px; }
+.pins .cs-title:hover, .pins .cs-by:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pins .cs-art img, .pins .cs-play, .pins .cs-save { transition: none; } .pins .card-song:hover .cs-art img { transform: none; } }
+.disc-count { white-space: nowrap; }
+@media (max-width: 479px) { .disc-sort-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* the menu sits beside the title and artist, under the cover */
+.pins .card-song { position: relative; }
+.pins .card-song .cs-title, .pins .card-song .cs-by { padding-right: calc(var(--tap) + 2px); }
+.pins .card-song > .song-more { position: absolute; right: -6px; bottom: 0; }
+
+.pins .cs-cap { display: grid; gap: 2px; min-height: var(--tap); text-decoration: none; padding-right: calc(var(--tap) + 2px); }
+.pins .cs-cap .cs-title, .pins .cs-cap .cs-by { padding: 0 2px; }
+.pins .cs-cap:hover .cs-title { text-decoration: underline; text-underline-offset: 3px; }
+.pins .cs-cap:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: var(--radius-s); }
+.pins .cs-cap { min-width: 0; overflow: hidden; } .pins .cs-cap > span { min-width: 0; }
+.pins .cs-cap .cs-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }

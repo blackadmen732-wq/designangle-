@@ -1,0 +1,97 @@
+/* The Artist Studio in the dark, the same ground as the music pages (music.css), so an artist moving
+   between their studio and their public page stays in one place. Chosen by the owner, 9 Dec 2026.
+   The light studio is still there: the switch in the bar (or a "light" choice already made on the
+   music pages) sets html[data-theme=light], and none of this applies.
+   The studio's colours are roles (style.css): paper is the ground, ink is text and filled buttons,
+   sheet is a raised surface. Here they swap: paper is near-black, ink is white. Secondary text keeps
+   the music pages' contrast: #b5b5b5 is 9.9:1 on #080808 and 8.9:1 on #141414; #a3a3a3 is 7.6:1. */
+
+:root:not([data-theme=light]) { background: #080808; color-scheme: dark; }
+:root:not([data-theme=light]) body.studio {
+  --paper: #080808;
+  --sheet: #141414;
+  --ink: #fff;
+  --ink-2: #b5b5b5;
+  --ink-quiet: #a3a3a3;
+  --grey: #8f8f8f;
+  --line: rgba(255, 255, 255, .12);
+  --line-strong: rgba(255, 255, 255, .6);
+  --error: #ff8a80;
+  background: transparent; color: #fff;
+}
+/* the owner's calligraphy behind it (art.css), in white strokes as on the music pages */
+:root:not([data-theme=light]) body.studio::before { filter: invert(1); opacity: .07; }
+
+/* ---------- the bar */
+:root:not([data-theme=light]) .studio .bar { background: rgba(8, 8, 8, .92); }
+:root:not([data-theme=light]) .studio .brand img { filter: invert(1); }
+
+/* ---------- anything filled with ink takes the ground as its text */
+:root:not([data-theme=light]) .studio .btn { color: #080808; }
+:root:not([data-theme=light]) .studio :is(.who-pic, .me-pic, .banner, .banner a, .range button[aria-pressed=true],
+  .song-stage.is-needs, .seg button[aria-pressed=true], .pick[aria-pressed=true], .chip:hover, .rv-n:not(:empty),
+  .fd-periods .chip[aria-pressed="true"], .chart-tip, .path li:first-child .stop) { color: #080808; }
+:root:not([data-theme=light]) .studio #rc-periods .chip[aria-pressed="true"] { color: #080808; }
+:root:not([data-theme=light]) .studio .btn:hover { background: #e6e6e6; }
+:root:not([data-theme=light]) .studio :is(.btn-line, .btn-outline) { color: #fff; background: transparent; }
+:root:not([data-theme=light]) .studio :is(.btn-line, .btn-outline):hover { background: rgba(255, 255, 255, .08); }
+:root:not([data-theme=light]) .studio .btn-danger { background: #b3261e; color: #fff; }
+:root:not([data-theme=light]) .studio .btn-danger:hover { background: #c9302a; }
+:root:not([data-theme=light]) .studio .banner-err { background: #b3261e; color: #fff; }
+:root:not([data-theme=light]) .studio .banner-err a { color: #fff; }
+
+/* ---------- surfaces: a step lighter than the ground, no white boxes */
+:root:not([data-theme=light]) .studio :is(.track-link, .drop, .stat, .now, .cover-edit, .card, .details, .rights-box, .empty,
+  .filebar, .facts div, .group, .confirm, .trace-id div, .song-facts div, .song-row, .chip) { background: #141414; }
+:root:not([data-theme=light]) .studio .btn-provider { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+:root:not([data-theme=light]) .studio .drop { border-color: rgba(255, 255, 255, .28); }
+:root:not([data-theme=light]) .studio .drop.is-over { background: #1f1f1f; }
+:root:not([data-theme=light]) .studio .drop::before {
+  background: #fff no-repeat center / 26px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 16V4m0 0l-5 5m5-5l5 5M5 20h14' fill='none' stroke='%23080808' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root:not([data-theme=light]) .studio .art.is-empty, :root:not([data-theme=light]) .studio .track-art, :root:not([data-theme=light]) .studio .cover-box { background: #1f1f1f; }
+:root:not([data-theme=light]) .studio .art.is-empty::before { filter: invert(1); opacity: .45; }
+:root:not([data-theme=light]) .studio .cv-note.is-team { background: rgba(255, 255, 255, .05); }
+
+/* ---------- lines and meters drawn with ink at low strength */
+:root:not([data-theme=light]) .studio :is(.segs span, .bar-track, .meter) { background: rgba(255, 255, 255, .14); }
+:root:not([data-theme=light]) .studio .segs .on { background: #fff; }
+:root:not([data-theme=light]) .studio .journey li::before { background: rgba(255, 255, 255, .2); }
+:root:not([data-theme=light]) .studio .is-done .j-mark {
+  background: #fff no-repeat center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.2 2.2L9.5 3.6' fill='none' stroke='%23080808' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root:not([data-theme=light]) .studio .chart-plot { border-bottom-color: rgba(255, 255, 255, .2); }
+:root:not([data-theme=light]) .studio .spark polyline { stroke: rgba(255, 255, 255, .4); }
+/* the recap card was already the dark one: on the dark ground it lifts a step */
+:root:not([data-theme=light]) .studio .rc { background: #141414; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+
+/* ---------- forms */
+:root:not([data-theme=light]) .studio :is(input[type=email], input[type=url], input[type=date], input[type=text], input[type=search], input:not([type]), textarea) {
+  background: #141414; color: #fff; border-color: rgba(255, 255, 255, .24);
+}
+:root:not([data-theme=light]) .studio select {
+  background: #141414 no-repeat right 16px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  color: #fff; border-color: rgba(255, 255, 255, .24);
+}
+:root:not([data-theme=light]) .studio :is(input, select, textarea):hover { border-color: rgba(255, 255, 255, .5); }
+:root:not([data-theme=light]) .studio :is(input, select, textarea):focus-visible { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .1); }
+:root:not([data-theme=light]) .studio :is(input, textarea)[aria-invalid=true] { border-color: #ff8a80; }
+:root:not([data-theme=light]) .studio .check input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='5' fill='none' stroke='%23fff' stroke-opacity='.65' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+:root:not([data-theme=light]) .studio .check input:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='5' fill='%23fff'/%3E%3Cpath d='M6 11.5l3.2 3.2L16 7.8' fill='none' stroke='%23080808' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root:not([data-theme=light]) .studio .check input[aria-invalid=true]:not(:checked) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='5' fill='none' stroke='%23ff8a80' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+:root:not([data-theme=light]) .studio .radio input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='10.25' fill='none' stroke='%23fff' stroke-opacity='.65' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+:root:not([data-theme=light]) .studio .radio input:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='10.25' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='11' cy='11' r='5.5' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+/* ---------- the player: in the dark the row's play button is white on the art */
+:root:not([data-theme=light]) .studio .sp-row-play { background: rgba(8, 8, 8, .6); color: #fff; }
+:root:not([data-theme=light]) .studio .sp-row-play:hover, :root:not([data-theme=light]) .studio .sp-row-play.is-playing { background: #fff; color: #080808; }

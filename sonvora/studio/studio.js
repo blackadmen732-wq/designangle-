@@ -162,7 +162,7 @@
   // what an artist who cannot publish yet is told
   function ageNote(band) {
     if (band === 'under') return 'SONVORA artist accounts are for people 16 or older, so we can\'t set one up for you. We have not saved your answer. You can still listen and download without an account, and you can delete this account under Settings, Account.';
-    return "Because you're under 18, a parent or guardian needs to authorise licensing your music before you upload. That process is being prepared with a lawyer and isn't open yet. Your profile is ready, and uploading will open on this page when it does.";
+    return "Because you're under 18, a parent or guardian needs to agree before you upload.";
   }
   async function saveAge(f, status) {
     const r = f.querySelector('input[name=age_band]:checked');
@@ -532,6 +532,20 @@
         const b = el('button', 'btn btn-wide', 'Continue'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
         f.append(b, st); body.append(f);
         f.addEventListener('submit', async (e) => { e.preventDefault(); st.classList.remove('err'); st.textContent = ''; if (await saveAge(f, st)) showUpload(); });
+      } else if (profile.age_band === '16-17') {
+        // one tick: a parent or guardian agrees (20261210140000_guardian_tick.sql)
+        const f = el('form', 'form u-age-form'); f.noValidate = true;
+        const l = el('label', 'check agree'), i = document.createElement('input'); i.type = 'checkbox'; i.name = 'guardian';
+        l.append(i, el('span', null, 'My parent or guardian knows and agrees that I upload my music and let creators use it on SONVORA.'));
+        const b = el('button', 'btn btn-wide', 'Continue'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
+        f.append(l, b, st); body.append(f);
+        f.addEventListener('submit', async (e) => {
+          e.preventDefault(); st.classList.remove('err'); st.textContent = '';
+          if (!i.checked) { st.classList.add('err'); st.textContent = 'Please tick the box to continue.'; i.focus(); return; }
+          const x = await sb.rpc('confirm_guardian');
+          if (x.error) { st.classList.add('err'); st.textContent = 'That did not save. Please try again.'; return; }
+          profile.guardian_authorized_at = x.data || new Date().toISOString(); showUpload();
+        });
       } else body.append(el('p', 'lede-s', ageNote(profile.age_band)));
       show('v-upload', '#u-age-h');
       return;

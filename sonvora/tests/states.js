@@ -151,7 +151,8 @@ const srv = http.createServer((q, r) => {
   // Google sign-in: name and photo come from the account, so the first visit opens the studio itself
   await run('google-first-visit', 'studio/', { profile: { ...profile, onboarded_at: null, avatar_url: null } }, '#v-home:not([hidden]) #steps:not([hidden])');
   await run('upload-asks-age', 'studio/#upload', { profile: aged(null), tracks: [base] }, '#u-age-body input[name=age_band]');
-  await run('upload-under-18', 'studio/#upload', { profile: aged('16-17'), tracks: [base] }, '#u-age-body .lede-s');
+  await run('upload-under-18', 'studio/#upload', { profile: aged('16-17'), tracks: [base] }, '#u-age-body input[name=guardian]');
+  await run('upload-guardian-agreed', 'studio/#upload', { profile: aged('16-17', { guardian_authorized_at: ago(1) }), tracks: [base] }, '#u-pick:not([hidden])');
   await run('upload-18', 'studio/#upload', { profile: aged('18+'), tracks: [base] }, '#u-h');
   // the agreement to the Terms, the Artist Agreement and the Privacy Notice comes before any upload
   await run('upload-asks-agreement', 'studio/#upload', { profile: { ...aged('18+'), terms_accepted_at: null, terms_version: null }, tracks: [base] }, '#u-agree:not([hidden]) input[name=agree]');

@@ -271,14 +271,10 @@
     const name = nameOf();
     $('#h-h').textContent = name || 'Your studio';
     const needs = tracks.filter((t) => stage(t).needs);
-    const live = tracks.filter((t) => t.status === 'live').length;
-    $('#h-sub').textContent = !tracks.length ? ''
-      : [`${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`, live ? `${live} live` : null, needs.length ? `${needs.length} ${needs.length === 1 ? 'needs' : 'need'} you` : null].filter(Boolean).join(' · ');
     $('#upload-btn').hidden = !tracks.length;
     $('#first-drop').hidden = !!tracks.length;
     paintMe();
-    paintSetup();
-    paintNext(needs);
+    paintSteps(needs);
     // nothing to report before a song is live: the section waits instead of explaining itself
     $('#perf-block').hidden = !events.length && !tracks.some((t) => t.status === 'live' || t.live_at);
 
@@ -291,72 +287,104 @@
     show('v-home');
   }
 
-  // ---------------- you, at the top of home: the banner and photo people see on your page
+  // ---------------- you, at the top of home, in the order every profile uses: picture and numbers,
+  // name, @username, about, link, then Edit profile and Share. Only numbers SONVORA really records:
+  // there are no followers on SONVORA, so there is no follower count.
+  const hasLive = () => tracks.some((t) => t.status === 'live');
+  const pageUrl = () => profile && profile.slug ? new URL('../artist.html?a=' + encodeURIComponent(profile.slug), location.href).href : '';
   function paintMe() {
-    pic($('#me-hero-pic'), profile && profile.avatar_url, nameOf());
+    const p = profile || {};
+    pic($('#me-hero-pic'), p.avatar_url, nameOf());
     const b = $('#me-banner'); b.textContent = '';
     // your own banner, else your photo stands in (as on your public page), else the plain ground
-    const src = (profile && profile.banner_url) || (profile && profile.avatar_url) || null;
-    b.className = 'me-banner' + (src ? ' has-img' : '') + (profile && !profile.banner_url && profile.avatar_url ? ' is-photo' : '');
+    const src = p.banner_url || p.avatar_url || null;
+    b.className = 'me-banner' + (src ? ' has-img' : '') + (!p.banner_url && p.avatar_url ? ' is-photo' : '');
     if (src) { const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = src; i.onerror = () => { i.remove(); b.classList.remove('has-img'); }; b.append(i); }
-    const meta = [profile && profile.genre, profile && profile.location].filter(Boolean).join(' · ');
+
+    const s = window.Pulse && events.length ? window.Pulse.summarize(events, { from: 0, to: Date.now(), tracks: {} }) : null;
+    const st = $('#me-stats'); st.textContent = '';
+    [[tracks.length, tracks.length === 1 ? 'Song' : 'Songs'],
+     [s ? s.using.creators : 0, (s && s.using.creators === 1) ? 'Creator' : 'Creators'],
+     [s ? s.exposure.verifiedViews : 0, 'Views'],
+     [s ? s.growth.profileVisits : 0, 'Page visits']].forEach(([v, k]) => {
+      const d = el('div'); d.append(el('dd', null, n(v)), el('dt', null, k)); st.append(d);
+    });
+
+    $('#h-handle').hidden = !p.slug; if (p.slug) $('#h-handle').textContent = '@' + p.slug;
+    const meta = [p.genre, p.location].filter(Boolean).join(' · ');
     $('#h-meta').textContent = meta; $('#h-meta').hidden = !meta;
-    const page = $('#me-page');
-    page.hidden = !(profile && profile.slug);
-    if (profile && profile.slug) page.href = '../artist.html?a=' + encodeURIComponent(profile.slug);
+    const bio = (p.bio || '').trim();
+    $('#h-bio').textContent = bio; $('#h-bio').hidden = !bio;
+    const link = p.website || (p.instagram && 'https://instagram.com/' + p.instagram.replace(/^@/, '')) || (p.tiktok && 'https://www.tiktok.com/@' + p.tiktok.replace(/^@/, '')) || null;
+    const a = $('#h-link'); a.hidden = !link;
+    if (link) { a.href = link; a.textContent = link.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''); }
+    $('#me-share').hidden = !(p.slug && hasLive());
   }
+  $('#me-share').addEventListener('click', async () => {
+    const url = pageUrl(), st = $('#me-share-status'); st.textContent = '';
+    if (!url) return;
+    try {
+      if (navigator.share) { await navigator.share({ title: nameOf() + ' on SONVORA', url }); return; }
+      await navigator.clipboard.writeText(url); st.textContent = 'Link copied.';
+    } catch (e) { if (e && e.name !== 'AbortError') st.textContent = url; }
+  });
 
-  // ---------------- the one next step on home: never a list, never a paragraph
-  function paintNext(needs) {
-    const box = $('#next'), go = $('#next-go');
-    let k = '', h = '', href = '', label = '', ext = false;
-    const approved = tracks.find((t) => t.status === 'approved');
-    // a live song CINEVORA may use (it makes AI-generated video, so only with the artist's own yes to that)
-    const cine = window.SVCine && tracks.find((t) => t.status === 'live' && window.SVCine.allowed(t));
-    if (needs.some((t) => !stage(t).soft)) { /* the "Needs you" list right below is the step */ }
-    else if (approved) { k = 'Approved'; h = `Make “${approved.title}” live`; href = '#song/' + encodeURIComponent(approved.id); label = 'Open'; }
-    else if (cine) {
-      k = 'CINEVORA'; h = `Make a video with “${cine.title}”`;
-      const u = window.SVCine.handoff(cine, { place: 'studio' });
-      href = window.SVCine.launched() ? u : '../' + u; ext = true;
-      label = window.SVCine.launched() ? 'Create' : 'Get early access';
-    }
-    box.hidden = !h;
-    if (!h) return;
-    $('#next-k').textContent = k; $('#next-h').textContent = h;
-    go.textContent = label; go.href = href;
-    if (ext) { go.target = '_blank'; go.rel = 'noopener'; } else { go.removeAttribute('target'); go.removeAttribute('rel'); }
-  }
-
-  // ---------------- finish your profile: only what is really missing, each one a link to its field
-  function paintSetup() {
+  // ---------------- next steps: cards that slide sideways, the same way music slides on the home page.
+  // What to do now first (a song to make live, a video to make), then what the profile still misses.
+  // A card leaves once it is done; the row leaves once nothing is left.
+  const ICONS = {
+    up: '<path d="M12 16V5M7 10l5-5 5 5M5 19h14"/>',
+    photo: '<circle cx="12" cy="9" r="3.5"/><path d="M5 19c1.5-3.2 4-4.6 7-4.6s5.5 1.4 7 4.6"/>',
+    banner: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/>',
+    bio: '<path d="M5 7h14M5 12h14M5 17h9"/>',
+    at: '<circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 6.7"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    rights: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    live: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  };
+  let focusNext = null;   // the field a card leads to, focused once Edit profile is open
+  function paintSteps(needs) {
     const p = profile || {};
-    const steps = [
-      { done: !!p.avatar_url, label: 'Photo', focus: 'set-pic-file' },
-      'banner_url' in p ? { done: !!p.banner_url, label: 'Banner', focus: 'set-banner-file' } : null,
-      { done: !!(p.bio && p.bio.trim()), label: 'About you', focus: 'st-bio' },
-      { done: !!p.genre, label: 'Genre', focus: 'st-genre' },
-      { done: !!(p.instagram || p.tiktok || p.youtube || p.spotify || p.website), label: 'Links', href: '#settings/links' },
-      rightsReady() ? { done: !!(p.default_uses && p.default_uses.length), label: 'Usage rights', href: '#settings/rights' } : null,
+    const approved = tracks.find((t) => t.status === 'approved');
+    const cine = window.SVCine && tracks.find((t) => t.status === 'live' && window.SVCine.allowed(t));
+    const now = [
+      approved && { icon: 'live', h: `Make “${approved.title}” live`, p: 'Approved. Creators can find it once it’s live.', go: 'Open', href: '#song/' + encodeURIComponent(approved.id) },
+      cine && { icon: 'video', h: `Make a video with “${cine.title}”`, p: 'Turn your song into a video on CINEVORA.', go: window.SVCine.launched() ? 'Create' : 'Get early access',
+        href: (window.SVCine.launched() ? '' : '../') + window.SVCine.handoff(cine, { place: 'studio' }), ext: true },
     ].filter(Boolean);
-    const n = steps.filter((x) => x.done).length;
-    $('#setup').hidden = n === steps.length;
-    $('#edit-dot').hidden = n === steps.length;
-    if (n === steps.length) return;
-    $('#setup-count').textContent = `${n} of ${steps.length} done`;
-    $('#setup-fill').style.width = Math.round(n / steps.length * 100) + '%';
-    const ul = $('#setup-list'); ul.textContent = '';
-    steps.forEach((x) => {
-      const li = el('li', x.done ? 'is-done' : null);
-      if (x.done) li.append(el('span', 'setup-label', x.label), el('span', 'sr', ' (done)'));
-      else {
-        const a = el('a', 'setup-label', x.label); a.href = x.href || '#settings/profile';
-        if (x.focus) a.addEventListener('click', (e) => { e.preventDefault(); const f = document.getElementById(x.focus); if (!f) return; if (f.type === 'file') f.click(); else { f.scrollIntoView({ block: 'center' }); f.focus(); } });
-        li.append(a);
-      }
-      ul.append(li);
+    const profileSteps = [
+      { done: tracks.length > 0, icon: 'up', h: 'Upload your first song', p: 'It stays private until you decide.', go: 'Upload', href: '#upload' },
+      { done: !!p.avatar_url, icon: 'photo', h: 'Add a profile photo', p: 'So people know it’s you.', go: 'Add photo', field: 'ep-card' },
+      canBanner() && { done: !!p.banner_url, icon: 'banner', h: 'Add a banner', p: 'The wide picture on your page.', go: 'Add banner', field: 'ep-card' },
+      { done: !!(p.bio && p.bio.trim()), icon: 'bio', h: 'Write your bio', p: 'A line or two about your music.', go: 'Add bio', field: 'st-bio' },
+      { done: !!p.slug, icon: 'at', h: 'Choose your username', p: 'Your @ and your page address.', go: 'Choose', field: 'st-user' },
+      { done: !!(p.instagram || p.tiktok || p.youtube || p.spotify || p.website), icon: 'link', h: 'Add your links', p: 'Instagram, TikTok, Spotify or a website.', go: 'Add links', field: 'sl-ig' },
+      rightsReady() && { done: !!(p.default_uses && p.default_uses.length), icon: 'rights', h: 'Set your usage rights', p: 'How creators may use your songs.', go: 'Set', href: '#settings/rights' },
+    ].filter(Boolean);
+    const left = profileSteps.filter((x) => !x.done), done = profileSteps.length - left.length;
+    const cards = [...now, ...left];
+    $('#steps').hidden = !cards.length;
+    if (!cards.length) return;
+    $('#steps-h').textContent = left.length ? 'Complete your profile' : 'Next steps';
+    $('#steps-count').textContent = left.length ? `${done} of ${profileSteps.length} done` : '';
+    const ol = $('#steps-list'); ol.textContent = '';
+    cards.forEach((c) => {
+      const li = el('li', 'ns-card');
+      const ic = el('span', 'ns-icon'); ic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[c.icon] + '</svg>';
+      const a = el('a', 'btn btn-small ns-go', c.go);
+      a.href = c.href || '#settings/profile';
+      if (c.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+      if (c.field) a.addEventListener('click', () => { focusNext = c.field; });
+      li.append(ic, el('h3', 'ns-h', c.h), el('p', 'ns-p', c.p), a);
+      ol.append(li);
     });
   }
+  // the arrows, for a mouse; fingers swipe
+  document.querySelectorAll('.ns-btn').forEach((b) => b.addEventListener('click', () => {
+    const ol = $('#steps-list');
+    ol.scrollBy({ left: Number(b.dataset.dir) * ol.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
 
   // ---------------- light or dark: the same switch and the same choice as the music pages
   {
@@ -922,18 +950,22 @@
   }));
 
   // ---------------- settings: profile, links, account
-  const tabs = ['profile', 'links', 'rights', 'account'];
+  const tabs = ['profile', 'rights', 'account'];
   function showSettings(tab) {
+    if (tab === 'links') focusNext = 'sl-ig';   // old address: the links are in Edit profile now
     if (!tabs.includes(tab)) tab = 'profile';
     document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     tabs.forEach((t) => { $('#set-' + t).hidden = t !== tab; });
     document.querySelectorAll('#v-settings .form-status').forEach((x) => { x.textContent = ''; x.classList.remove('err'); });
     $('#set-h').textContent = tab === 'profile' ? 'My profile' : 'Settings';
     if (tab === 'profile') fillProfile();
-    if (tab === 'links') fillLinks();
     if (tab === 'rights') fillRights();
     if (tab === 'account') fillAccount();
     show('v-settings');
+    if (focusNext && tab === 'profile') {
+      const f = document.getElementById(focusNext); focusNext = null;
+      if (f) requestAnimationFrame(() => { f.scrollIntoView({ block: 'center' }); if (f.matches('input, textarea')) f.focus({ preventScroll: true }); else { f.classList.add('is-flash'); setTimeout(() => f.classList.remove('is-flash'), 1400); } });
+    }
   }
   // the database update for banners and pinned songs may not be applied yet: those parts switch on by themselves
   const canBanner = () => !!profile && 'banner_url' in profile, canPin = () => !!profile && 'featured_track' in profile;
@@ -959,8 +991,9 @@
   function fillProfile() {
     const f = $('#profile-settings');
     f.artist_name.value = nameOf(); f.genre.value = profile.genre || ''; f.location.value = profile.location || ''; f.bio.value = profile.bio || '';
+    f.username.value = profile.slug || ''; userPreview();
+    for (const k of ['instagram', 'tiktok', 'youtube', 'spotify', 'website']) f[k].value = profile[k] || '';
     bioCount();
-    paintSetup();
     pic($('#set-pic'), profile.avatar_url, nameOf());
     $('#set-pic-remove').hidden = !profile.avatar_url;
     // the pinned song: only songs that are live can be pinned (a pin on anything else would never show)
@@ -994,10 +1027,10 @@
     st.textContent = uses.length ? 'Saved. New uploads start with these ticked.' : 'Saved. New uploads start with nothing ticked.';
   });
 
-  function fillLinks() {
-    const f = $('#links-settings');
-    for (const k of ['instagram', 'tiktok', 'youtube', 'spotify', 'website']) f[k].value = profile[k] || '';
-  }
+  // the username: what you type is what your page address becomes
+  const userClean = (v) => (v || '').trim().toLowerCase().replace(/^@/, '');
+  function userPreview() { $('#st-user-preview').textContent = userClean($('#st-user').value) || '…'; }
+  $('#st-user').addEventListener('input', userPreview);
   function fillAccount() {
     $('#ac-email').textContent = user.email || 'No email on this account';
     const prov = (user.app_metadata && user.app_metadata.provider) || 'email';
@@ -1023,31 +1056,37 @@
   const bad = (f, t, input) => { const st = f.querySelector('.form-status'); st.classList.add('err'); st.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } return false; };
   const clean = (v) => { v = (v || '').trim(); return v || null; };
 
-  $('#profile-settings').addEventListener('submit', (e) => {
+  $('#profile-settings').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     f.querySelectorAll('[aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'false'));
     const name = f.artist_name.value.trim();
-    if (!name) return bad(f, 'Please add your artist name.', f.artist_name);
-    const changes = { artist_name: name, genre: clean(f.genre.value), location: clean(f.location.value), bio: clean(f.bio.value) };
-    if (canPin() && !$('#st-feat-field').hidden) changes.featured_track = f.featured_track.value || null;
-    saveFields(f, changes);
-  });
-
-  $('#links-settings').addEventListener('submit', (e) => {
-    e.preventDefault(); const f = e.target;
-    f.querySelectorAll('[aria-invalid]').forEach((x) => x.setAttribute('aria-invalid', 'false'));
+    if (!name) return bad(f, 'Please add your name.', f.artist_name);
+    const user = userClean(f.username.value);
+    if (user && (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(user) || user.length < 2 || user.length > 30)) return bad(f, 'A username uses 2 to 30 lowercase letters, numbers or single hyphens.', f.username);
     const h = (input, max) => {
       const v = handle(input.value);
       if (v && !new RegExp(`^@[A-Za-z0-9._${input.name === 'youtube' ? '-' : ''}]{1,${max}}$`).test(v)) throw input;
       return v;
     };
-    let changes;
+    const changes = { artist_name: name, genre: clean(f.genre.value), location: clean(f.location.value), bio: clean(f.bio.value) };
     try {
-      changes = { instagram: h(f.instagram, 30), tiktok: h(f.tiktok, 30), youtube: h(f.youtube, 60), spotify: clean(f.spotify.value), website: clean(f.website.value) };
+      Object.assign(changes, { instagram: h(f.instagram, 30), tiktok: h(f.tiktok, 30), youtube: h(f.youtube, 60), spotify: clean(f.spotify.value), website: clean(f.website.value) });
     } catch (input) { return bad(f, 'A handle can only have letters, numbers, dots and underscores. Leave out the full address.', input); }
     if (changes.spotify && !/^https:\/\/open\.spotify\.com\/[A-Za-z0-9/_?=&.-]+$/.test(changes.spotify)) return bad(f, "That doesn't look like a Spotify link. Copy it from your artist page, or leave it empty.", f.spotify);
     if (changes.website && !/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s<>"]*)?$/.test(changes.website)) return bad(f, 'Use the full address, starting with https://', f.website);
-    saveFields(f, changes);
+    if (canPin() && !$('#st-feat-field').hidden) changes.featured_track = f.featured_track.value || null;
+    if (!(await saveFields(f, changes))) return;
+    // the username has its own rules in the database (taken, reserved), so it is saved on its own
+    if (user && user !== profile.slug) {
+      const r = await net(() => sb.rpc('set_my_username', { p_username: user }));
+      if (r.error) {
+        const m = r.error.code === 'PGRST202' ? 'Usernames switch on after the next database update. Everything else is saved.'
+          : /taken|reserved/i.test(r.error.message || '') ? `@${user} is ${/reserved/i.test(r.error.message) ? 'reserved' : 'taken'}. Try another. Everything else is saved.`
+          : (r.error.message || 'The username could not be saved.');
+        return bad(f, m, f.username);
+      }
+      profile.slug = r.data || user;
+    }
   });
 
   // photo

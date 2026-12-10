@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · SONVORA</title>
 <meta name="description" content="Sign in to your SONVORA Artist Studio. Free for independent musicians.">
-<meta name="theme-color" content="#f5f5f5">
+<meta name="theme-color" content="#080808">
 <meta name="robots" content="noindex">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -14,8 +14,10 @@
 <link rel="stylesheet" href="system.css">
 <link rel="stylesheet" href="phone.css">
 <link rel="stylesheet" href="art.css">
+<link rel="stylesheet" href="studio/studio-dark.css">
+<script>try{if(localStorage.getItem('sonvora.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 </head>
-<body class="auth-page">
+<body class="studio auth-page">
 <header class="bar">
   <a class="brand" href="./" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
 </header>
@@ -25,7 +27,7 @@
   <section class="auth-step sheet-wrap" id="s-choose" aria-labelledby="h-choose"><div class="auth-panel sheet">
     <p class="auth-note" id="note" hidden></p>
     <h1 id="h-choose">Your music starts here.</h1>
-    <p class="auth-lede" id="lede">No password. We email you a link and you're in.</p>
+    <p class="auth-lede" id="lede">No password. We email you a code and you're in.</p>
     <div class="auth-actions">
       <button class="btn btn-wide btn-provider" type="button" id="google" hidden>
         <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
@@ -35,7 +37,7 @@
       <form class="auth-email" id="email-form" novalidate>
         <div class="field">
           <label for="a-email">Email</label>
-          <input id="a-email" type="email" autocomplete="email" required maxlength="120">
+          <input id="a-email" type="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" autocomplete="email" required maxlength="120">
         </div>
         <button class="btn btn-wide" type="submit">Email me a code</button>
       </form>

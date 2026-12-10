@@ -67,8 +67,6 @@
         <div class="at-field"><span aria-hidden="true">@</span><input id="pf-user" name="username" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
         <p class="hint">Your page: sonvoramusic.com/artist.html?a=<b id="pf-user-preview">…</b></p>
       </div>
-      <div id="p-age"></div>
-      <label class="check agree" id="pf-agree"><input type="checkbox" name="agree"><span>I agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a>, the <a href="../artist-agreement.html" target="_blank" rel="noopener">Artist Agreement</a> and the <a href="../privacy.html#studio" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
       <button class="btn btn-wide" type="submit">Looks right</button>
       <p class="form-status" role="status"></p>
     </form>
@@ -232,19 +230,6 @@
   <section class="view view-narrow" id="v-upload" hidden aria-labelledby="u-h">
     <a class="back" href="#">← Studio</a>
 
-    <!-- uploading needs an artist aged 18+, or 16-17 with a guardian's authorisation (20261208150000) -->
-    <form class="u-step form" id="u-agree" novalidate hidden>
-      <h1 id="u-agree-h" tabindex="-1">Before your first upload</h1>
-      <p class="lede-s">One step: agree to how SONVORA works.</p>
-      <label class="check agree"><input type="checkbox" name="agree"><span>I agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a>, the <a href="../artist-agreement.html" target="_blank" rel="noopener">Artist Agreement</a> and the <a href="../privacy.html#studio" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
-      <button class="btn btn-wide" type="submit">Continue</button>
-      <p class="form-status" role="status"></p>
-    </form>
-
-    <div class="u-step" id="u-age" hidden>
-      <h1 id="u-age-h" tabindex="-1">Before your first upload</h1>
-      <div id="u-age-body"></div>
-    </div>
 
     <div class="u-step" id="u-pick">
       <h1 id="u-h" tabindex="-1">Upload a song</h1>
@@ -265,6 +250,7 @@
       </div>
 
       <h1 id="u-h2" tabindex="-1">Check the details</h1>
+      <div class="field" id="d-artist-field" hidden><label for="d-artist">Your artist name</label><input id="d-artist" name="artist_name" maxlength="80" autocomplete="nickname"></div>
       <div class="field"><label for="d-title">Song title</label><input id="d-title" name="title" required maxlength="120"></div>
       <div class="listen" id="u-listen" hidden></div>
       <dl class="facts" id="facts"></dl>
@@ -288,10 +274,9 @@
         <p class="hint">Never allowed: AI training, voice cloning, reselling the recording.</p>
       </fieldset>
 
-      <label class="check agree"><input type="checkbox" name="confirm"><span>I wrote and own this song, or have permission from everyone who did, and creators must credit me and SONVORA. <a href="../artist-agreement.html#credit" target="_blank" rel="noopener">Details</a></span></label>
-
       <button class="btn btn-wide" type="submit" id="submit-track">Submit song</button>
       <p class="form-status" id="details-status" role="status"></p>
+      <p class="hint fine-print">By submitting, you confirm the song is yours to share, you're 16 or older (under 18 with a parent or guardian's OK), and you agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a>, the <a href="../artist-agreement.html" target="_blank" rel="noopener">Artist Agreement</a> and the <a href="../privacy.html#studio" target="_blank" rel="noopener">Privacy Notice</a>. Creators credit you and SONVORA.</p>
     </form>
   </section>
 
@@ -415,7 +400,7 @@
       <p class="form-status ep-status" id="set-banner-status" role="status"></p>
       <p class="form-status ep-status" id="set-pic-status" role="status"></p>
       <div class="ep-notes">
-        <p class="hint">Banner: wide, 1500 px or more. <span id="ep-banner-off" hidden>Banners switch on after the next database update.</span></p>
+        <p class="hint">Banner: wide, 1500 px or more.</p>
         <p class="hint"><button class="link" type="button" id="set-pic-remove" hidden>Remove photo</button></p>
       </div>
 

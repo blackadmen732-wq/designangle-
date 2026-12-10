@@ -100,7 +100,8 @@ const srv = http.createServer((q, r) => {
     { type: 'download', at: ago(1), track_id: 'SV-1001', payload: { licenseId: 'LIC-B', creatorId: 'c2', uses: ['film'] } }] }, '#perf .perf-sec .bar-row');
   // age: asked once at profile setup or before the first upload; 16-17 waits for a guardian process
   const aged = (band, extra) => ({ ...profile, age_band: band, age_confirmed_at: band ? ago(1) : null, guardian_authorized_at: null, ...extra });
-  await run('new-artist-age', 'studio/#profile', { profile: { ...aged(null), artist_name: '', onboarded_at: null } }, '#p-age input[value="18+"]');
+  // no age question anywhere: a new artist with no name yet goes straight to the upload, which asks only for the name
+  await run('new-artist-upload', 'studio/#upload', { profile: { ...aged(null), artist_name: '', display_name: '', onboarded_at: null } }, '#u-pick:not([hidden])');
   // collaborations: list, a conversation in production, final approval offers publishing, the send form
   const col = { id: 'c1', title: 'Night Drive', artist_name: 'Test Artist', file_path: 'u/abc.wav', file_sha256: 'a'.repeat(64), original_filename: 'night-drive.wav', mime: 'audio/wav', size_bytes: 4000000, about: 'A late-night demo. I hear strings in the second half.', created_at: ago(9), stage: 'production', release_date: null, track_id: null };
   const notes = [
@@ -150,12 +151,11 @@ const srv = http.createServer((q, r) => {
   await run('founder-not-founder', 'studio/founder.html', { rpc: { founder_stats: { data: null, error: { code: '42501', message: 'founders only' } } } }, '#fd-gate');
   // Google sign-in: name and photo come from the account, so the first visit opens the studio itself
   await run('google-first-visit', 'studio/', { profile: { ...profile, onboarded_at: null, avatar_url: null } }, '#v-home:not([hidden]) #steps:not([hidden])');
-  await run('upload-asks-age', 'studio/#upload', { profile: aged(null), tracks: [base] }, '#u-age-body input[name=age_band]');
-  await run('upload-under-18', 'studio/#upload', { profile: aged('16-17'), tracks: [base] }, '#u-age-body .lede-s');
+  // Upload opens on the upload, whatever was answered before: no age, guardian or agreement screen
+  await run('upload-no-age', 'studio/#upload', { profile: aged(null), tracks: [base] }, '#u-pick:not([hidden])');
+  await run('upload-16-17', 'studio/#upload', { profile: aged('16-17'), tracks: [base] }, '#u-pick:not([hidden])');
   await run('upload-18', 'studio/#upload', { profile: aged('18+'), tracks: [base] }, '#u-h');
-  // the agreement to the Terms, the Artist Agreement and the Privacy Notice comes before any upload
-  await run('upload-asks-agreement', 'studio/#upload', { profile: { ...aged('18+'), terms_accepted_at: null, terms_version: null }, tracks: [base] }, '#u-agree:not([hidden]) input[name=agree]');
-  await run('upload-agreed', 'studio/#upload', { profile: { ...aged('18+'), terms_accepted_at: '2026-12-10T10:00:00Z', terms_version: '2026-12-09-draft' }, tracks: [base] }, '#u-pick:not([hidden])');
+  await run('upload-not-agreed', 'studio/#upload', { profile: { ...aged('18+'), terms_accepted_at: null, terms_version: null }, tracks: [base] }, '#u-pick:not([hidden])');
   // TRACE: the recording's history, once the database has it
   const trace = [{ id: 1, track_id: 'SV-1001', kind: 'submitted', at: ago(5), data: { sha256: 'a84f92c7' + '0'.repeat(48) + 'e7d351b8', title: 'Night Drive' }, prev_hash: null, hash: 'h1' },
     { id: 2, track_id: 'SV-1001', kind: 'status', at: ago(4), data: { from: 'submitted', to: 'in_review' }, prev_hash: 'h1', hash: 'h2' },

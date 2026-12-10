@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Song · SONVORA</title>
 <meta name="description" content="Listen, then download free for the uses the artist allows, with the credit written for you.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SONVORA">
+<meta property="og:title" content="Song · SONVORA">
+<meta property="og:description" content="Listen, then download free for the uses the artist allows, with the credit written for you.">
+<meta property="og:image" content="https://sonvoramusic.com/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#080808">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -98,10 +106,7 @@
           <p class="rights-own"><b>Credit required.</b> Credit <span id="t-credit-who"></span> and SONVORA wherever you publish. The artist keeps ownership.</p>
 
           <form class="form" id="get-form" novalidate>
-            <fieldset class="uses" id="t-uses">
-              <legend>What will you use it for?</legend>
-              <p class="hint">Free. No account. Tick what you need; your licence covers exactly these.</p>
-            </fieldset>
+            <p class="hint" id="t-uses">Free. No account. Your licence covers every use marked Allowed above.</p>
             <p class="not-allowed" id="t-none" hidden>The artist has not allowed any use yet, so it cannot be downloaded.</p>
             <label class="check"><input type="checkbox" name="credit" required><span>I'll credit <b id="t-credit-name"></b> and SONVORA wherever I publish it.</span></label>
             <button class="btn btn-wide" type="submit" id="get-btn">Download free</button>
@@ -367,10 +372,6 @@
   for (const p of R.PROTECTED) { const li = C.el('li'); li.append(C.el('b', null, p.label), C.el('span', 'right-hint', p.hint)); $('t-never').append(li); }
   $('t-credit-who').textContent = s.artist_name;
   const allowed = R.allowed(s);
-  for (const u of allowed) {
-    const l = C.el('label', 'check'), i = document.createElement('input');
-    i.type = 'checkbox'; i.name = 'use'; i.value = u.key; l.append(i, C.el('span', null, u.label)); $('t-uses').append(l);
-  }
   if (!allowed.length) { $('t-uses').hidden = true; $('t-none').hidden = false; $('get-btn').disabled = true; }
   $('t-credit-name').textContent = s.artist_name;
 
@@ -390,9 +391,10 @@
     e.preventDefault();
     const f = e.target, st = $('get-status'), btn = $('get-btn');
     st.classList.remove('err'); st.textContent = '';
-    const uses = [...f.querySelectorAll('input[name=use]:checked')].map((i) => i.value);
+    // one licence for every use the artist allows: no list of boxes to tick
+    const uses = allowed.map((u) => u.key);
     const fail = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) input.focus(); };
-    if (!uses.length) return fail('Tick at least one use.', f.querySelector('input[name=use]'));
+    if (!uses.length) return fail('The artist has not allowed any use yet.');
     if (!f.credit.checked) { f.credit.setAttribute('aria-invalid', 'true'); return fail('Credit to the artist and SONVORA is part of the licence. Please agree to it.', f.credit); }
     f.credit.setAttribute('aria-invalid', 'false');
     if (navigator.onLine === false) return fail("You're offline. Connect and try again.");

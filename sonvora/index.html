@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SONVORA · Made to be heard.</title>
 <meta name="description" content="Independent musicians share original music with the people making videos. Free to use for what the artist allows, with the artist's name on every use.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SONVORA">
+<meta property="og:url" content="https://sonvoramusic.com/">
+<meta property="og:title" content="SONVORA · Made to be heard.">
+<meta property="og:description" content="Independent musicians share original music with the people making videos. Free to use for what the artist allows, with the artist's name on every use.">
+<meta property="og:image" content="https://sonvoramusic.com/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#080808">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -22,7 +31,6 @@
   <a class="brand" href="#top" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
   <nav class="bar-links" aria-label="Main">
     <a class="hide-phone" href="discover.html" id="listen-link">Discover</a>
-    <a class="hide-phone" href="cinevora.html">CINEVORA</a>
     <a class="hide-phone" href="#travel">For artists</a>
     <a class="hide-phone" href="#how">How it works</a>
     <a href="start.html" id="sign-in-link" hidden>Sign in</a>
@@ -44,7 +52,7 @@
         <button class="btn" type="submit">Search</button>
       </form>
       <div class="moods reveal" id="hero-moods" role="group" aria-label="Moods" hidden></div>
-      <p class="hero-wait reveal" id="hero-wait">The first songs are with our reviewers now. <a href="#creators">Email me when they go live</a></p>
+      <p class="hero-wait reveal" id="hero-wait">We're inviting our first artists now. <a href="#creators">Email me when songs go live</a></p>
       <div class="hero2-actions reveal">
         <a class="btn btn-line" href="#travel" id="primary-cta">I'm an artist</a>
       </div>
@@ -84,7 +92,7 @@
       <ol class="songs" id="songs"></ol>
       <div class="find-empty" id="find-empty" hidden>
         <p class="find-empty-h" id="find-empty-h">No songs are live yet.</p>
-        <p id="find-empty-p">The first songs are with our reviewers. Nothing is shown here until an artist makes a song live, so this list will never be padded.</p>
+        <p id="find-empty-p">We're inviting our first artists now. Nothing is shown here until an artist makes a song live, so this list is never padded.</p>
         <a class="link link-arrow" href="#creators" id="find-empty-cta">Email me when the first songs go live</a>
       </div>
     </div>
@@ -197,7 +205,7 @@
         </div>
         <div class="field">
           <label for="f-email">Email</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="120">
+          <input id="f-email" name="email" type="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" autocomplete="email" required maxlength="120">
         </div>
         <div class="pair">
           <div class="field">
@@ -232,7 +240,7 @@
       </div>
       <form class="mini" id="creator-form" novalidate>
         <label class="sr" for="c-email">Email</label>
-        <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your email">
+        <input id="c-email" name="email" type="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" autocomplete="email" required maxlength="120" placeholder="Your email">
         <label class="check">
           <input type="checkbox" name="consent" required>
           <span>SONVORA may email me when new music arrives. <a href="privacy.html#early-access">Privacy notice</a></span>

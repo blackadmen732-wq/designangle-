@@ -729,6 +729,8 @@ body.has-player { padding-bottom: 96px; }
 .bar-upload[hidden] { display: none; }
 /* phones: the home page's own Upload button is the first thing there, so the bar stays short */
 @media (max-width: 560px) { .bar-upload { display: none; } }
+/* one Upload button per screen: the bar has it on wide screens, the profile on phones */
+@media (min-width: 561px) { body:has(.bar-upload:not([hidden])) #upload-btn { display: none; } }
 a.theme-btn { text-decoration: none; }
 
 /* ---------- agreeing and confirming: one clear box, not a wall of text */

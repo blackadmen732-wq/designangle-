@@ -159,19 +159,17 @@
       <div class="me-actions">
         <a class="btn" href="#upload" id="upload-btn">Upload a song</a>
         <a class="btn btn-line" id="me-page" target="_blank" rel="noopener" hidden>View your page ↗</a>
-        <a class="btn btn-line" href="#settings/profile">Edit profile</a>
+        <a class="btn btn-line" href="#settings/profile" id="edit-btn">Edit profile<span class="dot" id="edit-dot" hidden></span></a>
       </div>
-      <p class="me-note" id="me-page-none" hidden>Your public page appears when your first song goes live.</p>
     </div>
 
-    <!-- what is still missing from the profile, each one a link to the field -->
-    <section class="setup" id="setup" hidden aria-labelledby="setup-h">
-      <div class="setup-head"><h2 id="setup-h">Finish your profile</h2><p class="setup-count" id="setup-count"></p></div>
-      <span class="setup-meter" aria-hidden="true"><span id="setup-fill"></span></span>
-      <ul class="setup-list" id="setup-list"></ul>
+    <!-- one next step, never a list: what to do now -->
+    <section class="step-card" id="next" hidden aria-labelledby="next-h">
+      <div class="step-card-text"><p class="next-k" id="next-k"></p><h2 class="next-h" id="next-h"></h2></div>
+      <a class="btn" id="next-go"></a>
     </section>
 
-    <p class="welcome" id="welcome" hidden>You're in. Your name and photo come from your Google account. Change them, or add your Instagram, any time in <a href="#settings/profile">your profile</a>.</p>
+
 
     <section class="block needs" id="needs" hidden aria-labelledby="needs-h">
       <h2 id="needs-h">Needs you</h2>
@@ -182,12 +180,12 @@
       <h2 id="music-h">Your music</h2>
       <a class="drop drop-first" href="#upload" id="first-drop" hidden>
         <span class="drop-big">Upload your first song</span>
-        <span class="drop-small">WAV, AIFF, FLAC, MP3, AAC or OGG, up to 50 MB. It stays private: only you and our reviewers can hear it.</span>
+        <span class="drop-small">Private until you decide.</span>
       </a>
       <ol class="tracks" id="tracks"></ol>
     </section>
 
-    <section class="block" aria-labelledby="perf-h">
+    <section class="block" id="perf-block" aria-labelledby="perf-h">
       <div class="perf-head">
         <h2 id="perf-h">How your music is doing</h2>
         <div class="range" role="group" aria-label="Period" hidden>
@@ -375,9 +373,14 @@
     </nav>
 
     <div class="pane" id="set-profile" hidden>
+      <!-- what is still missing from the profile, each one a link to the field -->
+      <section class="setup" id="setup" hidden aria-labelledby="setup-h">
+        <div class="setup-head"><h2 id="setup-h">Finish your profile</h2><p class="setup-count" id="setup-count"></p></div>
+        <span class="setup-meter" aria-hidden="true"><span id="setup-fill"></span></span>
+        <ul class="setup-list" id="setup-list"></ul>
+      </section>
       <div class="ep-top">
-        <p class="pane-note">This is your public page, as people see it. Change the banner and photo right on it.</p>
-        <a class="btn btn-small btn-outline" id="set-public" target="_blank" rel="noopener" hidden>Preview your page ↗</a>
+                <a class="btn btn-small btn-outline" id="set-public" target="_blank" rel="noopener" hidden>Preview your page ↗</a>
         <span class="hint" id="set-public-none" hidden>Your page appears once a song is live.</span>
       </div>
 
@@ -406,8 +409,8 @@
       <p class="form-status ep-status" id="set-banner-status" role="status"></p>
       <p class="form-status ep-status" id="set-pic-status" role="status"></p>
       <div class="ep-notes">
-        <p class="hint"><b>Banner</b>: a wide picture across the top of your page, 3 to 1, ideally 1500 pixels wide or more. It is separate from your photo. <span id="ep-banner-off" hidden>Banners switch on after the next database update.</span></p>
-        <p class="hint"><b>Photo</b>: you or your project, placed in a circle. Drop a picture on either, or use the camera buttons. <button class="link" type="button" id="set-pic-remove" hidden>Remove photo</button></p>
+        <p class="hint">Banner: wide, 1500 px or more. <span id="ep-banner-off" hidden>Banners switch on after the next database update.</span></p>
+        <p class="hint"><button class="link" type="button" id="set-pic-remove" hidden>Remove photo</button></p>
       </div>
 
       <form class="form" id="profile-settings" novalidate>
@@ -418,7 +421,7 @@
         </div>
         <datalist id="genres"><option>Cinematic</option><option>Ambient</option><option>Electronic</option><option>Hip-hop</option><option>Pop</option><option>R&amp;B</option><option>Rock</option><option>Folk</option><option>Jazz</option><option>Classical</option><option>Lo-fi</option></datalist>
         <div class="field"><label for="st-bio">About you <span class="opt">optional</span></label><textarea id="st-bio" name="bio" maxlength="300" rows="4"></textarea><p class="hint" id="st-bio-count" aria-live="polite"></p></div>
-        <div class="field" id="st-feat-field" hidden><label for="st-feat">Pinned song <span class="opt">optional</span></label><select id="st-feat" name="featured_track"></select><p class="hint">Shown first on your page. Your choice: never decided by payment or popularity.</p></div>
+        <div class="field" id="st-feat-field" hidden><label for="st-feat">Pinned song <span class="opt">optional</span></label><select id="st-feat" name="featured_track"></select><p class="hint">Shown first on your page.</p></div>
         <button class="btn" type="submit">Save profile</button>
         <p class="form-status" role="status"></p>
       </form>
@@ -485,6 +488,7 @@
 <script src="../config.js"></script>
 <script src="client.js"></script>
 <script src="../rights.js"></script>
+<script src="../cinevora.js"></script>
 <script src="../pulse/pulse.js"></script>
 <script src="charts.js"></script>
 <script src="cover.js"></script>

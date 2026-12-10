@@ -128,7 +128,7 @@
       const which = onProfile ? 'profile' : inSettings ? 'settings' : /^#collab/.test(h) ? 'collabs' : 'music', on = a.dataset.nav === which;
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (!profile.onboarded_at) return showProfile();
+    if (!profile.onboarded_at && h !== '#upload') return showProfile();
     if (h === '#profile') return showProfile();
     if (h === '#account') { location.replace('#settings/account'); return; }
     if (h === '#settings' || h.startsWith('#settings/')) return showSettings(h.split('/')[1] || 'profile');
@@ -144,38 +144,7 @@
 
   // ---------------- profile (filled from the account, confirmed by the artist)
   const handle = (v) => { v = (v || '').trim().replace(/\s+/g, ''); if (!v || v === '@') return null; return v.startsWith('@') ? v : '@' + v; };
-  // ---------------- age: one private question, asked once; no birth date is asked or kept.
-  // Switches on once the database has it (20261208150000_artist_age.sql).
-  const ageReady = () => !!profile && 'age_band' in profile;
-  const canPublish = () => !ageReady() || profile.age_band === '18+' || (profile.age_band === '16-17' && !!profile.guardian_authorized_at);
-  function ageField(host) {
-    host.textContent = '';
-    if (!ageReady() || profile.age_band) return;
-    const fs = el('fieldset', 'group age-ask'); fs.append(el('legend', null, 'How old are you?'));
-    fs.append(el('p', 'hint', 'Publishing music means licensing it, so artist accounts are for people 16 or older. Only SONVORA sees your answer; it is never shown on your page.'));
-    for (const [v, t] of [['18+', '18 or older'], ['16-17', '16 or 17'], ['under', 'Under 16']]) {
-      const l = el('label', 'radio'), i = document.createElement('input'); i.type = 'radio'; i.name = 'age_band'; i.value = v;
-      l.append(i, el('span', null, t)); fs.append(l);
-    }
-    host.append(fs);
-  }
-  // what an artist who cannot publish yet is told
-  function ageNote(band) {
-    if (band === 'under') return 'SONVORA artist accounts are for people 16 or older, so we can\'t set one up for you. We have not saved your answer. You can still listen and download without an account, and you can delete this account under Settings, Account.';
-    return "Because you're under 18, a parent or guardian needs to agree before you upload.";
-  }
-  async function saveAge(f, status) {
-    const r = f.querySelector('input[name=age_band]:checked');
-    if (!r) { status.classList.add('err'); status.textContent = 'Please tell us your age group.'; f.querySelector('input[name=age_band]').focus(); return false; }
-    if (r.value === 'under') { status.classList.add('err'); status.textContent = ageNote('under'); return false; }
-    const x = await sb.rpc('confirm_age', { p_band: r.value });
-    if (x.error) { status.classList.add('err'); status.textContent = 'That did not save. Please try again.'; return false; }
-    profile.age_band = r.value; profile.age_confirmed_at = new Date().toISOString();
-    return true;
-  }
-
   function showProfile() {
-    ageField($('#p-age'));
     const f = $('#profile-form');
     f.artist_name.value = nameOf();
     f.instagram.value = profile.instagram || ''; f.tiktok.value = profile.tiktok || ''; f.spotify.value = profile.spotify || '';
@@ -185,7 +154,6 @@
     const suggest = (v) => (v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '');
     f.username.value = profile.slug || suggest(f.artist_name.value);
     $('#pf-user-preview').textContent = f.username.value || '…';
-    $('#pf-agree').hidden = !termsReady() || !!profile.terms_accepted_at;
     $('#p-step').hidden = !!profile.onboarded_at;
     $('#p-h').textContent = profile.onboarded_at ? 'Your profile' : 'Is this you?';
     credit();
@@ -224,10 +192,7 @@
     const no = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } };
     const u = userClean(f.username.value);
     if (u && !okUser(u)) return no('A username uses 2 to 30 lowercase letters, numbers or single hyphens.', f.username);
-    if (!$('#pf-agree').hidden && !f.agree.checked) return no('Please agree to the Terms, the Artist Agreement and the Privacy Notice to continue.', f.agree);
-    if (f.querySelector('input[name=age_band]') && !(await saveAge(f, st))) return;
     if (!(await saveProfile(f))) return;
-    if (!$('#pf-agree').hidden && !(await agree(st))) return;
     if (u && u !== profile.slug) {
       const m = await chooseUser(u);
       if (m) return no(m + ' Everything else is saved.', f.username);
@@ -239,13 +204,12 @@
 
   // ---------------- agreeing to the Terms, the Artist Agreement and the Privacy Notice: recorded once by
   // the database with the server's time and the version shown (20261210120000_accept_terms.sql)
-  const TERMS_VERSION = '2026-12-09-draft';
-  const termsReady = () => !!profile && 'terms_accepted_at' in profile;
-  async function agree(st) {
-    const r = await net(() => sb.rpc('accept_terms', { p_version: TERMS_VERSION }));
-    if (r.error) { st.classList.add('err'); st.textContent = r.error.message || 'That did not save. Please try again.'; return false; }
-    profile.terms_accepted_at = r.data || new Date().toISOString(); profile.terms_version = TERMS_VERSION;
-    return true;
+  // Given by submitting a song (the small print under Submit), so it never stands between an artist and the upload.
+  const TERMS_VERSION = '2026-12-10-draft';
+  async function agree() {
+    if (!profile || !('terms_accepted_at' in profile) || profile.terms_version === TERMS_VERSION) return;
+    const r = await net(() => sb.rpc('accept_terms', { p_version: TERMS_VERSION })).catch(() => ({ error: true }));
+    if (!r.error) { profile.terms_accepted_at = r.data || new Date().toISOString(); profile.terms_version = TERMS_VERSION; }
   }
   // a username: the database decides if it is taken or reserved; null means saved
   const userClean = (v) => (v || '').trim().toLowerCase().replace(/^@/, '');
@@ -517,48 +481,11 @@
   let pending = null;   // { info, file, path, progress, done, error }
   const DRAFT = 'sonvora.upload-draft';
   function showUpload() {
-    $('#u-agree').hidden = true;
-    if (termsReady() && !profile.terms_accepted_at) {
-      $('#u-pick').hidden = true; $('#u-details').hidden = true; $('#u-age').hidden = true; $('#u-agree').hidden = false;
-      show('v-upload', '#u-agree-h');
-      return;
-    }
-    // not able to publish yet: ask the age once, or say plainly why uploading waits
-    if (!canPublish()) {
-      $('#u-pick').hidden = true; $('#u-details').hidden = true; $('#u-age').hidden = false;
-      const body = $('#u-age-body'); body.textContent = '';
-      if (!profile.age_band) {
-        const f = el('form', 'form u-age-form'); f.noValidate = true; const host = el('div'); ageField(host); f.append(host);
-        const b = el('button', 'btn btn-wide', 'Continue'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
-        f.append(b, st); body.append(f);
-        f.addEventListener('submit', async (e) => { e.preventDefault(); st.classList.remove('err'); st.textContent = ''; if (await saveAge(f, st)) showUpload(); });
-      } else if (profile.age_band === '16-17') {
-        // one tick: a parent or guardian agrees (20261210140000_guardian_tick.sql)
-        const f = el('form', 'form u-age-form'); f.noValidate = true;
-        const l = el('label', 'check agree'), i = document.createElement('input'); i.type = 'checkbox'; i.name = 'guardian';
-        l.append(i, el('span', null, 'My parent or guardian knows and agrees that I upload my music and let creators use it on SONVORA.'));
-        const b = el('button', 'btn btn-wide', 'Continue'); b.type = 'submit'; const st = el('p', 'form-status'); st.setAttribute('role', 'status');
-        f.append(l, b, st); body.append(f);
-        f.addEventListener('submit', async (e) => {
-          e.preventDefault(); st.classList.remove('err'); st.textContent = '';
-          if (!i.checked) { st.classList.add('err'); st.textContent = 'Please tick the box to continue.'; i.focus(); return; }
-          const x = await sb.rpc('confirm_guardian');
-          if (x.error) { st.classList.add('err'); st.textContent = 'That did not save. Please try again.'; return; }
-          profile.guardian_authorized_at = x.data || new Date().toISOString(); showUpload();
-        });
-      } else body.append(el('p', 'lede-s', ageNote(profile.age_band)));
-      show('v-upload', '#u-age-h');
-      return;
-    }
-    $('#u-age').hidden = true;
+    // straight to the upload: nothing to agree to or answer first; the small print under Submit covers it
+    $('#d-artist-field').hidden = !!nameOf();
     if (!pending) { $('#u-pick').hidden = false; $('#u-details').hidden = true; }
     show('v-upload', pending ? '#u-h2' : '#u-h');
   }
-  $('#u-agree').addEventListener('submit', async (e) => {
-    e.preventDefault(); const f = e.target, st = f.querySelector('.form-status'); st.classList.remove('err'); st.textContent = '';
-    if (!f.agree.checked) { st.classList.add('err'); st.textContent = 'Please tick the box to continue.'; f.agree.focus(); return; }
-    if (await agree(st)) showUpload();
-  });
   const drop = $('#drop'), fileInput = $('#file');
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
@@ -631,7 +558,7 @@
       if (d && d.hash === info.hash) {
         if (d.title) f.title.value = d.title;
         if (d.genre) f.genre.value = d.genre;
-        ['confirm', ...rightCols(f)].forEach((k) => { if (k in d) f[k].checked = !!d[k]; });
+        rightCols(f).forEach((k) => { if (k in d) f[k].checked = !!d[k]; });
         if (d.ai_use) { const r = f.querySelector(`input[name=ai_use][value="${d.ai_use}"]`); if (r) r.checked = true; }
       }
     } catch {}
@@ -650,7 +577,7 @@
     if (!pending) return;
     const f = $('#u-details'), ai = f.querySelector('input[name=ai_use]:checked');
     const d = { hash: pending.info.hash, title: f.title.value, genre: f.genre.value, ai_use: ai && ai.value };
-    ['confirm', ...rightCols(f)].forEach((k) => { d[k] = f[k].checked; });
+    rightCols(f).forEach((k) => { d[k] = f[k].checked; });
     try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch {}
   });
 
@@ -704,7 +631,8 @@
     if (!title) return fail('Please add the song title.', f.title);
     const ai = f.querySelector('input[name=ai_use]:checked');
     if (!ai) return fail('Please tell us whether AI was used. Any answer is fine.', f.querySelector('input[name=ai_use]'));
-    if (!f.confirm.checked) return fail('Please tick the box at the bottom: we can only accept songs you have the rights to share.', f.confirm);
+    const artist = $('#d-artist-field').hidden ? '' : f.artist_name.value.trim();
+    if (!$('#d-artist-field').hidden && !artist) return fail('Please add your artist name, so creators can credit you.', f.artist_name);
     if (!p) return fail('Please choose the file again.');
     if (p.error) return fail('The upload has not finished. Use "Try the upload again" above; your answers are kept.');
     const btn = $('#submit-track'); btn.disabled = true;
@@ -714,6 +642,13 @@
       if (p.error) { btn.disabled = false; return fail('The upload has not finished. Use "Try the upload again" above; your answers are kept.'); }
     }
     status.textContent = 'Submitting…';
+    if (artist || !profile.onboarded_at) {
+      const changes = { onboarded_at: profile.onboarded_at || new Date().toISOString(), ...(artist ? { artist_name: artist } : {}) };
+      const pr = await net(() => sb.from('profiles').update(changes).eq('id', user.id).select().single()).catch(() => ({ error: true }));
+      if (!pr.error && pr.data) profile = pr.data;
+      $('#studio-nav').hidden = false; $('#bar-upload').hidden = false;
+    }
+    await agree();
     const row = {
       title, file_path: p.path, file_sha256: p.info.hash, original_filename: p.info.name.slice(0, 255), mime: p.info.mime, size_bytes: p.info.size,
       duration_sec: p.info.duration || null, channels: p.info.channels || null, sample_rate: p.info.sampleRate || null,

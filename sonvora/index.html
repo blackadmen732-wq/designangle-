@@ -29,6 +29,11 @@
 
 <header class="bar">
   <a class="brand" href="#top" aria-label="SONVORA home"><img src="brand/lockup.svg" alt="SONVORA" width="150" height="25"></a>
+  <form class="bar-search hide-phone" id="bar-search" action="discover.html" role="search" hidden>
+    <label class="sr" for="bar-q">Search songs, artists, moods</label>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+    <input id="bar-q" type="search" name="q" placeholder="Search songs, artists, moods" autocomplete="off" enterkeyhint="search">
+  </form>
   <nav class="bar-links" aria-label="Main">
     <a class="hide-phone" href="discover.html" id="listen-link">Discover</a>
     <a class="hide-phone" href="#travel">For artists</a>
@@ -54,7 +59,7 @@
       <div class="moods reveal" id="hero-moods" role="group" aria-label="Moods" hidden></div>
       <p class="hero-wait reveal" id="hero-wait">We're inviting our first artists now. <a href="#creators">Email me when songs go live</a></p>
       <div class="hero2-actions reveal">
-        <a class="btn btn-line" href="#travel" id="primary-cta">I'm an artist</a>
+        <a class="btn" href="#travel" id="primary-cta">I'm an artist</a>
       </div>
     </div>
   </section>
@@ -63,7 +68,7 @@
   <section class="shelves" id="shelves" hidden aria-label="Songs to play"></section>
 
   <!-- Find music: real songs an artist made live, searchable. With none, an honest empty state. -->
-  <section class="sec find" id="listen" aria-labelledby="listen-h">
+  <section class="sec find" id="listen" aria-labelledby="listen-h" hidden>
     <div class="wrap">
       <div class="sec-head">
         <h2 id="listen-h">All songs</h2>

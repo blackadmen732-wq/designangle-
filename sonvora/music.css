@@ -530,3 +530,7 @@ html[data-theme=light] .dark .btn-go::after { background-color: var(--on-fg); ba
 .r-platform[aria-selected=true] { background: var(--fg); color: var(--on-fg); }
 .r-platform:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .receipt .rights-h { margin: var(--space-3) 0 0; }
+
+/* nothing live yet: the phone bar's Discover and Library would open empty pages, so it stays away */
+body.no-songs .float-nav { display: none; }
+body.no-songs.has-float .foot { padding-bottom: 0; }

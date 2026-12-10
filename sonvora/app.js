@@ -5,8 +5,8 @@
     // accounts are open: the first thing an artist does is upload, not join a list
     document.getElementById('sign-in-link').hidden = false;
     const cta = document.getElementById('primary-cta');
-    cta.textContent = 'Upload your music'; cta.href = 'start.html';
-    const bar = document.getElementById('bar-cta'); bar.textContent = 'Upload'; bar.href = 'start.html';
+    cta.textContent = 'Upload your music'; cta.href = 'start.html?next=upload';
+    const bar = document.getElementById('bar-cta'); bar.textContent = 'Upload'; bar.href = 'start.html?next=upload';
     document.getElementById('sign-in-link').hidden = true; // the bar button already leads there
   }
 

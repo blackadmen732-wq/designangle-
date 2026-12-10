@@ -693,7 +693,7 @@ body.has-player { padding-bottom: 96px; }
 .ns { margin-top: var(--space-6); min-width: 0; }
 .ns-head { display: flex; align-items: baseline; gap: var(--space-3); }
 .ns-head h2 { font-size: 20px; }
-.ns-count { font-size: 14px; color: var(--ink-2); margin-right: auto; }
+.ns-count { font-size: 14px; color: var(--ink-2); margin-right: auto; white-space: nowrap; }
 .ns-nav { display: none; gap: var(--space-2); align-self: center; }
 @media (hover: hover) and (pointer: fine) { .ns-nav { display: flex; } }
 .ns-btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: var(--sheet); color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
@@ -723,3 +723,23 @@ body.has-player { padding-bottom: 96px; }
 
 .theme-btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); cursor: pointer; }
 .theme-btn:hover { background: var(--line); }
+
+/* ---------- header: Upload always one tap away; the house goes back to the SONVORA home page */
+.bar-upload { gap: var(--space-1); margin-right: var(--space-1); }
+.bar-upload[hidden] { display: none; }
+/* phones: the home page's own Upload button is the first thing there, so the bar stays short */
+@media (max-width: 560px) { .bar-upload { display: none; } }
+a.theme-btn { text-decoration: none; }
+
+/* ---------- agreeing and confirming: one clear box, not a wall of text */
+.check.agree { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); }
+.check.agree a { color: inherit; }
+.check.agree[hidden] { display: none; }
+
+/* ---------- three short answers side by side instead of a list of sentences */
+.seg-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.seg-pick label { position: relative; }
+.seg-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg-pick span { display: grid; place-items: center; min-height: var(--tap); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font-size: 15px; }
+.seg-pick input:checked + span { background: var(--ink); color: var(--paper); box-shadow: none; }
+.seg-pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }

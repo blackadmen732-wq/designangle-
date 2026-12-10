@@ -63,7 +63,7 @@
     <p class="form-status" id="sent-status" role="status"></p>
   </div></section>
 
-  <p class="auth-fine">Free for independent musicians. Before you continue, read the <a href="terms.html">Terms</a>, the <a href="artist-agreement.html">Artist Agreement</a> and the <a href="privacy.html#studio">privacy notice</a>. All three are drafts during early access.</p>
+  <p class="auth-fine">Free for independent musicians. You agree to the <a href="terms.html">Terms</a>, the <a href="artist-agreement.html">Artist Agreement</a> and the <a href="privacy.html#studio">Privacy Notice</a> in the next step. All three are drafts during early access.</p>
 </main>
 
 <script src="vendor/supabase.js"></script>
@@ -75,8 +75,9 @@
   const $ = (s) => document.getElementById(s);
   // where to go once signed in: the studio, or the review screen for reviewers (?next=review)
   // (?next=collaborate) after the collaboration page: straight to the send form
+  // (?next=upload) from the home page's Upload buttons: straight to the upload
   const want = new URLSearchParams(location.search).get('next');
-  const next = new URL(want === 'review' ? 'studio/review.html' : want === 'collaborate' ? 'studio/#collaborate' : 'studio/', location.href).href;
+  const next = new URL(want === 'review' ? 'studio/review.html' : want === 'collaborate' ? 'studio/#collaborate' : want === 'upload' ? 'studio/#upload' : 'studio/', location.href).href;
   const KEY = 'sonvora.email';
   const remembered = (() => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } })();
   const remember = (v) => { try { localStorage.setItem(KEY, v); } catch {} };

@@ -2,7 +2,7 @@
 // Validates, rate-limits, de-duplicates, records consent, and answers only with what really happened.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const PRIVACY_VERSION = "2026-12-06";
+const PRIVACY_VERSION = "2026-12-09";
 const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const LIMITS = { ip: { n: 8, minutes: 60 }, email: { n: 4, minutes: 60 } };
 

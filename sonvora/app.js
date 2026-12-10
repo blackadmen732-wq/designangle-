@@ -70,7 +70,7 @@
       document.getElementById('find-empty-h').textContent = h;
       document.getElementById('find-empty-p').textContent = p;
       document.getElementById('find-empty-cta').hidden = !cta;
-      empty.hidden = false;
+      empty.hidden = false; document.getElementById('listen').hidden = false;
     };
     if (!window.SVCatalog) { showEmpty('Music could not load.', 'Please reload the page in a moment.', false); return; }
     const norm = (t) => (t || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -98,8 +98,14 @@
       return SVCatalog.rpc('public_songs', { p_limit: 100, p_sort: sort }).then((songs) => (all[sort] = songs || []));
     }
     load('latest').then((songs) => {
-      if (!songs.length) { showEmpty('No songs are live yet.', 'We\'re inviting our first artists now. Nothing is shown here until an artist makes a song live, so this list is never padded.', true); return; }
-      box.hidden = false;
+      if (!songs.length) {
+        // nothing is live yet: no empty list, and no links to empty pages. The home is the hero, the
+        // artists' part and the waitlist until the first song goes live.
+        document.body.classList.add('no-songs');
+        const d = document.getElementById('listen-link'); if (d) d.hidden = true;
+        return;
+      }
+      box.hidden = false; document.getElementById('listen').hidden = false;
       // genres come only from the songs that are live, most common first
       const tally = {}; songs.forEach((s) => { if (s.genre) tally[s.genre] = (tally[s.genre] || 0) + 1; });
       const genres = Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y));
@@ -227,29 +233,18 @@
     });
   }
 
-  // ---- as you scroll, each part slides up once as it arrives (not for anyone who asked for less motion)
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
-  const seen = still ? null : new IntersectionObserver((entries) => entries.forEach((x) => {
-    if (x.isIntersecting) { x.target.classList.add('is-in'); seen.unobserve(x.target); }
-  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  function watch(el) { if (still) el.classList.add('is-in'); else seen.observe(el); }
-  document.querySelectorAll('.sec-head, .path li, .rows .row, .join-head, .creators-box, .hero2-h, .travel-h, #promise-h').forEach((el) => el.classList.add('reveal'));
-  document.querySelectorAll('.reveal').forEach(watch);
+  // ---- the first screen eases in once on arrival; everything below is simply there, never held back
+  // until it is scrolled to (visitors found waiting for each part to fade in annoying)
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function watch(el) { el.classList.add('is-in'); }
+  document.querySelectorAll('.hero2-h').forEach((el) => el.classList.add('reveal'));
+  document.querySelectorAll('.reveal').forEach((el) => { if (still || !el.closest('.hero2')) el.classList.add('is-in'); });
   document.documentElement.classList.add('reveals');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.hero2 .reveal').forEach(watch)));
 
-  // ---- the path draws itself once, the first time it is seen; the seal is pressed once after it
-  const path = document.querySelector('.path'), seal = path && path.querySelector('.seal');
-  const press = () => { if (seal) setTimeout(() => seal.classList.remove('is-waiting'), 120); };
-  if (path && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const r = path.getBoundingClientRect();
-    if (r.top > innerHeight * 0.85) {
-      path.classList.add('is-waiting');
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((x) => x.isIntersecting)) { path.classList.remove('is-waiting'); press(); io.disconnect(); }
-      }, { threshold: 0.35 });
-      io.observe(path);
-    } else press();
-  } else press();
+  // ---- the five stops are shown at once; only the seal is pressed, after the page has drawn
+  const seal = document.querySelector('.path .seal');
+  if (seal) setTimeout(() => seal.classList.remove('is-waiting'), 120);
 
   // ---- both forms post to the join edge function; success only once the database has the row
   const MSG = {

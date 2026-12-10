@@ -181,6 +181,11 @@
     f.instagram.value = profile.instagram || ''; f.tiktok.value = profile.tiktok || ''; f.spotify.value = profile.spotify || '';
     if (profile.instagram || profile.tiktok || profile.spotify) $('#pf-more').open = true;
     pic($('#me-pic'), profile.avatar_url, f.artist_name.value);
+    // a username to start from, made from the artist name; the artist can change it here or later
+    const suggest = (v) => (v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '');
+    f.username.value = profile.slug || suggest(f.artist_name.value);
+    $('#pf-user-preview').textContent = f.username.value || '…';
+    $('#pf-agree').hidden = !termsReady() || !!profile.terms_accepted_at;
     $('#p-step').hidden = !!profile.onboarded_at;
     $('#p-h').textContent = profile.onboarded_at ? 'Your profile' : 'Is this you?';
     credit();
@@ -212,15 +217,47 @@
     pic($('#who-pic'), profile.avatar_url, nameOf());
     return status;
   }
+  $('#pf-user').addEventListener('input', (e) => { $('#pf-user-preview').textContent = userClean(e.target.value) || '…'; });
   $('#profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const st = e.target.querySelector('.form-status'); st.classList.remove('err'); st.textContent = '';
-    if (e.target.querySelector('input[name=age_band]') && !(await saveAge(e.target, st))) return;
-    if (!(await saveProfile(e.target))) return;
-    $('#studio-nav').hidden = false;
+    const f = e.target, st = f.querySelector('.form-status'); st.classList.remove('err'); st.textContent = '';
+    const no = (t, input) => { st.classList.add('err'); st.textContent = t; if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); } };
+    const u = userClean(f.username.value);
+    if (u && !okUser(u)) return no('A username uses 2 to 30 lowercase letters, numbers or single hyphens.', f.username);
+    if (!$('#pf-agree').hidden && !f.agree.checked) return no('Please agree to the Terms, the Artist Agreement and the Privacy Notice to continue.', f.agree);
+    if (f.querySelector('input[name=age_band]') && !(await saveAge(f, st))) return;
+    if (!(await saveProfile(f))) return;
+    if (!$('#pf-agree').hidden && !(await agree(st))) return;
+    if (u && u !== profile.slug) {
+      const m = await chooseUser(u);
+      if (m) return no(m + ' Everything else is saved.', f.username);
+    }
+    $('#studio-nav').hidden = false; $('#bar-upload').hidden = false;
     location.hash = tracks.length ? '' : '#upload';
     if (location.hash === '' || location.hash === '#') route();
   });
+
+  // ---------------- agreeing to the Terms, the Artist Agreement and the Privacy Notice: recorded once by
+  // the database with the server's time and the version shown (20261210120000_accept_terms.sql)
+  const TERMS_VERSION = '2026-12-09-draft';
+  const termsReady = () => !!profile && 'terms_accepted_at' in profile;
+  async function agree(st) {
+    const r = await net(() => sb.rpc('accept_terms', { p_version: TERMS_VERSION }));
+    if (r.error) { st.classList.add('err'); st.textContent = r.error.message || 'That did not save. Please try again.'; return false; }
+    profile.terms_accepted_at = r.data || new Date().toISOString(); profile.terms_version = TERMS_VERSION;
+    return true;
+  }
+  // a username: the database decides if it is taken or reserved; null means saved
+  const userClean = (v) => (v || '').trim().toLowerCase().replace(/^@/, '');
+  const okUser = (u) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(u) && u.length >= 2 && u.length <= 30;
+  async function chooseUser(u) {
+    const r = await net(() => sb.rpc('set_my_username', { p_username: u }));
+    if (!r.error) { profile.slug = r.data || u; return null; }
+    if (r.error.code === 'PGRST202') return 'Usernames switch on after the next database update.';
+    if (/reserved/i.test(r.error.message || '')) return `@${u} is reserved. Try another.`;
+    if (/taken/i.test(r.error.message || '')) return `@${u} is taken. Try another.`;
+    return r.error.message || 'The username could not be saved.';
+  }
 
   // ---------------- what stage a song is at, in words, with its one next step
   // steps: 0 uploaded · 1 screened · 2 reviewed · 3 live
@@ -480,6 +517,12 @@
   let pending = null;   // { info, file, path, progress, done, error }
   const DRAFT = 'sonvora.upload-draft';
   function showUpload() {
+    $('#u-agree').hidden = true;
+    if (termsReady() && !profile.terms_accepted_at) {
+      $('#u-pick').hidden = true; $('#u-details').hidden = true; $('#u-age').hidden = true; $('#u-agree').hidden = false;
+      show('v-upload', '#u-agree-h');
+      return;
+    }
     // not able to publish yet: ask the age once, or say plainly why uploading waits
     if (!canPublish()) {
       $('#u-pick').hidden = true; $('#u-details').hidden = true; $('#u-age').hidden = false;
@@ -497,6 +540,11 @@
     if (!pending) { $('#u-pick').hidden = false; $('#u-details').hidden = true; }
     show('v-upload', pending ? '#u-h2' : '#u-h');
   }
+  $('#u-agree').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, st = f.querySelector('.form-status'); st.classList.remove('err'); st.textContent = '';
+    if (!f.agree.checked) { st.classList.add('err'); st.textContent = 'Please tick the box to continue.'; f.agree.focus(); return; }
+    if (await agree(st)) showUpload();
+  });
   const drop = $('#drop'), fileInput = $('#file');
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
@@ -569,7 +617,7 @@
       if (d && d.hash === info.hash) {
         if (d.title) f.title.value = d.title;
         if (d.genre) f.genre.value = d.genre;
-        ['writes_composition', 'owns_recording', 'attribution_ok', ...rightCols(f)].forEach((k) => { if (k in d) f[k].checked = !!d[k]; });
+        ['confirm', ...rightCols(f)].forEach((k) => { if (k in d) f[k].checked = !!d[k]; });
         if (d.ai_use) { const r = f.querySelector(`input[name=ai_use][value="${d.ai_use}"]`); if (r) r.checked = true; }
       }
     } catch {}
@@ -588,7 +636,7 @@
     if (!pending) return;
     const f = $('#u-details'), ai = f.querySelector('input[name=ai_use]:checked');
     const d = { hash: pending.info.hash, title: f.title.value, genre: f.genre.value, ai_use: ai && ai.value };
-    ['writes_composition', 'owns_recording', 'attribution_ok', ...rightCols(f)].forEach((k) => { d[k] = f[k].checked; });
+    ['confirm', ...rightCols(f)].forEach((k) => { d[k] = f[k].checked; });
     try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch {}
   });
 
@@ -640,10 +688,9 @@
     const fail = (t, focus) => { status.classList.add('err'); status.textContent = t; if (focus) { focus.setAttribute('aria-invalid', 'true'); focus.focus(); } };
     const title = f.title.value.trim();
     if (!title) return fail('Please add the song title.', f.title);
-    if (!f.writes_composition.checked || !f.owns_recording.checked) return fail('We can only accept songs you have the rights to share. Please confirm both, or ask the rights holders first.', !f.writes_composition.checked ? f.writes_composition : f.owns_recording);
     const ai = f.querySelector('input[name=ai_use]:checked');
     if (!ai) return fail('Please tell us whether AI was used. Any answer is fine.', f.querySelector('input[name=ai_use]'));
-    if (!f.attribution_ok.checked) return fail('Every SONVORA licence requires credit to you and to SONVORA. Please agree to share through SONVORA.', f.attribution_ok);
+    if (!f.confirm.checked) return fail('Please tick the box at the bottom: we can only accept songs you have the rights to share.', f.confirm);
     if (!p) return fail('Please choose the file again.');
     if (p.error) return fail('The upload has not finished. Use "Try the upload again" above; your answers are kept.');
     const btn = $('#submit-track'); btn.disabled = true;
@@ -1028,7 +1075,6 @@
   });
 
   // the username: what you type is what your page address becomes
-  const userClean = (v) => (v || '').trim().toLowerCase().replace(/^@/, '');
   function userPreview() { $('#st-user-preview').textContent = userClean($('#st-user').value) || '…'; }
   $('#st-user').addEventListener('input', userPreview);
   function fillAccount() {
@@ -1062,7 +1108,7 @@
     const name = f.artist_name.value.trim();
     if (!name) return bad(f, 'Please add your name.', f.artist_name);
     const user = userClean(f.username.value);
-    if (user && (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(user) || user.length < 2 || user.length > 30)) return bad(f, 'A username uses 2 to 30 lowercase letters, numbers or single hyphens.', f.username);
+    if (user && !okUser(user)) return bad(f, 'A username uses 2 to 30 lowercase letters, numbers or single hyphens.', f.username);
     const h = (input, max) => {
       const v = handle(input.value);
       if (v && !new RegExp(`^@[A-Za-z0-9._${input.name === 'youtube' ? '-' : ''}]{1,${max}}$`).test(v)) throw input;
@@ -1078,14 +1124,8 @@
     if (!(await saveFields(f, changes))) return;
     // the username has its own rules in the database (taken, reserved), so it is saved on its own
     if (user && user !== profile.slug) {
-      const r = await net(() => sb.rpc('set_my_username', { p_username: user }));
-      if (r.error) {
-        const m = r.error.code === 'PGRST202' ? 'Usernames switch on after the next database update. Everything else is saved.'
-          : /taken|reserved/i.test(r.error.message || '') ? `@${user} is ${/reserved/i.test(r.error.message) ? 'reserved' : 'taken'}. Try another. Everything else is saved.`
-          : (r.error.message || 'The username could not be saved.');
-        return bad(f, m, f.username);
-      }
-      profile.slug = r.data || user;
+      const m = await chooseUser(user);
+      if (m) return bad(f, m + ' Everything else is saved.', f.username);
     }
   });
 
@@ -1501,7 +1541,7 @@
     if (!r.error && r.data) { profile = r.data; }
   }
   pic($('#who-pic'), profile.avatar_url, nameOf());
-  $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at;
+  $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at; $('#bar-upload').hidden = !profile.onboarded_at;
   syncCollabNav();
   route();
   // keep a moving song's stage fresh without a reload, and without moving the page

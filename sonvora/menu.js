@@ -67,7 +67,7 @@
       const cta = nav.querySelector('.bar-cta');
       go.className = 'btn btn-wide';
       if (cta) { go.href = cta.getAttribute('href'); go.textContent = cta.id === 'bar-cta' && cfg.signInOpen ? 'Upload your music' : cta.textContent.trim(); }
-      else if (cfg.signInOpen) { go.href = 'start.html'; go.textContent = 'Upload your music'; }
+      else if (cfg.signInOpen) { go.href = 'start.html?next=upload'; go.textContent = 'Upload your music'; }
       else { go.href = './#join'; go.textContent = 'Get early access'; }
       foot.appendChild(go);
       if (cfg.signInOpen) {

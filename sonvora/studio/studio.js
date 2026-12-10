@@ -102,7 +102,6 @@
     if (url) { const i = el('img'); i.src = url; i.alt = ''; i.referrerPolicy = 'no-referrer'; node.append(i); }
     else node.textContent = (name || user.email || '?').trim().charAt(0).toUpperCase();
   }
-  let welcome = false;
   const nameOf = () => (profile && (profile.artist_name || profile.display_name)) || '';
 
   // ---------------- views
@@ -271,15 +270,17 @@
   function showHome() {
     const name = nameOf();
     $('#h-h').textContent = name || 'Your studio';
-    $('#welcome').hidden = !welcome;
     const needs = tracks.filter((t) => stage(t).needs);
     const live = tracks.filter((t) => t.status === 'live').length;
-    $('#h-sub').textContent = !tracks.length ? 'Start with one song. It stays private until you decide.'
+    $('#h-sub').textContent = !tracks.length ? ''
       : [`${tracks.length} ${tracks.length === 1 ? 'song' : 'songs'}`, live ? `${live} live` : null, needs.length ? `${needs.length} ${needs.length === 1 ? 'needs' : 'need'} you` : null].filter(Boolean).join(' · ');
     $('#upload-btn').hidden = !tracks.length;
     $('#first-drop').hidden = !!tracks.length;
     paintMe();
     paintSetup();
+    paintNext(needs);
+    // nothing to report before a song is live: the section waits instead of explaining itself
+    $('#perf-block').hidden = !events.length && !tracks.some((t) => t.status === 'live' || t.live_at);
 
     $('#needs').hidden = !needs.length;
     const nl = $('#needs-list'); nl.textContent = '';
@@ -300,27 +301,47 @@
     if (src) { const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = src; i.onerror = () => { i.remove(); b.classList.remove('has-img'); }; b.append(i); }
     const meta = [profile && profile.genre, profile && profile.location].filter(Boolean).join(' · ');
     $('#h-meta').textContent = meta; $('#h-meta').hidden = !meta;
-    const live = tracks.some((t) => t.status === 'live');
     const page = $('#me-page');
     page.hidden = !(profile && profile.slug);
     if (profile && profile.slug) page.href = '../artist.html?a=' + encodeURIComponent(profile.slug);
-    $('#me-page-none').hidden = !!(profile && profile.slug) || live;
+  }
+
+  // ---------------- the one next step on home: never a list, never a paragraph
+  function paintNext(needs) {
+    const box = $('#next'), go = $('#next-go');
+    let k = '', h = '', href = '', label = '', ext = false;
+    const approved = tracks.find((t) => t.status === 'approved');
+    // a live song CINEVORA may use (it makes AI-generated video, so only with the artist's own yes to that)
+    const cine = window.SVCine && tracks.find((t) => t.status === 'live' && window.SVCine.allowed(t));
+    if (needs.some((t) => !stage(t).soft)) { /* the "Needs you" list right below is the step */ }
+    else if (approved) { k = 'Approved'; h = `Make “${approved.title}” live`; href = '#song/' + encodeURIComponent(approved.id); label = 'Open'; }
+    else if (cine) {
+      k = 'CINEVORA'; h = `Make a video with “${cine.title}”`;
+      const u = window.SVCine.handoff(cine, { place: 'studio' });
+      href = window.SVCine.launched() ? u : '../' + u; ext = true;
+      label = window.SVCine.launched() ? 'Create' : 'Get early access';
+    }
+    box.hidden = !h;
+    if (!h) return;
+    $('#next-k').textContent = k; $('#next-h').textContent = h;
+    go.textContent = label; go.href = href;
+    if (ext) { go.target = '_blank'; go.rel = 'noopener'; } else { go.removeAttribute('target'); go.removeAttribute('rel'); }
   }
 
   // ---------------- finish your profile: only what is really missing, each one a link to its field
   function paintSetup() {
     const p = profile || {};
     const steps = [
-      { done: !!p.avatar_url, label: 'Add a photo', href: '#settings/profile' },
-      'banner_url' in p ? { done: !!p.banner_url, label: 'Add a banner', href: '#settings/profile' } : null,
-      { done: !!(p.bio && p.bio.trim()), label: 'Write a few lines about you', href: '#settings/profile' },
-      { done: !!p.genre, label: 'Add your genre', href: '#settings/profile' },
-      { done: !!(p.instagram || p.tiktok || p.youtube || p.spotify || p.website), label: 'Link your Instagram, TikTok or website', href: '#settings/links' },
-      rightsReady() ? { done: !!(p.default_uses && p.default_uses.length), label: 'Choose how creators may use your songs', href: '#settings/rights' } : null,
-      { done: tracks.length > 0, label: 'Upload your first song', href: '#upload' },
+      { done: !!p.avatar_url, label: 'Photo', focus: 'set-pic-file' },
+      'banner_url' in p ? { done: !!p.banner_url, label: 'Banner', focus: 'set-banner-file' } : null,
+      { done: !!(p.bio && p.bio.trim()), label: 'About you', focus: 'st-bio' },
+      { done: !!p.genre, label: 'Genre', focus: 'st-genre' },
+      { done: !!(p.instagram || p.tiktok || p.youtube || p.spotify || p.website), label: 'Links', href: '#settings/links' },
+      rightsReady() ? { done: !!(p.default_uses && p.default_uses.length), label: 'Usage rights', href: '#settings/rights' } : null,
     ].filter(Boolean);
     const n = steps.filter((x) => x.done).length;
     $('#setup').hidden = n === steps.length;
+    $('#edit-dot').hidden = n === steps.length;
     if (n === steps.length) return;
     $('#setup-count').textContent = `${n} of ${steps.length} done`;
     $('#setup-fill').style.width = Math.round(n / steps.length * 100) + '%';
@@ -328,7 +349,11 @@
     steps.forEach((x) => {
       const li = el('li', x.done ? 'is-done' : null);
       if (x.done) li.append(el('span', 'setup-label', x.label), el('span', 'sr', ' (done)'));
-      else { const a = el('a', 'setup-label', x.label); a.href = x.href; li.append(a); }
+      else {
+        const a = el('a', 'setup-label', x.label); a.href = x.href || '#settings/profile';
+        if (x.focus) a.addEventListener('click', (e) => { e.preventDefault(); const f = document.getElementById(x.focus); if (!f) return; if (f.type === 'file') f.click(); else { f.scrollIntoView({ block: 'center' }); f.focus(); } });
+        li.append(a);
+      }
       ul.append(li);
     });
   }
@@ -368,10 +393,7 @@
     if (!events.length) {
       const p = el('div', 'empty');
       const live = tracks.some((t) => t.status === 'live');
-      p.append(el('p', 'empty-h', 'Nothing recorded yet.'),
-        el('p', null, live
-          ? "When a creator downloads one of your songs or registers a video made with it, you'll see who, where and how many views here, with how each one was confirmed."
-          : "Once a song is live, you'll see which creators use it, where their videos are and how many people watched them, with how each one was confirmed."));
+      p.append(el('p', 'empty-h', 'Nothing yet.'), el('p', null, live ? 'Videos made with your songs show up here.' : 'Shows up once a song is live.'));
       box.append(p);
       return;
     }
@@ -938,6 +960,7 @@
     const f = $('#profile-settings');
     f.artist_name.value = nameOf(); f.genre.value = profile.genre || ''; f.location.value = profile.location || ''; f.bio.value = profile.bio || '';
     bioCount();
+    paintSetup();
     pic($('#set-pic'), profile.avatar_url, nameOf());
     $('#set-pic-remove').hidden = !profile.avatar_url;
     // the pinned song: only songs that are live can be pinned (a pin on anything else would never show)
@@ -1436,7 +1459,7 @@
     const changes = { onboarded_at: new Date().toISOString() };
     if (!profile.artist_name) changes.artist_name = nameOf().slice(0, 80);
     const r = await net(() => sb.from('profiles').update(changes).eq('id', user.id).select().single()).catch(() => ({ error: true }));
-    if (!r.error && r.data) { profile = r.data; welcome = true; }
+    if (!r.error && r.data) { profile = r.data; }
   }
   pic($('#who-pic'), profile.avatar_url, nameOf());
   $('#who').hidden = false; $('#studio-nav').hidden = !profile.onboarded_at;

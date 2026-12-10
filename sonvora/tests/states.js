@@ -149,7 +149,7 @@ const srv = http.createServer((q, r) => {
   await run('founder', 'studio/founder.html', { rpc: { founder_stats: { data: stats, error: null } } }, '#fd-months .chart-bar');
   await run('founder-not-founder', 'studio/founder.html', { rpc: { founder_stats: { data: null, error: { code: '42501', message: 'founders only' } } } }, '#fd-gate');
   // Google sign-in: name and photo come from the account, so the first visit opens the studio itself
-  await run('google-first-visit', 'studio/', { profile: { ...profile, onboarded_at: null, avatar_url: null } }, '#welcome:not([hidden])');
+  await run('google-first-visit', 'studio/', { profile: { ...profile, onboarded_at: null, avatar_url: null } }, '#v-home:not([hidden]) #edit-dot:not([hidden])');
   await run('upload-asks-age', 'studio/#upload', { profile: aged(null), tracks: [base] }, '#u-age-body input[name=age_band]');
   await run('upload-under-18', 'studio/#upload', { profile: aged('16-17'), tracks: [base] }, '#u-age-body .lede-s');
   await run('upload-18', 'studio/#upload', { profile: aged('18+'), tracks: [base] }, '#u-h');

@@ -95,3 +95,4 @@
 /* ---------- the player: in the dark the row's play button is white on the art */
 :root:not([data-theme=light]) .studio .sp-row-play { background: rgba(8, 8, 8, .6); color: #fff; }
 :root:not([data-theme=light]) .studio .sp-row-play:hover, :root:not([data-theme=light]) .studio .sp-row-play.is-playing { background: #fff; color: #080808; }
+:root:not([data-theme=light]) .studio .segs .next { background: repeating-linear-gradient(90deg, #fff 0 4px, transparent 4px 7px); }

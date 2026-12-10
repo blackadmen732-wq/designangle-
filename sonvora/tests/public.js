@@ -82,7 +82,12 @@ const cases = [
   { name: 'home-shelves', url: '', mode: 'live', expect: '#shelves .card-song' },
   { name: 'home-shelf-play', url: '', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.waitForSelector('.cs-play'); await t.locator('.cs-play').first().click({ force: true }); } },
   { name: 'home-hero-search', url: '', mode: 'live', expect: '#songs li:only-child', act: async (t) => { await t.waitForSelector('#hero-search:not([hidden])'); await t.fill('#hero-q', 'ambient'); await t.press('#hero-q', 'Enter'); await t.waitForTimeout(400); } },
-  { name: 'home-empty', url: '', mode: 'empty', expect: '#find-empty:not([hidden]) #find-empty-cta:not([hidden])' },
+  { name: 'home-empty', url: '', mode: 'empty', expect: 'body.no-songs #creators', act: async (t) => {
+    // nothing live: no empty song list and no links to empty pages; the waitlist is the creators' way in
+    await t.waitForSelector('body.no-songs');
+    const shown = await t.evaluate(() => [document.getElementById('listen').hidden, document.getElementById('listen-link').hidden, getComputedStyle(document.querySelector('.float-nav') || document.body).display]);
+    if (!shown[0] || !shown[1]) throw new Error('an empty song list or the Discover link is still shown with no songs live');
+  } },
   { name: 'home-down', url: '', mode: 'down', expect: '#find-empty:not([hidden])' },
   { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-wave:not([hidden]) .peaks-big' },
   { name: 'song-no-wave', url: 'track.html?id=SON-00001', mode: 'live', expect: '#t-facts div', act: async (t) => { if (await t.$('.peaks-big')) throw new Error('a song without peaks drew a waveform'); } },

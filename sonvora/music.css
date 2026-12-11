@@ -331,7 +331,7 @@ html[data-theme=light] .profile-banner::after { background: linear-gradient(180d
    ====================================================================== */
 @keyframes build-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes build-photo { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
-.dark .profile:not([hidden]) .profile-banner { animation: build-photo 900ms var(--ease-out) both; }
+.dark .profile:not([hidden]) .profile-banner img { animation: build-photo 900ms var(--ease-out) both; }
 .dark .profile:not([hidden]) .profile-pic { animation: build-up 600ms var(--ease-out) 200ms both; }
 .dark .profile:not([hidden]) .profile-id { animation: build-up 600ms var(--ease-out) 320ms both; }
 .dark .profile:not([hidden]) .profile-actions { animation: build-up 600ms var(--ease-out) 460ms both; }

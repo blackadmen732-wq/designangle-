@@ -157,7 +157,7 @@
     document.getElementById('hero-wait').textContent = "We're inviting our first artists now.";
     document.getElementById('creators').hidden = true;
     const btn = document.getElementById('creators-btn'); if (btn) btn.textContent = 'Email me';
-    box.hidden = false;
+    box.hidden = false; document.body.classList.add("has-doors");
     // links elsewhere ("Email me when songs go live") still point at #creators: land on the box here instead
     if (location.hash === '#creators') {
       box.scrollIntoView({ block: 'center' });

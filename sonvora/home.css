@@ -256,3 +256,8 @@ body.has-songs .hero2-actions { margin-top: 0; }
   body.has-songs .hero-search { flex-direction: row; }
   body.has-songs .hero-search .btn { width: auto; padding-inline: var(--space-5); }
 }
+/* before the first song the two doors are the point of the page, so the headline steps back enough to show them on the first screen */
+body.has-doors .hero2 { min-height: 0; padding: var(--space-12) 0 var(--space-8); }
+body.has-doors .hero2-h { font-size: clamp(44px, 7vw, 96px); max-width: 13ch; }
+body.has-doors .hero2-in { gap: var(--space-5); }
+@media (max-width: 599px) { body.has-doors .hero2 { padding: var(--space-8) 0 var(--space-6); } }

@@ -534,3 +534,29 @@ html[data-theme=light] .dark .btn-go::after { background-color: var(--on-fg); ba
 /* nothing live yet: the phone bar's Discover and Library would open empty pages, so it stays away */
 body.no-songs .float-nav { display: none; }
 body.no-songs.has-float .foot { padding-bottom: 0; }
+
+/* ---------- the song that is playing shows it in its row and card, as in a music app */
+.is-live .song-title::before, .is-live .cs-title::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; margin-right: var(--space-2); vertical-align: -1px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 3px 40% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 100% / 3px 90% no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 3px 60% no-repeat;
+  animation: eq 900ms ease-in-out infinite alternate;
+}
+@keyframes eq {
+  0% { background-size: 3px 40%, 3px 90%, 3px 60%; }
+  50% { background-size: 3px 100%, 3px 35%, 3px 80%; }
+  100% { background-size: 3px 55%, 3px 70%, 3px 30%; }
+}
+@media (prefers-reduced-motion: reduce) { .is-live .song-title::before, .is-live .cs-title::before { animation: none; } }
+
+/* ---------- the song page: the download is on the first screen, and the picture leaves room for it */
+.song-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-5); }
+@media (max-width: 599px) {
+  .song-cover { width: min(68vw, 300px); }
+  .song-act .btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* the banner fades out instead of ending in a solid band, so the page's calligraphy runs on behind the name */
+.profile.has-banner .profile-banner { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }

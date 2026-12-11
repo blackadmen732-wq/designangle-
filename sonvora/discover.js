@@ -79,8 +79,10 @@
   }
   // ---- grid or list: a grid of covers of different heights by default, as on a moodboard; the
   // choice is remembered on this device
-  let view = 'grid';
-  try { if (localStorage.getItem('sonvora.view') === 'list') view = 'list'; } catch {}
+  // a phone shows the list first: a row per song with its length, so you can compare and play
+  // several without scrolling past one tall picture each; the grid is one tap away, and a choice sticks
+  let view = matchMedia('(max-width: 599px)').matches ? 'list' : 'grid';
+  try { const v = localStorage.getItem('sonvora.view'); if (v === 'list' || v === 'grid') view = v; } catch {}
   const views = document.querySelectorAll('.disc-view [data-view]');
   const paintView = () => views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   views.forEach((b) => b.addEventListener('click', () => {

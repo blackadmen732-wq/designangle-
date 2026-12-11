@@ -244,3 +244,15 @@ body.past-hero .bar-search { visibility: visible; opacity: 1; transition: opacit
 .door .check { font-size: 14px; color: var(--text-2); }
 .door-slot .btn { width: 100%; }
 @media (min-width: 760px) { .door-music { display: flex; flex-direction: column; gap: var(--space-2); } .door-music .door-slot { margin-top: auto; } }
+
+/* ---------- with songs live, the songs lead (app.js adds has-songs) */
+body.has-songs .hero2 { min-height: 0; padding: var(--space-12) 0 var(--space-8); }
+body.has-songs .hero2-h { font-size: clamp(44px, 7vw, 96px); max-width: 13ch; }
+body.has-songs .hero2-in { gap: var(--space-5); }
+body.has-songs .hero2-actions { margin-top: 0; }
+@media (max-width: 599px) {
+  body.has-songs .hero2 { padding: var(--space-8) 0 var(--space-6); }
+  /* the search stays one row on a phone: the field and a round button, not two stacked bars */
+  body.has-songs .hero-search { flex-direction: row; }
+  body.has-songs .hero-search .btn { width: auto; padding-inline: var(--space-5); }
+}

@@ -105,7 +105,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('p'); b.className = 'demo-flag';
     b.textContent = 'Preview with made-up demo songs. Nothing here is real or downloadable.';
-    b.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:70;margin:0;padding:6px 12px;border-radius:999px;background:#fff;color:#080808;font:500 12px/1.3 system-ui,sans-serif;box-shadow:0 0 0 1px rgba(8,8,8,.2);pointer-events:none;max-width:calc(100% - 24px);text-align:center';
+    b.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;margin:0;padding:6px 12px;border-radius:999px;background:#fff;color:#080808;font:500 12px/1.3 system-ui,sans-serif;box-shadow:0 0 0 1px rgba(8,8,8,.2);pointer-events:none;max-width:calc(100% - 24px);text-align:center';
     document.body.appendChild(b);
   });
 })();

@@ -170,6 +170,11 @@
     const form = document.getElementById('hero-search'), moods = document.getElementById('hero-moods');
     document.getElementById('hero-wait').hidden = true;
     form.hidden = false;
+    // with songs to play, the songs lead: a shorter hero so the first shelf shows on the first screen,
+    // and the artists' way in becomes a quiet link (the bar keeps its Upload button), so Search is the
+    // one filled button here
+    document.body.classList.add('has-songs');
+    const cta = document.getElementById('primary-cta'); if (cta) cta.className = 'link link-arrow';
     const go = () => {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       document.getElementById('listen').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });

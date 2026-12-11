@@ -57,6 +57,8 @@
         <p class="song-artist">by <a id="t-artist"></a></p>
         <div class="t-wave" id="t-wave" hidden><p class="wave-cap">Click anywhere on the waveform to play from there</p></div>
         <dl class="song-facts" id="t-facts"></dl>
+        <!-- the main thing a creator came for, on the first screen: it leads to the download box -->
+        <div class="song-act"><a class="btn" href="#get" id="t-get-top">Download free</a> <a class="link link-arrow" href="#hl" id="t-moment-top" hidden>Pick the part for your video</a></div>
         <div class="song-proof">
           <span class="seal" aria-hidden="true">Heard by a person</span>
           <p id="t-proof"></p>
@@ -352,7 +354,7 @@
 
     // where to start: a shared link's part, else the artist's pick, else the loudest stretch
     const h = /^(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('h') || '');
-    box.hidden = false; size();
+    box.hidden = false; size(); $('t-moment-top').hidden = false;
     if (h) { const l = lens.find((x) => x === +h[2] - +h[1]); if (l) len = l; size(); from = +h[1]; chosen = true; }
     else { const m = moments(); from = m.length ? m[0][1] : 0; }
     paint(true); paintMoments();

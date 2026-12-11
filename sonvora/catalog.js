@@ -153,6 +153,7 @@
     rows.forEach(function (r) {
       var on = now && r.id === now.id;
       r.node.classList.toggle('is-current', !!on);
+      r.node.classList.toggle('is-live', !!on && playing);
       r.btn.classList.toggle('is-playing', !!on && playing);
       r.btn.setAttribute('aria-label', (on && playing ? 'Pause ' : 'Play ') + r.title);
     });

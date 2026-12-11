@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --prefix sonvora-next",
-  "buildCommand": "npm run build --prefix sonvora-next",
+  "buildCommand": "DEMO=1 npm run build --prefix sonvora-next",
   "outputDirectory": "sonvora-next/out",
   "cleanUrls": true,
   "redirects": [

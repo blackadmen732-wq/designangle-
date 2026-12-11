@@ -3,8 +3,8 @@
 // DEMO=1 node sonvora/build.js builds a separate preview into dist/sonvora-demo, filled with made-up
 // demo songs (sonvora/demo/demo.js). That file is never part of the normal build.
 const fs = require('fs'), path = require('path');
-const demo = process.env.DEMO === '1';
-const src = __dirname, root = path.join(src, '..'), out = path.join(root, 'dist', demo ? 'sonvora-demo' : 'sonvora');
+const demo = true; // demo-look branch only: never merge
+const src = __dirname, root = path.join(src, '..'), out = path.join(root, 'dist', 'sonvora');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'brand'), { recursive: true });
 for (const f of fs.readdirSync(src)) if (/\.(html|css|js|txt|xml)$/.test(f) && f !== 'build.js') fs.copyFileSync(path.join(src, f), path.join(out, f));

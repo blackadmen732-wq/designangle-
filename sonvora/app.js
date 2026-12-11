@@ -103,6 +103,7 @@
         // artists' part and the waitlist until the first song goes live.
         document.body.classList.add('no-songs');
         const d = document.getElementById('listen-link'); if (d) d.hidden = true;
+        doors();
         return;
       }
       box.hidden = false; document.getElementById('listen').hidden = false;
@@ -142,6 +143,27 @@
       load(state.sort).then(render).catch(() => showEmpty('Music could not load.', 'Please try again in a moment.', false));
     }));
   })();
+
+  // ---- the first screen before any song is live: both visitors see their way in without scrolling.
+  // The creators' email form moves up from the foot of the page (one form, one handler), and the
+  // artists' button moves into its own door. The section at the foot is hidden so the form is never shown twice.
+  function doors() {
+    const box = document.getElementById('doors'), form = document.getElementById('creator-form');
+    const slot = document.getElementById('door-slot'), cta = document.getElementById('primary-cta');
+    if (!box || !form || !slot || !cta) return;
+    document.getElementById('hero-notify').append(form);
+    slot.append(cta);
+    document.getElementById('hero-actions').hidden = true;
+    document.getElementById('hero-wait').textContent = "We're inviting our first artists now.";
+    document.getElementById('creators').hidden = true;
+    const btn = document.getElementById('creators-btn'); if (btn) btn.textContent = 'Email me';
+    box.hidden = false;
+    // links elsewhere ("Email me when songs go live") still point at #creators: land on the box here instead
+    if (location.hash === '#creators') {
+      box.scrollIntoView({ block: 'center' });
+      document.getElementById('c-email').focus({ preventScroll: true });
+    }
+  }
 
   // ---- the first screen, once songs are live: a search box and mood buttons that lead into the list
   function heroOpen(songs, genres) {

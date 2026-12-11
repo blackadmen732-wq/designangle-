@@ -120,9 +120,11 @@
     const empty = !hits.length;
     $('d-empty').hidden = !empty;
     if (empty) {
-      $('d-empty-h').textContent = total ? 'Nothing matches that yet.' : 'No songs are live yet.';
-      $('d-empty-p').textContent = total ? 'Try fewer words or clear a filter. Only songs artists have made live are here.' : 'Nothing is shown until an artist makes a song live, so this list is never padded.';
+      $('d-empty-h').textContent = total ? 'Nothing matches that yet.' : 'The first songs are on their way.';
+      $('d-empty-p').textContent = total ? 'Try fewer words or clear a filter. Only songs artists have made live are here.' : "We're inviting our first artists now. Leave your email and we'll write the day they go live.";
       $('d-empty-btn').hidden = !total;
+      // with nothing live, the page still leads somewhere: the email list, or the upload for artists
+      $('d-empty-go').hidden = !!total;
     }
     // filters: how many are on, on the button
     const n = (state.tempo ? 1 : 0) + (state.len ? 1 : 0) + state.uses.size;

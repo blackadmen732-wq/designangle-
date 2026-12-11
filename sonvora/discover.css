@@ -83,6 +83,8 @@
 .disc-empty { margin-top: var(--space-6); padding: var(--space-6); border-radius: var(--radius-m); background: var(--tile); color: var(--text-2); display: grid; gap: var(--space-2); justify-items: start; }
 .disc-empty-h { color: var(--fg); font-weight: 500; font-size: 18px; }
 .disc-empty .btn { margin-top: var(--space-3); }
+.disc-empty-go { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.disc-empty-go .btn { margin-top: var(--space-2); }
 
 /* artist rows: photo, name and what they make, and Follow */
 .disc-artists { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }

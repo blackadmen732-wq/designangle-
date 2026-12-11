@@ -16,7 +16,7 @@
 // event with its own licence id and the exact terms given, so later permission changes never rewrite it.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ALLOWED = [/^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+const ALLOWED = [/^https:\/\/(www\.)?sonvoramusic\.com$/, /^https:\/\/sonvora\.vercel\.app$/, /^https:\/\/sonvora-[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const LIMITS = { play: { n: 240, minutes: 60 }, download: { n: 40, minutes: 60 }, visit: { n: 120, minutes: 60 }, out: { n: 120, minutes: 60 }, cinevora: { n: 240, minutes: 60 }, licence: { n: 60, minutes: 60 } };
 const STAGES = ["seen", "click"] as const, PLACES = ["download", "highlight", "page", "menu"] as const;
 const TARGETS = ["instagram", "tiktok", "youtube", "spotify", "website", "cinevora"] as const;

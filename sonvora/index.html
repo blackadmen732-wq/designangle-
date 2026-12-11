@@ -58,7 +58,21 @@
       </form>
       <div class="moods reveal" id="hero-moods" role="group" aria-label="Moods" hidden></div>
       <p class="hero-wait reveal" id="hero-wait">We're inviting our first artists now. <a href="#creators">Email me when songs go live</a></p>
-      <div class="hero2-actions reveal">
+      <!-- With no songs live, both visitors get their door on the first screen: creators leave an email
+           here (app.js moves the creators' form in), artists go straight to upload. -->
+      <div class="doors reveal" id="doors" hidden>
+        <div class="door door-make">
+          <p class="door-h">Making videos?</p>
+          <p class="door-p">Get the first songs by email the day they go live.</p>
+          <div id="hero-notify"></div>
+        </div>
+        <div class="door door-music">
+          <p class="door-h">Making music?</p>
+          <p class="door-p">Upload privately. Nothing goes live until you say so.</p>
+          <div class="door-slot" id="door-slot"></div>
+        </div>
+      </div>
+      <div class="hero2-actions reveal" id="hero-actions">
         <a class="btn" href="#travel" id="primary-cta">I'm an artist</a>
       </div>
     </div>

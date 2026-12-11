@@ -82,11 +82,14 @@ const cases = [
   { name: 'home-shelves', url: '', mode: 'live', expect: '#shelves .card-song' },
   { name: 'home-shelf-play', url: '', mode: 'live', expect: '.dock.is-playing', act: async (t) => { await t.waitForSelector('.cs-play'); await t.locator('.cs-play').first().click({ force: true }); } },
   { name: 'home-hero-search', url: '', mode: 'live', expect: '#songs li:only-child', act: async (t) => { await t.waitForSelector('#hero-search:not([hidden])'); await t.fill('#hero-q', 'ambient'); await t.press('#hero-q', 'Enter'); await t.waitForTimeout(400); } },
-  { name: 'home-empty', url: '', mode: 'empty', expect: 'body.no-songs #creators', act: async (t) => {
-    // nothing live: no empty song list and no links to empty pages; the waitlist is the creators' way in
+  { name: 'home-empty', url: '', mode: 'empty', expect: 'body.no-songs #doors:not([hidden]) #creator-form', act: async (t) => {
+    // nothing live: no empty song list and no links to empty pages; both doors are on the first screen,
+    // the creators' email form in the hero and the artists' upload button beside it
     await t.waitForSelector('body.no-songs');
     const shown = await t.evaluate(() => [document.getElementById('listen').hidden, document.getElementById('listen-link').hidden, getComputedStyle(document.querySelector('.float-nav') || document.body).display]);
     if (!shown[0] || !shown[1]) throw new Error('an empty song list or the Discover link is still shown with no songs live');
+    if (!(await t.$('#door-slot #primary-cta'))) throw new Error("the artists' button is not in its door");
+    if (await t.isVisible('#creators')) throw new Error('the creators form is shown twice');
   } },
   { name: 'home-down', url: '', mode: 'down', expect: '#find-empty:not([hidden])' },
   { name: 'song', url: 'track.html?id=SON-00003', mode: 'live', expect: '#t-wave:not([hidden]) .peaks-big' },
@@ -100,7 +103,7 @@ const cases = [
   { name: 'artist-popular', url: 'artist.html?a=prolific', mode: 'live', expect: '[data-sort=popular][aria-pressed=true]', act: async (t) => { await t.click('[data-sort=popular]'); } },
   // Discover: compact rows, the filters, the song menu, and the library kept on this device
   { name: 'discover', url: 'discover.html', mode: 'live', expect: '#d-songs li' },
-  { name: 'discover-empty', url: 'discover.html', mode: 'empty', expect: '#d-empty:not([hidden])' },
+  { name: 'discover-empty', url: 'discover.html', mode: 'empty', expect: '#d-empty-go:not([hidden])' },
   { name: 'discover-filters', url: 'discover.html', mode: 'live', expect: '#d-filters:not([hidden])', act: async (t) => { await t.click('#d-filters-btn'); } },
   { name: 'discover-menu', url: 'discover.html', mode: 'live', expect: '.opts[open]', act: async (t) => { await t.locator('#d-songs .song-more').first().click(); } },
   { name: 'discover-saved', url: 'discover.html', mode: 'live', expect: '.toast.is-on', act: async (t) => { await t.locator('#d-songs .song-save').first().click(); } },

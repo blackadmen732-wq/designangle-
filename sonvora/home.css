@@ -224,3 +224,23 @@ html[data-theme=light] .dark .ink {
 .bar-search { visibility: hidden; opacity: 0; transition: opacity 200ms var(--ease-out), visibility 0s 200ms; }
 body.past-hero .bar-search { visibility: visible; opacity: 1; transition: opacity 200ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .bar-search, body.past-hero .bar-search { transition: none; } }
+
+/* ---------- before the first song: two doors on the first screen, one for each visitor.
+   Creators leave an email right here (the form moves in from the foot of the page); artists upload. */
+.doors { display: grid; gap: var(--space-3); width: 100%; max-width: 920px; margin-top: var(--space-2); }
+@media (min-width: 760px) { .doors { grid-template-columns: 1.25fr 1fr; } }
+.door { display: grid; align-content: start; gap: var(--space-2); background: var(--tile); border-radius: var(--radius-xl); padding: var(--space-6) var(--space-5); }
+@media (min-width: 760px) { .door { padding: var(--space-8); } }
+.door-h { margin: 0; color: var(--fg); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.door-p { margin: 0 0 var(--space-2); color: var(--text-2); max-width: 40ch; }
+.door .mini { max-width: none; }
+.door .mini .btn { justify-self: stretch; }
+@media (min-width: 480px) {
+  .door .mini { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .door .mini > input[type=email] { grid-column: 1; }
+  .door .mini > .btn { grid-column: 2; grid-row: 1; justify-self: start; }
+  .door .mini > .check, .door .mini > .form-status { grid-column: 1 / -1; }
+}
+.door .check { font-size: 14px; color: var(--text-2); }
+.door-slot .btn { width: 100%; }
+@media (min-width: 760px) { .door-music { align-content: space-between; } }

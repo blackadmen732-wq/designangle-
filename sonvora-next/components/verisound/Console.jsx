@@ -395,7 +395,7 @@ function Credits({ data, bal, mode, role, settings, src, orgId, say, busy, setBu
         <h2>Credit history</h2>
         {data.ledger.length ? (
           <div className="vs-scroll"><table className="vs-table"><thead><tr><th>When</th><th>What</th><th className="r">Change</th><th className="r">Balance after</th></tr></thead>
-            <tbody>{data.ledger.map((l, i) => <tr key={l.id || i}><td>{when(l.created_at)}</td><td>{ledgerLabel(l.kind)}</td><td className="r vs-num">{Number(l.delta_available) > 0 ? '+' : ''}{usd(l.delta_available, 2)}</td><td className="r vs-num">{usd(l.available_after)}</td></tr>)}</tbody></table></div>
+            <tbody>{data.ledger.map((l, i) => <tr key={l.id || i}><td>{when(l.created_at)}</td><td>{l.kind === 'capture' ? `Charged ${usd(-Number(l.delta_reserved || 0), 2)} from the hold` : ledgerLabel(l.kind)}</td><td className="r vs-num">{l.kind === 'capture' && !Number(l.delta_available) ? '–' : <>{Number(l.delta_available) > 0 ? '+' : ''}{usd(l.delta_available, 2)}</>}</td><td className="r vs-num">{usd(l.available_after)}</td></tr>)}</tbody></table></div>
         ) : <p className="vs-empty">No changes to {mode} credit yet.</p>}
       </section>
     </>

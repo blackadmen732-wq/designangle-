@@ -293,6 +293,9 @@ export default function Page() {
             <a href="/cinevora">
               CINEVORA
             </a>
+            <a href="/technology">
+              Technology
+            </a>
             <a href="/legal">
               Terms and policies
             </a>

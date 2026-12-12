@@ -6,8 +6,26 @@
   "outputDirectory": "sonvora-next/out",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/studio/", "destination": "/studio", "permanent": true },
-    { "source": "/studio/index.html", "destination": "/studio", "permanent": true },
-    { "source": "/index.html", "destination": "/", "permanent": true }
+    {
+      "source": "/studio/",
+      "destination": "/studio",
+      "permanent": true
+    },
+    {
+      "source": "/studio/index.html",
+      "destination": "/studio",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/verisound/:path*",
+      "destination": "https://papqmwzbsmssmknjkcnn.supabase.co/functions/v1/verisound-api/:path*"
+    }
   ]
 }

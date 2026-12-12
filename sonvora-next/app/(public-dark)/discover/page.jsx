@@ -55,6 +55,10 @@ export default function Page() {
             CINEVORA
           </a>
           {" "}
+          <a className="hide-phone" href="/technology">
+            Technology
+          </a>
+          {" "}
           <a className="hide-phone" href="/#travel">
             For artists
           </a>
@@ -337,6 +341,9 @@ export default function Page() {
           <nav className="foot-nav" aria-label="Site">
             <a href="/cinevora">
               CINEVORA
+            </a>
+            <a href="/technology">
+              Technology
             </a>
             <a href="/legal">
               Terms and policies

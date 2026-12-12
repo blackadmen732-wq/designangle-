@@ -4,8 +4,9 @@
   // where to go once signed in: the studio, or the review screen for reviewers (?next=review)
   // (?next=collaborate) after the collaboration page: straight to the send form
   // (?next=upload) from the home page's Upload buttons: straight to the upload
+  // (?next=verisound) from the VERISOUND console: back to the console
   const want = new URLSearchParams(location.search).get('next');
-  const next = new URL(want === 'review' ? 'studio/review.html' : want === 'collaborate' ? 'studio/#collaborate' : want === 'upload' ? 'studio/#upload' : 'studio/', location.href).href;
+  const next = new URL(want === 'review' ? 'studio/review.html' : want === 'collaborate' ? 'studio/#collaborate' : want === 'upload' ? 'studio/#upload' : want === 'verisound' ? '/technology/verisound/console' : 'studio/', location.href).href;
   const KEY = 'sonvora.email';
   const remembered = (() => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } })();
   const remember = (v) => { try { localStorage.setItem(KEY, v); } catch {} };
@@ -18,7 +19,7 @@
   if (code) say(code === 'otp_expired' ? 'That sign-in link has expired or was already used. Send yourself a new one below.' : 'That sign-in did not work. Please try again.');
   else if (params.has('deleted')) say('Your account and every recording are deleted.');
   else if (params.has('expired')) say('You were signed out. Sign in again to carry on; nothing you saved is lost.');
-  if (code || params.has('deleted') || params.has('expired')) history.replaceState(null, '', location.pathname + (want === 'review' || want === 'collaborate' ? '?next=' + want : ''));
+  if (code || params.has('deleted') || params.has('expired')) history.replaceState(null, '', location.pathname + (want === 'review' || want === 'collaborate' || want === 'verisound' ? '?next=' + want : ''));
 
   // already signed in: straight to the studio
   if (!params.has('deleted')) {

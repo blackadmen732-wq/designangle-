@@ -96,7 +96,7 @@ function demoSource() {
     },
     async createKey(_o, k) {
       const secret = fake(k.mode);
-      st.keys = [{ id: 'k' + Date.now(), ...k, prefix: secret.slice(0, k.mode.length + 8), created_at: new Date().toISOString() }, ...st.keys];
+      st.keys = [{ id: 'k' + Date.now(), ...k, rate_per_minute: k.rate_per_minute || 60, prefix: secret.slice(0, k.mode.length + 8), created_at: new Date().toISOString() }, ...st.keys];
       return { id: st.keys[0].id, secret };
     },
     async updateKey(k) { st.keys = st.keys.map((x) => (x.id === k.id ? { ...x, ...k } : x)); },

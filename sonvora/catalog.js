@@ -171,7 +171,7 @@
     dock.querySelector('.dock-get').href = 'track.html?id=' + encodeURIComponent(song.id) + '#get';
     // on the song's own page the button jumps to its download box (phone.css shows it only on a phone,
     // where that box is far below the waveform)
-    var here = /track\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id') === song.id;
+    var here = /\/track(\.html)?$/.test(location.pathname) && new URLSearchParams(location.search).get('id') === song.id;
     var get = dock.querySelector('.dock-get');
     get.hidden = false; get.classList.toggle('is-here', here);
     if (here) get.href = '#get';

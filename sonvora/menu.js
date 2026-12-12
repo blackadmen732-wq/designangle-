@@ -110,7 +110,7 @@
     const home = /\/(index\.html)?$/.test(location.pathname);
     const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const f = document.createElement('nav'); f.className = 'float-nav'; f.setAttribute('aria-label', 'Quick');
-    const disc = /\/discover\.html$/.test(location.pathname);
+    const disc = /\/discover(\.html)?$/.test(location.pathname);
     const items = [
       [home ? '#top' : './', 'Home', ic('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'), () => home],
       ['discover.html', 'Discover', ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'), () => disc && location.hash !== '#library'],

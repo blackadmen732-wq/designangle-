@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix sonvora-next",
+  "buildCommand": "npm run build --prefix sonvora-next",
+  "outputDirectory": "sonvora-next/out",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/studio/", "destination": "/studio", "permanent": true },
+    { "source": "/studio/index.html", "destination": "/studio", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true }
+  ]
+}

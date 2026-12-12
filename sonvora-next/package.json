@@ -1,0 +1,18 @@
+{
+  "name": "sonvora-next",
+  "private": true,
+  "description": "SONVORA on Next.js. The pages live in app/; the site's shared scripts, styles, fonts and images are copied in from ../sonvora at build time, so there is one copy of each.",
+  "scripts": {
+    "sync": "node scripts/sync-public.mjs",
+    "dev": "npm run sync && next dev",
+    "build": "npm run sync && next build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

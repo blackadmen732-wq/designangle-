@@ -99,7 +99,7 @@
 .vs-hero { padding: 72px 0 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .vs-kicker { font: 400 13px/1 var(--mono); letter-spacing: 0.2em; color: var(--ink-quiet); }
 .vs-kicker b { color: var(--accent); font-weight: 400; }
-.vs .vs-word { font: 500 clamp(30px, 8vw, 104px)/0.95 var(--sans); letter-spacing: 0.28em; margin-right: -0.28em; }
+.vs .vs-word { font: 500 clamp(30px, 8vw, 104px)/0.95 var(--sans); letter-spacing: 0.28em; }
 .vs-lede { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; letter-spacing: -0.015em; max-width: 24ch; }
 .vs-sub-lede { font-size: 18px; color: var(--ink-quiet); max-width: 46ch; }
 .vs-actions { display: flex; flex-wrap: wrap; gap: 12px; }

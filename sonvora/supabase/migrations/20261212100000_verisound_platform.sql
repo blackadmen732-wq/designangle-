@@ -637,7 +637,7 @@ begin
       if r.audio_sha256 is distinct from p_audio_sha256 then
         return jsonb_build_object('error', 'idempotency_key_reused', 'status', 409);
       end if;
-      return jsonb_build_object('request_id', r.id, 'replayed', true, 'status_text', r.status, 'mode', r.mode, 'engine_job_id', r.engine_job_id);
+      return jsonb_build_object('request_id', r.id, 'org_id', r.org_id, 'replayed', true, 'status_text', r.status, 'mode', r.mode);
     end if;
   end if;
 
@@ -676,7 +676,7 @@ begin
     delete from public.vs_requests where id = v_id;
     return jsonb_build_object('error', 'insufficient_credits', 'status', 402, 'needed_micros', v_amount);
   end;
-  return jsonb_build_object('request_id', v_id, 'replayed', false, 'mode', k.mode, 'reserved_micros', v_amount);
+  return jsonb_build_object('request_id', v_id, 'org_id', k.org_id, 'replayed', false, 'mode', k.mode, 'reserved_micros', v_amount);
 end $$;
 
 create or replace function public.vs_gateway_attach(p_request uuid, p_engine_job text) returns void
@@ -715,6 +715,91 @@ create or replace function public.vs_gateway_mark_running(p_request uuid) return
 language sql security definer set search_path = '' as $$
   update public.vs_requests set status = 'running' where id = p_request and status = 'queued';
 $$;
+
+create or replace function public.vs_public_settings() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('public_api_enabled', public_api_enabled, 'live_payments_enabled', live_payments_enabled,
+    'auto_topup_enabled', auto_topup_enabled, 'engine_approved', engine_approved, 'min_deposit_cents', min_deposit_cents,
+    'max_deposit_cents', max_deposit_cents, 'max_audio_seconds', max_audio_seconds, 'max_audio_bytes', max_audio_bytes,
+    'trial_analyses', trial_analyses, 'pricing_status', pricing_status) from public.vs_settings;
+$$;
+
+-- Reads for the gateway: one organization's requests only. Results never include the hashed address.
+create or replace function public.vs_request_json(r public.vs_requests) returns jsonb
+language sql immutable set search_path = '' as $$
+  select jsonb_build_object('id', r.id, 'object', 'analysis', 'mode', r.mode, 'endpoint', r.endpoint, 'status', r.status,
+    'created_at', r.created_at, 'finished_at', r.finished_at, 'idempotency_key', r.idempotency_key,
+    'audio', jsonb_build_object('sha256', r.audio_sha256, 'bytes', r.audio_bytes, 'seconds', r.audio_seconds),
+    'cost', jsonb_build_object('reserved_usd', round(r.reserved_micros / 1000000.0, 6), 'charged_usd', round(r.charged_micros / 1000000.0, 6)),
+    'result', r.result, 'result_deleted', r.result_deleted_at is not null, 'error', r.error,
+    'engine_job_id', r.engine_job_id);
+$$;
+
+create or replace function public.vs_gateway_get(p_org uuid, p_request uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select public.vs_request_json(r) from public.vs_requests r where r.id = p_request and r.org_id = p_org;
+$$;
+
+create or replace function public.vs_gateway_list(p_org uuid, p_mode text, p_limit integer, p_before timestamptz) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(public.vs_request_json(x) order by x.created_at desc), '[]'::jsonb) from (
+    select * from public.vs_requests r where r.org_id = p_org and r.mode = p_mode and (p_before is null or r.created_at < p_before)
+    order by r.created_at desc limit least(greatest(coalesce(p_limit, 20), 1), 100)) x;
+$$;
+
+create or replace function public.vs_gateway_forget(p_org uuid, p_request uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare r public.vs_requests;
+begin
+  update public.vs_requests set result = null, result_deleted_at = coalesce(result_deleted_at, now())
+    where id = p_request and org_id = p_org returning * into r;
+  if r.id is null then return null; end if;
+  return jsonb_build_object('id', r.id, 'engine_job_id', r.engine_job_id, 'mode', r.mode);
+end $$;
+
+create or replace function public.vs_gateway_balance(p_org uuid, p_mode text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('object', 'balance', 'mode', p_mode,
+    'available_usd', round(coalesce(b.available_micros, 0) / 1000000.0, 6), 'reserved_usd', round(coalesce(b.reserved_micros, 0) / 1000000.0, 6))
+  from (select 1) one left join public.vs_balances b on b.org_id = p_org and b.mode = p_mode;
+$$;
+
+create or replace function public.vs_gateway_usage(p_org uuid, p_mode text, p_days integer) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('object', 'usage', 'mode', p_mode, 'days', least(greatest(coalesce(p_days, 30), 1), 366),
+    'requests', count(*), 'succeeded', count(*) filter (where status = 'succeeded'), 'failed', count(*) filter (where status = 'failed'),
+    'charged_usd', round(coalesce(sum(charged_micros), 0) / 1000000.0, 6), 'audio_seconds', coalesce(sum(audio_seconds), 0))
+  from public.vs_requests where org_id = p_org and mode = p_mode
+    and created_at >= now() - make_interval(days => least(greatest(coalesce(p_days, 30), 1), 366));
+$$;
+
+-- Requests still open after p_seconds: for the sweeper that settles live jobs and frees stuck holds.
+create or replace function public.vs_gateway_open(p_seconds integer) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'org_id', org_id, 'mode', mode, 'status', status,
+    'engine_job_id', engine_job_id, 'created_at', created_at) order by created_at), '[]'::jsonb)
+  from (select * from public.vs_requests where status in ('reserved', 'queued', 'running')
+    and created_at < now() - make_interval(secs => greatest(coalesce(p_seconds, 0), 0)) order by created_at limit 200) x;
+$$;
+
+-- A per-address counter for the public endpoints (early access). true = over the limit.
+create table public.vs_ip_rate (
+  bucket text not null,
+  minute timestamptz not null,
+  hits integer not null default 0,
+  primary key (bucket, minute)
+);
+alter table public.vs_ip_rate enable row level security;
+revoke all on public.vs_ip_rate from anon, authenticated;
+create or replace function public.vs_gateway_ip_limited(p_bucket text, p_per_hour integer) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare v integer;
+begin
+  insert into public.vs_ip_rate (bucket, minute, hits) values (p_bucket, date_trunc('minute', now()), 1)
+    on conflict (bucket, minute) do update set hits = public.vs_ip_rate.hits + 1;
+  select coalesce(sum(hits), 0) into v from public.vs_ip_rate where bucket = p_bucket and minute > now() - interval '1 hour';
+  return v > p_per_hour;
+end $$;
 
 -- ---------------------------------------------------------------------------------------------------
 -- Billing functions (service role only, called by the billing edge function).
@@ -798,6 +883,92 @@ begin
       jsonb_build_object('payment', p.id, 'refund_micros', v_new::bigint * 10000, 'taken_micros', v_take));
   end if;
   return jsonb_build_object('taken_micros', v_take);
+end $$;
+
+-- Remember the Stripe customer a checkout created, so receipts and later top-ups use one customer.
+create or replace function public.vs_set_customer(p_session text, p_customer text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare p public.vs_payments;
+begin
+  select * into p from public.vs_payments where stripe_session_id = p_session;
+  if p.id is null or p_customer is null then return; end if;
+  if p.mode = 'test' then update public.vs_orgs set stripe_customer_test = coalesce(stripe_customer_test, p_customer) where id = p.org_id;
+  else update public.vs_orgs set stripe_customer_live = coalesce(stripe_customer_live, p_customer) where id = p.org_id; end if;
+end $$;
+
+create or replace function public.vs_org_customer(p_org uuid, p_mode text) returns text
+language sql stable security definer set search_path = '' as $$
+  select case when p_mode = 'test' then stripe_customer_test else stripe_customer_live end from public.vs_orgs where id = p_org;
+$$;
+
+create or replace function public.vs_close_autotopup(p_payment uuid, p_status text) returns void
+language sql security definer set search_path = '' as $$
+  update public.vs_payments set status = p_status where id = p_payment and kind = 'auto_topup' and status = 'pending'
+    and p_status in ('failed', 'expired');
+$$;
+
+-- Automatic replenishment (off unless vs_settings.auto_topup_enabled). Lists organizations whose
+-- available credit is below their threshold, whose monthly cap still has room, and that have no
+-- top-up in flight; and opens a pending payment for one of them.
+create or replace function public.vs_autotopup_due(p_mode text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('org_id', o.id, 'amount_cents', o.auto_topup_amount_cents,
+    'customer', case when p_mode = 'test' then o.stripe_customer_test else o.stripe_customer_live end)), '[]'::jsonb)
+  from public.vs_orgs o join public.vs_balances b on b.org_id = o.id and b.mode = p_mode
+  cross join public.vs_settings s
+  where s.auto_topup_enabled and (p_mode = 'test' or s.live_payments_enabled) and o.status = 'active' and o.auto_topup
+    and o.auto_topup_amount_cents >= s.min_deposit_cents and b.available_micros < o.auto_topup_below_micros
+    and (case when p_mode = 'test' then o.stripe_customer_test else o.stripe_customer_live end) is not null
+    and not exists (select 1 from public.vs_payments p where p.org_id = o.id and p.kind = 'auto_topup' and p.status = 'pending')
+    and coalesce((select sum(p.amount_cents) from public.vs_payments p where p.org_id = o.id and p.mode = p_mode and p.kind = 'auto_topup'
+      and p.status in ('paid', 'pending', 'partially_refunded') and p.created_at >= date_trunc('month', now())), 0) + o.auto_topup_amount_cents
+      <= o.auto_topup_monthly_cap_cents;
+$$;
+
+create or replace function public.vs_begin_autotopup(p_org uuid, p_mode text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare o public.vs_orgs; v_id uuid;
+begin
+  select * into o from public.vs_orgs where id = p_org for update;
+  if not exists (select 1 from jsonb_array_elements(public.vs_autotopup_due(p_mode)) e where (e->>'org_id')::uuid = p_org) then
+    return jsonb_build_object('error', 'not_due');
+  end if;
+  insert into public.vs_payments (org_id, mode, kind, amount_cents, created_by) values (p_org, p_mode, 'auto_topup', o.auto_topup_amount_cents, o.created_by)
+  returning id into v_id;
+  return jsonb_build_object('payment_id', v_id, 'amount_cents', o.auto_topup_amount_cents);
+end $$;
+
+create or replace function public.vs_attach_intent(p_payment uuid, p_intent text) returns void
+language sql security definer set search_path = '' as $$
+  update public.vs_payments set stripe_payment_intent = p_intent where id = p_payment and stripe_payment_intent is null;
+$$;
+
+-- Credit an off-session top-up once (payment_intent.succeeded), with the same checks as a checkout.
+create or replace function public.vs_credit_intent(p_event_id text, p_intent text, p_amount integer, p_currency text, p_livemode boolean, p_receipt_url text)
+returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare p public.vs_payments;
+begin
+  insert into public.vs_stripe_events (event_id, type) values (p_event_id, 'payment_intent.succeeded') on conflict do nothing;
+  if not found then return jsonb_build_object('duplicate_event', true); end if;
+  select * into p from public.vs_payments where stripe_payment_intent = p_intent and kind = 'auto_topup' for update;
+  if p.id is null then return jsonb_build_object('ignored', true); end if;
+  if p.status <> 'pending' then return jsonb_build_object('already', p.status); end if;
+  if p_livemode <> (p.mode = 'live') or p_currency <> p.currency or p_amount <> p.amount_cents then
+    update public.vs_payments set status = 'failed' where id = p.id;
+    return jsonb_build_object('error', 'mismatch');
+  end if;
+  update public.vs_payments set status = 'paid', receipt_url = p_receipt_url, credited_at = now() where id = p.id;
+  perform public.vs_move(p.org_id, p.mode, 'auto_topup', p.amount_cents::bigint * 10000, 0, null, p.id, null, 'automatic replenishment');
+  return jsonb_build_object('credited_micros', p.amount_cents::bigint * 10000);
+end $$;
+
+create or replace function public.vs_fail_intent(p_event_id text, p_intent text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.vs_stripe_events (event_id, type) values (p_event_id, 'payment_intent.payment_failed') on conflict do nothing;
+  if not found then return; end if;
+  update public.vs_payments set status = 'failed' where stripe_payment_intent = p_intent and status = 'pending';
 end $$;
 
 -- ---------------------------------------------------------------------------------------------------
@@ -911,6 +1082,7 @@ begin
     from public.vs_orgs o where o.id = r.org_id and r.result is not null
     and r.finished_at < now() - make_interval(days => o.retention_days);
   delete from public.vs_rate where minute < now() - interval '1 hour';
+  delete from public.vs_ip_rate where minute < now() - interval '2 hours';
   delete from public.vs_payments where status = 'pending' and created_at < now() - interval '2 days';
 end $$;
 
@@ -936,7 +1108,12 @@ begin
     'vs_admin_orgs()', 'vs_admin_set_status(uuid, text, text)', 'vs_admin_adjust(uuid, text, bigint, text)',
     'vs_admin_set_price(text, text, bigint, integer, bigint, bigint, boolean)', 'vs_admin_set_min_deposit(integer)',
     'vs_admin_add_cost(date, text, bigint, text)', 'vs_admin_summary(date, date, text)', 'vs_ledger_check()', 'vs_cleanup()',
-    'vs_ledger_append_only()'
+    'vs_ledger_append_only()', 'vs_request_json(public.vs_requests)', 'vs_gateway_get(uuid, uuid)',
+    'vs_gateway_list(uuid, text, integer, timestamptz)', 'vs_gateway_forget(uuid, uuid)', 'vs_gateway_balance(uuid, text)',
+    'vs_gateway_usage(uuid, text, integer)', 'vs_gateway_open(integer)', 'vs_gateway_ip_limited(text, integer)',
+    'vs_set_customer(text, text)', 'vs_autotopup_due(text)', 'vs_begin_autotopup(uuid, text)', 'vs_attach_intent(uuid, text)',
+    'vs_credit_intent(text, text, integer, text, boolean, text)', 'vs_fail_intent(text, text)',
+    'vs_org_customer(uuid, text)', 'vs_close_autotopup(uuid, text)'
   ] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
   end loop;
@@ -957,6 +1134,7 @@ begin
   end loop;
 end $$;
 grant execute on function public.vs_price(text, numeric) to anon, authenticated;
+grant execute on function public.vs_public_settings() to anon, authenticated;
 
 -- Hourly cleanup, beside the site's own.
 select cron.unschedule(jobid) from cron.job where jobname = 'verisound-cleanup';

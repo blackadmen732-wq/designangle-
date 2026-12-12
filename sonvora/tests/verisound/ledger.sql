@@ -228,4 +228,44 @@ begin
   perform pg_temp.ok((select coalesce(sum(reserved_micros), 0) from public.vs_balances) = 0, 'nothing left on hold after every request settled');
 end $$;
 
+
+-- gateway reads, the public address limit, and automatic replenishment (switched on here only to test it)
+do $$
+declare A text := '00000000-0000-4000-8000-0000000000a1'; C text := '00000000-0000-4000-8000-0000000000c1';
+  org uuid; other uuid; j jsonb; req uuid; pay uuid;
+begin
+  perform pg_temp.as_service();
+  select id into org from public.vs_orgs where name = 'Acme Audio';
+  select id into other from public.vs_orgs where name = 'Acme Two';
+  select id into req from public.vs_requests where org_id = org order by created_at limit 1;
+  perform pg_temp.ok(public.vs_gateway_get(org, req)->>'id' = req::text, 'gateway reads its own org''s request');
+  perform pg_temp.ok(public.vs_gateway_get(other, req) is null, 'another org cannot read it by id');
+  perform pg_temp.ok(not (public.vs_gateway_get(org, req) ? 'ip_hash'), 'no hashed address in responses');
+  perform pg_temp.ok(jsonb_array_length(public.vs_gateway_list(org, 'test', 100, null)) >= 5, 'list returns the org''s requests');
+  perform pg_temp.ok(jsonb_array_length(public.vs_gateway_list(other, 'test', 100, null)) = 0, 'and none to another org');
+  perform pg_temp.ok(public.vs_gateway_forget(other, req) is null, 'another org cannot delete it');
+  perform pg_temp.ok((public.vs_gateway_balance(org, 'live')->>'available_usd')::numeric = 0.5, 'live balance $0.50 trial');
+  perform pg_temp.ok((public.vs_gateway_usage(org, 'test', 30)->>'requests')::int >= 5, 'usage counts requests');
+  perform pg_temp.ok(jsonb_array_length(public.vs_gateway_open(0)) = 0, 'no open requests');
+  perform pg_temp.ok(not public.vs_gateway_ip_limited('ip:x', 2) and not public.vs_gateway_ip_limited('ip:x', 2) and public.vs_gateway_ip_limited('ip:x', 2), 'third hit in an hour over a limit of 2');
+
+  -- automatic replenishment: nothing happens while the global switch is off
+  update public.vs_orgs set auto_topup = true, auto_topup_below_micros = 100000000, auto_topup_amount_cents = 1000,
+    auto_topup_monthly_cap_cents = 1500, stripe_customer_test = 'cus_test' where id = org;
+  perform pg_temp.ok(jsonb_array_length(public.vs_autotopup_due('test')) = 0, 'no top-up while switched off');
+  update public.vs_settings set auto_topup_enabled = true;
+  perform pg_temp.ok(jsonb_array_length(public.vs_autotopup_due('test')) = 1, 'due once switched on and below threshold');
+  perform pg_temp.ok(jsonb_array_length(public.vs_autotopup_due('live')) = 0, 'never in live while live payments are off');
+  j := public.vs_begin_autotopup(org, 'test'); pay := (j->>'payment_id')::uuid;
+  perform pg_temp.ok(pay is not null, 'top-up payment opened');
+  perform pg_temp.ok(public.vs_begin_autotopup(org, 'test')->>'error' = 'not_due', 'only one top-up in flight');
+  perform public.vs_attach_intent(pay, 'pi_auto_1');
+  j := public.vs_credit_intent('evt_a1', 'pi_auto_1', 1000, 'usd', false, null);
+  perform pg_temp.ok((j->>'credited_micros')::bigint = 10000000, 'top-up credited');
+  perform pg_temp.ok((public.vs_credit_intent('evt_a1', 'pi_auto_1', 1000, 'usd', false, null)->>'duplicate_event')::boolean, 'credited once');
+  perform pg_temp.ok(public.vs_begin_autotopup(org, 'test')->>'error' = 'not_due', 'monthly cap of $15 leaves no room for a second $10');
+  update public.vs_settings set auto_topup_enabled = false;
+  perform pg_temp.ok((select count(*) from public.vs_ledger_check()) = 0, 'ledger still adds up');
+end $$;
+
 select 'VERISOUND ledger: ' || n || ' checks passed' as result from t_count;

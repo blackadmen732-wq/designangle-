@@ -69,10 +69,11 @@ test('docs/DESIGNFOX-CONTRACT.md documents all three v1 endpoints and recovery g
   }
 });
 
-test('stale collector carries a DO NOT DEPLOY safety warning header', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'portal/functions/collect/index.ts'), 'utf8');
-  assert(src.includes('DO NOT DEPLOY THIS FILE TO SUPABASE'), 'missing DO NOT DEPLOY header');
-  assert(src.includes('mhahkbssltukjhusjsjf'), 'missing Supabase project ref in warning');
+test('duplicate backend source is removed; legacy deployment warning stays in contract', () => {
+  assert(!fs.existsSync(path.join(ROOT, 'portal/functions/collect/index.ts')), 'duplicate collector remains');
+  assert(!fs.existsSync(path.join(ROOT, 'portal/schema.sql')), 'duplicate schema remains');
+  const doc = fs.readFileSync(path.join(ROOT, 'docs/DESIGNFOX-CONTRACT.md'), 'utf8');
+  assert(doc.includes('DO NOT DEPLOY') && doc.includes('tech/functions/collect/index.ts'), 'missing legacy collector warning');
 });
 
 console.log(`\n${ran - failed}/${ran} checks passed.${failed ? `  ${failed} FAILED` : ''}\n`);

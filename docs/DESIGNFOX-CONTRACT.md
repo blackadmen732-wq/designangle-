@@ -21,25 +21,25 @@ and user experience, or does it power underlying business operations?*
 **Explicit non-goals during separation:**
 - **DesignAngle's design system stays untouched.** No design principles, components, or visual critics are imported from DesignFox.
 - **SONVORA (`sonvora/`, `specs/001-sonvora-launch/`) stays untouched** in `designangle-` during this cleanup to avoid disrupting the active deployment (`sonvoramusic.com`).
-- **No backend files are deleted from `designangle-`** until the live Supabase project (`mhahkbssltukjhusjsjf`) is recovered and verified inside DesignFox.
+- Source-only transfer is independent of deployment. Do not delete or modify live database objects or deploy the checked-in legacy backend.
 
 ---
 
 ## 2. CRITICAL SAFETY WARNING — Outdated Collector in Git
 
-> **DO NOT DEPLOY `portal/functions/collect/index.ts` from this repository (or from DesignFox PR #19) to Supabase.**
+> **DO NOT DEPLOY the legacy collector snapshot in DesignFox (`tech/functions/collect/index.ts`) to Supabase.**
 
-The checked-in copy of `portal/functions/collect/index.ts` is **stale** compared to the live deployment and schema:
+The transferred copy of `tech/functions/collect/index.ts` is **stale** compared to the live deployment and schema:
 - It does **not** enforce a required `phone` field on `kind: "lead"`.
 - It **omits** `phone`, `email`, `address`, `city`, `zip`, `road_miles`, `drive_minutes`, and `in_area` when inserting into `mk_leads`.
 
 Deploying that stale copy would silently drop customer contact details, addresses, and distance estimates from live enquiries.
 
-**Required recovery gate (before any backend deletion or redeployment):**
+**Required recovery gate (before any live backend replacement or redeployment):**
 1. Recover access to Supabase project **`mhahkbssltukjhusjsjf`** (`https://mhahkbssltukjhusjsjf.supabase.co`).
 2. Export the live deployed source of all four edge functions (`collect`, `settings`, `service-area`, `load-zips`) plus a full schema dump of the `mk_*` tables and functions (`mk_drive_minutes`, `mk_zip_points`, `mk_site_daily`, RLS policies, column grants).
 3. Commit and verify them inside DesignFox.
-4. Only after verification, remove the duplicated backend files from DesignAngle.
+4. Verify live compatibility before redeploying anything. GitHub source cleanup is independent.
 
 ---
 
@@ -197,14 +197,17 @@ The Owner Dashboard **visual interface** stays in DesignAngle (`portal/app/index
 
 ---
 
-## 6. Repository Separation Map (Deferred Cleanup Checklist)
+## 6. Repository Separation Map
 
-Nothing in the "Move to DesignFox" column is deleted until Supabase project `mhahkbssltukjhusjsjf` is recovered and verified inside DesignFox.
+Remove duplicate checked-in source only after verifying its copy in DesignFox. Do not alter the live Supabase project.
 
 | Path in `designangle-` | Status | Final Owner |
 |---|---|---|
 | `build.js`, `DESIGN.md`, `tokens/`, `template/site.css`, `sites/`, `app-style/`, `brief/`, `rules/`, `docs/research/`, `docs/phone/`, `docs/web/`, `tools/`, `.claude/` | Keep as-is | **DesignAngle** |
 | `template/track.js`, API calls in `template/site.js` | Keep as thin v1 client adapter | **DesignAngle** (calls **DesignFox**) |
 | `portal/app/index.html`, `tools/panel-sample.js` | Keep visual UI in DesignAngle (path resolver in `tools/panel-path.js` supports relocating to `app-style/panel/index.html` or `dashboard/index.html` later) | **DesignAngle UI** ← **DesignFox API** |
-| `portal/schema.sql`, `portal/functions/`, `portal/README.md`, `portal/CLAUDE.md`, `OFFER.md`, `docs/SCALE-AND-TERMS.md`, `docs/RUNBOOK.md` | **Retained temporarily** until `mhahkbssltukjhusjsjf` is recovered and verified in DesignFox | **DesignFox** |
+| `portal/schema.sql`, `portal/functions/`, `portal/README.md`, `portal/CLAUDE.md`, `OFFER.md`, `docs/SCALE-AND-TERMS.md`, `docs/RUNBOOK.md` | **Source transferred; live service unchanged** | **DesignFox** |
 | `sonvora/`, `specs/001-sonvora-launch/`, `.github/workflows/sonvora-*.yml` | Untouched | **Unchanged for now** |
+ 
+
+The source transfer is verified at DesignFox commit `47f22e4556a0a65fcb3da09765b925cd4736bf9b` ([PR #20](https://github.com/blackadmen732-wq/designfox-/pull/20)). The visual dashboard, design system, website integrations and SONVORA remain unchanged. This branch removes duplicate checked-in backend source, not any live service.

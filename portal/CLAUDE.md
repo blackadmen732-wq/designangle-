@@ -43,3 +43,7 @@ node tools/check.js portal/app
 node tools/slop.js portal/app
 node tools/motion.js portal/app
 ```
+
+## Source ownership
+
+The checked-in backend schema and collector now live in DesignFox. See [the transferred backend source](https://github.com/blackadmen732-wq/designfox-/blob/47f22e4556a0a65fcb3da09765b925cd4736bf9b/tech/README.md). Keep the dashboard UI and website client here. DO NOT DEPLOY stale GitHub backend snapshots over the live service.

@@ -21,9 +21,12 @@ one to make a feature easier, a test pass or a demo look better.
   not a routed drive time. Wherever a distance or a time is shown, the words
   say it is approximate.
 
-Only `functions/collect` is in this repo. `settings`, `service-area` and
-`load-zips` are deployed, but their source is not here yet, so a change to the
-distance maths cannot be reviewed or tested from this repo until it is.
+Only `functions/collect` is in this repo, and **it is stale — do not deploy
+it** (it lacks `phone` validation and drops contact/address/distance fields).
+`settings`, `service-area`, `load-zips`, and the live `collect` must be
+exported from Supabase project `mhahkbssltukjhusjsjf` into DesignFox before
+any backend files are removed from this repository. See
+`docs/DESIGNFOX-CONTRACT.md` for the full v1 API and dashboard contract.
 
 ## The panel
 
@@ -40,3 +43,7 @@ node tools/check.js portal/app
 node tools/slop.js portal/app
 node tools/motion.js portal/app
 ```
+
+## Source ownership
+
+The checked-in backend schema and collector now live in DesignFox. See [the transferred backend source](https://github.com/blackadmen732-wq/designfox-/blob/47f22e4556a0a65fcb3da09765b925cd4736bf9b/tech/README.md). Keep the dashboard UI and website client here. DO NOT DEPLOY stale GitHub backend snapshots over the live service.

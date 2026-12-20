@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { mirror } = require('./cdn');
+const { resolvePanel } = require('./panel-path');
 
 let chromium;
 try { ({ chromium } = require('playwright')); } catch {
@@ -42,7 +43,8 @@ const isUrl = /^https?:\/\//.test(target);
 let file = isUrl ? target : path.resolve(process.cwd(), target);
 if (!isUrl && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
 if (!isUrl && !fs.existsSync(file)) { console.error('Not found: ' + target); process.exit(2); }
-const PANEL = path.join(ROOT, 'portal', 'app', 'index.html');
+const PANEL_INFO = resolvePanel();
+const PANEL = PANEL_INFO ? PANEL_INFO.abs : null;
 const VIEW = desktop ? { width: 1280, height: 900 } : { width: 393, height: 852 };
 
 // How much each point shows when it fails, so the worst one is the one to fix
@@ -307,9 +309,12 @@ function audit() {
   // First, so the routes below (the panel's stand-in client) win over it:
   // Playwright asks the most recently added route first.
   await mirror(page);   // a blocked CDN's library comes from npm, same version
-  if (file === PANEL) {
-    const SAMPLE = fs.readFileSync(path.join(__dirname, 'panel-sample.js'), 'utf8');
-    await page.route(/supabase-js/, (r) => r.fulfill({ contentType: 'application/javascript', body: SAMPLE }));
+  if (PANEL && file === PANEL) {
+    const samplePath = path.join(__dirname, 'panel-sample.js');
+    if (fs.existsSync(samplePath)) {
+      const SAMPLE = fs.readFileSync(samplePath, 'utf8');
+      await page.route(/supabase-js/, (r) => r.fulfill({ contentType: 'application/javascript', body: SAMPLE }));
+    }
   }
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   await page.goto(isUrl ? file : 'file://' + file, { waitUntil: 'load' });

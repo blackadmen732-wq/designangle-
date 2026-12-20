@@ -41,7 +41,7 @@ short questions, each with a suggested answer); do not guess. Why:
 | A background, or making one move | `.claude/skills/animated-backgrounds/SKILL.md` | `app-style/desktop/art.js` |
 | A phone app screen | `.claude/skills/app-style/SKILL.md` | `app-style/styles/` when the brief wants a tool, not a brand |
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |
-| The owner panel, the database, the edge functions | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
+| The owner panel and website API contract | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
 | Motion | `app-style/recipes/README.md` for tested interaction recipes (expand, menu, sheet, modal, steps, cart, undo, reflow, states); `.claude/skills/animate/SKILL.md` | `.claude/skills/review-animations/SKILL.md`, to critique it |
 | Any other screen | `.claude/skills/design/SKILL.md` | |
 
@@ -113,7 +113,7 @@ tokens/tokens.css     the shared scales and motion
 build.js              sites/<name>/content.js into static files in dist/
 template/             the websites' shared design, motion and tracking
 sites/                one folder per site (sites/CLAUDE.md)
-portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
+portal/               owner panel UI and API references (portal/CLAUDE.md)
 app-style/            the app style: parts, icons, styles/, recreations, examples
 tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check
                       makers: preview, photos.py, reel, watch.py, compare, critique.py

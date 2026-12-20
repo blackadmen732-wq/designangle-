@@ -34,6 +34,7 @@
 const fs = require('fs');
 const path = require('path');
 const { mirror } = require('./cdn');
+const { resolvePanel } = require('./panel-path');
 
 let chromium;
 try {
@@ -49,8 +50,10 @@ const SIZES = [
   { name: 'phone', width: 400, height: 860 },
   { name: 'desktop', width: 1280, height: 900 },
 ];
-const SAMPLE = fs.readFileSync(path.join(__dirname, 'panel-sample.js'), 'utf8');
-const PANEL = path.join(ROOT, 'portal', 'app', 'index.html');
+const SAMPLE_PATH = path.join(__dirname, 'panel-sample.js');
+const SAMPLE = fs.existsSync(SAMPLE_PATH) ? fs.readFileSync(SAMPLE_PATH, 'utf8') : null;
+const PANEL_INFO = resolvePanel();
+const PANEL = PANEL_INFO ? PANEL_INFO.abs : null;
 
 // The pixels behind text that sits over a photograph: the glyphs (and any
 // children beside them) are made transparent, the box photographed, and the
@@ -106,7 +109,7 @@ function pages(args) {
   } else {
     console.log('No dist/ yet. Run  node build.js  first to check the sites.\n');
   }
-  list.push(PANEL);
+  if (PANEL) list.push(PANEL);
   // The docs pages, wherever they sit under docs/ (they are split by platform).
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).forEach((e) => {
     const p = path.join(d, e.name);
@@ -479,7 +482,7 @@ async function open(browser, file, opts = {}) {
   // Where a CDN is blocked, the same library version comes from npm instead,
   // so this checks the page visitors get, animation libraries and all.
   await mirror(page);
-  if (file === PANEL) {
+  if (PANEL && file === PANEL && SAMPLE) {
     await page.route(/supabase-js/, (r) => r.fulfill({ contentType: 'application/javascript', body: SAMPLE }));
   }
   // Sites report to the collector and read their settings from it. A check

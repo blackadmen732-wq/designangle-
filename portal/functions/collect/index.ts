@@ -1,3 +1,15 @@
+// ============================================================================
+// WARNING — DO NOT DEPLOY THIS FILE TO SUPABASE
+// This repository copy is stale compared to the live deployment on project
+// `mhahkbssltukjhusjsjf`. It does NOT validate `phone` and DROPS `phone`,
+// `email`, `address`, `city`, `zip`, `road_miles`, `drive_minutes`, and
+// `in_area` on `kind: "lead"`.
+//
+// Export the live `collect`, `settings`, `service-area`, and `load-zips`
+// functions from Supabase project `mhahkbssltukjhusjsjf` into DesignFox before
+// making any deployment or removing this file. See docs/DESIGNFOX-CONTRACT.md.
+// ============================================================================
+//
 // Collector: the only way a website writes to the portal database.
 //
 // Websites are public static files, so they can never hold a database key.

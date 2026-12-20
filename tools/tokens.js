@@ -19,6 +19,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { resolvePanel } = require('./panel-path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -26,7 +27,8 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const TOKENS = 'tokens/tokens.css';
 const APP = 'app-style/app-style.css';
 const SITE = 'template/site.css';
-const PANEL = 'portal/app/index.html';
+const PANEL_INFO = resolvePanel();
+const PANEL = PANEL_INFO ? PANEL_INFO.rel : null;
 const BEGIN = '/* tokens:begin. A copy of tokens/tokens.css, written by '
   + '`node tools/tokens.js --sync`. Change that file, not this block. */';
 const END = '/* tokens:end */';
@@ -41,12 +43,16 @@ const rule = source.slice(start, source.lastIndexOf('}') + 1);
 const copy = `${BEGIN}\n${rule}\n${END}`;
 
 if (process.argv.includes('--sync')) {
-  let panel = read(PANEL);
-  const a = panel.indexOf(BEGIN), b = panel.indexOf(END);
-  if (a >= 0 && b > a) panel = panel.slice(0, a) + copy + panel.slice(b + END.length);
-  else panel = panel.replace('<style>\n', `<style>\n${copy}\n`);
-  fs.writeFileSync(path.join(ROOT, PANEL), panel);
-  console.log(`  wrote the tokens into ${PANEL}`);
+  if (!PANEL_INFO) {
+    console.log('  note  no owner panel HTML found; nothing to sync.');
+  } else {
+    let panel = fs.readFileSync(PANEL_INFO.abs, 'utf8');
+    const a = panel.indexOf(BEGIN), b = panel.indexOf(END);
+    if (a >= 0 && b > a) panel = panel.slice(0, a) + copy + panel.slice(b + END.length);
+    else panel = panel.replace('<style>\n', `<style>\n${copy}\n`);
+    fs.writeFileSync(PANEL_INFO.abs, panel);
+    console.log(`  wrote the tokens into ${PANEL}`);
+  }
 }
 
 let failed = 0, ran = 0;
@@ -65,16 +71,21 @@ const tokenSet = new Set(names);
 check(`${TOKENS} sets each of its ${names.length} tokens once`,
   names.filter((n, i) => names.indexOf(n) !== i).map((n) => `${n} is set twice`));
 
-const panel = read(PANEL);
-const a = panel.indexOf(BEGIN), b = panel.indexOf(END);
-const panelCopy = a >= 0 && b > a ? panel.slice(a, b + END.length) : null;
-check(`the owner panel carries an exact copy`,
-  panelCopy === null ? [`${PANEL} has no tokens block. Run: node tools/tokens.js --sync`]
-    : panelCopy !== copy ? [`${PANEL}'s copy differs from ${TOKENS}. Run: node tools/tokens.js --sync`] : []);
+const own = { [APP]: read(APP), [SITE]: read(SITE) };
+if (PANEL_INFO) {
+  const panel = fs.readFileSync(PANEL_INFO.abs, 'utf8');
+  const a = panel.indexOf(BEGIN), b = panel.indexOf(END);
+  const panelCopy = a >= 0 && b > a ? panel.slice(a, b + END.length) : null;
+  check(`the owner panel carries an exact copy`,
+    panelCopy === null ? [`${PANEL} has no tokens block. Run: node tools/tokens.js --sync`]
+      : panelCopy !== copy ? [`${PANEL}'s copy differs from ${TOKENS}. Run: node tools/tokens.js --sync`] : []);
 
-const panelOwn = (panel.match(/<style>([\s\S]*?)<\/style>/g) || []).join('\n')
-  .split(panelCopy || '\u0000').join('');
-const own = { [APP]: read(APP), [SITE]: read(SITE), [PANEL]: panelOwn };
+  const panelOwn = (panel.match(/<style>([\s\S]*?)<\/style>/g) || []).join('\n')
+    .split(panelCopy || '\u0000').join('');
+  own[PANEL] = panelOwn;
+} else {
+  console.log('  note  no owner panel HTML present; skipping panel token checks.');
+}
 for (const [file, css] of Object.entries(own)) {
   const clash = [...new Set(defined(css).filter((n) => tokenSet.has(n)))];
   check(`${file} leaves the shared values to the tokens`,

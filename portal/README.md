@@ -19,6 +19,12 @@ Tables are prefixed `mk_` so the portal can share a Postgres database with
 other work. To move it to a dedicated project later, `pg_dump` the `mk_` tables
 and restore them there.
 
+> **Checked 21 December 2026: the live project is switched off.** Every function answers
+> `402 exceed_storage_size_quota`, so no website can save an enquiry until the plan is
+> upgraded or space is freed. The live collector was also changed after this copy was
+> saved. Compare the two before deploying the one here. `node tools/test-lead.js`
+> checks this copy.
+
 ## How a website reaches the portal
 
 1. `template/track.js` ships with a built site when its `content.js` has a

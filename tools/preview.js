@@ -401,7 +401,7 @@ Only send these if they are true and you can back them up. They go out under
 your name, not ours.
 
 - [ ] Years in business
-- [ ] Licences, certifications, insurance
+${trade === 'hvac' ? '- [ ] **Your contractor licence number. This one is not optional in Florida:**\n      state law requires it on your website. We check it on myfloridalicense.com\n' : ''}- [ ] Licences, certifications, insurance
 - [ ] Guarantees or warranties, and exactly what they cover
 - [ ] Response times you can actually meet
 - [ ] Review scores or counts, and where they are from

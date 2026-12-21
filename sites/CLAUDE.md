@@ -17,6 +17,9 @@ fix there improves every site; a client's own look is the `theme` in
   section with no block, or a business without its form stops the build and
   says what to change. `node tools/test-sections.js` proves each of those is
   caught.
+- `license`: a contractor's licence number, shown in the footer. HVAC,
+  plumbing, electrical and roofing sites need it: Florida requires it in
+  advertising, so `launch-check` blocks a Florida trades site without one.
 - `layout`: the default; `atelier`, one photo at full bleed, then the work,
   then a price ledger (the salon, the barber); `still` (the meditation
   centre); or `counter`, the phone number first with the hours and services

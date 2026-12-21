@@ -6,3 +6,4 @@ node_modules/
 
 # owner approval and autopilot records, written only by the prompt hook
 .claude/approval*/
+__pycache__/

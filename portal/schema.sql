@@ -264,11 +264,10 @@ create policy leads_owner_update on mk_leads
   with check (site_id in (select s.id from mk_sites s
          where s.account_id in (select account_id from mk_account_users)));
 
+-- Supabase grants every table privilege to these roles by default, so the
+-- table-wide UPDATE has to go first or the column list below limits nothing.
+revoke update on mk_leads from anon, authenticated;
 grant update (scheduled_at, status, owner_note) on mk_leads to authenticated;
-revoke update on mk_leads from anon;
-
-create policy leads_update on mk_leads for update to authenticated
-  using (site_id in (select id from mk_sites where account_id in (select mk_my_account_ids())));
 
 create policy edits_read on mk_edit_requests for select to authenticated
   using (account_id in (select mk_my_account_ids()));

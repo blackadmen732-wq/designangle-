@@ -694,7 +694,7 @@ ${body}
 <footer>
   <div class="mark" id="mark" aria-hidden="true">${esc(site.footer.mark)}<em>.</em></div>
   <div class="wrap">
-    <span>${esc(site.footer.left)}</span>
+    <span>${esc(site.footer.left)}</span>${site.license ? `\n    <span>License ${esc(site.license)}</span>` : ''}
     <span>${esc(site.footer.right)}</span>
   </div>
 </footer>

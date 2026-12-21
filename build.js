@@ -51,6 +51,7 @@ const DEFAULT_THEME = {
   accent: '#db2235', tag: '#1f6b45', tint: '#ffe3dc',
   display: '"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif',
   body: '"Instrument Sans", "Helvetica Neue", Arial, system-ui, sans-serif',
+  mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
   fontsUrl: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap'
 };
 
@@ -140,6 +141,63 @@ function heroSection(site, t) {
     <div class="hero-foot" aria-hidden="true"><span>${esc(hero.footNote || '')}</span><i></i></div>
   </section>`;
 
+  /* counter: for a visitor who needs someone now (a heating engineer, a
+     plumber, a locksmith). The phone number is the first button, the hours
+     and the services with their prices are on the first screen, and on a
+     phone a call bar stays at the bottom. Every word comes from content.js:
+     the number from seo.telephone, the hours from contact.hours, the
+     services from hero.slides. */
+  if (site.layout === 'counter') {
+    const telRaw = seo.telephone ? String(seo.telephone) : '';
+    const tel = telRaw.replace(/[^0-9+]/g, '');
+    const hours = (site.contact && site.contact.hours) || [];
+    const cover = hero.cover || hero.slides[0];
+    /* Proof by the call button: the client's own numbers from story.facts,
+       never anything else. A preview empties them, so it shows none. */
+    const facts = ((site.story && site.story.facts) || []).slice(0, 3);
+    const phoneIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+    const call = tel
+      ? `<a class="btn btn-call" href="tel:${esc(tel)}">${phoneIcon} <span>Call <span class="num">${esc(telRaw)}</span></span></a>`
+      /* A preview's number is a marker such as [phone number]: shown where
+         the button will be, dialling nothing. tools/launch-check.js
+         refuses to ship a page that still has it. */
+      : telRaw ? `<span class="btn btn-call" aria-disabled="true">${phoneIcon} <span>Call <span class="num">${esc(telRaw)}</span></span></span>` : '';
+    const book = `<a class="btn${call ? ' ghost' : ''}" href="${esc(hero.primary.href)}"${ext(hero.primary.href)}>${esc(hero.primary.label)}${call ? '' : ' ' + arrow}</a>`;
+    return `
+  <section class="hero hero-counter" aria-label="${esc(hero.label || 'Featured')}">
+    <div class="wrap counter-top">
+      <div class="counter-text">
+        <p class="eyebrow">${esc(hero.eyebrow)}</p>
+        <h1 id="headline">${esc(hero.headline)} <em>${esc(hero.headlineAccent || '')}</em></h1>
+        ${hero.lead ? `<p class="counter-lead">${esc(hero.lead)}</p>` : ''}
+        <div class="hero-cta counter-actions">
+          ${call}
+          ${book}
+        </div>
+        ${hours.length ? `<p class="counter-now" hidden><i aria-hidden="true"></i><b></b><span></span></p>` : ''}
+        ${facts.length ? `<ul class="counter-proof">${facts.map((f) => `<li><b>${esc(f.value)}${esc(f.suffix || '')}</b>${esc(f.label)}</li>`).join('')}</ul>` : ''}
+      </div>
+      <figure class="counter-shot">
+        ${photo(cover.img, cover.alt, { eager: true })}
+        ${hours.length ? `<div class="counter-card" id="hoursCard">
+          <p class="counter-status" aria-live="polite"><i aria-hidden="true"></i><b>${esc((site.contact && site.contact.hoursTitle) || 'Opening hours')}</b><span></span></p>
+          <div class="thermal" aria-hidden="true"><i class="span"></i><i class="now"></i></div>
+          <dl class="counter-hours">${hours.map(([d, h]) => `<div><dt>${esc(d)}</dt><dd>${esc(h)}</dd></div>`).join('')}</dl>
+        </div>` : ''}
+      </figure>
+    </div>
+    <div class="wrap">
+      <ol class="counter-services" aria-label="${esc(hero.label || 'Services')}">
+        ${hero.slides.filter((sl) => sl.title).map((sl, i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(sl.title)}</b>${sl.meta ? `<span class="p">${esc(sl.meta)}</span>` : ''}</li>`).join('\n        ')}
+      </ol>
+    </div>
+  </section>
+  ${tel ? `<nav class="call-bar" aria-label="Call or book">
+    <a class="btn btn-call" href="tel:${esc(tel)}">${phoneIcon} Call</a>
+    <a class="btn ghost" href="${esc(hero.primary.href)}"${ext(hero.primary.href)}>${esc(hero.primary.label)}</a>
+  </nav>` : ''}`;
+  }
+
   if (site.layout === 'still') return `
   <section class="hero hero-still" aria-label="${esc(hero.label || 'Featured')}">
     <div class="wrap">
@@ -207,6 +265,22 @@ function showcaseSection(site) {
       <div class="plates">
         ${show.cards.map((c, i) => `<figure class="plate plate-${i % 5}"><div class="plate-pic">${photo(c.img, c.alt)}</div><figcaption><h3>${esc(c.title)}</h3>${c.meta ? `<span class="p">${esc(c.meta)}</span>` : ''}<p>${esc(c.text)}</p></figcaption></figure>`).join('\n        ')}
       </div>
+    </div>
+  </section>`;
+
+  /* counter: a numbered catalogue rather than a sideways ride. Someone with
+     a broken system scans down a list; they do not scroll a carousel. */
+  if (site.layout === 'counter') return `
+  <section class="sec catalogue" id="${esc(show.id)}" aria-label="${esc(show.title)}">
+    <div class="wrap catalogue-grid">
+      <div class="catalogue-head">
+        <p class="eyebrow" data-reveal>${esc(show.eyebrow)}</p>
+        <h2 data-split>${esc(show.title)}</h2>
+        <p data-reveal>${esc(show.text)}</p>
+      </div>
+      <ol class="catalogue-list">
+        ${show.cards.map((c, i) => `<li><figure>${photo(c.img, c.alt)}</figure><div><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>${c.meta ? `<span class="p">${esc(c.meta)}</span>` : '<span></span>'}</li>`).join('\n        ')}
+      </ol>
     </div>
   </section>`;
 
@@ -498,8 +572,72 @@ function resolveSections(site, name) {
   return site.sections.slice();
 }
 
-function render(site, sections) {
-  const t = Object.assign({}, DEFAULT_THEME, site.theme || {});
+/* Font pairings by mood, in tokens/fonts.json. A site names one with
+   theme.fonts; anything the site sets itself (display, body, fontsUrl)
+   still wins, so a pairing is a starting point, not a cage. */
+const FONT_PAIRINGS = require('./tokens/fonts.json').pairings;
+
+function fontStack(face) {
+  return face.family === 'system-ui' ? `system-ui, ${face.fallback}` : `"${face.family}", ${face.fallback}`;
+}
+
+/* One Google Fonts request for both faces. A pairing that uses one family
+   twice asks for it once, with the weights of both. A face with no query is
+   the device's own font and downloads nothing. */
+function pairingUrl(p, label) {
+  const fams = new Map();
+  for (const f of [p.display, p.body, p.mono].filter((x) => x && x.query)) {
+    if (!fams.has(f.family)) { fams.set(f.family, f.query); continue; }
+    const w = (q) => /^wght@([\d;]+)$/.exec(q);
+    const a = w(fams.get(f.family)), b = w(f.query);
+    if (!a || !b) throw new Error(`tokens/fonts.json: ${label} uses ${f.family} twice; both queries must be plain "wght@..." lists to be merged`);
+    const all = [...new Set([...a[1].split(';'), ...b[1].split(';')].map(Number))].sort((x, y) => x - y);
+    fams.set(f.family, 'wght@' + all.join(';'));
+  }
+  if (!fams.size) return '';
+  return 'https://fonts.googleapis.com/css2?'
+    + [...fams].map(([n, q]) => `family=${n.replace(/ /g, '+')}:${q}`).join('&') + '&display=swap';
+}
+
+function fontsFor(name) {
+  const p = FONT_PAIRINGS[name];
+  const out = { display: fontStack(p.display), body: fontStack(p.body), fontsUrl: pairingUrl(p, name) };
+  if (p.mono) out.mono = fontStack(p.mono);   // figures: prices, hours, numbers
+  return out;
+}
+
+function themeOf(site, where) {
+  const own = site.theme || {};
+  let pairing = {};
+  if (own.fonts !== undefined) {
+    const names = Object.keys(FONT_PAIRINGS);
+    if (!names.includes(own.fonts)) {
+      const guess = nearest(String(own.fonts), names);
+      throw new Error(`${where}: \`theme.fonts\` is "${own.fonts}", which is not a pairing in tokens/fonts.json.\n`
+        + `  Pairings: ${names.join(', ')}` + (guess ? `\n  Did you mean "${guess}"?` : ''));
+    }
+    pairing = fontsFor(own.fonts);
+  }
+  return Object.assign({}, DEFAULT_THEME, pairing, own);
+}
+
+/* The layouts a site can pick. A misspelt one used to fall through to studio
+   without a word, which is the kind of quiet wrong this build refuses. */
+const LAYOUTS = ['studio', 'still', 'atelier', 'counter'];
+function layoutOf(site, where) {
+  const l = site.layout === undefined ? 'studio' : site.layout;
+  if (!LAYOUTS.includes(l)) {
+    const guess = nearest(String(l), LAYOUTS);
+    throw new Error(`${where}: \`layout\` is "${l}", which is not a layout.\n`
+      + `  Layouts: ${LAYOUTS.join(', ')}` + (guess ? `\n  Did you mean "${guess}"?` : ''));
+  }
+  return l;
+}
+
+function render(site, sections, name) {
+  const where = name ? `sites/${name}/content.js` : 'content.js';
+  layoutOf(site, where);
+  const t = themeOf(site, where);
   const seo = site.seo || {};
   const hero = site.hero, contact = site.contact;
 
@@ -528,11 +666,11 @@ function render(site, sections) {
 <meta property="og:image" content="img/${esc(hero.slides[0].img)}">
 <meta name="theme-color" content="${esc(t.bg)}">
 <script>document.documentElement.classList.add('gs-wait');setTimeout(function(){document.documentElement.classList.remove('gs-wait');},3000);</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${t.fontsUrl ? `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(t.fontsUrl)}">
-<link rel="stylesheet" href="site.css">
-<style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body}}</style>
+` : ''}<link rel="stylesheet" href="site.css">
+<style>:root{--bg:${t.bg};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--soft:${t.soft};--accent:${t.accent};--accent-text:${textSafe(t.accent, t.bg)};--leaf:${t.tag};--tint:${t.tint};--display:${t.display};--body:${t.body};--mono:${t.mono}}</style>
 ${jsonLd(site)}
 </head>
 <body class="layout-${esc(site.layout || 'studio')}${site.preview ? ' has-preview' : ''}">
@@ -561,10 +699,10 @@ ${body}
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 ${site.track ? `<script>window.DA_TRACK={endpoint:"${esc(site.track.endpoint)}",siteId:"${esc(site.track.siteId)}"};</script>
 <script src="track.js" defer></script>` : ''}
 <script src="site.js"></script>
@@ -600,13 +738,18 @@ function build(name) {
   const out = path.join(DIST, name);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, 'index.html'), render(site, sections));
+  fs.writeFileSync(path.join(out, 'index.html'), render(site, sections, name));
   /* The shared tokens go at the top of the site's one stylesheet, so a
      website still makes a single request for its styles. */
   fs.writeFileSync(path.join(out, 'site.css'),
     fs.readFileSync(path.join(ROOT, 'tokens', 'tokens.css'), 'utf8') + '\n'
     + fs.readFileSync(path.join(TEMPLATE, 'site.css'), 'utf8'));
   fs.copyFileSync(path.join(TEMPLATE, 'site.js'), path.join(out, 'site.js'));
+  /* GSAP and Lenis ship with the site rather than load from a CDN: a CDN that
+     is down, slow or blocked used to switch the motion off without a word,
+     and every site now makes its requests to one host. Unmodified copies,
+     licences beside them (template/vendor/licenses). */
+  fs.cpSync(path.join(TEMPLATE, 'vendor'), path.join(out, 'vendor'), { recursive: true });
   if (site.track) fs.copyFileSync(path.join(TEMPLATE, 'track.js'), path.join(out, 'track.js'));
   fs.cpSync(path.join(SITES, name, 'img'), path.join(out, 'img'), { recursive: true });
   // The first hero photo again, at a path that never changes. The owner
@@ -626,4 +769,4 @@ if (require.main === module) {
   try { names.forEach(build); } catch (e) { console.error('\nBuild failed.\n  ' + e.message + '\n'); process.exit(1); }
 }
 
-module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, build, render };
+module.exports = { resolveSections, SECTION_NAMES, DEFAULT_SECTIONS, REQUIRED_SECTIONS, KINDS, REQUIRED_BY_KIND, DEFAULT_THEME, FONT_PAIRINGS, fontsFor, themeOf, ratio, textSafe, LAYOUTS, layoutOf, build, render };

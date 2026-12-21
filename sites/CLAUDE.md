@@ -18,8 +18,20 @@ fix there improves every site; a client's own look is the `theme` in
   says what to change. `node tools/test-sections.js` proves each of those is
   caught.
 - `layout`: the default; `atelier`, one photo at full bleed, then the work,
-  then a price ledger (the salon, the barber); or `still` (the meditation
-  centre).
+  then a price ledger (the salon, the barber); `still` (the meditation
+  centre); or `counter`, the phone number first with the hours and services
+  on the first screen and a call bar on phones, for a trade people call in a
+  hurry (the HVAC example). It takes the number from `seo.telephone` and the
+  hours from `contact.hours`; with no number it leads with the booking
+  button. A misspelt layout stops the build; `node tools/test-layouts.js`.
+- `theme.fonts`: a font pairing by name from `tokens/fonts.json`, chosen by
+  the client's mood rather than their trade alone: `warm-grotesk` (the
+  default), `editorial`, `workshop`, `soft-serif`, `atelier-didone`,
+  `clinic`, `civic`, `engineer`, `heritage-slab`, `quiet-mincho`, `playful`,
+  `precision` (Geist, with Geist Mono for prices and hours: the HVAC example),
+  or `system` (the device's own font, nothing to download). `display`, `body`
+  and `fontsUrl` set in the theme still win. A misspelt name stops the build
+  with a suggestion; `node tools/test-fonts.js` checks it.
 
 ## Never launch a client fact they did not give you
 

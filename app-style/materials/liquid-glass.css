@@ -1,0 +1,173 @@
+/* =========================================================================
+   Liquid glass: a material for controls that float over content.
+
+   The web's version of the glass Apple introduced in iOS 26: a layer that
+   blurs and brightens what is behind it, catches light on its top edge, and
+   sits on a soft shadow. It stands alone: a website, an app screen or the
+   owner panel can use it, with or without app-style.css.
+
+     <link rel="stylesheet" href="app-style/materials/liquid-glass.css">
+     <nav class="liquid"> ... </nav>                         a bar or a capsule
+     <div class="liquid liquid-panel"> ... </div>             a popover or menu
+     <button class="liquid liquid-button">Play</button>     a button over a photo
+
+   Apple's rules, which are the point of it (docs/research/apple-hig-values.md
+   section 4):
+     - Glass is for the functional layer: bars, tab bars, buttons and
+       popovers that float over content. Never the content itself, never
+       cards in a list, never a page background.
+     - Two variants. Regular (.liquid) blurs and adjusts the luminosity of
+       what is behind it, so text on it stays legible: use it for anything
+       with text, or over a background you do not control. Clear
+       (.liquid-clear) is nearly transparent and is only for controls over
+       a photo or video.
+     - Behind clear glass over a bright picture, add Apple's dark dimming
+       layer of 35% (.liquid-dim).
+     - Corners are concentric: something inset inside the glass takes the
+       glass's radius minus the inset (.liquid-inner). A capsule is the
+       default shape.
+
+   Apple publishes no blur radius, tint or opacity for any material, so the
+   numbers here are this kit's, chosen so text on them passes 4.5:1 on any
+   photograph (tools/audit.js reads the pixels behind it on
+   app-style/materials/index.html). They are not Apple's values and must
+   never be cited as Apple's.
+
+   Where a browser cannot blur, or a person has asked for less transparency
+   or more contrast, the glass turns solid. The controls on it must never
+   depend on the blur to be readable.
+   ========================================================================= */
+
+@import url("../../tokens/tokens.css");
+
+.liquid {
+  /* The tint is three numbers, red green blue, so the alpha can vary. */
+  --liquid-tint: 250 250 252;
+  --liquid-alpha: .74;
+  --liquid-ink: #111113;
+  --liquid-ink-quiet: #45464b;
+  --liquid-blur: 22px;
+  --liquid-rim: 255 255 255;
+  --liquid-radius: var(--radius-pill);
+  --liquid-pad: var(--space-2);
+
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--liquid-radius);
+  padding: var(--liquid-pad);
+  color: var(--liquid-ink);
+  background: rgb(var(--liquid-tint) / var(--liquid-alpha));
+  -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(1.7) brightness(1.06);
+  backdrop-filter: blur(var(--liquid-blur)) saturate(1.7) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--liquid-rim) / .75),     /* light catches the top edge */
+    inset 0 -1px 0 rgb(var(--liquid-rim) / .2),     /* and, faintly, the bottom */
+    inset 0 0 0 1px rgb(var(--liquid-rim) / .28),   /* the rim all round */
+    0 10px 30px -10px rgb(0 0 0 / .28),             /* lifted off the content */
+    0 1px 2px rgb(0 0 0 / .08);
+}
+
+/* The sheen: brighter at the top, gone by the middle, as light falls on a
+   curved surface. Decoration only; it never carries information. */
+.liquid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--liquid-rim) / .32), rgb(var(--liquid-rim) / 0) 55%);
+}
+
+.liquid-quiet { color: var(--liquid-ink-quiet); }
+
+/* Dark: the same glass tinted near-black, for dark screens and night photos. */
+.liquid-dark {
+  --liquid-tint: 30 30 34;
+  --liquid-alpha: .68;
+  --liquid-ink: #ffffff;
+  --liquid-ink-quiet: #d4d5da;
+  --liquid-rim: 255 255 255;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--liquid-rim) / .22),
+    inset 0 -1px 0 rgb(var(--liquid-rim) / .06),
+    inset 0 0 0 1px rgb(var(--liquid-rim) / .1),
+    0 10px 30px -10px rgb(0 0 0 / .5),
+    0 1px 2px rgb(0 0 0 / .2);
+}
+.liquid-dark::before { background: linear-gradient(180deg, rgb(var(--liquid-rim) / .1), rgb(var(--liquid-rim) / 0) 55%); }
+
+/* Clear: for controls over a photo or video only. White ink, and the dim
+   layer below it whenever the picture behind can be bright. */
+.liquid-clear {
+  --liquid-tint: 255 255 255;
+  --liquid-alpha: .1;
+  --liquid-ink: #ffffff;
+  --liquid-ink-quiet: rgb(255 255 255 / .86);
+  -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--liquid-blur)) saturate(1.5);
+  text-shadow: 0 1px 2px rgb(0 0 0 / .35);
+}
+/* Apple's one published material number: "If the underlying content is
+   bright, consider adding a dark dimming layer of 35% opacity." */
+.liquid-clear.liquid-dim { background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .35)), rgb(var(--liquid-tint) / var(--liquid-alpha)); }
+
+/* A panel: a popover, a menu, a small sheet. Larger corner, more inset, and
+   where the browser can draw it, Apple's continuous corner rather than a
+   circular one (corner-shape; Apple publishes no formula for its curve, so
+   squircle is the nearest, not the same). */
+.liquid-panel {
+  --liquid-radius: 28px;
+  --liquid-pad: var(--space-4);
+}
+@supports (corner-shape: squircle) {
+  .liquid-panel, .liquid-panel .liquid-inner { corner-shape: squircle; }
+}
+
+/* Concentric corners: r inner = r outer - the inset between them. */
+.liquid-inner { border-radius: max(var(--radius-s), calc(var(--liquid-radius) - var(--liquid-pad))); }
+
+/* A button made of glass. Never smaller than a finger. */
+.liquid-button {
+  --liquid-pad: 0 var(--space-5);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale var(--t-press) var(--ease-out), filter var(--t-quick) var(--ease-out);
+}
+.liquid-button:active { scale: .97; }
+.liquid-button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .liquid-button:hover { filter: brightness(1.08); }
+}
+
+/* No blur available, or a person asked for less transparency: solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid { --liquid-alpha: .96; }
+  .liquid-clear { --liquid-tint: 24 24 27; --liquid-alpha: .88; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid { --liquid-alpha: .96; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .liquid-clear { --liquid-tint: 24 24 27; --liquid-alpha: .88; }
+  .liquid::before { display: none; }
+}
+/* More contrast: solid, with a rim you can see. */
+@media (prefers-contrast: more) {
+  .liquid { --liquid-alpha: 1; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .liquid-clear { --liquid-tint: 0 0 0; --liquid-alpha: .9; }
+  .liquid::before { display: none; }
+}
+/* Windows high contrast draws its own colours: give it a border to draw. */
+@media (forced-colors: active) {
+  .liquid { border: 1px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-button:active { scale: none; }
+}

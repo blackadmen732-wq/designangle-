@@ -21,7 +21,7 @@
  *
  * The rule this obeys
  * -------------------
- * CLAUDE.md: never invent a client fact. A preview that says "24/7 emergency
+ * AGENTS.md: never invent a client fact. A preview that says "24/7 emergency
  * response" or quotes a price or a review count the business did not give you
  * is worse than no preview. If they sign and the site goes live with that text
  * still in it, you have published a claim on their behalf that may be untrue.

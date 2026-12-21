@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid glass</title>
+<link rel="stylesheet" href="liquid-glass.css">
+<style>
+  /* The page around the proof. Only .liquid* comes from the material. */
+  :root { color-scheme: light; --ground: #f4f4f6; --surface: #ffffff; --ink: #111113; --ink-quiet: #55565c; --line: #e2e2e6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: var(--space-10) max(var(--gutter), env(safe-area-inset-left, 0px)) var(--space-16); display: grid; gap: var(--space-12); }
+  h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 var(--space-2); }
+  h2 { font-size: 20px; font-weight: 600; margin: 0 0 var(--space-1); }
+  p { margin: 0; color: var(--ink-quiet); max-width: 62ch; }
+  .scenes { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+
+  /* A scene: a photograph with controls floating over it, as on a phone. */
+  .scene { position: relative; aspect-ratio: 9 / 16; max-height: 760px; border-radius: 32px; overflow: hidden; background: #000; }
+  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .top { position: absolute; top: var(--space-4); left: var(--space-4); right: var(--space-4); display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .round { width: var(--tap); padding: 0; }
+  .menu { position: absolute; top: 76px; right: var(--space-4); width: min(230px, 70%); display: grid; gap: 2px; }
+  .menu a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3); color: inherit; text-decoration: none; font-weight: 400; }
+  .menu a[aria-current] { background: rgb(0 0 0 / .07); }
+  .liquid-dark .menu a[aria-current], .menu.liquid-dark a[aria-current] { background: rgb(255 255 255 / .12); }
+  .menu small { margin-left: auto; font-size: 13px; }
+  .caption { position: absolute; left: var(--space-4); right: var(--space-4); bottom: 104px; padding: var(--space-3) var(--space-4); }
+  .caption b { display: block; font-size: 17px; font-weight: 600; }
+  .caption span { font-size: 15px; }
+  .tabs { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); display: flex; justify-content: space-between; }
+  .tabs a { flex: 1; min-height: var(--tap); display: grid; place-items: center; color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; }
+  .tabs a[aria-current] { background: rgb(var(--liquid-tint) / .9); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+  .liquid-dark.tabs a[aria-current] { background: rgb(255 255 255 / .16); box-shadow: none; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  code { font: 15px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  ul { margin: var(--space-2) 0 0; padding-left: 1.2em; color: var(--ink-quiet); max-width: 70ch; }
+  li + li { margin-top: var(--space-1); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Liquid glass</h1>
+    <p>The material in <code>liquid-glass.css</code>, over a bright photograph and a dark one. Regular glass carries text; clear glass is only for controls over a picture, with Apple's 35% dimming layer behind it when the picture is bright.</p>
+  </header>
+
+  <section class="scenes" aria-label="Examples">
+    <figure class="scene" style="margin:0" aria-labelledby="bright-cap">
+      <img src="../../sites/hvac/img/room-light.webp" alt="A bright living room with tall windows and a pale sofa">
+      <div class="top">
+        <button class="liquid liquid-button liquid-clear liquid-dim round" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="liquid liquid-button" type="button" aria-expanded="true" aria-controls="menu-bright">Rooms</button>
+      </div>
+      <nav class="liquid liquid-panel menu" id="menu-bright" aria-label="Rooms">
+        <a class="liquid-inner" href="#" aria-current="true">Living room <small class="liquid-quiet">21°</small></a>
+        <a class="liquid-inner" href="#">Kitchen <small class="liquid-quiet">20°</small></a>
+        <a class="liquid-inner" href="#">Bedroom <small class="liquid-quiet">18°</small></a>
+      </nav>
+      <div class="liquid liquid-panel caption" id="bright-cap">
+        <b>Living room</b>
+        <span class="liquid-quiet">Heating to 21° by 6:30 pm</span>
+      </div>
+      <nav class="liquid tabs" aria-label="Sections">
+        <a class="liquid-inner" href="#" aria-current="page">Home</a>
+        <a class="liquid-inner" href="#">Schedule</a>
+        <a class="liquid-inner" href="#">Energy</a>
+      </nav>
+    </figure>
+
+    <figure class="scene" style="margin:0" aria-labelledby="dark-cap">
+      <img src="../../sites/salon/img/hero-cut.webp" alt="A stylist's scissors cutting long dark hair">
+      <div class="top">
+        <button class="liquid liquid-button liquid-clear round" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="liquid liquid-button liquid-dark" type="button" aria-expanded="true" aria-controls="menu-dark">Book</button>
+      </div>
+      <nav class="liquid liquid-dark liquid-panel menu" id="menu-dark" aria-label="Services">
+        <a class="liquid-inner" href="#" aria-current="true">Cut and finish <small class="liquid-quiet">60 min</small></a>
+        <a class="liquid-inner" href="#">Colour <small class="liquid-quiet">90 min</small></a>
+        <a class="liquid-inner" href="#">Nails <small class="liquid-quiet">45 min</small></a>
+      </nav>
+      <div class="liquid liquid-dark liquid-panel caption" id="dark-cap">
+        <b>Cut and finish</b>
+        <span class="liquid-quiet">With the same stylist from start to end</span>
+      </div>
+      <nav class="liquid liquid-dark tabs" aria-label="Sections">
+        <a class="liquid-inner" href="#" aria-current="page">Work</a>
+        <a class="liquid-inner" href="#">Prices</a>
+        <a class="liquid-inner" href="#">Visit</a>
+      </nav>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Rules</h2>
+    <ul>
+      <li>Glass is for things that float over content: bars, tab bars, buttons, menus. Never cards, lists or page backgrounds.</li>
+      <li>Regular glass (<code>.liquid</code>, <code>.liquid-dark</code>) for anything with words on it. Clear glass (<code>.liquid-clear</code>) only for icon buttons over a photo or video, with <code>.liquid-dim</code> when the picture can be bright.</li>
+      <li>Something inside the glass takes <code>.liquid-inner</code>, so its corner shares the glass's centre: radius minus inset.</li>
+      <li>With reduced transparency, more contrast, or no blur in the browser, the glass turns solid. Nothing on it may depend on the blur.</li>
+      <li>The blur and tint values are this kit's, not Apple's: Apple publishes none.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -14,6 +14,8 @@ app-style.css         two grounds (.ui-dark, .ui-light) and the parts; it import
 app-icons.css         91 icons as CSS masks; edit tools/make-icons.py, not this
 styles/               other looks for the same parts: plain.css, and a page showing one
                       screen in both (styles/README.md says how to add one)
+materials/            liquid-glass.css: Apple-style glass for controls over content,
+                      standalone, with its rules and a proof page (index.html)
 screens/              eight recreations that line up with their reference frames
 examples/podcast/     Earshot: an original app built with the system as its test
 examples/tickets/     Trac 1.6 redesigned from its own data, with motion: the second test

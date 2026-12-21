@@ -29,7 +29,7 @@ private studies, never client material.
 | Interaction choreography | One element leads, the rest follow a beat behind; a new action retargets the old one, never queues behind it. | `docs/research/motion-sources.md` |
 | Layered depth | A few clear layers (ground, artwork, surfaces, content) instead of shadows everywhere. | `redesign-eye` §3; `app-style` skill |
 | Materials | Glass, metal and light only where the product's world has them; one light direction, solid fallbacks, blur that adds depth without hiding content. | `app-style/desktop/` (a preset, not a default) |
-| Art direction per product | Colour, type, imagery and density come from this product and its audience. No look is premium everywhere. | `brief/TEMPLATE.md`; `CLAUDE.md` |
+| Art direction per product | Colour, type, imagery and density come from this product and its audience. No look is premium everywhere. | `brief/TEMPLATE.md`; `AGENTS.md` |
 | Identity from the first screen | A sign-in shows the brand at once and leads with how most people sign in; the rest stays findable. | `cinema-login` |
 
 ## Why each study works (one line each)

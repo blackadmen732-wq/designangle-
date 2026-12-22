@@ -705,7 +705,9 @@ ${body}
 <script src="vendor/lenis.min.js"></script>
 ${site.track ? `<script>window.DA_TRACK={endpoint:"${esc(site.track.endpoint)}",siteId:"${esc(site.track.siteId)}"};</script>
 <script src="track.js" defer></script>` : ''}
-<script src="site.js"></script>
+<script src="site.js"></script>${site.booking ? `
+<script>window.DA_BOOK=${JSON.stringify({ endpoint: site.booking.endpoint, key: site.booking.key, button: site.booking.button, title: site.booking.title }).replace(/</g, '\\u003c')};</script>
+<script src="booking.js"></script>` : ''}
 </body>
 </html>
 `;
@@ -717,6 +719,15 @@ function check(site, name, sections) {
   const need = ['name', 'hero', 'footer'].concat(kindOf(site, `sites/${name}/content.js`) === 'business' ? ['contact'] : []);
   const missing = need.filter((k) => !site[k]);
   if (missing.length) throw new Error(`sites/${name}/content.js is missing: ${missing.join(', ')}`);
+
+  /* A mistyped booking key would quietly leave the site taking requests, not
+     bookings, so it stops the build. */
+  if (site.booking) {
+    const { endpoint, key } = site.booking;
+    if (!/^https:\/\/[^/\s]+$/.test(endpoint || '') && !/^http:\/\/localhost:\d+$/.test(endpoint || '')) throw new Error(`sites/${name}/content.js: \`booking.endpoint\` must be Mercelo's address, like https://mercelo.app`);
+    if (!/^web_[A-Za-z0-9_-]{24}$/.test(key || '')) throw new Error(`sites/${name}/content.js: \`booking.key\` must be the key from Mercelo, Settings, Website booking (it starts with web_)`);
+    if (!sections.includes('contact')) throw new Error(`sites/${name}/content.js: \`booking\` needs the contact section's form`);
+  }
 
   const imgs = site.hero.slides.map((s) => s.img);
   if (sections.includes('belt')) imgs.push(...site.belt.map((b) => b.img));
@@ -750,6 +761,7 @@ function build(name) {
      and every site now makes its requests to one host. Unmodified copies,
      licences beside them (template/vendor/licenses). */
   fs.cpSync(path.join(TEMPLATE, 'vendor'), path.join(out, 'vendor'), { recursive: true });
+  if (site.booking) fs.copyFileSync(path.join(TEMPLATE, 'booking.js'), path.join(out, 'booking.js'));
   if (site.track) fs.copyFileSync(path.join(TEMPLATE, 'track.js'), path.join(out, 'track.js'));
   fs.cpSync(path.join(SITES, name, 'img'), path.join(out, 'img'), { recursive: true });
   // The first hero photo again, at a path that never changes. The owner

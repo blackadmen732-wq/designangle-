@@ -20,6 +20,12 @@ fix there improves every site; a client's own look is the `theme` in
 - `license`: a contractor's licence number, shown in the footer. HVAC,
   plumbing, electrical and roofing sites need it: Florida requires it in
   advertising, so `launch-check` blocks a Florida trades site without one.
+- `booking`: real booking through the business's Mercelo account:
+  `booking: { endpoint: 'https://mercelo.app', key: 'web_...' }`. The
+  key comes from Mercelo, Settings, Website booking, where the owner also adds
+  this website's address. The form then shows their real services and free
+  times and books them; without the block, or if Mercelo is down, it stays a
+  request form. `node tools/test-booking.js` checks it in a browser.
 - `layout`: the default; `atelier`, one photo at full bleed, then the work,
   then a price ledger (the salon, the barber); `still` (the meditation
   centre); or `counter`, the phone number first with the hours and services

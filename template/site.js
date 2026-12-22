@@ -485,6 +485,13 @@
       return;
     }
 
+    // Connected to the business's calendar (booking.js): book the free time
+    // they picked. Otherwise it is a request, sent to the owner below.
+    if (window.DA_BOOKING && window.DA_BOOKING.live()) {
+      window.DA_BOOKING.book({ name: name, phone: phone, email: val('bk-email'), address: addr, city: val('bk-city'), zip: val('bk-zip'), notes: val('bk-notes') });
+      return;
+    }
+
     var nice = new Date(date.value + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     var cfg = window.DA_TRACK;
     var canSend = !!(cfg && cfg.endpoint && cfg.siteId);

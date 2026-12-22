@@ -299,6 +299,7 @@ if (c.story) {
 // details into a client's panel is a data problem, and site.js now tells the
 // visitor honestly when there is nowhere to send a form.
 delete c.track;
+delete c.booking; // a preview must never book a real calendar
 
 /* ---- the banner ---------------------------------------------------------
    Not decoration. It is what makes sending this safe: the person looking at

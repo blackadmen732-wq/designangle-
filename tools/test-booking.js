@@ -35,7 +35,7 @@ const mercelo = (req, res) => {
     if (booked.has(b.start) && booked.get(b.start) !== b.requestId) return send(409, { reason: 'taken' });
     booked.set(b.start, b.requestId);
     if (mode === 'lost') { mode = 'good'; res.writeHead(502); return res.end('Bad gateway'); }   // saved, but the answer never arrives
-    send(200, { booked: true, service: 'AC repair', startsAt: b.start });
+    send(200, { booked: true, service: 'AC repair', startsAt: b.start, ticket: b.name === 'Ann Lee' ? `http://${req.headers.host}/ticket/b.1.2.3` : 'javascript:alert(1)' });
   });
 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
@@ -71,6 +71,7 @@ const site = (req, res) => { const f = path.join(dist, req.url === '/' ? 'index.
     await fill(p);
     let t = await press(p, '^Booked');
     ok('a saved booking says so, with the day and time', /^Booked: AC repair, .+ at 1:00/.test(t));
+    ok('and links to their ticket', /\/ticket\/b\.1\.2\.3$/.test(await p.getAttribute('#bk-msg a', 'href')));
     ok('the phone and address went with it', posts[0].phone === '3055550100' && posts[0].address === '1 Palm Ave' && posts[0].requestId.length === 32);
     await p.waitForFunction(() => document.querySelectorAll('#bk-time option[data-id]').length === 2);
     ok('and the time is gone from the list', true); await p.close();

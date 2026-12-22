@@ -110,6 +110,13 @@
         b.textContent = 'Booked: ' + r.body.service + ', ' + day(r.body.startsAt) + ' at ' + clock(r.body.startsAt) + '.';
         msg.appendChild(b);
         if (form.dataset.note) msg.appendChild(document.createTextNode(' ' + form.dataset.note));
+        // The customer's own ticket page. Only ever a link to Mercelo itself.
+        if (typeof r.body.ticket === 'string' && r.body.ticket.indexOf(new URL(cfg.endpoint).origin + '/ticket/') === 0) {
+          msg.appendChild(document.createTextNode(' '));
+          var link = document.createElement('a');
+          link.href = r.body.ticket; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'See your ticket';
+          msg.appendChild(link);
+        }
         var kept = date.value;
         form.reset(); date.value = kept;
         load(0);

@@ -34,5 +34,9 @@ video is built; the eighteen moves they share; and the first Chick-fil-A
 study measured against them, with what it missed and why. The skill
 `.claude/skills/redesign-eye/` is the working version.
 
+**trades-websites.json** and **restaurant-salon-websites.json** (Nov 2026) — sourced
+findings on what those websites need, each with its link and a confidence level. The HVAC
+ones are worked into `docs/web/hvac-playbook.md`.
+
 Both earlier reports state their own limits. Prices and library versions move, so re-check any
 figure at its source before quoting it to a client.

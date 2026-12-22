@@ -47,6 +47,8 @@ short questions, each with a suggested answer); do not guess. Why:
 | The job | Read first | Then, if needed |
 |---|---|---|
 | A client's website | `sites/CLAUDE.md` | `DESIGN.md`, the shared values and the rules |
+| An HVAC, plumbing, electrical or roofing website | `docs/web/hvac-playbook.md`: what to get from the client, and what the law asks | `sites/CLAUDE.md` |
+| A video: a reel, a link, a screen recording | `.claude/skills/watch/SKILL.md` | `tools/watch-video.py` |
 | A web page that is not a business: a product, a portfolio, docs | `sites/CLAUDE.md`, the part on `kind` | `DESIGN.md` |
 | A desktop app screen: an editor, a studio, a launcher, a dashboard, a business tool | Choose the look from the brief. `app-style/desktop/` (dark glass) is one preset, only for briefs that ask for dark, cinematic or glass, or give a reference like it. Benchmarks: `rules/BENCHMARKS.md` | `.claude/skills/design/SKILL.md` for the method |
 | A logo in a reference picture | `.claude/skills/logo-recreate/SKILL.md` | `tools/trace-logo.py` |
@@ -144,7 +146,7 @@ portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
 app-style/            the app style: parts, icons, styles/, recreations, examples
 tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check
                       export-theme: a site's look as a shadcn/ui or daisyUI theme
-                      makers: preview, photos.py, reel, watch.py, compare, critique.py
+                      makers: preview, photos.py, cutout.py, reel, watch.py, watch-video.py, compare, critique.py
 docs/research/        the research the design decisions came from
 .claude/skills/       design, app-style, app-redesign, redesign-eye, animate, review-animations,
                       logo-recreate, animated-backgrounds

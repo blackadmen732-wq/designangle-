@@ -38,7 +38,8 @@ a client fact.
 ## 3. Write the brief before any markup
 
 At the top of the page: the job, the one thing, what was cut, the ground,
-the accent, what each reported problem becomes, and the motion. Tickets,
+the accent, what each reported problem becomes, the numbers (what each is
+compared with, and so its chart, or none), and the motion. Tickets,
 Chick-fil-A, Kanboard and DokuWiki each start with one. Find the problems
 with the questions in the `redesign-eye` skill, and word each answer as
 she does: what changed, then what you get ("you can choose without opening
@@ -46,7 +47,8 @@ each one"); if the second half will not come, the change is decoration.
 
 ## 4. Build only from the system, and grow the system
 
-`app-style.css`, `app-icons.css`, `app-motion.js`. When a part is missing,
+`app-style.css`, `app-icons.css`, `app-motion.js`, `app-charts.js`,
+`app-arrive.css`. When a part is missing,
 build it once, then move it into the system, not the page. The four tests
 added: fields, segmented and chip radios, choice rows, switch, stepper,
 tick box, badge, receipt rows, prose, a reading bar, a sheet, a toast, a
@@ -120,6 +122,16 @@ Each of these passed some check first; most are now caught by one.
 - **Website habits in an app.** Sections 40pt apart and a photo across the
   top of a light screen come from the kit's sites. Her light screen keeps
   blocks 16pt apart and the food inside the cards.
+- **Styled from the brand's website, not from this system.** A screen for a
+  business's own app was drawn with its website's type and colours, and the
+  owner turned it down: too much text, no charts. An app starts from
+  `app-style.css` and takes one accent from the brand.
+- **Money written out as text.** "$1,240 this week, $310 waiting, $180 more
+  than last week" is a chart, a legend and one number. Compare like with
+  like: leave today out on both sides, or every morning reads as a loss.
+- **A small mark that is the whole tap target.** A dot on a line or a day in
+  a month is 11px to look at and has to be 44 to press, or the plot takes
+  the nearest one (`AppCharts.near`, `scrub`).
 - **A picture where she draws an icon.** Categories in photo circles are
   the very thing she replaced in Uber Eats. If the icon is missing, draw it
   in `make-icons.py`.

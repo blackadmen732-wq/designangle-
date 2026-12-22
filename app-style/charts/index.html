@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charts</title>
+<!--
+  Every chart in app-charts.js, on both grounds, from the same made-up
+  numbers. Open it after changing the kit: a colour or a gap that is right on
+  one ground can be wrong on the other. tools/test-charts.js presses these.
+  Left to right: her dark ground, her light one. Nothing here is a layout to
+  copy; for the charts at work, see app-style/examples/lake-boats.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="../app-style.css">
+<link rel="stylesheet" href="../app-icons.css">
+<link rel="stylesheet" href="../app-charts.css">
+<link rel="stylesheet" href="../app-arrive.css">
+<style>
+  body { margin: 0; background: #cfd1cc; font-family: Inter, system-ui, sans-serif; color: #0c0e0b; }
+  main { max-width: 1120px; margin-inline: auto; padding: 32px 12px 64px; }
+  h1, .use { margin-inline: 8px !important; } h1 { margin: 0 0 24px; font-size: 44px; font-weight: 300; letter-spacing: -.03em; }
+  .use { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 32px 0 12px; }
+  .use h2 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -.01em; }
+  .use code { font: 13px/1 ui-monospace, Menlo, monospace; color: #41443f; }
+  .both { display: grid; gap: 12px; }
+  .both > .ui { min-width: 0; padding: 16px; border-radius: 32px; background: var(--page); color: var(--ink); }
+  .both .card { padding: 20px; }
+  .both .ch-bars { margin-top: 24px; } .both .ch-line { margin-top: 8px; }
+  @media (min-width: 900px) { .both { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<main><h1>Charts</h1><div id="all"></div></main>
+<script src="../app-charts.js"></script>
+<script>
+(() => {
+  const C = AppCharts, ic = (n) => `<i class="ic ic-${n}" style="--ic:20px"></i>`, money = (n) => '$' + n.toLocaleString('en-US');
+  const jobs = [[8, 40, 'got'], [9.2, 65, 'got'], [10.5, 120, 'owe'], [11.4, 45, 'got'], [13, 80, 'come'], [14.5, 150, 'come'], [16, 60, 'come']];
+  let y = 0; const points = jobs.map(([x, v, tone], i) => ({ x, y: (y += v), tone, on: i === 2, say: `${money(v)} at ${x}`, data: { a: 'dot', i } }));
+  const M = [310, 290, 420, 380, 610, 720, 0, 340, 330, 450, 400, 590, 800, 120, 360, 300, 480, 450, 640, 760, 90, 380, 350, 440, 300, 240, 180, 0, 120, 60];
+  const key = (l) => `<ul class="ch-key">${l.map(([k, w]) => `<li><i class="${k}"></i>${w}</li>`).join('')}</ul>`, three = key([['got', 'Paid'], ['owe', 'Waiting'], ['come', 'To come']]);
+  const lanes = [{ name: 'Chair 1', jobs: [{ at: 9, to: 10, name: 'Ada', small: 'Paid', over: true, icon: '<i class="ic ic-check"></i>' }, { at: 10.5, to: 12, name: 'Bo', small: '$45' }, { at: 11.5, to: 12.5, name: 'Cy', small: '$30' }] },
+    { name: 'Chair 2', jobs: [{ at: 9.5, to: 10, name: 'Dee' }, { at: 10, to: 11, name: 'Eli', small: 'Not paid', tone: 'owe' }] }];
+  const all = [
+    ['A total growing', 'line', () => `<div class="card">${C.line({ from: 8, to: 18, now: 11.8, label: 'Money today', points, ticks: [[8, '8'], [10, '10'], [12, '12'], [14, '2'], [16, '4'], [18, '6']] })}${three}</div>`],
+    ['A number per day', 'bars', () => `${C.bars({ label: 'Money this week', top: money, cols: [240, 260, 402, 612, 540].map((v, i) => ({ parts: { got: v }, tick: 'MTWTF'[i], say: `${v} paid` })).concat([{ parts: { got: 168, owe: 60, come: 228 }, tick: 'S', now: true, say: '168 paid, 60 waiting, 228 to come' }, { parts: { come: 392 }, tick: 'S', say: '392 to come' }]) })}${three}`],
+    ['A whole month', 'bars, over 14 columns', () => `${C.bars({ label: 'Money this month', top: money, cols: M.map((v, i) => ({ parts: i < 20 ? { got: v } : i === 20 ? { got: v, come: 180 } : { come: v }, tick: [0, 9, 19, 29].includes(i) ? i + 1 : '', now: i === 20, say: `${v} on the ${i + 1}` })) })}`],
+    ['How full each day is', 'week', () => C.week([.3, .45, 0, .62, .9, 1, .2].map((full, i) => ({ day: 'MTWTFSS'[i], num: 13 + i, full, past: i < 3, now: i === 3, on: i === 3, say: `the ${13 + i}th, ${full * 100}% full`, data: { a: 'day', i } })))],
+    ['What brings the most', 'rank', () => `<div class="card">${C.rank([['Repairs', 'wrench', 4120], ['Upkeep', 'repeat', 1980], ['Quotes', 'note', 760]].map(([name, i, v]) => ({ name, icon: ic(i), v, text: money(v) })))}</div>`],
+    ['One whole in parts', 'split', () => `<div class="card">${C.split([{ name: 'Website', tone: 'mine', v: 54 }, { name: 'Phone', tone: 'alt', v: 29 }, { name: 'Walk-in', tone: 'come', v: 17 }])}</div>`],
+    ['When it is busy', 'heat', () => `<div class="card">${C.heat({ label: 'Busiest on Friday at 5', rows: ['9', '1', '5'], cols: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], v: [[1, 2, 1, 2, 3, 5, 0], [2, 2, 3, 3, 5, 7, 0], [3, 4, 4, 6, 9, 6, 0]], low: 'Quiet', high: 'Full' })}</div>`],
+    ['One share of a whole', 'ring', () => `<div class="card" style="display:flex;gap:16px">${C.ring({ v: .72, big: '72%', small: 'booked' })}${C.ring({ v: .18, big: '$180', small: 'waiting', tone: 'owe' })}</div>`],
+    ['Who does what today', 'day', () => C.day({ from: 9, to: 14, now: 10.25, label: 'Today, chair by chair', lanes, open: (k, a, z) => ({ data: { a: 'book', lane: k, at: a }, say: `Book chair ${k + 1} from ${a} to ${z}` }) })]
+  ];
+  document.getElementById('all').innerHTML = all.map(([w, fn, html]) => `<section><div class="use"><h2>${w}</h2><code>${fn}</code></div><div class="both"><div class="ui ui-dark">${html()}</div><div class="ui ui-light">${html()}</div></div></section>`).join('');
+  document.querySelectorAll('.ch-bars').forEach((b) => C.scrub(b, () => {}));
+  document.addEventListener('click', (e) => { const p = e.target.closest('.ch-plot'); if (!p) return; const d = C.near(p, e); p.querySelectorAll('.ch-dot').forEach((x) => (x === d ? x.setAttribute('aria-pressed', 'true') : x.removeAttribute('aria-pressed'))); });
+})();
+</script>
+</body>
+</html>

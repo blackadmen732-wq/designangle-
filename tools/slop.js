@@ -10,11 +10,12 @@
  *   node tools/slop.js http://localhost:8000/  a running app, as it is
  *
  * Scores the page against the 18 points in "18 things to give to Claude to
- * unslop your website" (@julianxuofficial), reading the rendered page rather
- * than the code, then names the BOTTLENECK: the failing point that costs
- * the most, weighted by how much it shows. Fix that one, run it again.
+ * unslop your website" (@julianxuofficial) and one of our own (19, few
+ * words), reading the rendered page rather than the code, then names the
+ * BOTTLENECK: the failing point that costs the most, weighted by how much it
+ * shows. Fix that one, run it again.
  *
- * 15 of the 18 are measured. Three are judgement (8 benefits first, 9
+ * 16 of the 19 are measured. Three are judgement (8 benefits first, 9
  * specific copy, 18 premium assets): for those it measures what it can
  * (hype words, title-case headlines, soft images) and says what a person
  * still has to look at. Exit code 1 if anything fails.
@@ -47,7 +48,7 @@ const VIEW = desktop ? { width: 1280, height: 900 } : { width: 393, height: 852 
 
 // How much each point shows when it fails, so the worst one is the one to fix
 // first. A purple gradient is seen before a stray 13px gap.
-const WEIGHT = { 1: 10, 2: 7, 3: 9, 4: 6, 5: 7, 6: 8, 7: 8, 8: 5, 9: 6, 10: 7, 11: 3, 12: 7, 13: 9, 14: 4, 15: 5, 16: 5, 17: 4, 18: 6 };
+const WEIGHT = { 1: 10, 2: 7, 3: 9, 4: 6, 5: 7, 6: 8, 7: 8, 8: 5, 9: 6, 10: 7, 11: 3, 12: 7, 13: 9, 14: 4, 15: 5, 16: 5, 17: 4, 18: 6, 19: 8 };
 
 function audit() {
   const out = [];
@@ -295,6 +296,23 @@ function audit() {
   const art = imgs.filter(firstScreen).length || vis.some((el) => firstScreen(el) && el.getBoundingClientRect().height > vh * 0.25 && getComputedStyle(el).backgroundImage.includes('url('));
   add(18, 'Premium assets', bigEmoji.length ? 'fail' : soft.length ? 'warn' : 'look',
     `${imgs.length} image(s), ${soft.length} too small for a 2x screen${bigEmoji.length ? `, ${bigEmoji.length} emoji used as art` : ''}${art ? '' : ', no image on the first screen'}. Look: is the imagery real and of this subject?`);
+
+  // 19. Few words: what has to be read before the first press. Only words that
+  // can be seen on the first screen count: not a label clipped away for screen
+  // readers, not what is faded out, not the drawn phone's own status bar.
+  // Calibrated on the reference: her finished screens open with 17 to 65
+  // words, and her fullest, a mail inbox, with 121.
+  const read = (n) => {
+    const el = n.parentElement; if (el.closest('.ui-status, .ui-home-bar') || getComputedStyle(el).visibility === 'hidden') return 0;
+    let o = 1; for (let e = el; e; e = e.parentElement) o *= +getComputedStyle(e).opacity;
+    if (o < 0.05) return 0;
+    const rg = document.createRange(); rg.selectNodeContents(n); const b = rg.getBoundingClientRect();
+    if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > vh - 4 || b.right < 4 || b.left > vw - 4) return 0;
+    for (let e = el; e && e !== document.body; e = e.parentElement) { const c = e.getBoundingClientRect(); if (c.width <= 1 && c.height <= 1) return 0; }
+    return n.textContent.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  };
+  const words = textNodes.reduce((t, n) => t + read(n), 0), most = vw < 600 ? [70, 125] : [110, 200];
+  add(19, 'Few words', words <= most[0] ? 'pass' : words <= most[1] ? 'warn' : 'fail', `${words} words on the first screen${words > most[0] ? `; her finished screens have 17 to 65 on a phone. What can be a number, a picture or a chart?` : ''}`);
 
   return { items: out, headline };
 }

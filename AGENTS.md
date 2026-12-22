@@ -57,6 +57,7 @@ short questions, each with a suggested answer); do not guess. Why:
 | Choosing fonts for a site | `tokens/fonts.json`: thirteen pairings by mood, picked with `theme.fonts` | `sites/CLAUDE.md` |
 | A React app or HTML page on a component library, in a client's look | `node tools/export-theme.js shadcn\|daisyui <site>` writes the library's own theme | `DESIGN.md`, "With a component library" |
 | A phone app screen | `.claude/skills/app-style/SKILL.md` | `app-style/styles/` when the brief wants a tool, not a brand |
+| A business's own numbers: money, bookings, a day's schedule | `app-style/charts/index.html`, every chart and which question it answers | `app-style/examples/lake-boats/`, the charts at work |
 | Redesigning an existing app or screen | `.claude/skills/app-redesign/SKILL.md` | `.claude/skills/redesign-eye/SKILL.md`, to brief and present it her way |
 | The owner panel, the database, the edge functions | `portal/CLAUDE.md` | the app-style skill, for the panel's screens |
 | Motion | `app-style/recipes/README.md` for tested interaction recipes (expand, menu, sheet, modal, steps, cart, undo, reflow, states); `.claude/skills/animate/SKILL.md` | `.claude/skills/review-animations/SKILL.md`, to critique it |
@@ -103,6 +104,7 @@ node tools/test-sections.js              # a wrong section list or kind cannot r
 node tools/test-layouts.js               # every layout renders; counter invents no number, hours or service
 node tools/tokens.js                     # one set of tokens: DESIGN.md and tokens/motion.json included
 node tools/test-vendor.js                # no website needs a CDN for its motion
+node tools/test-charts.js                # the charts draw what they are given (--browser presses them)
 node tools/test-fonts.js                 # font pairings complete and picked by name (--online fetches them)
 node tools/test-export.js                # shadcn/ui and daisyUI themes: every variable set, every text readable
 npm run design:lint                      # DESIGN.md against the design.md format
@@ -143,7 +145,7 @@ build.js              sites/<name>/content.js into static files in dist/
 template/             the websites' shared design, motion and tracking; vendor/ holds GSAP and Lenis
 sites/                one folder per site (sites/CLAUDE.md)
 portal/               owner panel, schema, edge functions (portal/CLAUDE.md)
-app-style/            the app style: parts, icons, styles/, recreations, examples
+app-style/            the app style: parts, icons, charts, styles/, recreations, examples
 tools/                checks: check, audit, slop, motion, tokens, test-sections, launch-check
                       export-theme: a site's look as a shadcn/ui or daisyUI theme
                       makers: preview, photos.py, cutout.py, reel, watch.py, watch-video.py, compare, critique.py

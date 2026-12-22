@@ -38,7 +38,7 @@ sizes in iOS points from the recreations in `app-style/screens/`.
 | 0:17 | "The tabs became bigger pills that are easy to tap." | A 45pt segmented track; the current tab a white pill. |
 | 0:20 | "Tickets show what's free and what you pay for: you can compare prices right away." | A card (radius 28) with each entry and its price; Free in green. |
 | 0:24 | "And Directions is now the main button at the bottom, with save, share and website next to it, always under your thumb." | A full-width blue Directions pill floats at the bottom over a fade. |
-| 0:32 | "Before and after. Which app next?" | Old and new side by side. |
+| 0:32 | "Before and after. Which app next?" | The old screen whole, then the new one wipes over it from the left behind a thin white line. (This said "side by side" until it was watched at 30 frames a second.) |
 
 ## Airbnb: the listing page (dark)
 
@@ -138,9 +138,9 @@ the screen's box and how much of it changes from frame to frame
 - **A selection box comes first.** A thin blue box (the design tool's own)
   and her cursor mark the part before it changes, so the eye is there
   already.
-- **Each change is a dissolve in place,** 250 to 300ms (8 or 9 frames): the
-  old part fades as the new one appears where it was. Nothing slides. A
-  part that is only added (the "This evening" label) fades in.
+- **Each change happens where the part was,** in 250 to 300ms (8 or 9
+  frames) for the old part to go. How the new one comes is the next
+  section. A part that is only added (the "This evening" label) fades in.
 - **One word at a time,** in a white pill at the right edge of the phone,
   never over what is being changed: 3 to 4 words a second, bold black sans.
   The last line sets "next?" in the italic serif of the title.
@@ -150,6 +150,45 @@ In the apps themselves, the motion she designs has a job each time: the
 page slides over the trailer and blurs it (Netflix); the photo opens the
 page edge to edge (Maps, Airbnb); the chrome floats so the content runs
 under it (Gmail, Uber Eats).
+
+## Watched again, every frame
+
+December 2026. The owner asked for the method behind the pictures, so three
+of the videos (Airbnb, Google Maps, Netflix: 3,723 frames) were watched at
+30 frames a second, every run of frames in which the picture changes
+(`python3 tools/watch.py every <video>`). Three frames a sentence had shown
+what changes; this shows how, and corrected two notes above.
+
+| Step | What happens | How long |
+|---|---|---|
+| 1. Look here | The rest of the phone dims to about a third and only the part she names stays bright (Maps). A thin box with corner handles sits on it, and resizes when it does | while she speaks |
+| 2. The old part goes | It blurs and fades into the ground, where it is | 8 frames, 270ms (Airbnb 6.6s, 13.5s, 28.9s; Maps 15.3s; Netflix 8.8s) |
+| 3. The box changes | The container takes its new size while the new ground or photo fades in | 7 to 9 frames |
+| 4. An empty card | The new card comes with nothing on it, and holds | 4 to 6 frames, then a hold of 10 to 13, about 400ms |
+| 5. What it says, in order | The number, its small mark (the stars), the name, the grey label, the number at the far side. Each goes from blurred to sharp. A circle's disc comes before the picture on it | 4 to 6 frames each, about 170ms, 3 to 5 frames apart |
+| 6. The main button | Airbnb: an empty pill, then the circle beside it, then the label. Maps and Netflix: the pill with its label, rising 8 points as it fades in | 5 to 10 frames |
+| 7. A page over a photo (Netflix, 18.5s) | The title fades and rises, the photo blurs, the page rises on a soft spring. The photo stays behind the page as blurred colour | the blur 9 frames; the page 1.2s, 95% there by 0.7s |
+| 8. A row | Slides along and slows to a stop | 0.8s |
+| 9. Before and after | The new screen wipes over the old from the left behind a white line 2 points wide, slow at both ends | 0.6 to 0.75s |
+| 10. The camera | From one framing to the next, then still | 24 to 26 frames, 0.8s |
+
+The order is the lesson: the place first, then the number, then its name.
+A film can take its time over that; an app opened forty times a day cannot,
+so `app-style/app-arrive.css` runs the same order in a third of a second,
+and only the first time a page is opened.
+
+**How few words.** Counted on the first screen of each rebuild at
+393 x 852, the status bar left out: sign-in 17, Maps 31, Netflix's title 34,
+Airbnb 40, Starbucks 47, Uber Eats 59, Netflix's detail 65, and Gmail, a list
+of other people's mail, 121. An app home screen the owner turned down in
+December (too much text, no charts) had 109, and no audit counted them;
+redrawn from this list it has 44. `tools/slop.js` counts it now (point 19).
+
+**What she never had to draw is a chart.** None of the six apps shows money
+or bookings over time, so a business app built only from her parts writes
+its numbers out as text. The charts in `app-style/app-charts.js` are drawn
+on her two grounds with her thin lines; `app-style/examples/lake-boats/` is
+the test, on a made-up business.
 
 ## How the video is built
 
@@ -165,7 +204,7 @@ The same six beats in every one, 36 to 58 seconds in all:
    the screen down, the main action last. Each sentence says what changed,
    then what you get: "you know what it's about at a glance".
 5. **The payoff.** "Before": the old screen whole. "And after": the new
-   one whole. A reaction (the cat) for a laugh.
+   one wipes over it from the left, whole. A reaction (the cat) for a laugh.
 6. **The ask.** "Which app next?" The comments choose the next video: it is
    a series, and the audience is in it.
 
@@ -267,3 +306,9 @@ missing from the method; it is in the app-redesign and app-style skills now.
 - `tools/check.js`: a small control below the fold, or under a floating
   dock as the page loads, is brought to the middle of the screen and probed
   there, so a 36pt circle with a 44pt hit area is measured as it is.
+
+December, from the frame-by-frame reading: `app-charts.js` and `.css`,
+`app-arrive.css`, the photo that leaves its colour behind (`.photo-page`),
+`.fact-cards`, `.host`, `.minis`, `.t-figure`, `AppMotion.roll()`, 49 icons,
+`tools/watch.py every`, point 19 in `tools/slop.js`, and `tools/motion.js`
+sees inside custom elements.

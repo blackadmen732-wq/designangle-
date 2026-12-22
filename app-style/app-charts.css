@@ -1,0 +1,204 @@
+/* =========================================================================
+   App charts: the look of app-charts.js on app-style's two grounds.
+   Colour is meaning, and there are only five:
+     --got   in, done, good            --owe   waits for you
+     --come  still to come: hollow, because it has not happened yet
+     --mine  the one part this page is about      --alt   everyone else
+   got beside owe passes the lightness, colour-blindness and contrast checks
+   on both grounds. Never put mine and owe in one chart: they are too close.
+   Words beside a mark stay in the text inks, never in the mark's colour.
+   Set --ch-ground to the ground the chart lies on when it is not a card.
+   ========================================================================= */
+.ui-dark {
+  --got: #3aa874; --owe: #cf8f22; --mine: #e5502e; --alt: #8d8d8d;
+  --on-got: #140d0a; --on-owe: #140d0a; --on-mine: #140d0a; --on-alt: #140d0a;
+  --ch-mark: #ffffff; --ch-ground: #1a1a1a;
+}
+.ui-light {
+  --got: #17794c; --owe: #bd7a07; --mine: #c8401f; --alt: #85887f;
+  --on-got: #ffffff; --on-owe: #140d0a; --on-mine: #ffffff; --on-alt: #140d0a;
+  --ch-mark: #0c0e0b; --ch-ground: #ffffff;
+}
+.ui { --come: color-mix(in srgb, var(--ch-mark) 13%, transparent); --come-edge: color-mix(in srgb, var(--ch-mark) 48%, transparent); --ch-line: color-mix(in srgb, var(--ch-mark) 9%, transparent); }
+:is(.ch-stack, .ch-split, .ch-key) .got { background: var(--got); color: var(--on-got); }
+:is(.ch-stack, .ch-split, .ch-key) .owe { background: var(--owe); color: var(--on-owe); }
+:is(.ch-stack, .ch-split, .ch-key) .mine { background: var(--mine); color: var(--on-mine); }
+:is(.ch-stack, .ch-split, .ch-key) .alt { background: var(--alt); color: var(--on-alt); }
+:is(.ch-stack, .ch-split, .ch-key) .come { background: var(--come); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--come-edge); }
+
+/* ---- a total growing ---------------------------------------------------- */
+.ch-line { --h: 104px; }
+.ch-plot { position: relative; height: var(--h); }
+.ch-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ch-stroke { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ch-ahead { color: color-mix(in srgb, var(--ch-mark) 62%, transparent); }
+.ch-done { color: var(--got); }
+.ch-top { stop-color: var(--got); stop-opacity: .34; }
+.ch-top2 { stop-color: var(--ch-mark); stop-opacity: .13; }
+.ch-end { stop-color: var(--ch-mark); stop-opacity: 0; }
+.ch-now { position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(to top, var(--ch-line), color-mix(in srgb, var(--ch-mark) 55%, transparent)); }
+/* A dot is 11 to look at and 44 to press. On a busy day the presses overlap,
+   so a tap goes to the dot nearest the finger (AppCharts.near). Its ring is
+   the ground, so it stays readable where the line runs through it. */
+.ch-dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: none; }
+.ch-dot::before { content: ""; position: absolute; inset: 16.5px; border-radius: 50%; background: var(--ch-mark); box-shadow: 0 0 0 3px var(--ch-ground); }
+.many .ch-dot::before { inset: 17.5px; box-shadow: 0 0 0 2px var(--ch-ground); }
+.ch-dot.got::before { background: var(--got); }
+.ch-dot.owe::before { background: var(--owe); }
+.ch-dot.come::before { background: var(--ch-ground); box-shadow: inset 0 0 0 2px var(--ch-mark), 0 0 0 3px var(--ch-ground); }
+.many .ch-dot.come::before { box-shadow: inset 0 0 0 2px var(--ch-mark), 0 0 0 2px var(--ch-ground); }
+.ch-dot.no::before { background: var(--ch-ground); box-shadow: inset 0 0 0 2px var(--ink-3), 0 0 0 3px var(--ch-ground); }
+.ch-dot[aria-pressed="true"] { z-index: 1; }
+.ch-dot[aria-pressed="true"]::before { outline: 2px solid var(--ch-mark); outline-offset: 4px; }
+.ui .ch-dot:focus-visible { z-index: 2; outline: 0; }
+.ch-dot:focus-visible::before { outline: 3px solid var(--ch-mark); outline-offset: 4px; }
+.ch-ticks { position: relative; height: 16px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ch-ticks span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.ch-ticks span:first-child { translate: 0 0; }
+.ch-ticks span:last-child { translate: -100% 0; }
+
+/* ---- bars you slide across ---------------------------------------------- */
+.ch-bars { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: var(--h, 208px); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.ch-bars.still { cursor: auto; }
+.ch-bars::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--ch-line); }
+.ch-top-label { position: absolute; right: 0; top: -20px; font-size: 12px; line-height: 16px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ui .ch-bar { position: relative; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 100%; cursor: inherit; }
+/* The day's name takes the bottom 24px, so a bar is measured against what is
+   left; without that, the tallest bars are squeezed and look the same. */
+.ch-stack { flex: none; height: calc((100% - 24px) * var(--v)); width: min(24px, 62%); display: flex; flex-direction: column-reverse; gap: 2px; transform-origin: 50% 100%; }
+.ch-stack i { min-height: 2px; border-radius: 2px; transition: opacity var(--t-quick) var(--ease-out); }
+.ch-stack i:last-child { border-radius: 6px 6px 2px 2px; }
+.ch-bars.thin .ch-stack i:last-child { border-radius: 3px 3px 1px 1px; }
+.ch-bars.thin .ch-stack .come { box-shadow: inset 0 0 0 1px var(--come-edge); }
+.ch-bars.picked .ch-bar[aria-pressed="false"] .ch-stack i { opacity: .32; }
+.ch-bar small { flex: none; height: 16px; font-size: 12px; line-height: 16px; color: var(--ink-3); white-space: nowrap; }
+.ch-bar:is(.now, [aria-pressed="true"]) small { color: var(--ink); font-weight: 600; }
+.ui .ch-bar:focus-visible { outline-offset: 0; border-radius: 10px; }
+
+/* ---- how full each day is ------------------------------------------------ */
+.ch-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ui .ch-cap { display: grid; justify-items: center; gap: 8px; padding: 8px 0; border-radius: 24px; }
+.ch-cap small { font-size: 12px; line-height: 1; color: var(--ink-3); }
+.ch-cap b { font-size: 15px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.ch-cap i { position: relative; width: min(100%, 40px); height: var(--h, 88px); border-radius: 20px; background: var(--fill); overflow: hidden; }
+.ch-cap u { position: absolute; inset: auto 0 0; height: calc(var(--v) * 100%); min-height: calc(min(1, var(--v) * 1000) * 6px); border-radius: 9px 9px 0 0; background: color-mix(in srgb, var(--ch-mark) 40%, transparent); transition: background-color var(--t-quick) var(--ease-out); }
+.ch-cap.past u { background: color-mix(in srgb, var(--ch-mark) 20%, transparent); }
+.ch-cap[aria-pressed="true"] u { background: var(--ch-mark); }
+.ch-cap[aria-pressed="true"] i { background: var(--fill-strong); }
+.ch-cap[aria-pressed="true"] small { color: var(--ink); }
+.ch-cap.today b { width: 28px; height: 28px; margin: -6px 0; display: grid; place-items: center; border-radius: 50%; background: var(--fill-strong); }
+
+/* ---- longest first -------------------------------------------------------- */
+.ui .ch-rank { list-style: none; display: grid; gap: 16px; }
+.ch-rank li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 8px; font-size: 15px; }
+.ch-rank span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.ch-rank li > span:first-child { grid-column: 1 / 3; }
+.ch-rank b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.ch-rank li > i:last-child { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.ch-rank u { display: block; width: calc(var(--v) * 100%); height: 100%; border-radius: 3px; background: var(--tone, var(--got)); transform-origin: 0 50%; }
+
+/* ---- one whole in parts ---------------------------------------------------- */
+.ch-split { display: flex; gap: 2px; height: 28px; }
+.ch-split i { display: flex; align-items: center; min-width: 4px; padding-inline: 12px; border-radius: 4px; font-style: normal; }
+.ch-split i:first-child { border-radius: 14px 4px 4px 14px; }
+.ch-split i:last-child { border-radius: 4px 14px 14px 4px; }
+.ch-split i:only-child { border-radius: 14px; }
+.ch-split b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ch-split.thin { height: 8px; }
+.ch-split.thin i { padding: 0; border-radius: 2px; }
+.ch-split.thin i:first-child { border-radius: 4px 2px 2px 4px; }
+.ch-split.thin i:last-child { border-radius: 2px 4px 4px 2px; }
+.ui .ch-key { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+.ch-key li { display: flex; align-items: center; gap: 8px; }
+.ch-key i { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+.ch-key b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---- days by hours ------------------------------------------------------------ */
+.ch-heat { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 1fr)); gap: 4px; align-items: center; font-size: 12px; color: var(--ink-3); }
+.ch-heat small { font-size: inherit; text-align: center; }
+.ch-heat small.r { text-align: left; font-variant-numeric: tabular-nums; }
+.ch-heat i { height: 26px; border-radius: 8px; }
+:is(.ch-heat, .ch-scale) i { background: color-mix(in srgb, var(--got) calc(var(--l) * 1%), var(--fill)); --l: 0; }
+:is(.ch-heat, .ch-scale) i[data-l="1"] { --l: 20; }
+:is(.ch-heat, .ch-scale) i[data-l="2"] { --l: 40; }
+:is(.ch-heat, .ch-scale) i[data-l="3"] { --l: 60; }
+:is(.ch-heat, .ch-scale) i[data-l="4"] { --l: 80; }
+:is(.ch-heat, .ch-scale) i[data-l="5"] { --l: 100; }
+.ui .ch-scale { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.ch-scale i { width: 14px; height: 8px; border-radius: 3px; }
+.ch-scale i:first-of-type { margin-left: 4px; }
+.ch-scale i:last-of-type { margin-right: 4px; }
+
+/* ---- one share --------------------------------------------------------------- */
+.ch-ring { position: relative; width: var(--size, 120px); aspect-ratio: 1; }
+.ch-ring svg { width: 100%; height: 100%; rotate: -90deg; }
+.ch-ring circle { fill: none; stroke: var(--fill); stroke-width: 8; }
+.ch-ring .v { stroke: var(--tone, var(--got)); stroke-linecap: round; }
+.ch-ring.owe { --tone: var(--owe); } .ch-ring.mine { --tone: var(--mine); } .ch-ring.plain { --tone: var(--ch-mark); }
+.ch-ring span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ch-ring b { font-size: 22px; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ch-ring small { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+
+/* ---- a day, people side by side ------------------------------------------- */
+.day-lanes { --hours: 24px; }
+.day-heads, .day-body { display: grid; grid-template-columns: var(--hours) repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.day-heads { margin-bottom: 12px; font-size: 13px; font-weight: 500; }
+.day-heads span { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.day-body { position: relative; isolation: isolate; height: var(--h); margin-block: 8px; }
+.day-hours { position: relative; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.day-hours span { position: absolute; left: 0; translate: 0 -50%; }
+.day-body::before { content: ""; position: absolute; inset: 0 0 0 var(--hours); background: repeating-linear-gradient(var(--ch-line) 0 1px, transparent 1px var(--hour, 64px)); }
+.day-lane { position: relative; }
+.ui .day-block { position: absolute; left: 0; right: 0; padding: 4px 12px; border-radius: 16px; overflow: hidden; text-align: left; background: var(--day-block, #262626); transition: scale var(--t-press) var(--ease-out); }
+.ui-light .day-block { --day-block: #ffffff; box-shadow: var(--shadow); }
+.day-block:active { scale: .98; }
+.day-block > * { position: relative; z-index: 1; }
+.day-block b, .day-block small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.day-block b { font-size: 15px; font-weight: 600; }
+.day-block small { margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+.ui .day-block.pic { padding-block: 8px; display: flex; flex-direction: column; justify-content: flex-end; background: #161616; color: #fff; }
+.day-block.pic small { color: rgba(255, 255, 255, .82); }
+.day-block > img { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); }
+.day-block.pic::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to top, rgba(9, 9, 9, .84), rgba(9, 9, 9, .3) 60%, rgba(9, 9, 9, .1)); }
+.day-block.over > img { filter: brightness(.6) grayscale(.55); }
+.day-block.over:not(.pic) b { color: var(--ink-3); }
+.ui .day-block.slim { display: flex; align-items: center; padding-block: 0; }
+.day-block.slim small, .day-block.slim .day-mark { display: none; }
+/* The ring lies over the photo, or the photo would hide it. */
+.day-block:is(.owe, .clash)::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--owe); pointer-events: none; }
+.ui .day-block.clash { left: 30%; z-index: 2; }
+.day-block .day-mark { position: absolute; right: 8px; top: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(20, 20, 20, .78); color: #fff; }
+.day-mark .ic { --ic: 13px; }
+.ui .day-open { position: absolute; left: 0; right: 0; border-radius: 16px; display: grid; place-items: center; color: var(--ink-3); background: repeating-linear-gradient(135deg, var(--ch-line) 0 1px, transparent 1px 7px); box-shadow: inset 0 0 0 1px var(--ch-line); transition: color var(--t-quick) var(--ease-out); }
+.day-open::before { content: ""; width: 14px; height: 14px; background: linear-gradient(currentColor 0 0) center / 100% 1.8px no-repeat, linear-gradient(currentColor 0 0) center / 1.8px 100% no-repeat; }
+.day-open:hover { color: var(--ink); }
+/* The line of now runs behind what is booked, and what is going on now carries
+   it on as a notch at each edge: it never strikes out a name. The time's
+   digits stand under the hours', which keeps its pill off the first name. */
+.day-now { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; pointer-events: none; }
+.day-now::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ch-mark); }
+.day-block .day-notch { --at: var(--ch-mark); position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: linear-gradient(to right, var(--at) 4px, transparent 0 calc(100% - 4px), var(--at) 0); }
+.day-block.pic .day-notch { --at: #fff; }
+.day-now i { position: absolute; z-index: 4; left: -8px; top: 50%; translate: 0 -50%; padding: 4px 8px; border-radius: 999px; background: var(--ch-mark); color: var(--ch-ground); font-size: 12px; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums; }
+
+/* ---- up or down against last time: the arrow and the word say it too ------- */
+.ch-delta { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding-inline: 8px 12px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 500; font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ch-delta .ic { --ic: 16px; }
+.ch-delta.up .ic { color: var(--got); }
+.ch-delta.down .ic { color: var(--owe); }
+
+/* ---- drawing itself, once, when a page is first opened (app-arrive.css) --- */
+.arrive .ch-ahead, .arrive .ch-done { animation: ch-draw 420ms var(--ease-out) var(--d, 0ms) both; }
+.arrive .ch-dot { animation: ch-pop 160ms var(--ease-out) calc(var(--d, 0ms) + 40ms + var(--i) * 15ms) both; }
+.arrive .ch-stack { animation: ch-rise 280ms var(--ease-out) calc(var(--d, 0ms) + var(--i) / var(--n) * 80ms) both; }
+.arrive .ch-cap u { animation: ch-fill 280ms var(--ease-out) calc(var(--d, 0ms) + var(--i) * 12ms) both; }
+.arrive .ch-rank u { animation: ch-out 260ms var(--ease-out) calc(var(--d, 0ms) + var(--i) * 10ms) both; }
+.arrive .ch-ring .v { animation: ch-turn 480ms var(--ease-out) var(--d, 0ms) both; }
+@keyframes ch-draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px 0); } }
+@keyframes ch-pop { from { opacity: 0; scale: .4; } }
+@keyframes ch-rise { from { transform: scaleY(0); } }
+@keyframes ch-fill { from { translate: 0 100%; } }
+@keyframes ch-out { from { transform: scaleX(0); } }
+@keyframes ch-turn { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .arrive :is(.ch-ahead, .ch-done, .ch-dot, .ch-stack, .ch-cap u, .ch-rank u, .ch-ring .v) { animation: none; } }
+@media (forced-colors: active) { .ch-stack i, .ch-split i, .ch-key i, .ch-rank u, .ch-cap u, .ch-dot::before, .ch-heat i, .ch-scale i { forced-color-adjust: none; } }

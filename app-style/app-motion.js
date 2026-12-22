@@ -10,6 +10,11 @@
    flyTo(from, to)      a copy of `from` travels on a curve into `to`, then
                         `to` gives a small bump: where the thing went
    bump(el)             the small bump alone (a count changed)
+   roll(el, to, from, format)
+                        a number that rolls to its new value, digit by digit
+                        (vendor/number-flow.js, loaded before this); without
+                        that file the number simply changes. `format` is
+                        Intl.NumberFormat's, `from` the value it had before
 
    Every one respects prefers-reduced-motion: nothing travels, nothing
    bumps; the state still changes. Durations and curves are the tokens in
@@ -92,5 +97,22 @@
     return anim.finished.then(function () { ghost.remove(); bump(to); }, function () { ghost.remove(); });
   }
 
-  window.AppMotion = { sheet: sheet, toast: toast, flyTo: flyTo, bump: bump, still: still };
+  // A reader hears the number once, as text; the rolling copy is hidden from it.
+  function roll(el, to, from, format) {
+    if (!el) return;
+    var text = new Intl.NumberFormat(undefined, format).format(to);
+    var f = el.querySelector('number-flow');
+    if (typeof NumberFlow === 'undefined' || still() || (!f && (from == null || from === to))) { el.textContent = text; return; }
+    if (!f) {
+      f = document.createElement('number-flow');
+      f.format = format;
+      f.transformTiming = { duration: 420, easing: EASE_OUT }; f.opacityTiming = { duration: 180, easing: 'ease-out' };
+      f.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<span class="only-read"></span>'; el.prepend(f); f.update(from);
+    }
+    el.querySelector('.only-read').textContent = text;
+    requestAnimationFrame(function () { f.update(to); });
+  }
+
+  window.AppMotion = { sheet: sheet, toast: toast, flyTo: flyTo, bump: bump, roll: roll, still: still };
 })();

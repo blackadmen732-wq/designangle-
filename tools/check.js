@@ -322,8 +322,12 @@ function audit({ phone }) {
       }
     }
 
-    if (el.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]')) {
-      const r = el.getBoundingClientRect();
+    // A chart a finger slides across (AppCharts.bars) is one control, like a
+    // slider: a press anywhere takes the nearest column, so the plot is what
+    // has to be big enough, not each of thirty days.
+    const plot = el.matches('.ch-bar') && el.closest('.ch-bars:not(.still)');
+    if (plot ? el.dataset.i === '0' : el.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]')) {
+      const r = (plot || el).getBoundingClientRect();
       const inSentence = el.tagName === 'A' && cs.display === 'inline';
       // What counts is where a press lands: a control can look 36px tall and
       // still catch presses over 44 (a ::before or ::after hit area, the
@@ -445,8 +449,8 @@ function audit({ phone }) {
   const seenLists = new Set();
   const crowd = [...document.querySelectorAll('a[href], button, input, select, textarea')].filter((el) => {
     const r = el.getBoundingClientRect(); if (!(r.width > 2 && r.top < innerHeight && r.bottom > 0)) return false;
-    const list = el.closest('ol, ul, [role=list]');
-    if (list && el.closest('li, [role=listitem]')) { if (seenLists.has(list)) return false; seenLists.add(list); }
+    const list = el.closest('ol, ul, [role=list], .ch-bars, .ch-plot, .ch-week');
+    if (list && el.closest('li, [role=listitem], .ch-bar, .ch-dot, .ch-cap')) { if (seenLists.has(list)) return false; seenLists.add(list); }
     return true;
   }).length;
   if (crowd > 24) warns.push(`${crowd} controls on the first screen; the design skill says count the things and cut`);

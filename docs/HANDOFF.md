@@ -104,7 +104,7 @@ npm test                          # section lists, kinds, tokens
 node tools/check.js               # every site, the panel and the docs, at 400x860 and 1280x900
 npm run check:app                 # every app page
 node tools/audit.js dist/<site>/index.html --width 400   # one page in depth (also --width 1280)
-node tools/slop.js <page>         # does it look AI-made? 18 points
+node tools/slop.js <page>         # does it look AI-made? 19 points
 node tools/motion.js <page>       # every animation measured
 node tools/launch-check.js <site> # may this site go live?
 ```

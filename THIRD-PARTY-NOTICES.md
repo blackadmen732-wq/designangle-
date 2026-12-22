@@ -68,6 +68,25 @@ Six colour values are taken from daisyUI's light theme unchanged (info,
 success and warning, with their content colours), as a starting point:
 Copyright (c) 2020 Pouya Saadeghi, MIT.
 
+### In the app screens: `app-style/vendor/` and the icons
+
+Copied from npm, each with its licence text in `app-style/vendor/licenses/`.
+Only app screens that ask for one load it; no client website does.
+
+| Package | Version | Licence | Used for |
+|---|---|---|---|
+| `@formkit/auto-animate` | 0.11.0 | MIT | rows of a list that come and go |
+| Floating UI | 1.8.0 | MIT | menus that stay on the screen |
+| `pure-web-bottom-sheet` | 1.1.1 | MIT | one recipe's bottom sheet |
+| `number-flow` (with `esm-env` 1.2.2 inside) | 0.6.2 | MIT | a number that rolls to its new value (`AppMotion.roll`) |
+| Lucide | 1.95.0 | ISC, and MIT for the icons it took from Feather | 47 of the 140 icons in `app-style/app-icons.css`, at this set's stroke |
+
+The charts (`app-style/app-charts.js`) use no library. The curve that never
+overshoots is the method of Fritsch and Carlson (1980), written here.
+
+The photos in `app-style/examples/chick-fil-a/img/` and `lake-boats/img/` are
+from Unsplash, under its licence; `CREDITS.json` beside them names each one.
+
 ### Google Fonts
 
 The defaults, Bricolage Grotesque and Instrument Sans, and the families of the

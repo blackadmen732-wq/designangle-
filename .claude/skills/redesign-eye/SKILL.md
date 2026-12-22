@@ -101,12 +101,18 @@ in `app-style.css`: a blurred page behind every sheet is already there.
 
 **In the video** (measured, Gmail): the camera holds the whole screen while
 she names it, then moves in on each part as she talks about it, to 1.2
-times, in 600ms on an S-curve (slow, fast, slow), and holds 3.5 to 6
-seconds. A thin selection box and the cursor mark the part first. The
-change dissolves in place in 250 to 300ms: the old fades as the new appears
-where it was; nothing slides. Words come one at a time in a white pill
+times, in 600 to 800ms on an S-curve (slow, fast, slow), and holds 3.5 to 6
+seconds. A thin selection box and the cursor mark the part first, or the
+rest of the phone dims to a third. Words come one at a time in a white pill
 beside the phone, never over the part that changes, 3 to 4 a second. A
 countdown sits top right.
+
+**The order things arrive in** (measured at 30 frames a second on Airbnb,
+Maps and Netflix): the old part blurs out where it is (270ms); an empty card
+comes and holds; then the number, its mark, the name, the grey label and the
+far side, each from blurred to sharp (170ms), 100 to 170ms apart. In an app
+the same order runs in a third of a second, the first time a page opens:
+`app-style/app-arrive.css`.
 
 ## 5. Tell it the way she does
 
@@ -119,8 +125,8 @@ Every video is the same six beats, 36 to 58 seconds:
 3. **Promise:** "Let's fix it, step by step."
 4. **Changes:** one every 4 to 6 seconds, top down, main action last, each
    in the two-half sentence.
-5. **Payoff:** "Before": the old screen whole. "And after": the new whole.
-   A reaction for a laugh.
+5. **Payoff:** "Before": the old screen whole. "And after": the new wipes
+   over it from the left behind a white line (0.7s). A reaction for a laugh.
 6. **Ask:** "Which app next?" The comments choose the next one: a series.
 
 In this repo: the brief at the top of a redesigned page is written as these
@@ -146,9 +152,11 @@ python3 -m venv .venv-watch && .venv-watch/bin/pip install rapidocr-onnxruntime 
 .venv-watch/bin/python -I tools/watch.py all video.mp4
 ```
 
-It writes her words, a storyboard (each sentence beside three frames) and
-the camera's moves to `.refs/<video>/`, which git ignores. Read the
-transcript once by eye and clean it; then add the video to the research doc
+It writes her words, a storyboard (each sentence beside three frames), the
+camera's moves, and every change frame by frame (`every`; that one alone
+needs only numpy and pillow) to `.refs/<video>/`, which git ignores. Read
+every sheet in order: the storyboard shows what changed, the frames show how.
+Read the transcript once by eye and clean it; then add the video to the research doc
 in the same form (time, her words, what changes on screen), and any new move
 to section 3 here.
 

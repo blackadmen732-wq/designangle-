@@ -16,21 +16,25 @@ applied in, and the checks that prove it worked.
 |---|---|
 | `app-style/app-style.css` | The system: two grounds and the components, her look as the default. Every value measured from the recordings, in iOS points. The shared scales and motion come from `tokens/tokens.css`. |
 | `app-style/styles/` | Other looks for the same parts and markup. `plain.css` (semibold one-tone headings, 12pt corners, solid surfaces) is for an app people work in rather than browse; add `style-plain` to `.ui`. Her look stays the default; use another only when the brief asks for a tool rather than a brand. `styles/index.html` shows one screen in both. |
-| `app-style/app-icons.css` | 91 icons drawn as CSS masks (`<i class="ic ic-play-fill">`). Generated: edit `app-style/tools/make-icons.py`. |
+| `app-style/app-charts.js`, `app-charts.css` | Eight charts as plain functions that give back HTML, on both grounds: a total growing, a number per day, how full each day is, a ranking, one whole in parts, busy hours, one share, a day with people side by side. The file's header says which one answers which question; `app-style/charts/index.html` shows every one. |
+| `app-style/app-arrive.css` | How a page arrives: empty cards, then what they say, blurred to sharp, in her order. First opening only. |
+| `app-style/app-icons.css` | 140 icons drawn as CSS masks (`<i class="ic ic-play-fill">`), the trades included. Generated: edit `app-style/tools/make-icons.py`. |
 | `app-style/screens/` | Eight recreations of the redesigns (Netflix x2, Uber Eats, Maps, Airbnb, Starbucks, Gmail, sign-in). Studies: read them to see the style used. |
 | `app-style/examples/podcast/` | Earshot, an original app designed with this skill as its test, and `ai-default.html`, the deliberately bad version both audits are proved on. Start from Earshot's structure, not from a recreation. |
+| `app-style/examples/lake-boats/` | A made-up boat hire's own app: today, the day, the money. Start here for anything a business opens to see how it is doing: the photo that leaves its colour behind, facts as cards, the charts, a day view with free hours as buttons. |
 | `app-style/examples/tickets/` | A redesign of a real, ugly app (Trac 1.6) from its own data, light ground, phone and split desktop, with motion. The second test; start here for anything that moves. `img/before-after.webp` is the before and after. |
 | `app-style/examples/kanboard/` | Kanboard redesigned from its own data: a board, one column at a time on a phone, drag that springs into place. |
 | `app-style/examples/dokuwiki/` | DokuWiki redesigned from its own pages: long-form reading, a reading bar, an editor that says who holds the lock. |
 | `app-style/examples/chick-fil-a/` | An unofficial Chick-fil-A study (not affiliated): ordering, a bag that items fly into, rewards in one number. Built where the real app could not be photographed. |
-| `app-style/app-motion.js` | The motion CSS cannot do alone: `sheet()` (flick to close), `toast()`, `flyTo()`, `bump()`. Reduced-motion aware. |
+| `app-style/app-motion.js` | The motion CSS cannot do alone: `sheet()` (flick to close), `toast()`, `flyTo()`, `bump()`, `roll()` (a number rolling to its new value; needs `vendor/number-flow.js`). Reduced-motion aware. |
 | `tools/photos.py` | Photos for a screen: a contact sheet of candidate Unsplash ids to look at, then fetch with credits. |
 | `tools/cdn.js` | Where a CDN is blocked, the checks load the same library version from npm, so they test the page visitors get. |
 | `.claude/skills/app-redesign/` | The order of work for redesigning an existing app, and the traps four redesigns hit. |
 | `.claude/skills/animate/`, `review-animations/` | Emil Kowalski's animation skills (MIT), adapted to this repo's tokens and checks. |
 | `app-style/tools/spring.js` | Prints a spring as a CSS `linear()` curve and the duration to pair it with. |
-| `app-style/vendor/auto-animate.js` | auto-animate 0.10.2 (MIT), for lists whose rows come and go. Never with its own keyframes: see Motion. |
-| `tools/slop.js` | The unslop audit: 18 points, a score, and the one bottleneck to fix first. |
+| `app-style/vendor/auto-animate.js` | auto-animate 0.11.0 (MIT), for lists whose rows come and go. Never with its own keyframes: see Motion. |
+| `tools/slop.js` | The unslop audit: 19 points, a score, and the one bottleneck to fix first. |
+| `tools/test-charts.js` | Proves the charts draw what they are given; `--browser` presses them. |
 | `tools/check.js` | Usability: contrast, tap size, gutters, 16px fields, sideways scroll, text running into text, controls hidden under a floating action. |
 | `tools/motion.js` | The motion audit: presses through the page, measures every animation, fails what moves badly, and writes frame-exact filmstrips. |
 | `tools/compare.js` | A render beside a reference frame, with rows in points. Only for recreating. |
@@ -38,9 +42,12 @@ applied in, and the checks that prove it worked.
 
 ## Building a new screen
 
-1. **Write the brief at the top of the file**, five lines: the job, the one
-   thing, what was cut, the ground, the accent. Earshot's header comment is
-   the model. If you cannot write the job in one sentence, stop.
+1. **Write the brief at the top of the file**, six lines: the job, the one
+   thing, what was cut, the ground, the accent, and the numbers (for each
+   one, what it is compared with: that picks its chart, and a number with
+   nothing to compare with stays a number). Earshot's and Larch Lake's
+   header comments are the models. If you cannot write the job in one
+   sentence, stop.
 2. **Choose the ground by the product.** Dark (`.ui-dark`) when people use
    it at night or the content carries the colour: media, maps, rewards,
    anything photographic. Light (`.ui-light`) for shopping, food delivery,
@@ -61,7 +68,14 @@ applied in, and the checks that prove it worked.
    - `.actions` with one `.pill` and `.circle.lg` beside it, same height
    - `.sec-head` (22pt at 400, two tones, `.go` arrow circle), `.list` and
      `.list-row`, `.cover.sm/.md/.lg`, `.rail`
-   - `.card`, `.stats` (facts as numbers over small labels, side by side:
+   - `.photo-page` with `.photo-top` and `.photo-lead`: the photo opens the
+     screen, then stays behind the cards as its colour while the page rises;
+     `.minis` for the other things it could be about
+   - money, bookings or visits over time as a chart from `app-charts.js`,
+     never as a row of text; `.t-figure` for the one amount above it
+   - `.card`, `.fact-cards` (one fact, one card, two side by side: her
+     Maps), `.host` (who it is: her Airbnb), `.stats` (facts as numbers over
+     small labels, side by side:
      she never writes a sentence where a number will do), `.tags`/`.tag`
      (information), `.chips`/`.chip` (filters; the selected one inverts),
      `.segmented`, `.tabs-line`
@@ -139,10 +153,14 @@ was read and what was left.
    110ms behind it (`data-nav="morph"`), or the traveller runs through the
    new screen's text. Text that changes size is named `vt-text-a` with
    `--vt-k` set, so its glyphs grow instead of the snapshot stretching.
-7. **Reduced motion is fewer and gentler, not none:** fades stay, movement
+7. **A page arrives once.** `.arrive` on the page and `.arrives` on each
+   card, the first time it is opened: the empty card, then its number, name
+   and label, blurred to sharp, done in a third of a second. Coming back is
+   instant.
+8. **Reduced motion is fewer and gentler, not none:** fades stay, movement
    goes. The system does this for its own parts; a library usually needs
    telling (a plugin bypasses auto-animate's own check).
-8. **Libraries are checked like our own code.** auto-animate's defaults
+9. **Libraries are checked like our own code.** auto-animate's defaults
    animate `height` and ease new rows in; the motion audit caught both, and
    its plugin hook takes our keyframes instead (tickets example).
 
@@ -182,10 +200,11 @@ or gif). The tickets recording caught what no audit had: a tab sitting under
 the floating "Resolve as fixed" button, so a tap meant for the tab closed the
 ticket. check.js fails that now.
 
-## The 18 tells, and how the style answers them
+## The 19 tells, and how the style answers them
 
-From "18 things to give to Claude to unslop your website" (@julianxuofficial).
-slop.js measures 15; three need a person.
+The first 18 are from "18 things to give to Claude to unslop your website"
+(@julianxuofficial); the last is ours, from counting her screens. slop.js
+measures 16; three need a person.
 
 | # | Tell | The rule here | How it is checked |
 |---|---|---|---|
@@ -207,6 +226,7 @@ slop.js measures 15; three need a person.
 | 16 | Scannable cards | A heading and a number or a short line, not a paragraph | words per card |
 | 17 | Interaction cues | Pressed, hover and keyboard-focus states | rules in the stylesheets |
 | 18 | Premium assets | Real, sharp imagery of the subject | image resolution, emoji art; a person judges |
+| 19 | Few words | A first screen reads in one look: hers have 17 to 65 words | visible words on the first screen |
 
 ## Recreating a screen from a recording
 

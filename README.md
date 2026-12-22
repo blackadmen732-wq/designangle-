@@ -374,10 +374,11 @@ sites/
   hvac/                  example: Northwind Heating & Air (invented)
 .claude/skills/design/  the design method, loaded automatically
 tools/check.js           measured design checks and screenshots, both sizes
-tools/slop.js            the unslop audit: 18 points, a score, the bottleneck
+tools/slop.js            the unslop audit: 19 points, a score, the bottleneck
 tools/motion.js          the motion audit, with frame-exact filmstrips
 tools/reel.js            a redesign told as a vertical video
-tools/watch.py           a redesign video read: words, storyboard, camera
+tools/watch.py           a redesign video read: words, storyboard, camera, every change frame by frame
+tools/test-charts.js     the app charts draw what they are given
 tools/preview.js       a named preview for a prospect, polished, no invented facts
 tools/launch-check.js  refuses to ship a site with somebody else's words in it
 tools/audit.js         the design rules, measured in a real browser

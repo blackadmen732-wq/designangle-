@@ -9,12 +9,17 @@ what she says, what changes while she says it, and how the camera moves.
     words   her narration, read off the one-word captions (10 frames a second)
     story   one row per sentence: three frames across it, and the words
     motion  the camera's holds and moves, and every change, with durations
-    all     the three, in that order
+    every   every moment the picture changes, frame by frame at 30 a second:
+            how the old part leaves, what comes first, what comes after. A
+            sheet of three frames a sentence shows what changed; this shows
+            how. No OCR, so it needs only numpy and pillow
+    all     the four, in that order
 
 Everything is written to .refs/<video name>/ (git ignores it: the frames are
 the designer's work). Needs ffmpeg. The caption boxes default to where
 uidesignmahsa puts them in a 1080x1920 video; --caption x,y,w,h and
---intro x,y,w,h move them for another layout.
+--intro x,y,w,h move them for another layout, and --screen x,y,w,h says where
+the thing being watched is (every looks only there, and not at the caption).
 
 The words come back with reading errors and the odd word from the screen
 behind the caption; read the transcript once by eye and clean it, as the
@@ -177,13 +182,92 @@ def motion(video):
             run = []
     return '\n'.join(lines)
 
+def every(video, out, screen, caption, fps=30, across=12, rows=4):
+    """Every run of frames in which the watched screen changes, each as a strip
+    of up to twelve frames with its times: the frame before, the change, the
+    frame after. Two changes less than five quiet frames apart are one."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', video], capture_output=True, text=True, check=True)
+    width, height = [int(v) for v in r.stdout.strip().split(',')[:2]]
+    x, y, w, h = screen
+    w, h = min(w, width - x), min(h, height - y)
+    def stream(tw):
+        th = round(h * tw / w / 2) * 2
+        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'fps={fps},crop={w}:{h}:{x}:{y},scale={tw}:{th}', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
+        while True:
+            buf = p.stdout.read(tw * th * 3)
+            if len(buf) < tw * th * 3:
+                p.wait()
+                return
+            yield np.frombuffer(buf, np.uint8).reshape(th, tw, 3)
+    k = 432 / w
+    share, prev, quiet = [], None, None
+    for f in stream(432):
+        f = f.astype(np.int16)
+        if quiet is None:   # the caption changes four times a second and is not the screen
+            quiet = np.ones(f.shape[:2], bool)
+            cx, cy, cw, ch = [int(v * k) for v in (caption[0] - x - 14, caption[1] - y - 14, caption[2] + 28, caption[3] + 28)]
+            quiet[max(0, cy):max(0, cy + ch), max(0, cx):max(0, cx + cw)] = False
+        if prev is not None:
+            share.append(float((np.abs(f - prev).max(axis=2) > 14)[quiet].mean()))
+        prev = f
+    runs, on = [], None
+    for i, c in enumerate(share):
+        if c > .003 and on is None:
+            on = i
+        if on is not None and c <= .003 and all(v <= .003 for v in share[i:i + 5]):
+            runs.append((on, i)); on = None
+    if on is not None:
+        runs.append((on, len(share)))
+    # a cut is one frame and most of the screen; one or two frames of almost
+    # nothing are the caption's edge or the pointer
+    runs = [(a, b) for a, b in runs if b - a > 2 or max(share[a:b]) > .02]
+    try:
+        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 14)
+    except OSError:
+        font = ImageFont.load_default()
+    picks = [sorted({round(a + t * (b - a) / (across - 1)) if b - a + 1 > across else min(b, a + t) for t in range(across)}) for a, b in runs]
+    for f in glob.glob(out + '/every-*.png'):
+        os.remove(f)
+    lines, tw, kept, n, sheets = [], 200, {}, 0, []
+    need = {i for p in picks for i in p}
+    def flush(upto):
+        nonlocal n
+        while n < len(runs) and (picks[min(n + rows, len(runs)) - 1][-1] <= upto or upto < 0):
+            group = range(n, min(n + rows, len(runs)))
+            th = next(iter(kept.values())).height
+            sheet = Image.new('RGB', (across * (tw + 6), len(group) * (th + 46)), '#16161a')
+            d = ImageDraw.Draw(sheet)
+            for row, j in enumerate(group):
+                a, b = runs[j]; top = row * (th + 46)
+                d.text((4, top + 3), f'{j + 1}.  {a / fps:.2f}s to {b / fps:.2f}s   {b - a} frames, {(b - a) / fps * 1000:.0f}ms   up to {max(share[a:b]) * 100:.0f}% of the screen at once', fill='#ffd27a', font=font)
+                for c, i in enumerate(picks[j]):
+                    if i in kept:
+                        sheet.paste(kept[i], (c * (tw + 6), top + 42)); d.text((c * (tw + 6) + 2, top + 23), f'{i / fps:.2f}', fill='#a9a9b2', font=font)
+            name = f'{out}/every-{len(sheets) + 1:02d}.png'; sheet.save(name); sheets.append(name)
+            n = group[-1] + 1
+            for i in [i for i in kept if n < len(runs) and i < picks[n][0]]:
+                del kept[i]
+    for i, f in enumerate(stream(tw)):
+        if i in need:
+            kept[i] = Image.fromarray(f)
+        flush(i)
+    if kept:
+        flush(-1)
+    for j, (a, b) in enumerate(runs):
+        lines.append(f'{j + 1:3d}  {a / fps:6.2f}s  {b - a:3d} frames  {(b - a) / fps * 1000:5.0f}ms  up to {max(share[a:b]) * 100:3.0f}% of the screen at once')
+    lines.append(f'{len(share) + 1} frames looked at, {len(runs)} changes, {sum(b - a for a, b in runs)} frames in them; {len(sheets)} sheets to read, in order')
+    return '\n'.join(lines), sheets
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['words', 'story', 'motion', 'all'])
+    ap.add_argument('what', choices=['words', 'story', 'motion', 'every', 'all'])
     ap.add_argument('video')
     ap.add_argument('--caption', default='720,660,360,150', help='x,y,w,h of the caption pill region')
     ap.add_argument('--intro', default='150,1230,780,220', help='x,y,w,h of the intro caption region')
     ap.add_argument('--intro-secs', type=float, default=3.5)
+    ap.add_argument('--screen', default='106,184,868,1548', help='x,y,w,h of the screen being watched (every)')
     a = ap.parse_args()
     out = os.path.join('.refs', os.path.splitext(os.path.basename(a.video))[0])
     os.makedirs(out, exist_ok=True)
@@ -208,6 +292,11 @@ def main():
         m = motion(a.video)
         open(out + '/motion.txt', 'w').write(m + '\n')
         print(m)
+    if a.what in ('every', 'all'):
+        text, sheets = every(a.video, out, [int(v) for v in a.screen.split(',')], [int(v) for v in a.caption.split(',')])
+        open(out + '/every.txt', 'w').write(text + '\n')
+        print(text)
+        print('\n'.join(sheets))
 
 if __name__ == '__main__':
     main()

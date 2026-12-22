@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Larch Lake Boats</title>
+<!--
+  A boat hire's own app, on a made-up business: the test of the charts, the
+  day view, the photo page and the way a screen arrives (November's screens
+  had none of them). Everything on it is invented; data.js says so.
+
+  The job:       the owner opens it on the dock, forty times a day, to see who
+                 is next, who is out and what today has made.
+  The one thing: the next boat out. A name and a time, over the boat itself.
+  Cut:           a greeting, a menu, "welcome back", the word "dashboard",
+                 every sentence. The first screen has about 40 words; hers
+                 have 17 to 65 (docs/research/her-redesigns.md).
+  Ground:        dark, because the photo carries it. For a screen read all day
+                 in the sun, the same markup on .ui-light works: the charts
+                 are checked on both (app-style/charts).
+  Accent:        one, the lake's blue: the new-booking button and the part of
+                 the bookings the website brought. Green is money in, amber is
+                 waiting, a hollow mark has not happened yet.
+  Photos:        Unsplash, credited in img/CREDITS.json.
+  Motion:        a page arrives as empty cards, then sharpens, and only the
+                 first time; the photo leaves its colour behind as the page
+                 rises; a number rolls to its new value; bars answer a finger.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="../../app-style.css">
+<link rel="stylesheet" href="../../app-icons.css">
+<link rel="stylesheet" href="../../app-charts.css">
+<link rel="stylesheet" href="../../app-arrive.css">
+<style>
+  html { background: #090909; scroll-padding-bottom: 120px; }
+  .lk { margin: 0; min-height: 100dvh; overflow-x: clip; --accent: #6cb8dc; --on-accent: #0a1116; --mine: #6cb8dc; --w-display: 300; }
+  .lk main { max-width: 560px; margin-inline: auto; padding: 0 var(--gutter) 128px; outline: 0; }
+  .lk .topbar { top: max(16px, env(safe-area-inset-top, 0px)); }
+  .lk-mark { font-size: 17px; font-weight: 500; }
+  .lk .topbar .tag { background: var(--glass); color: var(--ink); }
+  .lk .dock { position: fixed; bottom: max(16px, env(safe-area-inset-bottom, 0px)); max-width: 420px; margin-inline: auto; gap: 8px; }
+  .lk .dock-bar { background: rgba(38, 38, 38, .8); }
+  .lk .dock-bar a { height: 48px; } .lk .dock-bar a:not([aria-current]) { color: #c6c4c4; }
+  .lk .dock::before { content: ""; position: fixed; z-index: -1; inset: auto 0 0; height: 128px; pointer-events: none; background: linear-gradient(transparent, rgba(9, 9, 9, .9) 70%); }
+  .stack { display: grid; gap: var(--space-block); grid-template-columns: minmax(0, 1fr); }
+  .stack > .sec { margin-top: 12px; }
+  .pad-c { padding: 20px; }
+  .lead-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .ok .ic { color: #5cc795; } .due .ic { color: #f0b84a; }
+  .of { color: var(--ink-3); font-size: 15px; }
+  .lk .ch-line { margin-top: 20px; }
+  .top { padding-top: 88px; }
+  .lk .toast { bottom: 96px; }
+  .p-boat { scale: 1.3; transform-origin: 50% 100%; } .p-lake { scale: 1.2; transform-origin: 30% 100%; } .p-board { object-position: 46% 50%; }   /* the boat above the words, not behind them */
+  .lk h1 { outline: 0; }
+  .later { display: none; }                                      /* who is after that: only where there is room beside the photo */
+  .big-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; font-size: 15px; color: var(--ink-3); }
+  .money { display: grid; gap: var(--space-sec); grid-template-columns: minmax(0, 1fr); }
+  .plot { --ch-ground: var(--page); margin-top: 12px; } .plot .ch-bars { --h: 216px; margin-top: 32px; }
+  .lk .cover.wide { height: 176px; border-radius: 24px; }
+  .sheet-in { display: grid; gap: 16px; padding-bottom: 24px; }
+  .hours { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 900px) {
+    .lk main { max-width: 1120px; padding: 24px 32px 128px; }
+    .lk .topbar { --edge: max(32px, calc(50vw - 528px)); left: var(--edge); right: var(--edge); top: 32px; justify-content: flex-start; gap: 8px; }
+    .lk:has(.photo-stage) .dock::before { height: 72px; }
+    .lk:has(.photo-stage) .topbar { left: calc(var(--edge) + 24px); top: 48px; }
+    .money { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; } .plot .ch-bars { --h: 320px; }
+    .top { padding-top: 72px; } .lk .later { display: flex; } .ch-week { --h: 72px; gap: 12px; } .ch-cap i { width: 100%; }
+    .lk .sheet { inset: 0; margin: auto; width: 480px; height: fit-content; border-radius: 32px; }
+  }
+</style>
+</head>
+<body class="ui ui-dark lk">
+<header class="topbar"><a class="circle lk-mark" href="#today" aria-label="Larch Lake Boats, today">L</a><span class="tag lg"><i class="ic ic-sun"></i>74°</span></header>
+<main id="main" tabindex="-1"></main>
+<nav class="dock" aria-label="Pages"><div class="dock-bar" id="tabs"></div><button type="button" class="dock-fab" id="new" data-a="book" aria-label="New booking"><i class="ic ic-plus"></i></button></nav>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-t"></dialog>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script type="application/json" id="motion-tour">
+[
+  { "click": "#tab-day", "why": "a page arrives: empty cards, then the days fill" },
+  { "click": ".day-block[data-id=\"6\"]", "why": "a booking rises from the bottom" },
+  { "key": "Escape", "why": "and leaves" },
+  { "click": "#tab-money", "why": "the bars stand up" },
+  { "click": "[data-a=\"range\"][data-id=\"year\"]", "why": "the number rolls, the bars change" },
+  { "click": "#tab-today", "why": "back: no arrival the second time" },
+  { "click": "#go", "why": "off they go: one line, and a way back" }
+]
+</script>
+<script src="data.js"></script>
+<script src="../../vendor/number-flow.js"></script>
+<script src="../../app-motion.js"></script>
+<script src="../../app-charts.js"></script>
+<script>
+(() => {
+  const L = window.LAKE, C = AppCharts, $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (n) => '$' + n.toLocaleString('en-US'), sum = (l) => l.reduce((t, v) => t + v, 0), ic = (n, s) => `<i class="ic ic-${n}"${s ? ` style="--ic:${s}px"` : ''}></i>`;
+  const clock = (t, long) => { const m = Math.round((t % 1) * 60), h = Math.floor(t) % 12 || 12; return h + (m || long ? ':' + String(m).padStart(2, '0') : '') + (long ? (t < 12 ? ' AM' : ' PM') : ''); };
+  const span = (h) => (h === 1 ? '1 hour' : `${String(h).replace('.5', '½').replace(/^0½/, '½')} hours`), boat = (id) => L.boats.find((b) => b.id === id), trip = (id) => S.trips.find((t) => t.id === +id);
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  let S = { trips: L.trips.map((t) => ({ ...t })) };                           // everything that can change
+  const U = { range: 'week', shown: null, bar: -1, form: null }, seen = new Set(), was = {};
+  const state = (t) => (t.paid ? 'got' : t.st === 'back' ? 'owe' : 'come');
+  const today = () => { const o = { got: 0, owe: 0, come: 0 }; for (const t of S.trips) o[state(t)] += t.price; return o; };
+  const next = () => S.trips.filter((t) => !t.st).sort((a, b) => a.at - b.at)[0], out = () => S.trips.filter((t) => t.st === 'out').sort((a, b) => a.to - b.to);
+  const key = (m) => `<ul class="ch-key">${[['got', 'Paid'], ['owe', 'Waiting'], ['come', 'To come']].filter(([k]) => m[k]).map(([k, w]) => `<li><i class="${k}"></i>${w} <b>${money(m[k])}</b></li>`).join('')}</ul>`;
+  const people = (t) => (t.n === 1 ? '1 person' : `${t.n} people`);
+  const paid = (t) => (t.paid ? `<span class="tag lg ok">${ic('check')}Paid</span>` : `<span class="tag lg ${t.st === 'back' ? 'due' : ''}">${money(t.price)}</span>`);
+
+  /* ---- today ---- */
+  function lead(t) {
+    if (!t) return `<h1 class="t-display" id="h" tabindex="-1">Every boat<br><span class="dim">has been out</span></h1>`;
+    const rest = S.trips.filter((x) => !x.st && x !== t), mine = rest.filter((x, i) => x.boat !== t.boat && rest.findIndex((y) => y.boat === x.boat) === i), b = boat(t.boat);
+    return `<div class="minis">${mine.map((x) => `<button type="button" class="mini" data-a="trip" data-id="${x.id}" aria-label="${esc(x.who)}, ${clock(x.at, true)}"><img src="img/${boat(x.boat).photo}.webp" alt=""></button>`).join('')}${rest.length > mine.length ? `<a class="mini" href="#day" aria-label="${rest.length - mine.length} more today">+${rest.length - mine.length}</a>` : ''}</div>
+      <h1 class="t-display" id="h" tabindex="-1">${esc(t.who)} <br><span class="dim">${clock(t.at)} on ${b.name}</span></h1>
+      <div class="tags"><span class="tag lg">${people(t)}</span><span class="tag lg">${span(t.to - t.at)}</span>${paid(t)}</div>
+      <div class="actions"><button type="button" class="pill" id="go" data-a="off" data-id="${t.id}">${ic('sailboat')}Off they go</button><a class="circle lg" href="tel:+1202555${t.tel}" aria-label="Call ${esc(t.who)}">${ic('phone')}</a><button type="button" class="circle lg" data-a="trip" data-id="${t.id}" aria-label="More about ${esc(t.who)}">${ic('more')}</button></div>`;
+  }
+  function dayLine() {
+    let y = 0; const l = S.trips.slice().sort((a, b) => a.at - b.at || a.id - b.id);
+    return C.line({ from: L.open, to: L.close, now: L.now, label: 'Money today, boat by boat', ticks: [8, 10, 12, 14, 16, 18].map((t) => [t, clock(t)]),
+      points: l.map((t) => ({ x: t.at, y: (y += t.price), tone: state(t), on: U.shown === t.id, say: `${t.who}, ${money(t.price)}, ${clock(t.at, true)}`, data: { a: 'dot', id: t.id } })) });
+  }
+  const V = {};
+  V.today = () => {
+    const t = next(), m = today(), o = out(), photo = t ? boat(t.boat).photo : 'dusk', pick = U.shown && trip(U.shown);
+    return `<div class="photo-stage"><div class="photo-top"><span class="tint" style="background-image:url(${L.tint[photo] ?? ''})"></span><span class="shot"><img class="p-${photo}" src="img/${photo}.webp" alt=""></span></div><header class="photo-lead">${lead(t)}</header></div>
+    <div class="stack">
+      <section class="card xl pad-c arrives" style="--turn:0" aria-label="Money today"><div class="lead-row"><p class="t-title">${pick ? `${money(pick.price)} <span class="of">${esc(pick.who)}</span>` : `<span data-roll="today">${money(m.got)}</span> <span class="of">of ${money(m.got + m.owe + m.come)}</span>`}</p></div>${dayLine()}${key(m)}</section>
+      <div class="fact-cards"><a class="fact-card arrives" style="--turn:1" href="#day">${ic('sailboat')}<b>${o.length} of ${L.boats.length}</b><span>on the water</span></a><div class="fact-card arrives" style="--turn:2">${ic('wind')}<b>${L.weather.wind} mph</b><span>calm until ${L.weather.until}</span></div></div>
+      ${o.map((t) => `<button type="button" class="host arrives" style="--turn:3" data-a="trip" data-id="${t.id}"><img src="img/${boat(t.boat).photo}.webp" alt=""><span class="txt"><b>${esc(t.who)}</b><small>${boat(t.boat).name}</small></span><span class="n"><b>${clock(t.to)}</b><small>back</small></span></button>`).join('')}
+      ${S.trips.filter((x) => !x.st && x !== t).sort((a, b) => a.at - b.at).slice(0, 3 - Math.min(o.length, 2)).map((x) => `<button type="button" class="host later arrives" style="--turn:4" data-a="trip" data-id="${x.id}"><img src="img/${boat(x.boat).photo}.webp" alt=""><span class="txt"><b>${esc(x.who)}</b><small>${boat(x.boat).name}</small></span><span class="n"><b>${clock(x.at)}</b><small>${people(x)}</small></span></button>`).join('')}
+    </div>`;
+  };
+
+  /* ---- the day ---- */
+  const full = () => sum(S.trips.map((t) => t.to - t.at)) / (L.boats.length * (L.close - L.open));
+  V.day = () => `<div class="stack top"><h1 class="t-display" id="h" tabindex="-1">Today <span class="dim">Sat 18</span></h1>
+    <section class="arrives" style="--turn:0" aria-label="How full each day is">${C.week(L.full.map((f, i) => { const v = f ?? full(); return { day: DAYS[i][0], num: 13 + i, full: v, past: i < 5, now: i === 5, on: i === 5, data: { a: 'week', id: i }, say: `${DAYS[i]} the ${13 + i}th, ${Math.round(v * 100)}% full` }; }))}</section>
+    <section class="arrives" style="--turn:1">${C.day({ from: L.open, to: L.close, now: L.now, label: `${S.trips.length} trips today, boat by boat`,
+      lanes: L.boats.map((b) => ({ name: b.name, jobs: S.trips.filter((t) => t.boat === b.id).map((t) => ({ at: t.at, to: t.to, name: t.who.split(' ')[0], small: `${t.n} · ${money(t.price)}`, tone: state(t) === 'owe' ? 'owe' : '', pic: `img/${b.photo}.webp`, over: t.st === 'back' && t.paid, icon: t.paid ? ic('check') : t.st === 'back' ? ic('dollar') : '', say: `${t.who}, ${clock(t.at, true)}, ${people(t)}, ${t.paid ? 'paid' : t.st === 'back' ? 'not paid yet' : money(t.price)}`, data: { a: 'trip', id: t.id } })) })),
+      open: (k, a) => ({ data: { a: 'book', boat: L.boats[k].id, at: a }, say: `Book ${L.boats[k].name} from ${clock(a, true)}` }) })}</section></div>`;
+
+  /* ---- money ---- */
+  function cols(r) {
+    const m = today(), day = (i) => { const v = L.july[i]; return i === 17 ? { ...m } : i < 17 ? { got: v } : { come: v }; }, name = (i) => `${DAYS[(i + 2) % 7]} the ${i + 1}`;
+    if (r === 'week') return DAYS.map((d, i) => ({ parts: day(12 + i), tick: d[0], now: i === 5, name: d }));
+    if (r === 'month') return L.july.map((_, i) => ({ parts: day(i), tick: [0, 9, 19, 30].includes(i) ? i + 1 : '', now: i === 17, name: name(i) }));
+    const jul = L.july.map((_, i) => day(i)).reduce((t, p) => ({ got: t.got + (p.got || 0), owe: t.owe + (p.owe || 0), come: t.come + (p.come || 0) }), { got: 0, owe: 0, come: 0 });
+    return L.year.map((v, i) => ({ parts: i === 6 ? jul : i < 6 ? { got: v } : { come: v }, tick: MONTHS[i][0], now: i === 6, name: MONTHS[i] }));
+  }
+  const total = (l) => l.reduce((t, c) => { for (const k in c.parts) t[k] = (t[k] || 0) + c.parts[k]; return t; }, { got: 0, owe: 0, come: 0 });
+  /* Fair: only the days that are over, on both sides, so a quiet Saturday morning is never "down". */
+  const before = { week: () => [sum(L.july.slice(12, 17)), sum(L.july.slice(5, 10)), 'last week'], month: () => [sum(L.july.slice(0, 17)), L.before.month, 'last month'], year: () => [sum(L.year.slice(0, 6)), L.before.year, 'last year'] };
+  V.money = () => {
+    const l = cols(U.range), t = total(l), [a, b, w] = before[U.range](), d = a - b, cut = L.earns.map(([n, i, v], k, all) => [n, i, k === 0 ? t.got - sum(all.slice(1).map((x) => Math.round(t.got * x[2]))) : Math.round(t.got * v)]);
+    return `<div class="top money"><div class="stack">
+      <div class="arrives" style="--turn:0"><h1 class="only-read" id="h" tabindex="-1">Money</h1><p class="t-figure" id="fig" data-roll="money">${money(t.got)}</p><p class="big-line" id="cap"><em class="ch-delta ${d < 0 ? 'down' : 'up'}">${ic(d < 0 ? 'trend-down' : 'trend-up')}${money(Math.abs(d))} ${d < 0 ? 'less' : 'more'}</em>than this time ${w}</p></div>
+      <div class="segmented arrives" style="--turn:1" role="group" aria-label="Which days">${['week', 'month', 'year'].map((r) => `<button type="button" data-a="range" data-id="${r}" aria-pressed="${r === U.range}">${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>
+      <section class="plot arrives" style="--turn:2">${C.bars({ label: `Money by ${U.range === 'year' ? 'month' : 'day'}`, top: money, cols: l.map((c) => ({ ...c, say: `${c.name}: ${['got', 'owe', 'come'].filter((k) => c.parts[k]).map((k) => money(c.parts[k]) + { got: ' paid', owe: ' waiting', come: ' to come' }[k]).join(', ') || 'nothing'}` })) })}${key(t)}</section></div>
+      <div class="stack">
+      <section class="card xl pad-c arrives" style="--turn:3"><div class="sec-head"><h2>What earns</h2></div>${C.rank(cut.map(([n, i, v]) => ({ name: n, icon: ic(i, 20), v, text: money(v) })))}</section>
+      <section class="card xl pad-c arrives" style="--turn:4"><div class="sec-head"><h2>Who booked</h2></div>${C.split(L.from.map(([n, tone, v]) => ({ name: n, tone, v })))}</section>
+      <section class="card xl pad-c arrives" style="--turn:5"><div class="sec-head"><h2>Busiest <span class="dim">${L.busy.most}</span></h2></div>${C.heat({ ...L.busy, label: `When people come: most on ${L.busy.most}`, low: 'Quiet', high: 'Full' })}</section></div></div>`;
+  };
+  function read(i) {                                                            // a finger on the bars
+    const c = i >= 0 && cols(U.range)[i], v = c && sum(Object.values(c.parts)), cap = $('#cap'); U.bar = i;
+    if (c) { AppMotion.roll($('#fig'), v, was.money, FMT); was.money = v; cap.textContent = c.name; } else { const t = document.createElement('template'); t.innerHTML = V.money(); cap.innerHTML = t.content.querySelector('#cap').innerHTML; const g = total(cols(U.range)).got; AppMotion.roll($('#fig'), g, was.money, FMT); was.money = g; }
+  }
+
+  /* ---- sheets ---- */
+  const sheet = $('#sheet'); AppMotion.sheet(sheet);
+  function open(html) { sheet.innerHTML = `<div class="sheet-grip"></div><div class="sheet-in">${html}</div>`; if (!sheet.open) sheet.showModal(); AppMotion.sheet(sheet); }
+  function tripSheet(t) {
+    const b = boat(t.boat), act = !t.st ? ['off', 'sailboat', 'Off they go'] : t.st === 'out' ? ['back', 'check', 'They’re back'] : !t.paid ? ['paid', 'dollar', `Paid ${money(t.price)}`] : null;
+    open(`<span class="cover wide"><img src="img/${b.photo}.webp" alt=""></span><h2 class="t-title" id="sheet-t">${esc(t.who)} <span class="dim">${clock(t.at)} to ${clock(t.to, true)}</span></h2><div class="tags"><span class="tag lg">${b.name}</span><span class="tag lg">${people(t)}</span>${paid(t)}</div>
+      <div class="actions">${act ? `<button type="button" class="pill" data-a="${act[0]}" data-id="${t.id}">${ic(act[1])}${act[2]}</button>` : ''}<a class="circle lg" href="tel:+1202555${t.tel}" aria-label="Call ${esc(t.who)}">${ic('phone')}</a><button type="button" class="circle lg" data-a="close" aria-label="Close">${ic('close')}</button></div>`);
+  }
+  const free = (id) => { const l = S.trips.filter((t) => t.boat === id), o = []; for (let t = Math.ceil(L.now * 2) / 2; t <= L.close - 1; t += .5) if (!l.some((x) => x.at < t + 1 && x.to > t)) o.push(t); return o; };
+  function bookSheet() {
+    const f = U.form, slots = free(f.boat); if (!slots.includes(f.at)) f.at = slots[0];
+    const chip = (a, id, on, w) => `<button type="button" class="chip sm" data-a="${a}" data-id="${id}" aria-pressed="${on}">${w}</button>`;
+    open(`<h2 class="t-title" id="sheet-t">New booking</h2><label class="field" style="margin:0"><span>Name</span><input type="text" id="who" autocomplete="off" value="${esc(f.who)}"></label>
+      <div class="hours" role="group" aria-label="Boat">${L.boats.map((b) => chip('f-boat', b.id, b.id === f.boat, b.name)).join('')}</div>
+      <div class="hours" role="group" aria-label="Time">${slots.slice(0, 8).map((t) => chip('f-at', t, t === f.at, clock(t))).join('') || '<p class="t-sub">No free hour left on this boat.</p>'}</div>
+      <div class="actions"><button type="button" class="pill" data-a="save"${slots.length ? '' : ' disabled'}>${slots.length ? `Book ${clock(f.at, true)}` : 'Full'}</button><button type="button" class="circle lg" data-a="close" aria-label="Close">${ic('close')}</button></div>`);
+  }
+
+  /* ---- what the buttons do ---- */
+  const change = (say, fn) => { const old = structuredClone(S); fn(); sheet.close(); draw(); AppMotion.toast($('#toast'), say, 'Undo', () => { S = old; draw(); }); };
+  const A = {
+    trip: ({ id }) => tripSheet(trip(id)), close: () => sheet.close(), week: () => {},
+    dot: ({ id }) => { U.shown = U.shown === +id ? null : +id; draw(); $(`.ch-dot[data-id="${id}"]`)?.focus({ preventScroll: true }); },
+    off: ({ id }) => change(`${trip(id).who} are off`, () => { trip(id).st = 'out'; }), back: ({ id }) => change(`${trip(id).who} are back`, () => { trip(id).st = 'back'; }), paid: ({ id }) => change(`${money(trip(id).price)} in`, () => { trip(id).paid = true; }),
+    range: ({ id }) => { U.range = id; draw(); $(`[data-a="range"][data-id="${id}"]`).focus({ preventScroll: true }); },
+    book: ({ boat: b, at }) => { U.form = { who: '', boat: b ?? 'heron', at: at ? +at : null }; bookSheet(); }, 'f-boat': ({ id }) => { U.form.boat = id; bookSheet(); }, 'f-at': ({ id }) => { U.form.at = +id; bookSheet(); },
+    save: () => { const f = U.form, who = f.who.trim(); if (!who) { $('#who').focus(); return; } change(`${who} is booked, ${clock(f.at, true)}`, () => S.trips.push({ id: Math.max(...S.trips.map((t) => t.id)) + 1, boat: f.boat, at: f.at, to: f.at + 1, who, n: 1, price: 27, tel: '0100' })); }
+  };
+  document.addEventListener('click', (e) => {
+    const plot = e.target.closest('.ch-plot'), b = plot ? C.near(plot, e) : e.target.closest('[data-a]'); if (!b) return;
+    if (U.form && $('#who')) U.form.who = $('#who').value;
+    A[b.dataset.a]?.(b.dataset);
+  });
+
+  /* ---- drawing ---- */
+  const FMT = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }, TABS = [['today', 'home', 'Today'], ['day', 'columns', 'Day'], ['money', 'bars', 'Money']];
+  const page = () => (V[location.hash.slice(1)] ? location.hash.slice(1) : 'today'); let timer;
+  function draw() {
+    const p = page(), main = $('#main'), first = !seen.has(p); seen.add(p);
+    main.className = `${p === 'today' ? 'photo-page' : ''}${first ? ' arrive' : ''}`; main.innerHTML = V[p](); clearTimeout(timer); if (first) timer = setTimeout(() => main.classList.remove('arrive'), 1200);
+    $('#tabs').innerHTML = TABS.map(([id, i, w]) => `<a href="#${id}" id="tab-${id}"${id === p ? ' aria-current="page"' : ` aria-label="${w}"`}>${ic(i)}${id === p ? w : ''}</a>`).join('');
+    const bars = $('.ch-bars', main); if (bars) C.scrub(bars, read);
+    for (const el of main.querySelectorAll('[data-roll]')) { const k = el.dataset.roll, to = +el.textContent.replace(/[^\d]/g, ''); AppMotion.roll(el, to, was[k], FMT); was[k] = to; }
+  }
+  addEventListener('hashchange', () => { U.shown = null; draw(); scrollTo(0, 0); $('#h')?.focus({ preventScroll: true }); });
+  draw();
+})();
+</script>
+</body>
+</html>

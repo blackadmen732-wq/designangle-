@@ -1,0 +1,42 @@
+/* =========================================================================
+   App arrive: how a screen arrives, measured at 30 frames a second from her
+   Airbnb, Google Maps and Netflix recordings (docs/research/her-redesigns.md).
+
+     1  the empty card fades in and holds
+     2  what it says goes from blurred to sharp, one thing after another:
+        the number, its small mark, the name, the grey label, the far side
+     3  a circle's disc comes before the picture on it
+
+   Her film gives each step 170ms and holds the empty card for 400, because
+   people are watching it being made. An app is opened forty times a day, so
+   here the same order runs in a third of a second (tools/motion.js fails
+   anything over 400ms), and only the first time a page is opened: put
+   .arrive on the page then, and take it off after.
+
+     <main class="arrive">
+       <section class="card arrives" style="--turn:0"> ... </section>
+       <section class="card arrives" style="--turn:1"> ... </section>
+
+   .arrives  a block that comes as an empty card (--turn is its place, from 0)
+   .swap     one thing taking another's place: blurred to sharp, at once
+   ========================================================================= */
+.arrive .arrives { --t0: calc(min(var(--turn, 0), 5) * 24ms); animation: ar-card 140ms var(--ease-out) var(--t0) both; }
+.arrive .arrives > * { --d: calc(var(--t0) + 40ms); animation: ar-sharp 200ms var(--ease-out) var(--d) both; }
+.arrive .arrives > :nth-child(2) { --d: calc(var(--t0) + 60ms); }
+.arrive .arrives > :nth-child(3) { --d: calc(var(--t0) + 80ms); }
+.arrive .arrives > :nth-child(n + 4) { --d: calc(var(--t0) + 100ms); }
+.swap > * { animation: ar-sharp 200ms var(--ease-out) both; }
+.swap > :nth-child(2) { animation-delay: 30ms; }
+.swap > :nth-child(3) { animation-delay: 60ms; }
+.swap > :nth-child(n + 4) { animation-delay: 90ms; }
+@keyframes ar-card { from { opacity: 0; } }
+@keyframes ar-sharp { from { opacity: 0; filter: blur(8px); } }
+@media (prefers-reduced-motion: reduce) { .arrive .arrives, .arrive .arrives > *, .swap > * { animation: ar-card var(--t-quick) ease both; } }
+
+/* ---- spotlight: one part bright, the rest at a third ----------------------
+   Her way of saying "look here" (Google Maps): the whole phone dims to about
+   35% and only the part being talked about stays lit. For a first-run tour,
+   or a question that has to be answered. .spotlight on the page, .lit on the
+   part. */
+.spotlight > * { transition: opacity var(--t-page) var(--ease-out); }
+.spotlight > *:not(.lit) { opacity: .35; }

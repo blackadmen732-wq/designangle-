@@ -18,7 +18,7 @@
  * one size only.
  *
  * Every animation is read from the browser itself (document.getAnimations,
- * view transitions included), then held against the rules the app-style
+ * view transitions and custom elements such as <number-flow> included), then held against the rules the app-style
  * skill took from Emil Kowalski's animation standards, ibelick's
  * fixing-motion-performance, Vercel's web interface guidelines and Apple's
  * "Designing Fluid Interfaces":
@@ -116,9 +116,16 @@ function recorder() {
     if (a.transitionProperty) return [a.transitionProperty];
     try { return [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)))]; } catch { return []; }
   };
+  // The document does not list what moves inside a custom element (a rolling
+  // number, <number-flow>), so its open shadow roots are asked as well.
+  const everything = () => {
+    const l = document.getAnimations();
+    for (const e of document.querySelectorAll('*')) if (e.shadowRoot) for (const a of e.shadowRoot.getAnimations()) if (!l.includes(a)) l.push(a);
+    return l;
+  };
   const look = () => {
     const now = performance.now();
-    for (const a of document.getAnimations()) {
+    for (const a of everything()) {
       if (M.seen.has(a)) continue;
       if (a.timeline && a.timeline !== document.timeline) { M.seen.set(a, { scroll: true }); continue; }   // scroll-driven: not timed motion
       const fx = a.effect, t = fx.getTiming(), kf = (() => { try { return fx.getKeyframes(); } catch { return []; } })();
@@ -144,7 +151,7 @@ function recorder() {
   // A press that scrolls (a jump to a section) answers the moment it starts moving.
   addEventListener('scroll', () => { if (M.step !== null) M.muts.push(performance.now()); }, { capture: true, passive: true });
   M.begin = (step, freeze) => {
-    for (const a of document.getAnimations()) if (!M.seen.has(a)) M.seen.set(a, { old: true });
+    for (const a of everything()) if (!M.seen.has(a)) M.seen.set(a, { old: true });
     Object.assign(M, { step, freeze, list: [], frames: [], muts: [], frozen: [], first: null, input: null, t0: performance.now(), url: location.href, focus: document.activeElement, y: scrollY });
   };
   M.end = () => {
@@ -165,7 +172,7 @@ function recorder() {
     });
   };
   M.release = () => { for (const [a] of M.frozen) { try { a.iterations === Infinity ? a.play() : a.finish(); } catch {} } M.frozen = []; M.freeze = false; };
-  M.running = () => document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect.getTiming().iterations !== Infinity).length;
+  M.running = () => everything().filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect.getTiming().iterations !== Infinity).length;
 }
 
 // The stylesheet rules that are wrong before anything moves.

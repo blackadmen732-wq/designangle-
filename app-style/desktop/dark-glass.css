@@ -298,7 +298,8 @@
 
 .hero { display: flex; align-items: center; gap: var(--space-4); padding: 10px var(--space-6) 34px; }
 .hero h1 { margin: 0; font: 600 33px/1.1 var(--ui-display); letter-spacing: -.012em; }
-.hero p { margin: 8px 0 0; color: #f0f0f3; font-size: 18px; text-shadow: 0 1px 12px rgba(0, 0, 0, .8); }
+/* white on a soft shade: over the brightest part of the backdrop the line read 3.9:1 */
+.hero p { margin: 8px 0 0; color: #fff; font-size: 18px; text-shadow: 0 1px 12px rgba(0, 0, 0, .8); background: radial-gradient(closest-side, rgba(0, 0, 0, .3), transparent); }
 
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
 .tile {

@@ -1,0 +1,272 @@
+[
+  {
+    "theme": "trades-websites",
+    "topic": "First phone screen",
+    "finding": "Trade-website guides agree on the same first screen: a headline that names the service and the city, a phone number in the header that dials with one tap (sticky on mobile), business hours or emergency availability, and one main button such as \"Schedule Service\" or \"Get a Free Quote\", with license, insurance and rating shown near that button.",
+    "source_title": "12 HVAC Website Examples and Best Practices to Get More Service Calls",
+    "source_url": "https://www.simprogroup.com/blog/hvac-websites",
+    "takeaway": "On every trades look, the first phone screen should show trade plus city, a tap-to-call button with the real number, hours or 24/7 status (only if true), and one quote or booking button, plus a sticky call bar on phones.",
+    "confidence": "low"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Click-to-call from search",
+    "finding": "In Google's 2013 Ipsos study of about 3,000 mobile searchers, 70% had used click-to-call to reach a business straight from search results, and 47% said they were more likely to try other brands when they could not call a business directly.",
+    "source_title": "Click to Call Research Studies (Think with Google)",
+    "source_url": "https://www.thinkwithgoogle.com/_qs/documents/1454/click-to-call_research-studies_hz2ytgv.pdf",
+    "takeaway": "Every phone number on a trades site must be a tel: link written as text (never part of an image), and the call button must show without scrolling on a phone.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Phone leads convert",
+    "finding": "Invoca's home services call benchmark report, based on its own call data, put the lead conversion rate for phone calls at 46%: nearly half of inbound phone leads became customers on the call.",
+    "source_title": "Home Services Call Performance Report: 46% Lead Conversion Rate, Segment Benchmarks (Plumbing & Mechanical)",
+    "source_url": "https://www.pmmag.com/articles/print/106597-home-services-call-performance-report-46-lead-conversion-rate-segment-benchmarks",
+    "takeaway": "On emergency trades (AC out, leaks, no power), make \"Call now\" the main button and track call-button taps as the main conversion.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Not everyone wants to call",
+    "finding": "CallRail reports that 34% of home service customers prefer phone calls as their main way to talk to a provider, so most prefer some other channel (forms, text, online booking).",
+    "source_title": "28 home services marketing statistics for 2025 (and why they matter)",
+    "source_url": "https://www.callrail.com/blog/home-services-marketing-statistics",
+    "takeaway": "Always offer a second path next to the call button (a short quote form, or the client's booking link) so visitors who won't call still turn into leads.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Online booking expectation",
+    "finding": "A Housecall Pro survey of over 1,000 U.S. homeowners found that 80% weigh whether a contractor offers online booking when choosing one, and 96% expect a professional, easy-to-use website.",
+    "source_title": "10 Takeaways From Housecall Pro's Latest Survey (ACHR News)",
+    "source_url": "https://www.achrnews.com/articles/166259-10-takeaways-from-housecall-pros-latest-survey",
+    "takeaway": "Give the site file an optional field for the client's booking link or embed (ServiceTitan, Housecall Pro, Jobber), and show a \"Book online\" button next to the call button whenever the client has one.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Pricing transparency",
+    "finding": "The same Housecall Pro study reported that 97% of homeowners expect clear pricing before they hire, and 72% would pay up to 10% more for a contractor with a better customer-service reputation.",
+    "source_title": "Homeowners prioritize experience over price alone, new Housecall Pro study finds",
+    "source_url": "https://www.contractormag.com/around-the-web/news/55340108/homeowners-prioritize-experience-over-price-alone-new-housecall-pro-study-finds",
+    "takeaway": "Add a \"how our pricing works\" block (diagnostic fee, free estimates, starting prices) filled only with numbers the client gives, and write TODO for the owner instead of guessing.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "ServiceTitan Scheduling Pro",
+    "finding": "ServiceTitan's online booking for websites is now Scheduling Pro, which replaces the legacy Schedule Engine. It is installed with a script tag and a scheduler ID, and it opens when a visitor clicks any button that has the CSS class se-booking-show. Bookings go straight to the dispatch board.",
+    "source_title": "Scheduler installation guide (ServiceTitan Help)",
+    "source_url": "https://help.servicetitan.com/how-to/scheduler-installation-guide",
+    "takeaway": "For ServiceTitan clients, the kit's main booking button must accept an extra CSS class and load the client's scheduler script, and it needs a test on the preview link before launch.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Jobber online booking",
+    "finding": "Jobber's online booking runs through its request forms, which collect job details and can let clients pick a time on the calendar. The forms can be shared on the website, in the client hub, as a direct link, or as a Book Online button on a connected Google Business Profile, but online booking is only on some plans.",
+    "source_title": "Online Booking (Jobber Help Center)",
+    "source_url": "https://help.getjobber.com/en/articles/online-booking/",
+    "takeaway": "When a client already uses Jobber or Housecall Pro, link or embed their own request or booking form instead of the kit's form so leads land in the system the crew already works from, and first check that their plan includes booking.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Quote form length",
+    "finding": "Evidence on form length is mixed. Cutting fields often raises sign-ups, but CXL documents tests where removing fields lowered conversions, and the specific fields asked matter more than the count (phone number and open-ended questions add the most friction).",
+    "source_title": "Should You Really Reduce Form Fields? (CXL)",
+    "source_url": "https://cxl.com/reduce-form-fields/",
+    "takeaway": "Keep the default quote form to about four or five fields (name, phone, ZIP or city, service needed, optional note), and don't remove a field the client needs to price or route the job.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Florida license number rule",
+    "finding": "Florida Statute 489.119 requires a contractor's registration or certification number to appear in every offer of services, bid, contract or advertisement, \"regardless of medium,\" so it covers a contractor's website and social pages.",
+    "source_title": "Florida Statutes 489.119 Business organizations; qualifying agents",
+    "source_url": "https://www.syfert.com/florida/statutes/0489.119.html",
+    "takeaway": "For every Florida HVAC, plumbing, roofing or electrical client, show the license number in the footer and next to the trust badges. Get it from the client, check it on DBPR's myfloridalicense.com, and keep it as a TODO that blocks launch if it's missing.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Schema types for trades",
+    "finding": "Schema.org has trade subtypes of LocalBusiness under HomeAndConstructionBusiness: HVACBusiness, Plumber, RoofingContractor and Electrician. JSON-LD accepts an array of types, such as [\"Plumber\", \"HVACBusiness\"], for a company that does more than one trade.",
+    "source_title": "Local Business Schema Markup: The Complete Guide to Structured Data for Physical Businesses (DEV Community)",
+    "source_url": "https://dev.to/forze-dev/local-business-schema-markup-the-complete-guide-to-structured-data-for-physical-businesses-49po",
+    "takeaway": "Have the kit output JSON-LD with the most specific trade type (or an array for multi-trade shops), picked from a trade field in the site file instead of a generic LocalBusiness.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "LocalBusiness markup fields",
+    "finding": "Google requires only name and address for LocalBusiness structured data and recommends telephone, url, openingHoursSpecification, geo and priceRange. The markup can go on any page, but works best on the page about the business, and Google says to test it with the Rich Results Test or URL Inspection.",
+    "source_title": "Guide to Google LocalBusiness Structured Data (Red Shark Digital)",
+    "source_url": "https://www.redsharkdigital.com/news/guide-to-google-localbusiness-structured-data",
+    "takeaway": "Build the JSON-LD only from facts in the site file (name, address or service area, real phone, hours, URL), never from placeholders, and add a Rich Results Test step to the launch checklist.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "No stars from own reviews",
+    "finding": "Since September 2019, Google does not show review stars for LocalBusiness or Organization pages when the business controls the reviews about itself. That includes reviews pasted onto its own site or shown through a third-party widget the business embeds.",
+    "source_title": "Making Review Rich Results more helpful (Google Search Central Blog)",
+    "source_url": "https://developers.google.cn/search/blog/2019/09/making-review-rich-results-more-helpful",
+    "takeaway": "Don't add review or aggregateRating markup to win Google stars, and don't promise clients stars. Show real reviews for visitors and link to the client's Google profile.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "FAQ rich results gone",
+    "finding": "In August 2023 Google limited FAQ rich results to well-known government and health sites and dropped HowTo results. Search Engine Journal reports that in 2026 Google stopped showing FAQ rich results for all sites, while keeping or removing the markup does not affect rankings.",
+    "source_title": "Google Drops FAQ Rich Results From Search (Search Engine Journal)",
+    "source_url": "https://www.searchenginejournal.com/google-drops-faq-rich-results/574429/",
+    "takeaway": "Keep FAQ sections because they answer real buyer questions (cost, timing, warranty), but don't sell FAQ schema to clients as a way to get bigger Google results.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "City pages vs doorway spam",
+    "finding": "Google's spam policies ban doorway abuse: sites or pages made to rank for many similar searches, such as one page per city, that send users to pages less useful than the final destination. They can lead to manual actions or removal from results.",
+    "source_title": "Spam policies for Google web search",
+    "source_url": "https://developers.google.com/search/docs/essentials/spam-policies",
+    "takeaway": "Only make service-area or city pages when each one has real local content (jobs done there, local reviews, photos, specific notes), and never mass-produce pages that only swap the city name.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Google service areas",
+    "finding": "Google Business Profile lets a service-area business set up to 20 named service areas (cities, ZIP codes or regions, not a radius), recommends staying within about 2 hours' drive of the base, and says to remove the address if customers aren't served there.",
+    "source_title": "Manage your service areas for service-area & hybrid businesses (Google Business Profile Help)",
+    "source_url": "https://support.google.com/business/answer/9157481",
+    "takeaway": "Copy the service-area list on the site from the client's Google profile so the two match, and leave the street address off the site when the profile hides it.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Customers read reviews",
+    "finding": "BrightLocal's 2026 Local Consumer Review Survey reports that 97% of consumers read reviews for local businesses, and 41% always read them before choosing one, up from 29% the year before.",
+    "source_title": "Local Consumer Review Survey (BrightLocal)",
+    "source_url": "https://www.brightlocal.com/research/local-consumer-review-survey/",
+    "takeaway": "Put real Google reviews (word for word, first name only), the star rating and the review count high on the page, with a link to the full Google profile.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Rating, count and recency",
+    "finding": "Summaries of BrightLocal's 2026 survey say 68% of consumers want at least a 4-star rating, 31% only use businesses rated 4.5 or higher, 47% avoid businesses with fewer than 20 reviews, and 74% focus on reviews from the last three months.",
+    "source_title": "Review survey 2026: 85% act on reviews, recency decides (PinMeTo)",
+    "source_url": "https://www.pinmeto.com/news/brightlocal-local-consumer-review-survey-2026/",
+    "takeaway": "Show recent reviews first with their dates. If a client has under 20 reviews or none recent, flag it to the owner as a sales point (review building) rather than filling the gap.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Review gating banned",
+    "finding": "Google's review policy bans offering incentives for reviews and bans review gating, meaning discouraging negative reviews or asking only happy customers. Violations can get reviews removed.",
+    "source_title": "Review Platform Guidelines (BrightLocal)",
+    "source_url": "https://www.brightlocal.com/learn/review-platform-guidelines/",
+    "takeaway": "Any \"leave us a review\" page or QR card the kit makes must send every customer to Google the same way, with no star filter and no reward.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "FTC fake review rule",
+    "finding": "The FTC's rule on consumer reviews and testimonials (16 CFR Part 465), effective October 21, 2024, bans fake reviews and testimonials, including AI-written ones, and buying reviews. The FTC can seek civil penalties, which law-firm summaries put at up to about $51,744 per violation, and each fake review can count as a separate violation.",
+    "source_title": "Federal Trade Commission Announces Final Rule Banning Fake Reviews and Testimonials",
+    "source_url": "https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials",
+    "takeaway": "Keep the kit's rule strict: sample reviews only on demos, labeled, and blocked by `npm run check -- <slug> --live`. A live trades site shows only real, copied reviews.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Real crew photos vs stock",
+    "finding": "In a VWO A/B test for Harrington Movers, swapping a generic stock photo of a happy couple for a branded photo of the company's own crew raised conversions on quote-request pages by 45.45%. A version showing the company truck was also tested.",
+    "source_title": "Spectrum Inc used VWO to increase conversions for Harrington Movers (VWO case study)",
+    "source_url": "https://vwo.com/resources/case-studies/spectrum-inc-used-vwo-increased-conversions-harrington-movers/",
+    "takeaway": "Ask every trades client first for photos of their own crew, branded trucks and finished jobs, and put them in the hero and service sections. Use free-license stock only on demos.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Google Verified badge",
+    "finding": "On October 20, 2025, Google replaced the Google Guaranteed, Google Screened and License Verified badges in Local Services Ads with one \"Google Verified\" badge, and ended the money-back guarantee that came with Google Guaranteed.",
+    "source_title": "Google To Replace Local Service Ads Badges With One Verified Badge (Search Engine Roundtable)",
+    "source_url": "https://seroundtable.com/google-verified-local-service-ads-badge-39975.html",
+    "takeaway": "Never write \"Google Guaranteed\" on a new site. Mention \"Google Verified\" only if the client actually has the badge, and replace old wording on sites the owner takes over.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Call tracking and NAP",
+    "finding": "CallRail says dynamic number insertion (a script that swaps the displayed number for a tracking number) does not harm local SEO if the business's main number stays the number on directory listings and stays visible to Google in the page and its schema. Other local SEO experts advise keeping tracking numbers off Google profiles and directories.",
+    "source_title": "Local SEO, DNI, & NAP Consistency: An Advanced Guide (CallRail)",
+    "source_url": "https://www.callrail.com/blog/guide-to-local-seo-and-nap",
+    "takeaway": "If a client uses call tracking, the site file and JSON-LD keep the real main number, and only the tracking script swaps the visible number. Never hard-code a tracking number as the business phone.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Florida accessibility lawsuits",
+    "finding": "Florida had about 961 federal website-accessibility (ADA) lawsuits in 2025, nearly double the 470 in 2024 and second only to New York. A small group of South Florida plaintiffs' firms files many of them.",
+    "source_title": "ADA Website Lawsuits by State: California, Florida, New York, and Illinois in 2026",
+    "source_url": "https://www.accessibilitychecker.org/blog/ada-website-lawsuits-by-state/",
+    "takeaway": "Build accessibility basics into every look and check them in the audit (alt text on photos, labeled form fields, color contrast, buttons that work from the keyboard, readable tap targets), since Miami clients are likely targets.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Financing raises close rates",
+    "finding": "GreenSky, a financing company, cites an ACCA survey of more than 1,000 contractors: 37% offer financing on every job, 32% never do, and close rates rose from 38% to 49% when contractors offered financing.",
+    "source_title": "Financing in HVAC: Where's the Gap? (GreenSky)",
+    "source_url": "https://resources.greenskycredit.com/hvac-master-class/financing-in-hvac-wheres-the-gap",
+    "takeaway": "Add an optional financing block near the replacement or installation button, with the lender's name and terms only as the client provides them, and hide it when the client doesn't offer financing.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Manufacturer logos",
+    "finding": "Carrier's co-op advertising guidelines require dealers to use the current Carrier logo and tagline and keep the brand name prominent for ads to qualify for co-op money, which shows the manufacturers control how dealers use their brands.",
+    "source_title": "Carrier Co-op Advertising Guidelines",
+    "source_url": "https://adkit.carrier.com/en/us/guidelines/co-op-guidelines",
+    "takeaway": "Show manufacturer logos only when the client is an authorized dealer and supplies the brand's dealer kit. Otherwise list \"brands we service\" as plain text.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Phone speed and abandonment",
+    "finding": "Google's 2017 research found that 53% of mobile visits are abandoned when a page takes over 3 seconds to load, and that as load time goes from 1 to 7 seconds, the chance a visitor bounces rises 113%.",
+    "source_title": "Mobile site load time statistics (Think with Google)",
+    "source_url": "https://thinkwithgoogle.com/consumer-insights/consumer-trends/mobile-site-load-time-statistics/",
+    "takeaway": "Set a phone speed budget for trades sites (hero and call button usable in under about 2.5 seconds on 4G) and keep heavy motion and video out of the first screen on phones.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Core Web Vitals targets",
+    "finding": "Google's Core Web Vitals count as \"good\" when Largest Contentful Paint is 2.5 s or less, Interaction to Next Paint is 200 ms or less, and Cumulative Layout Shift is 0.1 or less, measured at the 75th percentile of real visits. A page passes only if all three pass.",
+    "source_title": "How the Core Web Vitals metrics thresholds were defined (web.dev)",
+    "source_url": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+    "takeaway": "Have `npm run audit` fail a trades site on its phone run when LCP is over 2.5 s, INP over 200 ms or CLS over 0.1.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Hero image loading",
+    "finding": "Adding fetchpriority=\"high\" to the LCP (hero) image makes the browser download it sooner, and the attribute should go on one image per page and never be combined with loading=\"lazy\", because lazy-loading images above the fold delays LCP.",
+    "source_title": "Set fetchpriority high on LCP image (Shopify Dev Docs)",
+    "source_url": "https://shopify.dev/docs/storefronts/themes/best-practices/performance/set-fetchpriority-high-on-lcp-image",
+    "takeaway": "Load the hero photo or cutout eagerly with fetchpriority=\"high\" and proper sizes, lazy-load only images below the fold, and have the audit flag a lazy-loaded hero.",
+    "confidence": "high"
+  },
+  {
+    "theme": "trades-websites",
+    "topic": "Conversion benchmarks",
+    "finding": "Agency roundups put the average HVAC website conversion rate around 3% (3.10%, citing WebFX and First Page Sage) and well-optimized HVAC sites at 6 to 10%. They report higher rates on emergency-intent and dedicated landing pages than on generic homepages.",
+    "source_title": "HVAC Landing Page Statistics (2026): Conversion Rates & Speed Benchmarks (Webtonic)",
+    "source_url": "https://www.webtonic.io/blog/hvac-landing-page-statistics",
+    "takeaway": "When the owner pitches, use about 3% as \"average\" and 6 to 10% as \"good\", and measure call taps, form sends and bookings separately so each client sees their own numbers.",
+    "confidence": "low"
+  }
+]

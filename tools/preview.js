@@ -21,7 +21,7 @@
  *
  * The rule this obeys
  * -------------------
- * CLAUDE.md: never invent a client fact. A preview that says "24/7 emergency
+ * AGENTS.md: never invent a client fact. A preview that says "24/7 emergency
  * response" or quotes a price or a review count the business did not give you
  * is worse than no preview. If they sign and the site goes live with that text
  * still in it, you have published a claim on their behalf that may be untrue.
@@ -299,6 +299,7 @@ if (c.story) {
 // details into a client's panel is a data problem, and site.js now tells the
 // visitor honestly when there is nowhere to send a form.
 delete c.track;
+delete c.booking; // a preview must never book a real calendar
 
 /* ---- the banner ---------------------------------------------------------
    Not decoration. It is what makes sending this safe: the person looking at
@@ -401,7 +402,7 @@ Only send these if they are true and you can back them up. They go out under
 your name, not ours.
 
 - [ ] Years in business
-- [ ] Licences, certifications, insurance
+${trade === 'hvac' ? '- [ ] **Your contractor licence number. This one is not optional in Florida:**\n      state law requires it on your website. We check it on myfloridalicense.com\n' : ''}- [ ] Licences, certifications, insurance
 - [ ] Guarantees or warranties, and exactly what they cover
 - [ ] Response times you can actually meet
 - [ ] Review scores or counts, and where they are from

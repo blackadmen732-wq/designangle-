@@ -1,0 +1,272 @@
+[
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Website drives the visit",
+    "finding": "In an MGH survey of 1,101 U.S. adults, 77% said they are likely to visit a restaurant's website before dining in or ordering, and nearly 70% said a restaurant's website has discouraged them from visiting (62% for delivery or takeout).",
+    "source_title": "SURVEY: Nearly 70% of U.S. Diners Say A Restaurant's Website Has Discouraged Them from Visiting",
+    "source_url": "https://prnewswire.com/news-releases/survey-nearly-70-of-us-diners-say-a-restaurants-website-has-discouraged-them-from-visiting-300909229.html",
+    "takeaway": "Use this survey (with its source) in the sales pitch, and treat every restaurant site as a step in deciding to visit, not a brochure.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Menu first, then photos and mobile",
+    "finding": "Restaurant Dive's write-up of the MGH survey says the menu items were the biggest factor in diners' decision to visit after viewing a website; 45% look specifically for food photos and 56% call a mobile-friendly site very important.",
+    "source_title": "77% of diners visit restaurant websites before going, survey finds (Restaurant Dive)",
+    "source_url": "https://restaurantdive.com/news/77-of-diners-visit-restaurant-websites-before-going-survey-finds/562008",
+    "takeaway": "Every restaurant layout should put a Menu button in the first screen on phone, with real dish photos right below the hero.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Bad food photos lose guests",
+    "finding": "In the same MGH survey, 36% said the food photography was what discouraged them from visiting, rising to 50% of 18-24-year-olds and 44% of 25-34-year-olds.",
+    "source_title": "Websites Matter When it Comes to Luring Dine-In and Delivery Customers",
+    "source_url": "https://hospitalitytech.com/websites-matter-when-it-comes-luring-dine-and-delivery-customers",
+    "takeaway": "The photo check should reject dark, blurry or off-brand dish photos; a weak photo is worse than fewer photos.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "How often diners check the site",
+    "finding": "Toast's 2024 survey of recent diners found 32% always and 51% sometimes check a restaurant's website before visiting; only 4% never do.",
+    "source_title": "Restaurant reviews and ratings data (Toast On the Line)",
+    "source_url": "https://pos.toasttab.com/vi-us/blog/on-the-line/restaurant-reviews-and-ratings-data",
+    "takeaway": "Pitch the website as something more than 8 in 10 diners look at, at least some of the time.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Google reviews dominate for restaurants",
+    "finding": "In the same Toast survey, Google (46%) was the most used place to check restaurant ratings, ahead of Yelp (23%), TripAdvisor (9%) and OpenTable (6%); 26% said a rating below 3 stars stops them from considering a restaurant.",
+    "source_title": "Restaurant reviews and ratings data (Toast On the Line)",
+    "source_url": "https://pos.toasttab.com/vi-us/blog/on-the-line/restaurant-reviews-and-ratings-data",
+    "takeaway": "The reviews section should link to the client's Google reviews first (Yelp second) and show real star rating and count only when copied from the listing.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Hours and address must be one tap away",
+    "finding": "Heavy Table reported that the biggest pet peeve in its reader survey was needing extra clicks to find a restaurant's address and hours, followed by menus without prices, typos and outdated information.",
+    "source_title": "Restaurant Websites: The Heavy Table World Wide Web Wish List",
+    "source_url": "https://heavytable.com/restaurant-websites-things-love-things-dont/",
+    "takeaway": "Keep hours, address (with a Maps link) and a tap-to-call phone in the first screen or a sticky bar on every page, not only on a Contact page.",
+    "confidence": "low"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Menu as text, not PDF",
+    "finding": "Restaurant-tech guides consistently say PDF menus force pinch-and-zoom on phones and lack the headings and markup a real page has; they advise an HTML menu, with a PDF kept only as an optional download.",
+    "source_title": "4 Rules to Follow for Digital Restaurant Menus (Tripleseat)",
+    "source_url": "https://tripleseat.com/blog/4-rules-to-follow-for-digital-restaurant-menus/",
+    "takeaway": "Menus in the site file should be structured text (sections, items, prices, notes) rendered as HTML; a client's PDF may only appear as a secondary download link.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Missing prices drive people away",
+    "finding": "Westword's list of annoying restaurant website mistakes describes a visitor giving up after finding only a PDF menu with no prices, and also flags auto-playing music.",
+    "source_title": "Fifteen most annoying restaurant website mistakes: please stop it (Westword)",
+    "source_url": "https://www.westword.com/food-drink/fifteen-most-annoying-restaurant-website-mistakes-please-stop-it-5755236/",
+    "takeaway": "The check tool should warn when menu items have no prices (or TODO prices) and the kit should never auto-play sound.",
+    "confidence": "low"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Toast online ordering on the client's site",
+    "finding": "Toast's support guide says the site should have an 'Order Online' button at the top, and provides downloadable button images plus HTML that links to the restaurant's Toast-hosted ordering page; Toast markets this ordering as commission-free.",
+    "source_title": "Adding Digital Ordering Buttons to your Website (Toast Support)",
+    "source_url": "https://support.toasttab.com/article/Adding-Digital-Ordering-Buttons-to-your-Website",
+    "takeaway": "For Toast clients, link the kit's own styled Order button to the client's Toast ordering URL (no embed needed) and place it in the header and hero.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Direct ordering vs delivery-app commissions",
+    "finding": "ChowNow says marketplaces like DoorDash, Uber Eats and Grubhub take roughly 15-30% per order, so a $40 order costs $6-$12 in commission versus $0 on direct orders; it notes most independent restaurants use both channels.",
+    "source_title": "Direct online ordering and third-party dependence (ChowNow)",
+    "source_url": "https://get.chownow.com/blog/direct-online-ordering-third-party-dependence/",
+    "takeaway": "When a client has direct ordering (Toast, Square, Clover, ChowNow), make it the main Order button and show delivery apps only as smaller secondary links.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "OpenTable widget limits",
+    "finding": "OpenTable's embed comes in Standard, Tall, Wide and Button types keyed to the restaurant's OpenTable ID; one builder's help article says only one OpenTable widget works per page and its look (text, color) cannot be customized.",
+    "source_title": "The OpenTable embed widget (Leadpages Classic Builder)",
+    "source_url": "https://support.leadpages.com/hc/en-us/articles/360018792212--Classic-Builder-The-OpenTable-embed-widget",
+    "takeaway": "Prefer a kit-styled Reserve button linking to the OpenTable booking page over the embedded widget, so the button matches the client's colors.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Resy booking button install",
+    "finding": "Resy's help center gives widget installation steps for Squarespace, WordPress, Wix, GoDaddy and BentoBox; the code and credentials come from the widget page in the Resy dashboard and are pasted into the site.",
+    "source_title": "Resy Widget Installation",
+    "source_url": "https://helpdesk.resy.com/en_us/booking-button-installation-Skx_7ueNo",
+    "takeaway": "Support a 'resy' reservation type in the site file that takes the client's Resy venue link or widget code from the owner, never guessed.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Yelp reservations and waitlist",
+    "finding": "Yelp Guest Manager's app listing says restaurants can add reservation and waitlist buttons to their Yelp page and their own websites, so guests can book a table or join the waitlist remotely.",
+    "source_title": "Yelp Guest Manager (App Store)",
+    "source_url": "https://apps.apple.com/us/app/id404226510",
+    "takeaway": "Include Yelp as a reservation/waitlist provider option, and for walk-in spots show a 'Join the waitlist' button instead of 'Reserve'.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Google 'Order online' button",
+    "finding": "In Google Business Profile, a restaurant can add its own ordering link under Food ordering and mark it (or a provider) as preferred for pickup, delivery or both; turning off 'Accept orders on your profile' hides those order links.",
+    "source_title": "Manage food ordering on your Business Profile (Google Business Profile Help)",
+    "source_url": "https://support.google.com/business/answer/10842217",
+    "takeaway": "At launch, add a checklist item for the owner: set the client's direct ordering link as 'preferred' on their Google profile so Google traffic skips the delivery apps.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Photos on Google profile",
+    "finding": "A Google Business Profile resource for restaurants says profiles with photos get about 42% more direction requests and 35% more website clicks than those without, and that better photos help more.",
+    "source_title": "How restaurants drive foot traffic (Google Business Profile resources)",
+    "source_url": "https://maps.google.es/intl/en_uk/business/resources/be-found-on-google/how-restaurants-drive-foot-traffic",
+    "takeaway": "Reuse the cleaned, approved photos from each site build for the client's Google profile as part of launch.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Restaurant structured data",
+    "finding": "Google's FoodEstablishment reference lists acceptsReservations (true/false, a reservation URL, or 'Yes'/'No'), menu (content or URL) and servesCuisine; schema.org later added hasMenu to replace the older menu property.",
+    "source_title": "FoodEstablishment (Google Developers markup reference)",
+    "source_url": "https://developers.google.cn/gmail/markup/reference/types/FoodEstablishment?hl=en",
+    "takeaway": "Generate Restaurant JSON-LD from the site file (name, address, phone, openingHoursSpecification, servesCuisine, priceRange, hasMenu URL, acceptsReservations as the booking URL) and validate with the Rich Results Test.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Salon structured data types",
+    "finding": "In the schema.org type tree, BeautySalon, HairSalon, NailSalon and DaySpa are subtypes of HealthAndBeautyBusiness, which is a LocalBusiness.",
+    "source_title": "HealthAndBeautyBusiness schema definitions (metadata package mirror of schema.org)",
+    "source_url": "https://hackage.haskell.org/package/metadata-0.4.3.0/docs/src/Text-HTML5-MetaData-Schema-HealthAndBeautyBusiness.html",
+    "takeaway": "Map each kit business type to the most specific schema type (nail salon to NailSalon, hair salon and barber to HairSalon, beauty salon to BeautySalon; check schema.org for florists and cafes) instead of plain LocalBusiness.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Salon clients book after hours",
+    "finding": "Booksy says 62% of its customers book between 9am and 6pm, but 38% book outside traditional business hours.",
+    "source_title": "How Your Customers are Booking Appointments: Online Habits in Salons (Booksy)",
+    "source_url": "https://biz.booksy.com/en-us/blog/customers-online-booking-habits",
+    "takeaway": "Salon, nail and barber sites should make 'Book now' the main button, since a phone-only site misses about a third of booking moments.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Reviews and rating bar for salons",
+    "finding": "Zenoti's July 2024 survey of 1,413 U.S. salon and spa customers found 78% check online reviews before deciding where to book, almost half won't consider a salon rated below 4.5, and online booking is the preferred method, especially for 18-29-year-olds.",
+    "source_title": "Salon and Spa Consumer Survey Results 2024 (Zenoti)",
+    "source_url": "https://www.zenoti.com/resources/salon-and-spa-consumer-survey-results-2024",
+    "takeaway": "Put the client's real Google rating and review count next to the Book button on salon sites (only when it is real and copied from the listing).",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Vagaro embed options",
+    "finding": "Vagaro's official WordPress plugin offers three widget modes: the booking menu embedded in a page, a button that opens a booking popup, or a button that opens the booking menu in a new window.",
+    "source_title": "Vagaro Booking Widget (WordPress plugin directory)",
+    "source_url": "https://it.wordpress.org/plugins/vagaro-booking-widget/",
+    "takeaway": "Default to a kit-styled button that opens the client's Vagaro booking page; only embed the full menu on a dedicated Book page if the owner asks.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Booksy link, widget and Reserve with Google",
+    "finding": "Booksy's help center says a verified Google Business Profile connected through Booksy's Reserve with Google integration shows a 'Book Online' button on Google, and services must not require a credit card to book; each Booksy account also has a unique booking link.",
+    "source_title": "How to set up your Google Business Profile (Booksy Help Center)",
+    "source_url": "https://support.booksy.com/hc/en-us/articles/20912224292882-How-to-set-up-your-Google-Business-Profile",
+    "takeaway": "For Booksy clients, link the site's Book button to their Booksy link and remind the owner to turn on Reserve with Google so Google searchers can book too.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Fresha book button",
+    "finding": "Fresha's help center says you create a Book button from your dedicated booking link in the Link builder tab; booking links only work if the profile is listed on the Fresha marketplace, and only team members with scheduled shifts can be booked.",
+    "source_title": "Add a book button to your website (Fresha Help Center)",
+    "source_url": "https://www.fresha.com/help-center/knowledge-base/online-presence/434-add-a-book-button-to-your-website",
+    "takeaway": "Before launch, test the Fresha link on a phone: if it shows no times, the client's marketplace listing or staff shifts are off, and that is a question for the client, not a site bug.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "GlossGenius is link-out",
+    "finding": "GlossGenius gives each pro a booking website clients use with no app download or login; the search found no official instructions for embedding a GlossGenius widget in an outside site.",
+    "source_title": "Online Booking System (GlossGenius)",
+    "source_url": "https://glossgenius.com/online-booking",
+    "takeaway": "Treat GlossGenius as a link-out provider: the kit's Book button opens the client's GlossGenius booking URL in the same tab.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Square Appointments button and embed",
+    "finding": "Square's help center says sellers can add a customizable 'Book Appointment' button (color, text, shape, font) by pasting HTML into a website, link to the Square-hosted booking site, or use the Website Embed code from the Online Booking tab.",
+    "source_title": "Square Appointments online booking (Square Support Center)",
+    "source_url": "https://squareup.com/help/article/5355",
+    "takeaway": "Use the Square booking-site URL behind a kit-styled button; seller-community posts report the embedded button redirecting anyway, so avoid relying on the embed.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Miami speaks Spanish",
+    "finding": "The Miami-Dade Beacon Council reports Hispanic or Latino residents are 69.1% of the county's population and about 66% of residents speak Spanish at home (no year given on the page).",
+    "source_title": "Demographics (Miami-Dade Beacon Council)",
+    "source_url": "https://www.beaconcouncil.com/demographics/",
+    "takeaway": "Offer a Spanish version as a standard option for Miami clients, with Spanish text written or approved by the client, not machine-translated and published unchecked.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Native-language content wins",
+    "finding": "CSA Research's 2020 survey of 8,709 consumers in 29 countries found 76% prefer product information in their own language and 66% would pick the product with information in their language; 39% prefer native-language websites, rising to 67% among people who don't read English well.",
+    "source_title": "Can't Read, Won't Buy: Consumer Language Preferences (CSA Research)",
+    "source_url": "https://csa-research.com/l/blog/article/cant-read-wont-buy-consumer-language-preferences",
+    "takeaway": "Translate the parts that drive the decision (menu or service list, prices, hours, Book/Order buttons) first; a language toggle in the header should switch them all.",
+    "confidence": "medium"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Bilingual SEO setup",
+    "finding": "Google's guidance on multilingual sites says to use separate URLs per language and hreflang annotations so Google shows searchers the right language version of a page.",
+    "source_title": "Multiregionale und mehrsprachige Websites verwalten (Google Search Central, German edition)",
+    "source_url": "https://developers.google.com/search/docs/advanced/crawling/managing-multi-regional-sites?hl=de",
+    "takeaway": "Build the Spanish version at its own path (for example /es/) with hreflang en, es and x-default links using absolute URLs, not a JavaScript text swap on one URL.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Phone speed targets",
+    "finding": "web.dev defines 'good' Core Web Vitals as Largest Contentful Paint within 2.5 s, Interaction to Next Paint within 200 ms and Cumulative Layout Shift of 0.1 or less, measured at the 75th percentile of real users.",
+    "source_title": "How the Core Web Vitals metrics thresholds were defined (web.dev)",
+    "source_url": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+    "takeaway": "Make the audit fail a site whose phone LCP is over 2.5 s or CLS over 0.1, which usually means resizing the hero photo and reserving space for embedded booking or ordering widgets.",
+    "confidence": "high"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Salon photos that sell",
+    "finding": "StyleSeat's guidance for beauty pros recommends before-and-after photos in the gallery because they show expertise and that clients leave better than they came; other salon guides add consistent lighting and angles between the before and after.",
+    "source_title": "5 photos you should have in your photo gallery (StyleSeat)",
+    "source_url": "https://www.styleseat.com/blog/5-photos-you-should-have-in-your-photo-gallery/",
+    "takeaway": "Give salon layouts a gallery that can pair before/after shots of the client's own work (with their clients' permission), shot at the same angle and light.",
+    "confidence": "low"
+  },
+  {
+    "theme": "restaurant-salon-websites",
+    "topic": "Fake reviews are illegal",
+    "finding": "The FTC's final rule on reviews and testimonials, in effect since October 21, 2024, bans fake or false reviews (including AI-generated ones) and undisclosed insider reviews, with civil penalties of up to $51,744 per violation for knowing violators.",
+    "source_title": "Federal Trade Commission Announces Final Rule Banning Fake Reviews and Testimonials",
+    "source_url": "https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials",
+    "takeaway": "Keep the 'sample: true' labeling and the --live block on placeholder reviews; a mockup with sample reviews must never be launched as is.",
+    "confidence": "high"
+  }
+]

@@ -78,6 +78,21 @@ const CONFIRM = [
     why: 'a count or a rating' }
 ];
 
+/* Florida requires a contractor's registration or certification number in its
+   advertising (FS 489.119, and 489.521 for electrical), and a website is
+   advertising. Elsewhere the rule differs, so it is asked, not blocked. */
+const TRADES = /^(HVACBusiness|Plumber|Electrician|RoofingContractor|GeneralContractor|HomeAndConstructionBusiness)$/;
+const FLORIDA = /\bFL\b|\bFlorida\b/;
+function licenseGap(c) {
+  if (!TRADES.test((c.seo && c.seo.type) || '')) return null;
+  if (/\d{3}/.test(String(c.license || ''))) return null;
+  const where = [Object.values((c.seo && c.seo.address) || {}), (c.seo && c.seo.areaServed) || '',
+    ((c.contact && c.contact.blocks) || []).map((b) => b.lines || [])].flat(3).join(' | ');
+  return { id: 'license', florida: FLORIDA.test(where),
+    why: "no contractor licence number: set `license` in content.js (Florida law requires it on the site)",
+    line: String(c.license || 'license is empty') };
+}
+
 function textOf(site) {
   const file = path.join(SITES, site, 'content.js');
   if (!fs.existsSync(file)) return null;
@@ -170,6 +185,8 @@ function check(site) {
         confirm.push({ id: 'preview-copy', why: 'preview wording, not theirs', line });
     }
   }
+  const gap = licenseGap(got.content);
+  if (gap) (gap.florida ? blocked : confirm).push(gap);
   if (got.content.preview) {
     blocked.push({ id: 'preview-key', why: 'content.js still has a `preview` key',
                    line: String(got.content.preview).slice(0, 60) });

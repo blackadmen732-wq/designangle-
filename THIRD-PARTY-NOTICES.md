@@ -3,16 +3,20 @@
 Everything this project depends on, or took a value from, with its licence
 checked against the real file rather than remembered. Checked 24 November 2026.
 
-Nothing listed here is copied into this repository. The runtime libraries load
-from a CDN; the design values are facts read from published packages.
+Two runtime libraries are copied into this repository, unmodified, in
+`template/vendor/` (GSAP and Lenis, below), and every built site carries them.
+The other libraries the app screens use are in `app-style/vendor/` with their
+licences. The design values are facts read from published packages.
 
 ---
 
 ## Loaded at runtime by every built site
 
-These appear in `<script>` and `<link>` tags in the generated HTML. A client's
-browser fetches them from the CDN. They are not vendored, not redistributed,
-and not modified.
+These appear in `<script>` tags in the generated HTML. They are copied
+unmodified from their npm packages into `template/vendor/`, and `build.js`
+copies them into each site, so a client's site serves them itself instead of
+depending on a CDN. They are redistributed, not modified. Licences:
+`template/vendor/licenses/`.
 
 ### GSAP 3.13.0 — gsap.min.js, ScrollTrigger.min.js, SplitText.min.js
 
@@ -35,23 +39,51 @@ page, and is covered by "All of GSAP" — an inference, not a quotation.
 "tools that allow users to build visual animations without code" that compete
 with Webflow's visual animation builder. Design Angle generates finished
 static sites; it gives nobody a no-code animation builder. Also: proprietary
-notices and branding must not be removed, which loading from the CDN
-guarantees.
+notices and branding must not be removed. The vendored files are the npm
+package's own, byte for byte, with their `@license` headers intact; keep them
+that way (no re-minifying or bundling that strips comments).
 
 **Two things worth knowing.** The licence may be amended at any time by
 Webflow posting revised terms, and it may be terminated at Webflow's
 discretion for non-compliance, at which point all use must stop. Pin the
 version and re-read the page before a major release.
 
+Redistribution is within the grant ("use, reproduce, display, and
+implement ... on any website"): the files ship only as part of a client's
+website, which is the Permitted Use.
+
 ### Lenis 1.3.4
 
-MIT — <https://github.com/darkroomengineering/lenis>
+MIT — <https://github.com/darkroomengineering/lenis>. The minified file has no
+licence header, so the MIT text ships beside it as
+`template/vendor/licenses/lenis.txt`, as the licence requires.
 
-### Google Fonts: Bricolage Grotesque, Instrument Sans
+### shadcn/ui and daisyUI 5
 
-SIL Open Font License 1.1. Served from `fonts.googleapis.com`; neither font
-file is copied into this repository. Embedding in a webpage is the OFL's
-intended use.
+MIT. Neither is copied into this repository or loaded by any site.
+`tools/export-theme.js` writes themes for them, using the variable names from
+their source (shadcn/ui `apps/v4/registry/themes.ts` and `globals.css` at
+commit c1ead5c; daisyUI 5.8.3 `theme/light.css`), read on 2 December 2026.
+Six colour values are taken from daisyUI's light theme unchanged (info,
+success and warning, with their content colours), as a starting point:
+Copyright (c) 2020 Pouya Saadeghi, MIT.
+
+### Google Fonts
+
+The defaults, Bricolage Grotesque and Instrument Sans, and the families of the
+pairings in `tokens/fonts.json`: Newsreader, Big Shoulders Display, Fraunces,
+Figtree, Bodoni Moda, Jost, Atkinson Hyperlegible Next, IBM Plex Sans,
+IBM Plex Sans Condensed, Zilla Slab, Source Sans 3, Shippori Mincho,
+Zen Kaku Gothic New, Fredoka and Nunito.
+
+SIL Open Font License 1.1, every one (Google Fonts lists the licence on each
+family's page; checked 1 December 2026). Served from `fonts.googleapis.com`;
+no font file is copied into this repository. Embedding in a webpage is the
+OFL's intended use.
+
+Apple's San Francisco fonts are never loaded as web fonts. The `system`
+pairing names `system-ui`, which an Apple device fills with its own copy;
+Apple's licence limits SF Pro to Apple platforms.
 
 **Note for the owner panel and client sites:** the OFL permits bundling and
 self-hosting too, which is worth doing later for speed and for not telling

@@ -3,6 +3,8 @@ node_modules/
 .DS_Store
 .check/
 .refs/
+/watch/
 
 # owner approval and autopilot records, written only by the prompt hook
 .claude/approval*/
+__pycache__/

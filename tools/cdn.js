@@ -1,7 +1,8 @@
 /*
- * A CDN mirror for the checks. The sites load GSAP and Lenis from cdnjs and
- * jsDelivr; where a sandbox blocks those hosts, a check would test a page no
- * visitor sees. This serves the same file, same version, from the npm package
+ * A CDN mirror for the checks. The kit's websites carry their own GSAP and
+ * Lenis (template/vendor/), but other pages a check opens may load from
+ * cdnjs, jsDelivr or unpkg; where a sandbox blocks those hosts, a check would
+ * test a page no visitor sees. This serves the same file, same version, from the npm package
  * instead (npm is almost always reachable), cached in .check/cdn/.
  *
  *   const { mirror } = require('./cdn');
